@@ -2066,7 +2066,6 @@ function updateSelectedBadgeCount() {
     }
 }
 
-// 2. เพิ่มฟังก์ชันส่งข้อมูลไปหน้า quotation.html
 // 2. ส่งข้อมูลสินค้าและราคาไปหน้า quotation.html ผ่าน URL โดยไม่ใช้ localStorage
 function sendSpecialPricesToQuotation() {
     if (!currentOpenCompany) return;
@@ -2092,9 +2091,9 @@ function sendSpecialPricesToQuotation() {
         }))
     };
 
-    // แปลงข้อมูลเป็น JSON และเข้ารหัส URL เพื่อส่งผ่าน Query Parameter
+    // แปลงข้อมูลเป็น JSON และเข้ารหัส URL พร้อมเพิ่มพารามิเตอร์ซ่อน Address
     const encodedData = encodeURIComponent(JSON.stringify(payload));
-    window.open(`quotation.html?source=company-purchase-history&data=${encodedData}`, '_blank');
+    window.open(`quotation.html?source=company-purchase-history&hideAddress=true&data=${encodedData}`, '_blank');
 }
 
         function openAddDeliveryBillModal() {
