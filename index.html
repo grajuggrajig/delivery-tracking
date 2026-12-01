@@ -2067,6 +2067,7 @@ function updateSelectedBadgeCount() {
 }
 
 // 2. เพิ่มฟังก์ชันส่งข้อมูลไปหน้า quotation.html
+// 2. ส่งข้อมูลสินค้าและราคาไปหน้า quotation.html ผ่าน URL โดยไม่ใช้ localStorage
 function sendSpecialPricesToQuotation() {
     if (!currentOpenCompany) return;
 
@@ -2076,13 +2077,12 @@ function sendSpecialPricesToQuotation() {
         return;
     }
 
-    // เตรียมข้อมูลในรูปแบบที่ quotation.html รอรับอยู่แล้ว
+    // เตรียมโครงสร้างข้อมูลสำหรับส่งไปหน้าใบเสนอราคา
     const payload = {
-        source: 'company-directory-purchase-history',
         companyName: currentOpenCompany.companyName || '',
         customerName: currentOpenCompany.contacts?.[0]?.name || '',
         address: currentOpenCompany.address || '',
-        taxNo: currentOpenCompany.taxNo || '', // เผื่อในอนาคตมีฟิลด์เลขผู้เสียภาษี
+        taxNo: currentOpenCompany.taxNo || '',
         items: selectedEntries.map(item => ({
             desc: item.name,
             model: item.sku || '',
@@ -2092,9 +2092,9 @@ function sendSpecialPricesToQuotation() {
         }))
     };
 
-    // บันทึกลง localStorage และเปิดหน้า quotation.html
-    localStorage.setItem('company_purchase_quotation_payload', JSON.stringify(payload));
-    window.open('quotation.html?source=company-purchase-history', '_blank');
+    // แปลงข้อมูลเป็น JSON และเข้ารหัส URL เพื่อส่งผ่าน Query Parameter
+    const encodedData = encodeURIComponent(JSON.stringify(payload));
+    window.open(`quotation.html?source=company-purchase-history&data=${encodedData}`, '_blank');
 }
 
         function openAddDeliveryBillModal() {
