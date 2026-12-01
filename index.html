@@ -517,17 +517,43 @@
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                         <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2 flex-wrap">
                             <i class="fa-solid fa-tags text-amber-500"></i>
-                            <span>ราคาสินค้าเฉพาะบริษัท</span>
+                            <span>ราคาสินค้าเฉพาะบริษัท (คลิกเลือกรายการที่ต้องการเพื่อเพิ่มลงบิลจัดส่ง)</span>
                             <span id="detail-special-prices-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
                         </h3>
-                        <div class="relative w-full sm:w-64">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาราคา/ชื่อสินค้า..." 
-                                class="w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:border-amber-500 outline-none">
-                            <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
-                                <i class="fa-solid fa-circle-xmark"></i>
-                            </button>
-                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+    <!-- กลุ่มปุ่มเลือก/ล้าง แบบกะทัดรัด (Segmented Group) -->
+    <div class="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80">
+        <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
+            class="px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/80 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+            <i class="fa-solid fa-check-double text-[10px] text-amber-600"></i>
+            <span>เลือกทั้งหมด</span>
+        </button>
+        <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
+        <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
+            class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-rose-600 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+            <i class="fa-solid fa-xmark text-[10px]"></i>
+            <span>ล้าง</span>
+        </button>
+    </div>
+
+    <!-- ปุ่มออกใบเสนอราคา ขนาดพอดีมือ สีคมชัด -->
+    <button type="button" onclick="sendSpecialPricesToQuotation()"
+        class="px-2.5 py-1.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+        <i class="fa-solid fa-file-contract text-[10px]"></i>
+        <span>ออกใบเสนอราคา</span>
+        <span id="quot-selected-badge" class="hidden bg-white/25 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold leading-none">0</span>
+    </button>
+
+    <!-- ช่องค้นหาปรับความสูงให้รับกับปุ่มพอดี -->
+    <div class="relative flex-1 sm:w-40 min-w-[130px]">
+        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
+        <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..." 
+            class="w-full pl-7 pr-7 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px] focus:bg-white focus:border-amber-500 outline-none transition-all">
+        <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px]">
+            <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+    </div>
+</div>
                     </div>
                     <div id="detail-special-prices-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3"></div>
                 </div>
@@ -550,7 +576,7 @@
                         </h3>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="openAddDeliveryBillModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition-colors shadow-2xs">
-                                <i class="fa-solid fa-plus"></i> เพิ่มบิลจัดส่ง
+                                <i class="fa-solid fa-plus"></i> เพิ่มบิลจัดส่ง <span id="selected-items-badge" class="hidden bg-amber-400 text-slate-900 px-1.5 py-0.2 rounded-full text-[10px] font-bold">0</span>
                             </button>
                             <span id="detail-total-spent" class="text-xs font-bold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 ยอดรวม ฿0
@@ -622,7 +648,7 @@
                 <div class="space-y-3 pt-2">
                     <div class="flex items-center justify-between">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-teal-600 flex items-center gap-1.5">
-                            <i class="fa-solid fa-boxes-stacked"></i> รายการสินค้าในบิล
+                            <i class="fa-solid fa-boxes-stacked"></i> รายการสินค้าในบิล (เพิ่มอัตโนมัติจากสินค้าที่เลือก)
                         </h3>
                         <button type="button" onclick="addBillItemRow()" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition-colors">
                             <i class="fa-solid fa-plus"></i> เพิ่มสินค้า
@@ -807,7 +833,7 @@
                     msg = "รหัสผ่านไม่ถูกต้อง";
                 }
                 if (errText) errText.textContent = msg;
-                if (errBox) errBox.classList.remove('hidden');
+                if (errBox) errBox.classList.add('hidden');
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -846,6 +872,9 @@
         let unsubCompanyProducts = null;
         let currentOpenCompany = null;
         let selectedCompanyName = null;
+
+        // Selected special products map for delivery bill creation { productId: { productName, price, unit } }
+        let selectedSpecialProducts = {};
 
         const collapsedCards = {};
         const collapsedSections = {};
@@ -956,7 +985,7 @@
                     msg = "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้";
                 }
                 document.getElementById('login-error-text').textContent = msg;
-                errBox.classList.remove('hidden');
+                errBox.classList.add('hidden');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ';
@@ -1974,8 +2003,100 @@
         }
 
         // =========================================================================
-        // Delivery Bill Modal Handlers
+        // Delivery Bill Modal & Product Selection Handlers
         // =========================================================================
+        function toggleSpecialProductSelection(productId, productName, price, unit, sku = '') {
+    if (selectedSpecialProducts[productId]) {
+        delete selectedSpecialProducts[productId];
+    } else {
+        selectedSpecialProducts[productId] = {
+            name: productName,
+            price: price,
+            unit: unit || 'ชิ้น',
+            sku: sku || ''
+        };
+    }
+    updateSelectedBadgeCount();
+    renderDetailSpecialPrices();
+}
+
+function selectAllSpecialPrices() {
+    if (!currentOpenCompany || !currentOpenCompany.specialProducts) return;
+    currentOpenCompany.specialProducts.forEach(sp => {
+        const id = sp.id || sp.sku || sp.productName;
+        selectedSpecialProducts[id] = {
+            name: sp.productName,
+            price: sp.specialPrice,
+            unit: sp.unit || 'ชิ้น',
+            sku: sp.sku || ''
+        };
+    });
+    updateSelectedBadgeCount();
+    renderDetailSpecialPrices();
+}
+
+function clearAllSpecialPricesSelection() {
+    selectedSpecialProducts = {};
+    updateSelectedBadgeCount();
+    renderDetailSpecialPrices();
+}
+       
+function updateSelectedBadgeCount() {
+    const count = Object.keys(selectedSpecialProducts).length;
+    const badge = document.getElementById('selected-items-badge');
+    const quotBadge = document.getElementById('quot-selected-badge'); // ✅ เพิ่มตัวแปรนี้
+
+    if (badge) {
+        if (count > 0) {
+            badge.textContent = count;
+            badge.classList.remove('hidden');
+        } else {
+            badge.classList.add('hidden');
+        }
+    }
+
+    // ✅ อัปเดตตัวเลขบนปุ่มออกใบเสนอราคา
+    if (quotBadge) {
+        if (count > 0) {
+            quotBadge.textContent = count;
+            quotBadge.classList.remove('hidden');
+        } else {
+            quotBadge.classList.add('hidden');
+        }
+    }
+}
+
+// 2. เพิ่มฟังก์ชันส่งข้อมูลไปหน้า quotation.html
+function sendSpecialPricesToQuotation() {
+    if (!currentOpenCompany) return;
+
+    const selectedEntries = Object.values(selectedSpecialProducts);
+    if (selectedEntries.length === 0) {
+        showToast('กรุณาคลิกเลือกรายการสินค้าในหัวข้อ "ราคาสินค้าเฉพาะบริษัท" อย่างน้อย 1 รายการก่อนครับ', 'error');
+        return;
+    }
+
+    // เตรียมข้อมูลในรูปแบบที่ quotation.html รอรับอยู่แล้ว
+    const payload = {
+        source: 'company-directory-purchase-history',
+        companyName: currentOpenCompany.companyName || '',
+        customerName: currentOpenCompany.contacts?.[0]?.name || '',
+        address: currentOpenCompany.address || '',
+        taxNo: currentOpenCompany.taxNo || '', // เผื่อในอนาคตมีฟิลด์เลขผู้เสียภาษี
+        items: selectedEntries.map(item => ({
+            desc: item.name,
+            model: item.sku || '',
+            qty: 1,
+            unit: item.unit || 'ชิ้น',
+            price: Number(item.price) || 0
+        }))
+    };
+
+    // บันทึกลง localStorage และเปิดหน้า quotation.html
+    localStorage.setItem('company_purchase_quotation_payload', JSON.stringify(payload));
+    window.open('quotation.html?source=company-purchase-history', '_blank');
+}
+
         function openAddDeliveryBillModal() {
             if (!currentOpenCompany) return;
             const modal = document.getElementById('delivery-bill-modal');
@@ -1989,7 +2110,20 @@
 
             const itemsContainer = document.getElementById('bill-items-list');
             itemsContainer.innerHTML = '';
-            addBillItemRow();
+
+            const selectedEntries = Object.values(selectedSpecialProducts);
+            if (selectedEntries.length > 0) {
+                selectedEntries.forEach(item => {
+                    addBillItemRow({
+                        name: item.name,
+                        qty: 1,
+                        unit: item.unit,
+                        price: item.price
+                    });
+                });
+            } else {
+                addBillItemRow();
+            }
 
             modal.classList.remove('hidden');
         }
@@ -2051,7 +2185,6 @@
                 return;
             }
 
-            // Format date for display in Thai format if needed or store as YYYY-MM-DD / DD/MM/YYYY
             const dateObj = new Date(billDateInput);
             const formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('th-TH') : billDateInput;
 
@@ -2101,10 +2234,14 @@
                 };
 
                 await db.collection('deliveries').add(payload);
+                
+                // Reset selection after successful save
+                selectedSpecialProducts = {};
+                updateSelectedBadgeCount();
+
                 showToast('บันทึกบิลจัดส่งเรียบร้อยแล้ว');
                 closeDeliveryBillModal();
                 
-                // Refresh detail modal view
                 openDetailModal(encodeURIComponent(currentOpenCompany.companyName));
             } catch (err) {
                 console.error("Save delivery bill error:", err);
@@ -2372,7 +2509,8 @@
                 return normalizeKey(sp.productName).includes(query) || normalizeKey(sp.sku).includes(query);
             });
 
-            countBadge.textContent = `${filtered.length} จาก ${allProducts.length} รายการ`;
+            const selectedCount = Object.keys(selectedSpecialProducts).length;
+            countBadge.textContent = `${filtered.length} จาก ${allProducts.length} รายการ (เลือกอยู่ ${selectedCount} รายการ)`;
 
             if (filtered.length === 0) {
                 spList.innerHTML = `
@@ -2386,18 +2524,31 @@
                 return;
             }
 
-            spList.innerHTML = filtered.map(sp => `
-                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/90 shadow-2xs flex items-center justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs font-bold text-slate-900 whitespace-normal break-words leading-relaxed">${escapeHtml(sp.productName)}</p>
-                        ${sp.sku ? `<p class="text-[10px] text-slate-500 mt-0.5">รหัส: ${escapeHtml(sp.sku)}</p>` : ''}
+            spList.innerHTML = filtered.map(sp => {
+                const productId = sp.id || sp.sku || sp.productName;
+                const isSelected = !!selectedSpecialProducts[productId];
+                const escapedName = escapeHtml(sp.productName).replace(/'/g, "\\'");
+                const escapedUnit = escapeHtml(sp.unit || 'ชิ้น').replace(/'/g, "\\'");
+
+                return `
+                <div onclick="toggleSpecialProductSelection('${productId}', '${escapedName}', ${sp.specialPrice}, '${escapedUnit}')" 
+                    class="p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 shadow-2xs ${isSelected ? 'bg-amber-100/90 border-amber-500 ring-2 ring-amber-400/50' : 'bg-amber-50/70 border-amber-200/90 hover:bg-amber-100/50'}">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <div class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border ${isSelected ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-slate-300 text-transparent'}">
+                            <i class="fa-solid fa-check text-[10px]"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-slate-900 whitespace-normal break-words leading-relaxed">${escapeHtml(sp.productName)}</p>
+                            ${sp.sku ? `<p class="text-[10px] text-slate-500 mt-0.5">รหัส: ${escapeHtml(sp.sku)}</p>` : ''}
+                        </div>
                     </div>
                     <div class="text-right shrink-0 pl-2.5 border-l border-amber-200/70">
                         <span class="text-sm font-bold text-amber-700">฿${sp.specialPrice.toLocaleString()}</span>
                         <span class="text-[10px] text-slate-500 block">/${escapeHtml(sp.unit)}</span>
                     </div>
                 </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function clearSpecialSearch() {
