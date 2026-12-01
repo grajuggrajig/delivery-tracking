@@ -26,7 +26,6 @@
 
         body {
             font-family: 'Sarabun', 'Inter', sans-serif;
-            /* ปรับโทนพื้นหลังตามภาพที่แนบมา (เขียวมิ้นต์และฟ้าพาสเทลฟุ้งๆ) */
             background:
                 radial-gradient(circle at 0% 0%, rgba(165, 243, 252, 0.55) 0%, transparent 45%),
                 radial-gradient(circle at 92% 35%, rgba(125, 211, 252, 0.45) 0%, transparent 45%),
@@ -226,18 +225,16 @@
             vertical-align: top;
             padding: 6px;
         }
-		/* 📌 ปรับสัดส่วนให้ฝั่งซ้ายกว้างขึ้นเพื่อรองรับที่อยู่ยาวๆ */
         .top-info td:first-child {
             width: 55% !important;
         }
         .top-info td:last-child {
             width: 45% !important;
         }
-		/* ขยายความกว้างและปรับขนาดตัวอักษรช่องเลขที่ (No.) ให้พอดีไม่ถูกตัด */
-.no-date-box .info-row input[data-field="billNo"] {
-    font-size: 11.5px !important;
-    letter-spacing: -0.3px;
-}
+        .no-date-box .info-row input[data-field="billNo"] {
+            font-size: 11.5px !important;
+            letter-spacing: -0.3px;
+        }
         .customer-info-box {
             background: #f8fafc;
             border: 1px solid var(--border-color);
@@ -245,10 +242,6 @@
             border-radius: 12px;
             box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
         }
-.no-date-box .info-row input[data-field="billNo"] {
-    font-size: 11px !important;
-    letter-spacing: -0.5px; /* ลดช่องไฟระหว่างตัวอักษรเล็กน้อย */
-}
         .no-date-box {
             background-color: var(--primary-light);
             border: 1px solid #c7d2fe;
@@ -256,14 +249,13 @@
             border-radius: 12px;
             box-shadow: inset 0 2px 4px rgba(79, 70, 229, 0.02);
         }
-		/* ตรวจสอบให้แน่ใจว่า .customer-info-box และช่อง textarea ด้านในมีคุณสมบัตินี้ครับ */
-.customer-info-box .inline-textarea {
-    width: 100%;
-    box-sizing: border-box; /* ป้องกันไม่ให้ padding ดันให้กล่องกว้างเกิน 100% */
-    word-break: break-word !important;
-    overflow-wrap: break-word !important;
-    white-space: pre-wrap !important;
-}
+        .customer-info-box .inline-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: pre-wrap !important;
+        }
         .info-row {
             margin-bottom: 4px;
             display: flex;
@@ -299,54 +291,39 @@
             box-shadow: 0 2px 5px rgba(79, 70, 229, 0.08);
         }
 
-/* 📌 แก้ไข CSS ของ .inline-textarea ให้รองรับการขยายความสูงอัตโนมัติ */
-.inline-textarea {
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    outline: none;
-    font-family: inherit;
-    font-size: inherit;
-    padding: 3px 6px;
-    resize: none; /* ปิดการลากขยายมุมขวาล่าง */
-    width: 100%;
-    background: #fff;
-    transition: all 0.25s ease;
-    
-    /* ✅ เพิ่ม min-height เพื่อให้มีพื้นที่ขั้นต่ำ */
-    min-height: 28px; 
-    
-    /* ✅ บังคับให้ขยายความสูงอัตโนมัติเมื่อข้อความเยอะขึ้น */
-    height: auto; 
-    
-    /* ✅ ซ่อน scrollbar ตลอดเวลา */
-    overflow-y: hidden; 
-	/* ✅ เพิ่มคำสั่งบังคับตัดคำป้องกันข้อความล้น */
-    word-break: break-word !important;
-    overflow-wrap: break-word !important;
-    white-space: pre-wrap !important;
-}
+        .inline-textarea {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 3px 6px;
+            resize: none;
+            width: 100%;
+            background: #fff;
+            transition: all 0.25s ease;
+            min-height: 28px; 
+            height: auto; 
+            overflow-y: hidden; 
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: pre-wrap !important;
+        }
 
-/* 📌 ปรับ CSS ตอนพิมพ์ให้สอดคล้องกัน */
-@media print {
-    .inline-textarea {
-        /* ✅ ซ่อน border ตอนพิมพ์ (ถ้าต้องการให้ดูเนียนเหมือนกระดาษ) */
-        border: none !important; 
-        padding: 2px 4px !important;
-        /* ✅ ให้ความสูงอัตโนมัติตอนพิมพ์ด้วย */
-        height: auto !important; 
-    }
-}
-
-/* 📌 เฉพาะช่องที่อยู่ลูกค้า: ให้ใช้ความสูงที่ JS คำนวณไว้ตอนพิมพ์ */
-@media print {
-    .inline-textarea[data-field="custAddress"] {
-        min-height: 22px !important;
-        overflow: visible !important;
-        white-space: pre-wrap !important;
-        word-break: break-word !important;
-        overflow-wrap: anywhere !important;
-    }
-}
+        @media print {
+            .inline-textarea {
+                border: none !important; 
+                padding: 2px 4px !important;
+                height: auto !important; 
+            }
+            .inline-textarea[data-field="custAddress"] {
+                min-height: 22px !important;
+                overflow: visible !important;
+                white-space: pre-wrap !important;
+                word-break: break-word !important;
+                overflow-wrap: anywhere !important;
+            }
+        }
 
         /* Table Styling */
         .table-responsive-wrapper {
@@ -365,7 +342,7 @@
         .data-table th, .data-table td {
             border: 1px solid var(--border-color);
             padding: 8px 10px;
-			vertical-align: middle !important;
+            vertical-align: middle !important;
         }
 
         .data-table th {
@@ -399,8 +376,6 @@
             overflow-wrap: anywhere !important;
         }
 
-        /* ให้รายการสั้นอยู่กึ่งกลางแนวตั้งของแถวจริง
-           และให้รายการยาวขยายตามความสูงของข้อความ */
         .item-row > td:nth-child(2) {
             vertical-align: middle !important;
             overflow: visible;
@@ -412,8 +387,6 @@
                 padding: 2px 5px !important;
                 vertical-align: middle !important;
             }
-
-            /* ไม่บังคับ height:auto เพราะจะทับความสูงที่ JS คำนวณไว้ */
             .item-desc {
                 min-height: 22px !important;
                 border: none !important;
@@ -541,24 +514,22 @@
             font-family: inherit;
         }
 
-        /* Dynamic Pages Container for Print Pagination */
         #print-pages-container {
             display: flex;
             flex-direction: column;
             gap: 35px;
         }
 
-        /* Print Settings */
         @media print {
             @page {
                 size: A4;
-                margin: 5mm; /* ลดขอบกระดาษสำหรับการพิมพ์ */
+                margin: 5mm;
             }
             body {
                 background: #ffffff !important;
                 background-color: #ffffff !important;
                 padding: 0;
-                font-size: 11px; /* ลดขนาดฟอนต์ลงเล็กน้อยเพื่อให้พอดีหน้า */
+                font-size: 11px;
                 line-height: 1.3;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
@@ -571,7 +542,7 @@
                 width: 100% !important;
                 margin: 0 auto !important;
                 background: #ffffff;
-                padding: 8px 14px !important; /* ลด padding ด้านใน */
+                padding: 8px 14px !important;
                 box-shadow: none !important;
                 border-radius: 0 !important;
                 border: none !important;
@@ -586,7 +557,7 @@
                 margin-bottom: 4px;
             }
             .logo-container img {
-                width: 55px !important; /* ย่อขนาดโลโก้ลงตอนพิมพ์ */
+                width: 55px !important;
             }
             .shop-info-box .company-name {
                 font-size: 13px;
@@ -616,7 +587,7 @@
             }
             .data-table th, .data-table td {
                 border: 1px solid var(--border-color);
-                padding: 2px 5px !important; /* บีบช่องตารางให้แคบลงป้องกันล้นหน้า */
+                padding: 2px 5px !important;
                 font-size: 11px;
             }
             .footer-table {
@@ -645,44 +616,31 @@
             }
             .sig-line {
                 border-bottom: 1.5px dotted #94a3b8;
-                margin: 25px 10px 4px 10px !important; /* ลดระยะห่างลายเซ็น */
+                margin: 25px 10px 4px 10px !important;
+            }
+            .sig-name-input::placeholder,
+            .sig-date-input::placeholder,
+            .inline-input::placeholder {
+                color: transparent !important;	
+            }
+            .sig-name-input,
+            .sig-date-input {
+                border: none !important;
+                background: transparent !important;
+                text-align: center;
+            }
+            input::placeholder,
+            textarea::placeholder {
+                color: transparent !important;
+                -webkit-text-fill-color: transparent !important;
             }
         }
-		
-		@media print {
-    /* ซ่อน placeholder เฉพาะตอนพิมพ์ */
-    .sig-name-input::placeholder,
-    .sig-date-input::placeholder {
-        color: transparent !important;	
-    }
-    @media print {
-    .inline-input::placeholder {
-        color: transparent !important;
-    }
-}
-    /* (ทางเลือกเพิ่มเติม) ปิดกรอบ input ตอนพิมพ์ให้ดูเนียนตาเหมือนกระดาษเอกสาร */
-    .sig-name-input,
-    .sig-date-input {
-        border: none !important;
-        background: transparent !important;
-        text-align: center;
-    }
-	input::placeholder,
-    textarea::placeholder {
-        color: transparent !important;
-        -webkit-text-fill-color: transparent !important;
-    }
-}
-
-
     </style>
 </head>
 <body>
 
-<!-- พื้นที่แสดงแจ้งเตือน Toast Notification -->
 <div id="toast-container"></div>
 
-<!-- แถบเครื่องมือควบคุมแบบลอยเด่น (Compact Glassmorphic Sticky Toolbar) -->
 <style>
   .modern-toolbar {
     position: sticky;
@@ -691,21 +649,21 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 16px; /* ลด padding ลงเพื่อให้แถบบางและกะทัดรัดขึ้น */
+    padding: 8px 16px;
     margin: 10px auto;
     max-width: 90%;
-    background: rgba(255, 255, 255, 0.35); /* เพิ่มความโปร่งใสให้มองทะลุผ่านได้มากขึ้น */
-    backdrop-filter: blur(12px) saturate(180%); /* ลดความเบลอเล็กน้อยเพื่อให้เห็นฉากหลังชัดขึ้น */
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(12px) saturate(180%);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 99px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08); /* ลดเงาให้ดูเบาตา ไม่เกะกะ */
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
   }
 
   .toolbar-group {
     display: flex;
     align-items: center;
-    gap: 10px; /* ลดช่องว่างระหว่างปุ่ม */
+    gap: 10px;
   }
 
   .icon-btn {
@@ -713,7 +671,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px; /* ลดขนาดปุ่มให้เล็กลงกำลังดี (จาก 56px เหลือ 40px) */
+    width: 40px;
     height: 40px;
     border-radius: 50%;
     border: none;
@@ -725,7 +683,7 @@
   }
 
   .icon-btn svg {
-    width: 20px; /* ปรับขนาดไอคอนให้พอดีกับปุ่ม */
+    width: 20px;
     height: 20px;
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -739,7 +697,6 @@
     transform: translateY(0) scale(0.95);
   }
 
-  /* Tooltip บอกชื่อปุ่มเมื่อชี้ */
   .icon-btn::after {
     content: attr(data-tooltip);
     position: absolute;
@@ -750,7 +707,7 @@
     pointer-events: none;
     background: rgba(15, 23, 42, 0.85);
     color: #fff;
-    font-size: 11px; /* ลดขนาดตัวอักษร tooltip เล็กน้อย */
+    font-size: 11px;
     font-weight: 500;
     padding: 4px 8px;
     border-radius: 6px;
@@ -764,7 +721,6 @@
     transform: translateX(-50%) scale(1);
   }
 
-  /* Color Schemes - Vibrant & Bold (ปรับความโปร่งใสของสีปุ่มเล็กน้อยเพื่อให้กลมกลืน) */
   .btn-home {
     background: rgba(74, 20, 140, 0.85);
     color: #ffffff;
@@ -828,7 +784,6 @@
     background: rgba(67, 160, 71, 0.98);
   }
 
-  /* Modal View Data */
   .view-modal-overlay {
     position: fixed;
     inset: 0;
@@ -935,16 +890,14 @@
     color: #fff;
   }
 
-  /* ปรับสัดส่วนตารางข้อมูลด้านบนให้ฝั่งซ้ายกว้างขึ้นเพื่อรองรับชื่อยาวๆ */
-.top-info td:first-child {
+  .top-info td:first-child {
     width: 68% !important;
-}
-.top-info td:last-child {
+  }
+  .top-info td:last-child {
     width: 32% !important;
-}
+  }
 
-/* ตั้งค่าให้ textarea และช่องกรอกข้อมูลตัดคำอัตโนมัติเมื่อพิมพ์ */
-@media print {
+  @media print {
     .inline-textarea, .inline-input, textarea.meta-field {
         white-space: pre-wrap !important;
         word-break: break-word !important;
@@ -952,14 +905,14 @@
         width: 100% !important;
         height: auto !important;
     }
-}
-.footer-table td:first-child {
+  }
+  .footer-table td:first-child {
     width: 50%;
-}
-.footer-table td.footer-total-label {
+  }
+  .footer-table td.footer-total-label {
     width: 25%;
     white-space: nowrap;
-}
+  }
 </style>
 
 <div class="modern-toolbar no-print">
@@ -1030,7 +983,6 @@
 <div id="print-pages-container"></div>
 
 <script>
-    // 📌 ฟังก์ชันสำหรับแสดง Notification (Toast) ลอยมุมขวาบน
     function showToast(message, isError = false) {
         const container = document.getElementById('toast-container');
         if (!container) return;
@@ -1041,10 +993,7 @@
             <span style="font-size: 16px;">${isError ? '❌' : '✅'}</span>
             <span>${message}</span>
         `;
-
         container.appendChild(toast);
-
-        // เอาออกจาก DOM หลังจากแอนิเมชันจบ (3 วินาที)
         setTimeout(() => {
             toast.remove();
         }, 3000);
@@ -1054,37 +1003,37 @@
         console.log("Realtime Master Data initialized.");
     }
 
-const urlParams = new URLSearchParams(window.location.search);
-const paramTaxNo = urlParams.get('taxNo'); // 📌 เพิ่มการรับค่าเลขผู้เสียภาษี
-const paramBillNo = urlParams.get('billNo');
-const paramBookNo = urlParams.get('bookNo');
-const paramSalesName = urlParams.get('salesName');
-const paramBillDate = urlParams.get('billDate');
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramTaxNo = urlParams.get('taxNo');
+    const paramBillNo = urlParams.get('billNo');
+    const paramBookNo = urlParams.get('bookNo');
+    const paramSalesName = urlParams.get('salesName');
+    const paramBillDate = urlParams.get('billDate');
 
-const today = new Date();
-const day = String(today.getDate()).padStart(2, '0');
-const month = String(today.getMonth() + 1).padStart(2, '0');
-const year = today.getFullYear();
-const currentDateFormatted = `${day}/${month}/${year}`;
+    const today = new Date();
+    const day = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const year = today.getFullYear();
+    const currentDateFormatted = `${day}/${month}/${year}`;
 
-const autoBillNo = paramBillNo || `QT${year}${month}001`;
+    const autoBillNo = paramBillNo || `QT${year}${month}001`;
 
-let docMeta = {
-    custName: "",
-    custAddress: "",
-    custTaxNo: paramTaxNo ? decodeURIComponent(paramTaxNo) : "", // 📌 นำค่ามาใส่ในตัวแปรเก็บข้อมูล
-    quotSubject: "",
-    quotEnclose: "-",
-    bookNo: paramBookNo || "-",
-    billNo: autoBillNo,          
-    billDate: paramBillDate ? decodeURIComponent(paramBillDate) : currentDateFormatted,
-    remarkText: "ราคานี้ยังไม่รวมภาษีมูลค่าเพิ่ม / ยืนราคา 30 วัน",
-    discountRate: 0,
-    sigCustomerName: "",
-    sigCustomerDate: "",
-    sigSalesName: paramSalesName ? decodeURIComponent(paramSalesName) : "", 
-    sigSalesDate: currentDateFormatted
-};
+    let docMeta = {
+        custName: "",
+        custAddress: "",
+        custTaxNo: paramTaxNo ? decodeURIComponent(paramTaxNo) : "",
+        quotSubject: "",
+        quotEnclose: "-",
+        bookNo: paramBookNo || "-",
+        billNo: autoBillNo,          
+        billDate: paramBillDate ? decodeURIComponent(paramBillDate) : currentDateFormatted,
+        remarkText: "ราคานี้ยังไม่รวมภาษีมูลค่าเพิ่ม / ยืนราคา 30 วัน",
+        discountRate: 0,
+        sigCustomerName: "",
+        sigCustomerDate: "",
+        sigSalesName: paramSalesName ? decodeURIComponent(paramSalesName) : "", 
+        sigSalesDate: currentDateFormatted
+    };
 
     let itemsData = [
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
@@ -1143,7 +1092,6 @@ let docMeta = {
                     <tr>
                         <td style="width: 58%;">
                             <div class="customer-info-box">
-							
                                 <div class="info-row no-print" style="margin-bottom: 10px;">
                                     <span class="info-label" style="color: var(--primary-color);">🔍 เลือกลูกค้า:</span>
                                     <select id="customerSelect" class="inline-input customerSelect" style="width: 180px; font-weight: 600;" onchange="selectCustomer(this)">
@@ -1159,7 +1107,7 @@ let docMeta = {
 								<div class="info-row" style="margin-top: 6px;">
 									<span class="info-label">เลขผู้เสียภาษี:</span>
 									<input type="text" class="inline-input meta-field" data-field="custTaxNo" style="flex:1;" value="${docMeta.custTaxNo}" placeholder="เลขประจำตัวผู้เสียภาษี...">
-									</div>
+								</div>
 								
                                 <div class="info-row" style="margin-top: 6px;">
                                     <span class="info-label">เรื่อง (Subject):</span>
@@ -1170,7 +1118,6 @@ let docMeta = {
                                     <span class="info-label">สิ่งที่ส่งมาด้วย:</span>
                                     <input type="text" class="inline-input meta-field" data-field="quotEnclose" style="flex:1;" value="${docMeta.quotEnclose}">
                                 </div>
-								
                             </div>
                         </td>
                         <td style="width: 42%; padding-left: 10px;">
@@ -1216,34 +1163,33 @@ let docMeta = {
 
             if (pageItems.length === 0) {
                 pageHTML += `<tr><td colspan="8" style="text-align: center; color: #94a3b8; padding: 20px;">ไม่มีรายการสินค้าในหน้านี้</td></tr>`;
-            } else pageItems.forEach((item, idx) => {
-    const actualIndex = startIdx + idx;
-    
-    // 📌 แปลงค่าราคาและจำนวนให้เป็นตัวเลข เพื่อป้องกัน Error .toFixed()
-    const itemPrice = Number(item.price || item.unitPrice || 0);
-    const itemQty = Number(item.qty || 0);
-    const itemAmount = itemQty * itemPrice;
+            } else {
+                pageItems.forEach((item, idx) => {
+                    const actualIndex = startIdx + idx;
+                    const itemPrice = Number(item.price || item.unitPrice || 0);
+                    const itemQty = Number(item.qty || 0);
+                    const itemAmount = itemQty * itemPrice;
 
-    pageHTML += `
-        <tr class="item-row">
-            <td style="text-align: center; font-weight: 600;">${actualIndex + 1}</td>
-            <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || item.name || ""}</textarea></td>
-            <td><input type="text" class="sku-input" placeholder="-" value="${item.model || ""}" oninput="updateItemData(${actualIndex}, 'model', this.value)"></td>
-            <td><input type="text" class="qty" placeholder="1" value="${item.qty || 1}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
-            <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
-            <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toFixed(2)}" oninput="updateItemData(${actualIndex}, 'price', this.value)"></td>
-            <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-            <td class="no-print" style="text-align: center;"><button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button></td>
-        </tr>
-    `;
-});
+                    pageHTML += `
+                        <tr class="item-row">
+                            <td style="text-align: center; font-weight: 600;">${actualIndex + 1}</td>
+                            <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || item.name || ""}</textarea></td>
+                            <td><input type="text" class="sku-input" placeholder="-" value="${item.model || ""}" oninput="updateItemData(${actualIndex}, 'model', this.value)"></td>
+                            <td><input type="text" class="qty" placeholder="1" value="${item.qty || 1}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
+                            <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
+                            <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toFixed(2)}" oninput="updateItemData(${actualIndex}, 'price', this.value)"></td>
+                            <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            <td class="no-print" style="text-align: center;"><button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button></td>
+                        </tr>
+                    `;
+                });
+            }
 
             pageHTML += `
                         </tbody>
                     </table>
                 </div>
 
-                <!-- เพิ่มข้อความแจ้งเตือนเมื่อยังมีหน้าถัดไป -->
                 ${!isLastPage ? `
                     <div style="text-align: right; font-size: 11px; color: var(--primary-color); font-style: italic; margin-bottom: 8px; font-weight: 600;">
                         (มีรายการต่อในหน้าถัดไป ➔ หน้า ${pageIdx + 2})
@@ -1260,13 +1206,13 @@ let docMeta = {
                         <td class="subTotal" style="width: 25%; text-align: right; font-weight: 600;">0.00</td>
                     </tr>
                     <tr>
-    <td class="footer-total-label" style="text-align: center; white-space: nowrap;">
-        <div style="display: inline-flex; align-items: center; justify-content: center; gap: 2px;">
-            ส่วนลด (<input type="text" class="discountRate" style="width: 35px; text-align: center; border: none; background: transparent; outline: none;" value="${docMeta.discountRate}" oninput="updateMeta('discountRate', this.value); calculateTotals()">%)
-        </div>
-    </td>
-    <td style="text-align: right; padding-right: 12px;"><input type="text" class="discountAmount" style="width: 100%; text-align: right; font-weight: 700; color: var(--danger-color); border: none; background: transparent; outline: none;" value="0.00" readonly></td>
-</tr>
+                        <td class="footer-total-label" style="text-align: center; white-space: nowrap;">
+                            <div style="display: inline-flex; align-items: center; justify-content: center; gap: 2px;">
+                                ส่วนลด (<input type="text" class="discountRate" style="width: 35px; text-align: center; border: none; background: transparent; outline: none;" value="${docMeta.discountRate}" oninput="updateMeta('discountRate', this.value); calculateTotals()">%)
+                            </div>
+                        </td>
+                        <td style="text-align: right; padding-right: 12px;"><input type="text" class="discountAmount" style="width: 100%; text-align: right; font-weight: 700; color: var(--danger-color); border: none; background: transparent; outline: none;" value="0.00" readonly></td>
+                    </tr>
                     <tr>
                         <td class="footer-total-label" style="color: var(--primary-color); text-align: center;">รวมราคาสินค้าสุทธิ (Net Total)</td>
                         <td class="netTotal" style="font-weight: 600; text-align: right;">0.00</td>
@@ -1282,9 +1228,9 @@ let docMeta = {
                 </table>
 
                 <div style="margin-bottom: 15px; font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px;">
-    <strong style="white-space: nowrap; padding-top: 4px;">หมายเหตุ :</strong> 
-    <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
-</div>
+                    <strong style="white-space: nowrap; padding-top: 4px;">หมายเหตุ :</strong> 
+                    <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
+                </div>
 
                 <div class="signature-section">
                     <div class="sig-box">
@@ -1294,11 +1240,11 @@ let docMeta = {
                         <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigCustomerDate" placeholder="วว/ดด/ปปปป" value="${docMeta.sigCustomerDate}"></div>
                     </div>
                     <div class="sig-box">
-    <div class="sig-line"></div>
-    <input type="text" class="sig-name-input meta-field" data-field="sigSalesName" placeholder="(ชื่อผู้เสนอราคา)" value="${docMeta.sigSalesName}">
-    <div class="sig-text">ผู้เสนอราคา (Sales Department)</div>
-    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" style="flex:1;" value="${docMeta.sigSalesDate}"></div>
-</div>
+                        <div class="sig-line"></div>
+                        <input type="text" class="sig-name-input meta-field" data-field="sigSalesName" placeholder="(ชื่อผู้เสนอราคา)" value="${docMeta.sigSalesName}">
+                        <div class="sig-text">ผู้เสนอราคา (Sales Department)</div>
+                        <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" style="flex:1;" value="${docMeta.sigSalesDate}"></div>
+                    </div>
                 </div>
             `;
 
@@ -1494,7 +1440,7 @@ let docMeta = {
             let searchInput = document.getElementById('searchOldBillNo');
             if (searchInput) searchInput.value = billNo;
 
-            await loadDataByBillNo(billNo, true); // ส่งธงว่าเป็นโหลดอัตโนมัติ
+            await loadDataByBillNo(billNo, true);
 
             if (bookNo) {
                 docMeta.bookNo = bookNo;
@@ -1547,49 +1493,42 @@ let docMeta = {
             });
         }
 
-if (foundBill) {
-    docMeta.custName = foundBill.custName || foundBill.customerName || "";
-    docMeta.custAddress = foundBill.custAddress || foundBill.address || "";
-	docMeta.custTaxNo = foundBill.custTaxNo || foundBill.customerTaxNo || foundBill.taxNo || foundBill.tax || "";
-    docMeta.quotSubject = foundBill.quotSubject || foundBill.subject || "";
-    docMeta.quotEnclose = foundBill.quotEnclose || foundBill.enclose || "-";
-    docMeta.bookNo = foundBill.bookNo || "-";
-    docMeta.billNo = foundBill.billNo || foundBill.quotationNo || autoBillNo;
-    
-    // 📌 ดึงวันที่
-    docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
-    
-    docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
-    docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
-    docMeta.sigSalesName = foundBill.sigSalesName || foundBill.salesName || sessionStorage.getItem('temp_sales_name') || "";
-    docMeta.sigSalesDate = foundBill.sigSalesDate || foundBill.salesDate || foundBill.billDate || currentDateFormatted;
-    
-    // 📌 ดึงข้อมูลสินค้า (Items) จากบิลเก่ามาแสดง
-    if (foundBill.items && Array.isArray(foundBill.items)) {
-        itemsData = foundBill.items;
-    } else if (foundBill.itemsData && Array.isArray(foundBill.itemsData)) {
-        itemsData = foundBill.itemsData;
-    }
+        if (foundBill) {
+            docMeta.custName = foundBill.custName || foundBill.customerName || "";
+            docMeta.custAddress = foundBill.custAddress || foundBill.address || "";
+            docMeta.custTaxNo = foundBill.custTaxNo || foundBill.customerTaxNo || foundBill.taxNo || foundBill.tax || "";
+            docMeta.quotSubject = foundBill.quotSubject || foundBill.subject || "";
+            docMeta.quotEnclose = foundBill.quotEnclose || foundBill.enclose || "-";
+            docMeta.bookNo = foundBill.bookNo || "-";
+            docMeta.billNo = foundBill.billNo || foundBill.quotationNo || autoBillNo;
+            docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
+            docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
+            docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
+            docMeta.sigSalesName = foundBill.sigSalesName || foundBill.salesName || sessionStorage.getItem('temp_sales_name') || "";
+            docMeta.sigSalesDate = foundBill.sigSalesDate || foundBill.salesDate || foundBill.billDate || currentDateFormatted;
+            
+            if (foundBill.items && Array.isArray(foundBill.items)) {
+                itemsData = foundBill.items;
+            } else if (foundBill.itemsData && Array.isArray(foundBill.itemsData)) {
+                itemsData = foundBill.itemsData;
+            }
 
-    if (typeof renderDocument === 'function') {
-        renderDocument();
-    }
-    
-    // อัปเดตช่อง Input วันที่เอกสาร
-    let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
-    if (dateInput) {
-        dateInput.value = docMeta.billDate;
-    }
+            if (typeof renderDocument === 'function') {
+                renderDocument();
+            }
+            
+            let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
+            if (dateInput) {
+                dateInput.value = docMeta.billDate;
+            }
 
-    // อัปเดตช่อง Input วันที่ผู้เสนอราคา
-    let salesDateInput = document.querySelector('.meta-field[data-field="sigSalesDate"]') || document.getElementById('sigSalesDate');
-    if (salesDateInput) {
-        salesDateInput.value = docMeta.sigSalesDate;
-    }
+            let salesDateInput = document.querySelector('.meta-field[data-field="sigSalesDate"]') || document.getElementById('sigSalesDate');
+            if (salesDateInput) {
+                salesDateInput.value = docMeta.sigSalesDate;
+            }
 
-    showToast(`ดึงข้อมูลใบเสนอราคาเลขที่ ${trimmedBNo} สำเร็จ!`);
-}
-		else {
+            showToast(`ดึงข้อมูลใบเสนอราคาเลขที่ ${trimmedBNo} สำเร็จ!`);
+        } else {
             if (!isAuto) {
                 showToast("ไม่พบข้อมูลเลขที่ใบเสนอราคานี้ในระบบ", true);
             }
@@ -1597,53 +1536,47 @@ if (foundBill) {
     }
 
     window.onload = function() {
-    calculateTotals();
-    loadCustomerDropdown();
-    renderDocument(); 
-    
-    let dateField = document.getElementById('billDate');
-    let sigSalesDate = document.getElementById('sigSalesDate');
-    let billNoField = document.getElementById('billNo');
-    
-    let d = new Date();
-    let day = String(d.getDate()).padStart(2, '0');
-    let month = String(d.getMonth() + 1).padStart(2, '0');
-    let year = d.getFullYear() + 543;
-    let currentDateStr = `${day}/${month}/${year}`;
+        calculateTotals();
+        loadCustomerDropdown();
+        renderDocument(); 
+        
+        let dateField = document.getElementById('billDate');
+        let sigSalesDate = document.getElementById('sigSalesDate');
+        let billNoField = document.getElementById('billNo');
+        
+        let d = new Date();
+        let day = String(d.getDate()).padStart(2, '0');
+        let month = String(d.getMonth() + 1).padStart(2, '0');
+        let year = d.getFullYear() + 543;
+        let currentDateStr = `${day}/${month}/${year}`;
 
-    // 🔍 เช็คว่ามี URL Parameter 'billNo' ส่งมาหรือไม่ เพื่อป้องกันการทับวันที่ของบิลเก่า
-    const urlParams = new URLSearchParams(window.location.search);
-    const hasBillNoParam = urlParams.has('billNo') || urlParams.has('source');
+        const urlParams = new URLSearchParams(window.location.search);
+        const hasBillNoParam = urlParams.has('billNo') || urlParams.has('source');
 
-    // ถ้าไม่มีการส่ง billNo มาทาง URL ถึงค่อยเซ็ตเป็นวันที่ปัจจุบัน
-    if (!hasBillNoParam) {
-        if(!dateField || !dateField.value) docMeta.billDate = currentDateStr;
-        if(!sigSalesDate || !sigSalesDate.value) docMeta.sigSalesDate = currentDateStr;
-    }
+        if (!hasBillNoParam) {
+            if(!dateField || !dateField.value) docMeta.billDate = currentDateStr;
+            if(!sigSalesDate || !sigSalesDate.value) docMeta.sigSalesDate = currentDateStr;
+        }
 
-    if (billNoField && !billNoField.value) {
-        let purchases = JSON.parse(localStorage.getItem('saved_quot_purchases') || '[]');
-        if (purchases.length > 0) {
-            let latestBill = purchases[purchases.length - 1];
-            if (latestBill && latestBill.billNo) {
-                 billNoField.value = latestBill.billNo;
-                 docMeta.billNo = latestBill.billNo;
+        if (billNoField && !billNoField.value) {
+            let purchases = JSON.parse(localStorage.getItem('saved_quot_purchases') || '[]');
+            if (purchases.length > 0) {
+                let latestBill = purchases[purchases.length - 1];
+                if (latestBill && latestBill.billNo) {
+                     billNoField.value = latestBill.billNo;
+                     docMeta.billNo = latestBill.billNo;
+                }
             }
         }
-    }
+        
+        renderDocument();
+    };
     
-    renderDocument();
-};
-    
-	
-// ฟังก์ชันช่วยแปลงวันที่ให้เป็น YYYY-MM-DD สำหรับ input type="date"
     function formatToInputDate(dateStr) {
         if (!dateStr) return "";
-        // ถ้าเป็นรูปแบบ ISO อยู่แล้ว (เช่น 2026-06-05T00:00:00.000Z) ตัดเอาเฉพาะ 10 ตัวแรก
         if (dateStr.includes('T')) {
             return dateStr.split('T')[0];
         }
-        // ถ้าเป็นรูปแบบไทยหรือสากลแบบอื่น ลองแปลงด้วย Date object
         let d = new Date(dateStr);
         if (!isNaN(d.getTime())) {
             let year = d.getFullYear();
@@ -1654,7 +1587,6 @@ if (foundBill) {
         return dateStr;
     }
 
-    // อัปเดตค่าลงใน UI input พร้อมแปลง Format ให้ถูกต้อง
     let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
     if (dateInput) {
         dateInput.value = formatToInputDate(docMeta.billDate);
@@ -1665,115 +1597,109 @@ if (foundBill) {
         sigDateInput.value = formatToInputDate(docMeta.sigSalesDate);
     }	
 	
-	
     function selectCustomer(selectElement) {
-    const selectedName = selectElement.value;
-    
-    let foundCustomer = null;
-    if (typeof allCustomersData !== 'undefined' && Array.isArray(allCustomersData)) {
-        foundCustomer = allCustomersData.find(c => {
-            let cName = typeof c === 'string' ? c : (c.name || c.customerName || c.companyName || '');
-            return cName === selectedName;
-        });
-    }
-
-    let custNameValue = "";
-    let custAddressValue = "";
-    let custTaxNoValue = ""; // 📌 เพิ่มตัวแปรเก็บเลขผู้เสียภาษี
-    let custItems = null;
-
-    if (foundCustomer && typeof foundCustomer === 'object') {
-        custNameValue = foundCustomer.name || foundCustomer.customerName || foundCustomer.companyName || selectedName;
-        custAddressValue = foundCustomer.address || foundCustomer.custAddress || '';
-        custTaxNoValue = foundCustomer.taxNo || foundCustomer.customerTaxNo || foundCustomer.tax || ''; // 📌 รองรับชื่อคีย์ที่หลากหลาย
-        custItems = foundCustomer.items || null;
-    } else {
-        custNameValue = selectedName;
-        custAddressValue = "";
-        custTaxNoValue = "";
-    }
-
-    docMeta.custName = custNameValue;
-    docMeta.custAddress = custAddressValue;
-    docMeta.custTaxNo = custTaxNoValue; // 📌 อัปเดตค่าลงใน state หลัก
-
-    if (custItems && Array.isArray(custItems) && custItems.length > 0) {
-        itemsData = custItems;
-    }
-
-    renderDocument();
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const billNoParam = urlParams.get('billNo');
-    const bookNoParam = urlParams.get('bookNo');
-    const salesNameParam = urlParams.get('salesName'); 
-    const autoPrint = urlParams.get('autoPrint'); 
-
-    // 1. เก็บชื่อผู้เสนอราคาที่ส่งมาผ่าน URL สำรองไว้ในตัวแปรหรือ sessionStorage ก่อน
-    if (salesNameParam) {
-        const decodedSalesName = decodeURIComponent(salesNameParam);
-        sessionStorage.setItem('temp_sales_name', decodedSalesName);
+        const selectedName = selectElement.value;
         
-        // ลองใส่รอบแรกทันที
-        let salesNameInput = document.getElementById('sigSalesName');
-        if (salesNameInput) {
-            salesNameInput.value = decodedSalesName;
+        let foundCustomer = null;
+        if (typeof allCustomersData !== 'undefined' && Array.isArray(allCustomersData)) {
+            foundCustomer = allCustomersData.find(c => {
+                let cName = typeof c === 'string' ? c : (c.name || c.customerName || c.companyName || '');
+                return cName === selectedName;
+            });
         }
+
+        let custNameValue = "";
+        let custAddressValue = "";
+        let custTaxNoValue = ""; 
+        let custItems = null;
+
+        if (foundCustomer && typeof foundCustomer === 'object') {
+            custNameValue = foundCustomer.name || foundCustomer.customerName || foundCustomer.companyName || selectedName;
+            custAddressValue = foundCustomer.address || foundCustomer.custAddress || '';
+            custTaxNoValue = foundCustomer.taxNo || foundCustomer.customerTaxNo || foundCustomer.tax || ''; 
+            custItems = foundCustomer.items || null;
+        } else {
+            custNameValue = selectedName;
+            custAddressValue = "";
+            custTaxNoValue = "";
+        }
+
+        docMeta.custName = custNameValue;
+        docMeta.custAddress = custAddressValue;
+        docMeta.custTaxNo = custTaxNoValue; 
+
+        if (custItems && Array.isArray(custItems) && custItems.length > 0) {
+            itemsData = custItems;
+        }
+
+        renderDocument();
     }
 
-    // 2. จัดการเรื่องเลขที่บิลและเล่มที่
-    if (billNoParam) {
-        const cleanBillNo = billNoParam.replace(/^:/, '').trim();
-        const cleanBookNo = bookNoParam ? bookNoParam.replace(/^:/, '').trim() : '';
+    window.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const billNoParam = urlParams.get('billNo');
+        const bookNoParam = urlParams.get('bookNo');
+        const salesNameParam = urlParams.get('salesName'); 
+        const autoPrint = urlParams.get('autoPrint'); 
 
-        let searchInput = document.getElementById('searchOldBillNo');
-        if (searchInput) searchInput.value = cleanBillNo;
-
-        // เรียกฟังก์ชันโหลดข้อมูลบิลเดิมของคุณ
-        if (typeof autoLoadBillDataOnStartup === 'function') {
-            autoLoadBillDataOnStartup(cleanBillNo, cleanBookNo);
-        }
-    }
-
-    // 3. ป้องกันข้อมูลบิลเก่ามาทับชื่อผู้เสนอราคา ให้บังคับยัดชื่อซ้ำอีกครั้งหลังผ่านไป 0.5 วินาที (รอให้โหลดข้อมูลเสร็จ)
-    setTimeout(() => {
-        let savedSalesName = sessionStorage.getItem('temp_sales_name') || (salesNameParam ? decodeURIComponent(salesNameParam) : '');
-        if (savedSalesName) {
+        if (salesNameParam) {
+            const decodedSalesName = decodeURIComponent(salesNameParam);
+            sessionStorage.setItem('temp_sales_name', decodedSalesName);
             let salesNameInput = document.getElementById('sigSalesName');
             if (salesNameInput) {
-                salesNameInput.value = savedSalesName;
+                salesNameInput.value = decodedSalesName;
             }
         }
-    }, 500);
 
-    // 4. คำสั่งพิมพ์อัตโนมัติ (หน่วงเวลาเพิ่มนิดหน่อยเพื่อให้ข้อมูลและชื่อมาครบก่อนพิมพ์)
-    if (autoPrint === 'true') {
-        setTimeout(() => {
-            window.print();
-        }, 1200);
-    }
+        if (billNoParam) {
+            const cleanBillNo = billNoParam.replace(/^:/, '').trim();
+            const cleanBookNo = bookNoParam ? bookNoParam.replace(/^:/, '').trim() : '';
 
-    // รับรายการจาก Company Directory / ประวัติการซื้อที่ส่งผ่าน localStorage
-    // ใช้เฉพาะเมื่อเปิดจากปุ่ม "🧾 ออกเอกสาร" เพื่อไม่กระทบการเปิดใบเสนอราคาแบบเดิม
-    if (urlParams.get('source') === 'company-purchase-history') {
-        // ซ่อนพารามิเตอร์ ?source=company-purchase-history ออกจากแถบ URL ทันทีหลังรับค่า
-        if (window.history && window.history.replaceState) {
-            const cleanUrl = new URL(window.location.href);
-            cleanUrl.searchParams.delete('source');
-            window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
+            let searchInput = document.getElementById('searchOldBillNo');
+            if (searchInput) searchInput.value = cleanBillNo;
+
+            if (typeof autoLoadBillDataOnStartup === 'function') {
+                autoLoadBillDataOnStartup(cleanBillNo, cleanBookNo);
+            }
         }
-        try {
-            const rawPayload = localStorage.getItem('company_purchase_quotation_payload');
-            if (rawPayload) {
-                const payload = JSON.parse(rawPayload);
-                if (payload && payload.source === 'company-directory-purchase-history' && Array.isArray(payload.items)) {
+
+        setTimeout(() => {
+            let savedSalesName = sessionStorage.getItem('temp_sales_name') || (salesNameParam ? decodeURIComponent(salesNameParam) : '');
+            if (savedSalesName) {
+                let salesNameInput = document.getElementById('sigSalesName');
+                if (salesNameInput) {
+                    salesNameInput.value = savedSalesName;
+                }
+            }
+        }, 500);
+
+        if (autoPrint === 'true') {
+            setTimeout(() => {
+                window.print();
+            }, 1200);
+        }
+
+        // รับข้อมูลผ่าน URL Query Parameter แทน localStorage
+        if (urlParams.get('source') === 'company-purchase-history') {
+            if (window.history && window.history.replaceState) {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('source');
+                cleanUrl.searchParams.delete('data');
+                window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
+            }
+            try {
+                const encodedData = urlParams.get('data');
+                let payload = null;
+                if (encodedData) {
+                    payload = JSON.parse(decodeURIComponent(encodedData));
+                }
+
+                if (payload && Array.isArray(payload.items)) {
                     docMeta.custName = String(payload.companyName || payload.customerName || '');
                     docMeta.custAddress = String(payload.address || '');
                     docMeta.custTaxNo = String(payload.taxNo || '');
                     docMeta.quotSubject = 'เสนอราคาสินค้า';
-                    // แปลง schema จากประวัติการซื้อเป็น schema ที่ quotation.html ใช้โดยตรง
+                    
                     itemsData = payload.items.map(item => ({
                         desc: String(item.desc || item.name || ''),
                         model: String(item.model || item.code || ''),
@@ -1781,42 +1707,38 @@ window.addEventListener('DOMContentLoaded', () => {
                         unit: String(item.unit || ''),
                         price: Math.max(0, Number(item.price) || 0)
                     })).filter(item => item.desc.trim());
+
                     if (!itemsData.length) {
                         itemsData = [{ desc: '', model: '', qty: 1, unit: '', price: 0 }];
                     }
+
                     renderDocument();
-                    // อัปเดตช่องข้อมูลลูกค้าให้ตรงกับข้อมูลบริษัทที่ส่งมา
+
                     document.querySelectorAll('.meta-field[data-field="custName"]').forEach(el => el.value = docMeta.custName);
                     document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress);
                     document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
                     document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
+
                     if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
                     if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
-                    localStorage.removeItem('company_purchase_quotation_payload');
-                    if (typeof showToast === 'function') showToast(`รับรายการจากประวัติการซื้อแล้ว ${itemsData.length} รายการ`);
+                    if (typeof showToast === 'function') showToast(`รับรายการสินค้าแล้ว ${itemsData.length} รายการ`);
                 }
+            } catch (err) {
+                console.error('นำเข้ารายการสินค้าไม่สำเร็จ:', err);
+                alert('ไม่สามารถนำรายการสินค้ามาแสดงได้ กรุณาลองใหม่อีกครั้ง');
             }
-        } catch (err) {
-            console.error('นำเข้ารายการจากประวัติการซื้อไม่สำเร็จ:', err);
-            alert('ไม่สามารถนำรายการสินค้าจากประวัติการซื้อมาแสดงได้ กรุณากลับไปหน้า Company Directory แล้วลองใหม่');
         }
-    }
-});
+    });
 
-	// 5. เมื่อหน้าต่างพิมพ์ถูกปิดลง (ไม่ว่าจะกดพิมพ์สำเร็จหรือกดยกเลิก) จะเปลี่ยนหน้าไปที่ index.html ทันที
- window.matchMedia('print').addEventListener('change', function(mql) {
-    if (!mql.matches) {
-      window.location.href = 'index.html';
-    }
- });
+    window.matchMedia('print').addEventListener('change', function(mql) {
+        if (!mql.matches) {
+            window.location.href = 'index.html';
+        }
+    });
  
- function adjustTextareaHeight(ta) {
+    function adjustTextareaHeight(ta) {
         if (!ta) return;
-
-        // รีเซ็ตเป็นความสูงขั้นต่ำก่อนคำนวณ เพื่อให้รองรับการลบข้อความด้วย
         ta.style.height = '22px';
-
-        // ใช้ scrollHeight เพื่อให้กล่องขยายครบทุกบรรทัดตามความกว้างจริงของช่อง
         const contentHeight = Math.max(22, ta.scrollHeight);
         ta.style.height = contentHeight + 'px';
     }
@@ -1827,7 +1749,6 @@ window.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 📌 เฉพาะช่อง Address: ขยายตามความยาวจริงของที่อยู่ลูกค้า
     function adjustCustomerAddressHeight() {
         document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
             ta.style.height = 'auto';
@@ -1856,16 +1777,13 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // เมื่อความกว้างตารางเปลี่ยน ต้องคำนวณใหม่ เพราะจำนวนบรรทัดอาจเปลี่ยน
     window.addEventListener('resize', function() {
         requestAnimationFrame(adjustAllItemDescriptions);
     });
 
-    // คำนวณอีกครั้งก่อนพิมพ์ เพื่อให้หน้าจอและ PDF ใช้ความสูงเดียวกัน
     window.addEventListener('beforeprint', function() {
         adjustAllItemDescriptions();
         adjustCustomerAddressHeight();
-        // บังคับใช้ความสูงที่คำนวณแล้วเฉพาะ Address เพื่อไม่ให้ CSS print ย่อกลับ
         document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
             const contentHeight = Math.max(22, ta.scrollHeight);
             ta.style.setProperty('height', contentHeight + 'px', 'important');
@@ -1882,9 +1800,6 @@ window.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // =========================================================================
-    // ระบบบันทึก (Save), บันทึกเป็นฉบับใหม่ (Save As) และดูข้อมูลย้อนหลัง (View Data)
-    // =========================================================================
     function generateNextQuotationNo() {
         const saved = JSON.parse(localStorage.getItem('saved_quotations') || '[]');
         const prefix = `QT${year}${month}`;
@@ -1925,7 +1840,6 @@ window.addEventListener('DOMContentLoaded', () => {
             updatedAt: new Date().toISOString()
         };
 
-        // 1. บันทึกลง LocalStorage (saved_quotations)
         let savedList = [];
         try {
             savedList = JSON.parse(localStorage.getItem('saved_quotations') || '[]');
@@ -1941,7 +1855,6 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         localStorage.setItem('saved_quotations', JSON.stringify(savedList));
 
-        // 2. ซิงค์ขึ้น Firebase Firestore หากเชื่อมต่ออยู่
         try {
             if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
                 const db = firebase.firestore();
@@ -1961,7 +1874,7 @@ window.addEventListener('DOMContentLoaded', () => {
     function saveAsQuotationData() {
         const suggestedNo = generateNextQuotationNo();
         const newNo = prompt("ระบุเลขที่ใบเสนอราคาใหม่ (Save As):", suggestedNo);
-        if (newNo === null) return; // กดยกเลิก
+        if (newNo === null) return;
         const trimmedNo = newNo.trim();
         if (!trimmedNo) {
             showToast("กรุณาระบุเลขที่ใบเสนอราคา", true);
@@ -2094,7 +2007,6 @@ window.addEventListener('DOMContentLoaded', () => {
         showToast(`เริ่มใบเสนอราคาใหม่เลขที่ ${nextNo}`);
     }
 
-    // หลัง render รายการใหม่ ให้รอ layout เสร็จก่อนคำนวณความสูง
     const originalRenderDocument = renderDocument;
     renderDocument = function() {
         originalRenderDocument();
@@ -2107,7 +2019,6 @@ window.addEventListener('DOMContentLoaded', () => {
             });
         });
     };
-
 </script>
 
 </body>
