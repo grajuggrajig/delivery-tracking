@@ -1434,7 +1434,7 @@ if (foundBill) {
 
     // 🔍 เช็คว่ามี URL Parameter 'billNo' ส่งมาหรือไม่ เพื่อป้องกันการทับวันที่ของบิลเก่า
     const urlParams = new URLSearchParams(window.location.search);
-    const hasBillNoParam = urlParams.has('billNo');
+    const hasBillNoParam = urlParams.has('billNo') || urlParams.has('source');
 
     // ถ้าไม่มีการส่ง billNo มาทาง URL ถึงค่อยเซ็ตเป็นวันที่ปัจจุบัน
     if (!hasBillNoParam) {
