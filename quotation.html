@@ -774,23 +774,167 @@
     background: rgba(106, 27, 154, 0.95);
   }
 
-  .btn-add {
-    background: rgba(233, 30, 99, 0.85);
+  .btn-save {
+    background: rgba(233, 30, 99, 0.88);
     color: #ffffff;
     border: 1px solid rgba(255, 64, 129, 0.4);
   }
+  .btn-save:hover {
+    background: rgba(216, 27, 96, 0.98);
+  }
+
+  .btn-save-as {
+    background: rgba(2, 132, 199, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .btn-save-as:hover {
+    background: rgba(3, 105, 161, 0.98);
+  }
+
+  .btn-add {
+    background: rgba(124, 58, 237, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(167, 139, 250, 0.4);
+  }
   .btn-add:hover {
-    background: rgba(240, 98, 146, 0.95);
+    background: rgba(109, 40, 217, 0.98);
+  }
+
+  .btn-view {
+    background: rgba(37, 99, 235, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(96, 165, 250, 0.4);
+  }
+  .btn-view:hover {
+    background: rgba(29, 78, 216, 0.98);
+  }
+
+  .btn-reset {
+    background: rgba(245, 158, 11, 0.9);
+    color: #ffffff;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+  }
+  .btn-reset:hover {
+    background: rgba(217, 119, 6, 0.98);
   }
 
   .btn-print {
-    background: rgba(46, 125, 50, 0.85);
+    background: rgba(46, 125, 50, 0.88);
     color: #ffffff;
     border: 1px solid rgba(102, 187, 106, 0.4);
   }
   .btn-print:hover {
-    background: rgba(67, 160, 71, 0.95);
+    background: rgba(67, 160, 71, 0.98);
   }
+
+  /* Modal View Data */
+  .view-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .view-modal-overlay.active {
+    display: flex;
+  }
+  .view-modal-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 760px;
+    max-height: 85vh;
+    border-radius: 18px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+  .view-modal-header {
+    padding: 16px 22px;
+    background: linear-gradient(135deg, #4f46e5, #4338ca);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .view-modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .view-modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .view-modal-close:hover {
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .view-modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .saved-list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .saved-list-table th, .saved-list-table td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 8px;
+    text-align: left;
+  }
+  .saved-list-table th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #475569;
+  }
+  .saved-list-table tr:hover td {
+    background: #f1f5f9;
+  }
+  .btn-mini {
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-mini-edit {
+    background: #e0e7ff;
+    color: #4338ca;
+  }
+  .btn-mini-edit:hover {
+    background: #4f46e5;
+    color: #fff;
+  }
+  .btn-mini-del {
+    background: #fee2e2;
+    color: #dc2626;
+    margin-left: 4px;
+  }
+  .btn-mini-del:hover {
+    background: #dc2626;
+    color: #fff;
+  }
+
   /* ปรับสัดส่วนตารางข้อมูลด้านบนให้ฝั่งซ้ายกว้างขึ้นเพื่อรองรับชื่อยาวๆ */
 .top-info td:first-child {
     width: 68% !important;
@@ -828,9 +972,33 @@
   </div>
   
   <div class="toolbar-group">
+    <button class="icon-btn btn-save" onclick="saveQuotationData(false)" data-tooltip="บันทึก (Save)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+      </svg>
+    </button>
+
+    <button class="icon-btn btn-save-as" onclick="saveAsQuotationData()" data-tooltip="บันทึกเป็นฉบับใหม่ (Save As)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+      </svg>
+    </button>
+
     <button class="icon-btn btn-add" onclick="addRow()" data-tooltip="เพิ่มรายการสินค้า">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+    </button>
+
+    <button class="icon-btn btn-view" onclick="openViewDataModal()" data-tooltip="ดูข้อมูลที่บันทึก / กลับมาแก้ไข (View Data)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
+
+    <button class="icon-btn btn-reset" onclick="resetNewQuotation()" data-tooltip="สร้างใบเสนอราคาใหม่ / ล้างฟอร์ม">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
       </svg>
     </button>
     
@@ -839,6 +1007,22 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
       </svg>
     </button>
+  </div>
+</div>
+
+<!-- Modal แสดงรายการใบเสนอราคาที่บันทึกไว้ (View Data) -->
+<div id="viewDataModal" class="view-modal-overlay no-print" onclick="if(event.target === this) closeViewDataModal()">
+  <div class="view-modal-box">
+    <div class="view-modal-header">
+      <h3>📋 รายการใบเสนอราคาที่บันทึกไว้ (View Data)</h3>
+      <button class="view-modal-close" onclick="closeViewDataModal()">✕</button>
+    </div>
+    <div class="view-modal-body">
+      <div style="margin-bottom: 12px; display: flex; gap: 8px;">
+        <input type="text" id="filterSavedQuotInput" class="inline-input" style="flex:1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px;" placeholder="🔍 ค้นหาเลขที่ใบเสนอราคา หรือ ชื่อลูกค้า..." oninput="renderSavedQuotationsList()">
+      </div>
+      <div id="savedQuotationsTableWrapper"></div>
+    </div>
   </div>
 </div>
 
@@ -971,11 +1155,6 @@ let docMeta = {
 									<span class="info-label">นามลูกค้า (Attention):</span>
 									<textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${docMeta.custName}</textarea>
 								</div>
-								
-                                <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
-                                    <span class="info-label">ที่อยู่ (Address):</span>
-                                    <textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่ลูกค้า...">${docMeta.custAddress}</textarea>
-                                </div>
 								
 								<div class="info-row" style="margin-top: 6px;">
 									<span class="info-label">เลขผู้เสียภาษี:</span>
@@ -1696,6 +1875,218 @@ window.addEventListener('DOMContentLoaded', () => {
             adjustCustomerAddressHeight();
         });
     });
+
+    // =========================================================================
+    // ระบบบันทึก (Save), บันทึกเป็นฉบับใหม่ (Save As) และดูข้อมูลย้อนหลัง (View Data)
+    // =========================================================================
+    function generateNextQuotationNo() {
+        const saved = JSON.parse(localStorage.getItem('saved_quotations') || '[]');
+        const prefix = `QT${year}${month}`;
+        let maxSeq = 0;
+        saved.forEach(item => {
+            const bNo = String(item.billNo || '');
+            if (bNo.startsWith(prefix)) {
+                const seq = parseInt(bNo.slice(prefix.length), 10);
+                if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
+            }
+        });
+        return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+    }
+
+    async function saveQuotationData(isSaveAs = false) {
+        let targetBillNo = (docMeta.billNo || '').trim();
+        if (!targetBillNo) {
+            targetBillNo = generateNextQuotationNo();
+            docMeta.billNo = targetBillNo;
+        }
+
+        const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
+        const itemsToSave = cleanItems.length > 0 ? JSON.parse(JSON.stringify(cleanItems)) : JSON.parse(JSON.stringify(itemsData));
+
+        let subTotal = 0;
+        itemsToSave.forEach(it => {
+            subTotal += (parseFloat(String(it.qty).replace(/,/g, '')) || 0) * (parseFloat(String(it.price).replace(/,/g, '')) || 0);
+        });
+        const discountRate = parseFloat(docMeta.discountRate) || 0;
+        const netTotal = Math.max(0, subTotal - (subTotal * discountRate / 100));
+        const grandTotal = netTotal * 1.07;
+
+        const record = {
+            ...docMeta,
+            billNo: targetBillNo,
+            items: itemsToSave,
+            grandTotal: grandTotal,
+            updatedAt: new Date().toISOString()
+        };
+
+        // 1. บันทึกลง LocalStorage (saved_quotations)
+        let savedList = [];
+        try {
+            savedList = JSON.parse(localStorage.getItem('saved_quotations') || '[]');
+        } catch (e) {
+            savedList = [];
+        }
+
+        const existingIndex = savedList.findIndex(b => String(b.billNo || '').trim() === targetBillNo);
+        if (existingIndex >= 0) {
+            savedList[existingIndex] = record;
+        } else {
+            savedList.unshift(record);
+        }
+        localStorage.setItem('saved_quotations', JSON.stringify(savedList));
+
+        // 2. ซิงค์ขึ้น Firebase Firestore หากเชื่อมต่ออยู่
+        try {
+            if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
+                const db = firebase.firestore();
+                await db.collection("quotations").doc(targetBillNo).set(record, { merge: true });
+            }
+        } catch (err) {
+            console.warn("⚠️ บันทึกลง Cloud ไม่สำเร็จ (บันทึกในเครื่องแล้ว):", err);
+        }
+
+        renderDocument();
+        showToast(isSaveAs
+            ? `บันทึกเป็นฉบับใหม่เลขที่ ${targetBillNo} เรียบร้อยแล้ว`
+            : `บันทึกใบเสนอราคาเลขที่ ${targetBillNo} เรียบร้อยแล้ว`
+        );
+    }
+
+    function saveAsQuotationData() {
+        const suggestedNo = generateNextQuotationNo();
+        const newNo = prompt("ระบุเลขที่ใบเสนอราคาใหม่ (Save As):", suggestedNo);
+        if (newNo === null) return; // กดยกเลิก
+        const trimmedNo = newNo.trim();
+        if (!trimmedNo) {
+            showToast("กรุณาระบุเลขที่ใบเสนอราคา", true);
+            return;
+        }
+        docMeta.billNo = trimmedNo;
+        saveQuotationData(true);
+    }
+
+    function openViewDataModal() {
+        const modal = document.getElementById('viewDataModal');
+        if (modal) {
+            modal.classList.add('active');
+            renderSavedQuotationsList();
+        }
+    }
+
+    function closeViewDataModal() {
+        const modal = document.getElementById('viewDataModal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+    }
+
+    function renderSavedQuotationsList() {
+        const wrapper = document.getElementById('savedQuotationsTableWrapper');
+        if (!wrapper) return;
+
+        const keyword = (document.getElementById('filterSavedQuotInput')?.value || '').trim().toLowerCase();
+        let savedList = [];
+        try {
+            savedList = JSON.parse(localStorage.getItem('saved_quotations') || '[]');
+        } catch (e) {
+            savedList = [];
+        }
+
+        if (keyword) {
+            savedList = savedList.filter(item =>
+                String(item.billNo || '').toLowerCase().includes(keyword) ||
+                String(item.custName || '').toLowerCase().includes(keyword)
+            );
+        }
+
+        if (savedList.length === 0) {
+            wrapper.innerHTML = `<div style="text-align:center; padding: 30px; color: #94a3b8;">ยังไม่มีข้อมูลใบเสนอราคาที่บันทึกไว้</div>`;
+            return;
+        }
+
+        let html = `
+            <table class="saved-list-table">
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">เลขที่</th>
+                        <th style="width: 15%;">วันที่</th>
+                        <th style="width: 32%;">ชื่อลูกค้า</th>
+                        <th style="width: 15%; text-align: right;">ยอดสุทธิ</th>
+                        <th style="width: 20%; text-align: center;">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        savedList.forEach(item => {
+            const safeBillNo = String(item.billNo || '').replace(/'/g, "\\'");
+            const total = Number(item.grandTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            html += `
+                <tr>
+                    <td style="font-weight: 700; color: var(--primary-color);">${item.billNo || '-'}</td>
+                    <td>${item.billDate || '-'}</td>
+                    <td>${item.custName || '<span style="color:#94a3b8;">ไม่ระบุชื่อลูกค้า</span>'}</td>
+                    <td style="text-align: right; font-weight: 600;">${total}</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                        <button class="btn-mini btn-mini-edit" onclick="editSavedQuotation('${safeBillNo}')">แก้ไข</button>
+                        <button class="btn-mini btn-mini-del" onclick="deleteSavedQuotation('${safeBillNo}')">ลบ</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        wrapper.innerHTML = html;
+    }
+
+    async function editSavedQuotation(billNo) {
+        closeViewDataModal();
+        await loadDataByBillNo(billNo, false);
+    }
+
+    async function deleteSavedQuotation(billNo) {
+        if (!confirm(`ต้องการลบใบเสนอราคาเลขที่ ${billNo} ใช่หรือไม่?`)) return;
+
+        let savedList = JSON.parse(localStorage.getItem('saved_quotations') || '[]');
+        savedList = savedList.filter(b => String(b.billNo || '').trim() !== String(billNo).trim());
+        localStorage.setItem('saved_quotations', JSON.stringify(savedList));
+
+        try {
+            if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
+                const db = firebase.firestore();
+                await db.collection("quotations").doc(String(billNo).trim()).delete();
+            }
+        } catch (err) {
+            console.warn("⚠️ ลบข้อมูลบน Cloud ไม่สำเร็จ:", err);
+        }
+
+        renderSavedQuotationsList();
+        showToast(`ลบใบเสนอราคาเลขที่ ${billNo} แล้ว`);
+    }
+
+    function resetNewQuotation() {
+        if (!confirm("ต้องการล้างข้อมูลหน้าปัจจุบันเพื่อสร้างใบเสนอราคาใหม่ใช่หรือไม่?")) return;
+        const nextNo = generateNextQuotationNo();
+        docMeta = {
+            custName: "",
+            custAddress: "",
+            custTaxNo: "",
+            quotSubject: "",
+            quotEnclose: "-",
+            bookNo: "-",
+            billNo: nextNo,
+            billDate: currentDateFormatted,
+            remarkText: "ราคานี้ยังไม่รวมภาษีมูลค่าเพิ่ม / ยืนราคา 30 วัน",
+            discountRate: 0,
+            sigCustomerName: "",
+            sigCustomerDate: "",
+            sigSalesName: sessionStorage.getItem('temp_sales_name') || "",
+            sigSalesDate: currentDateFormatted
+        };
+        itemsData = Array.from({ length: 12 }, () => ({ desc: "", model: "", qty: 1, unit: "", price: 0.00 }));
+        renderDocument();
+        showToast(`เริ่มใบเสนอราคาใหม่เลขที่ ${nextNo}`);
+    }
 
     // หลัง render รายการใหม่ ให้รอ layout เสร็จก่อนคำนวณความสูง
     const originalRenderDocument = renderDocument;
