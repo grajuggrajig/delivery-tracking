@@ -2093,7 +2093,9 @@ function sendSpecialPricesToQuotation() {
 
     // แปลงข้อมูลเป็น JSON และเข้ารหัส URL พร้อมเพิ่มพารามิเตอร์ซ่อน Address
     const encodedData = encodeURIComponent(JSON.stringify(payload));
-    window.open(`quotation.html?source=company-purchase-history&hideAddress=true&data=${encodedData}`, '_blank');
+    
+    // เปลี่ยนมาใช้ window.location.href เพื่อเปิดในหน้าเดิม
+    window.location.href = `quotation.html?source=company-purchase-history&hideAddress=true&data=${encodedData}`;
 }
 
         function openAddDeliveryBillModal() {
