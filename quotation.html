@@ -1758,6 +1758,12 @@ window.addEventListener('DOMContentLoaded', () => {
     // รับรายการจาก Company Directory / ประวัติการซื้อที่ส่งผ่าน localStorage
     // ใช้เฉพาะเมื่อเปิดจากปุ่ม "🧾 ออกเอกสาร" เพื่อไม่กระทบการเปิดใบเสนอราคาแบบเดิม
     if (urlParams.get('source') === 'company-purchase-history') {
+        // ซ่อนพารามิเตอร์ ?source=company-purchase-history ออกจากแถบ URL ทันทีหลังรับค่า
+        if (window.history && window.history.replaceState) {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('source');
+            window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
+        }
         try {
             const rawPayload = localStorage.getItem('company_purchase_quotation_payload');
             if (rawPayload) {
