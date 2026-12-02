@@ -2161,23 +2161,24 @@ if (urlParams.get('source') === 'company-purchase-history') {
         const user = await requireQuotationUser();
         if (!user) return;
 
-        showCloudLoading("กำลังดึงเลขที่ใบเสนอราคาถัดไป...");
-        let suggestedNo = "";
-        try {
-            suggestedNo = await generateNextQuotationNo(false);
-        } catch (err) {
-            console.error("ดึงเลขที่ใบเสนอราคาถัดไปไม่สำเร็จ:", err);
-            showToast(`ไม่สามารถดึงเลขที่บิลถัดไปได้: ${err.message || err.code}`, true);
+        // ตรวจสอบรายการสินค้าว่างเปล่าก่อนเริ่มทำงาน
+        const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
+        if (cleanItems.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ไม่สามารถบันทึกได้',
+                text: 'กรุณากรอกรายการสินค้าอย่างน้อย 1 รายการก่อนทำการบันทึก',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#f59e0b'
+            });
             return;
-        } finally {
-            hideCloudLoading();
         }
 
         const result = await Swal.fire({
             title: 'บันทึกเป็นฉบับใหม่ (Save As)',
             text: 'ตรวจสอบหรือระบุเลขที่ใบเสนอราคาใหม่',
             input: 'text',
-            inputValue: suggestedNo,
+            inputValue: await generateNextQuotationNo(false).catch(() => 'QT01'),
             showCancelButton: true,
             confirmButtonText: 'บันทึกฉบับใหม่',
             cancelButtonText: 'ยกเลิก',
@@ -2194,8 +2195,9 @@ if (urlParams.get('source') === 'company-purchase-history') {
 
         showCloudLoading("กำลังจองเลขที่บิลและบันทึกข้อมูล...");
         try {
+            // ตรวจสอบเลขซ้ำหรือจองเลขจริงผ่าน Transaction
+            const suggestedNo = await generateNextQuotationNo(false);
             if (trimmedNo === suggestedNo) {
-                // จองเลขจริงผ่าน Transaction เพื่อให้ได้เลขล่าสุดที่ยังไม่ถูกใช้
                 docMeta.billNo = await generateNextQuotationNo(true);
             } else {
                 docMeta.billNo = trimmedNo;
