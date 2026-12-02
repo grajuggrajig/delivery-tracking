@@ -412,17 +412,23 @@
                         <i class="fa-solid fa-circle-info"></i> ข้อมูลบริษัท / องค์กร
                     </h3>
                     
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <label class="block text-xs font-medium text-slate-700 mb-1">รหัสบริษัท</label>
                             <input type="text" id="comp-code" placeholder="เช่น C001"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none">
                         </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อบริษัท / ร้านค้า <span class="text-rose-500">*</span></label>
-                            <input type="text" id="comp-name" required placeholder="เช่น บริษัท เอสซีจี โลจิสติกส์ จำกัด"
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">เลขประจำตัวผู้เสียภาษี</label>
+                            <input type="text" id="comp-tax-no" placeholder="เช่น 010555xxxxxxx"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none">
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อบริษัท / ร้านค้า <span class="text-rose-500">*</span></label>
+                        <input type="text" id="comp-name" required placeholder="เช่น บริษัท เอสซีจี โลจิสติกส์ จำกัด"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -508,8 +514,9 @@
                         <p id="detail-comp-address" class="text-slate-700 leading-relaxed break-words">-</p>
                     </div>
                     <div>
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase block mb-1">หมายเหตุบริษัท</span>
-                        <p id="detail-comp-notes" class="text-slate-700 leading-relaxed break-words">-</p>
+                        <span class="text-[11px] font-semibold text-slate-400 uppercase block mb-1">เลขประจำตัวผู้เสียภาษี / หมายเหตุบริษัท</span>
+                        <p class="text-slate-700 mb-1 font-medium"><strong>เลขผู้เสียภาษี:</strong> <span id="detail-comp-taxno">-</span></p>
+                        <p class="text-slate-700 font-medium"><strong>หมายเหตุ:</strong> <span id="detail-comp-notes" class="font-normal">-</span></p>
                     </div>
                 </div>
 
@@ -521,39 +528,39 @@
                             <span id="detail-special-prices-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
                         </h3>
                         <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-    <!-- กลุ่มปุ่มเลือก/ล้าง แบบกะทัดรัด (Segmented Group) -->
-    <div class="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80">
-        <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
-            class="px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/80 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-            <i class="fa-solid fa-check-double text-[10px] text-amber-600"></i>
-            <span>เลือกทั้งหมด</span>
-        </button>
-        <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
-        <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
-            class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-rose-600 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-            <i class="fa-solid fa-xmark text-[10px]"></i>
-            <span>ล้าง</span>
-        </button>
-    </div>
+                            <!-- กลุ่มปุ่มเลือก/ล้าง แบบกะทัดรัด (Segmented Group) -->
+                            <div class="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80">
+                                <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
+                                    class="px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/80 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+                                    <i class="fa-solid fa-check-double text-[10px] text-amber-600"></i>
+                                    <span>เลือกทั้งหมด</span>
+                                </button>
+                                <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
+                                <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
+                                    class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-rose-600 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+                                    <i class="fa-solid fa-xmark text-[10px]"></i>
+                                    <span>ล้าง</span>
+                                </button>
+                            </div>
 
-    <!-- ปุ่มออกใบเสนอราคา ขนาดพอดีมือ สีคมชัด -->
-    <button type="button" onclick="sendSpecialPricesToQuotation()"
-        class="px-2.5 py-1.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
-        <i class="fa-solid fa-file-contract text-[10px]"></i>
-        <span>ออกใบเสนอราคา</span>
-        <span id="quot-selected-badge" class="hidden bg-white/25 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold leading-none">0</span>
-    </button>
+                            <!-- ปุ่มออกใบเสนอราคา -->
+                            <button type="button" onclick="sendSpecialPricesToQuotation()"
+                                class="px-2.5 py-1.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-file-contract text-[10px]"></i>
+                                <span>ออกใบเสนอราคา</span>
+                                <span id="quot-selected-badge" class="hidden bg-white/25 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold leading-none">0</span>
+                            </button>
 
-    <!-- ช่องค้นหาปรับความสูงให้รับกับปุ่มพอดี -->
-    <div class="relative flex-1 sm:w-40 min-w-[130px]">
-        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
-        <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..." 
-            class="w-full pl-7 pr-7 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px] focus:bg-white focus:border-amber-500 outline-none transition-all">
-        <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px]">
-            <i class="fa-solid fa-circle-xmark"></i>
-        </button>
-    </div>
-</div>
+                            <!-- ช่องค้นหา -->
+                            <div class="relative flex-1 sm:w-40 min-w-[130px]">
+                                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
+                                <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..." 
+                                    class="w-full pl-7 pr-7 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px] focus:bg-white focus:border-amber-500 outline-none transition-all">
+                                <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px]">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     <div id="detail-special-prices-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3"></div>
                 </div>
@@ -873,7 +880,6 @@
         let currentOpenCompany = null;
         let selectedCompanyName = null;
 
-        // Selected special products map for delivery bill creation { productId: { productName, price, unit } }
         let selectedSpecialProducts = {};
 
         const collapsedCards = {};
@@ -985,7 +991,7 @@
                     msg = "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้";
                 }
                 document.getElementById('login-error-text').textContent = msg;
-                errBox.classList.add('hidden');
+                errBox.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ';
@@ -1125,7 +1131,7 @@
         function rebuildDirectoryFromSources() {
             const companyMap = new Map();
 
-            function ensureCompanyEntry(rawName, district = '', address = '', companyCode = '') {
+            function ensureCompanyEntry(rawName, district = '', address = '', companyCode = '', taxNo = '') {
                 const cleanName = (rawName || '').trim() || 'ลูกค้าทั่วไป / ไม่ระบุบริษัท';
                 const key = normalizeKey(cleanName);
 
@@ -1136,6 +1142,7 @@
                         companyName: cleanName,
                         companyDistrict: (district || '').trim(),
                         address: (address || '').trim(),
+                        taxNo: (taxNo || '').trim(),
                         notes: '',
                         contactsMap: new Map(),
                         purchaseHistory: [],
@@ -1150,13 +1157,15 @@
                 if (!entry.companyCode && companyCode) entry.companyCode = companyCode.trim();
                 if (!entry.companyDistrict && district) entry.companyDistrict = district.trim();
                 if (!entry.address && address) entry.address = address.trim();
+                if (!entry.taxNo && taxNo) entry.taxNo = taxNo.trim();
                 return entry;
             }
 
             rawCompanies.forEach(comp => {
-                const entry = ensureCompanyEntry(comp.companyName || comp.name, comp.companyDistrict || comp.district, comp.address, comp.companyCode || comp.code);
+                const entry = ensureCompanyEntry(comp.companyName || comp.name, comp.companyDistrict || comp.district, comp.address, comp.companyCode || comp.code, comp.taxNo || comp.taxId);
                 entry.id = comp.id;
                 if (comp.companyCode || comp.code) entry.companyCode = (comp.companyCode || comp.code).trim();
+                if (comp.taxNo || comp.taxId) entry.taxNo = (comp.taxNo || comp.taxId).trim();
                 if (comp.notes) entry.notes = comp.notes;
                 if (comp.address) entry.address = comp.address;
                 if (comp.companyDistrict || comp.district) entry.companyDistrict = comp.companyDistrict || comp.district;
@@ -1193,7 +1202,8 @@
                 const district = del.companyDistrict || del.district || '';
                 const address = del.address || del.deliveryAddress || '';
                 const compCode = del.companyCode || del.code || '';
-                const entry = ensureCompanyEntry(compName, district, address, compCode);
+                const taxNo = del.taxNo || del.taxId || '';
+                const entry = ensureCompanyEntry(compName, district, address, compCode, taxNo);
                 entry.deliveryDocIds.push(del.id);
 
                 let orderDateStr = del.deliveryDate || del.date || '';
@@ -1411,6 +1421,7 @@
 
                 if (normalizeKey(comp.companyCode).includes(query)) return true;
                 if (normalizeKey(comp.companyName).includes(query)) return true;
+                if (normalizeKey(comp.taxNo).includes(query)) return true;
                 if (normalizeKey(comp.companyDistrict).includes(query)) return true;
                 if (normalizeKey(comp.address).includes(query)) return true;
                 if (normalizeKey(comp.notes).includes(query)) return true;
@@ -1475,6 +1486,7 @@
             try {
                 const payload = {
                     companyCode: comp.companyCode || '',
+                    taxNo: comp.taxNo || '',
                     companyName: comp.companyName,
                     companyDistrict: comp.companyDistrict || '',
                     address: comp.address || '',
@@ -1607,6 +1619,11 @@
                                     <h3 class="text-base sm:text-lg font-bold text-slate-900 cursor-pointer hover:text-teal-700 transition-colors break-words leading-snug" onclick="openDetailModal('${encodedKey}')" title="${escapeHtml(comp.companyName)}">
                                         ${escapeHtml(comp.companyName)}
                                     </h3>
+                                    ${comp.taxNo ? `
+                                        <p class="text-xs text-slate-600 mt-0.5">
+                                            <span class="font-medium">เลขผู้เสียภาษี:</span> <span class="font-mono text-slate-700">${escapeHtml(comp.taxNo)}</span>
+                                        </p>
+                                    ` : ''}
                                     ${comp.companyDistrict ? `
                                         <p class="text-xs text-slate-600 flex items-center gap-1 mt-1 truncate">
                                             <i class="fa-solid fa-location-dot text-[11px] text-teal-600 shrink-0"></i>
@@ -1784,6 +1801,7 @@
                     document.getElementById('edit-company-id').value = comp.id || '';
                     document.getElementById('edit-original-company-name').value = comp.companyName;
                     document.getElementById('comp-code').value = comp.companyCode || '';
+                    document.getElementById('comp-tax-no').value = comp.taxNo || '';
                     document.getElementById('comp-name').value = comp.companyName;
                     document.getElementById('comp-district').value = comp.companyDistrict || '';
                     document.getElementById('comp-address').value = comp.address || '';
@@ -1867,6 +1885,7 @@
             let compId = document.getElementById('edit-company-id').value.trim();
             const originalCompName = document.getElementById('edit-original-company-name').value.trim();
             const compCode = document.getElementById('comp-code').value.trim();
+            const compTaxNo = document.getElementById('comp-tax-no').value.trim();
             const compDistrict = document.getElementById('comp-district').value.trim();
             const compAddress = document.getElementById('comp-address').value.trim();
             const compNotes = document.getElementById('comp-notes').value.trim();
@@ -1926,6 +1945,7 @@
 
                 const payload = {
                     companyCode: compCode,
+                    taxNo: compTaxNo,
                     companyName: compName,
                     companyDistrict: compDistrict,
                     address: compAddress,
@@ -1952,6 +1972,7 @@
 
                     const deliveryPayload = {
                         companyCode: compCode,
+                        taxNo: compTaxNo,
                         companyName: compName,
                         companyDistrict: compDistrict,
                         address: compAddress,
@@ -2006,97 +2027,91 @@
         // Delivery Bill Modal & Product Selection Handlers
         // =========================================================================
         function toggleSpecialProductSelection(productId, productName, price, unit, sku = '') {
-    if (selectedSpecialProducts[productId]) {
-        delete selectedSpecialProducts[productId];
-    } else {
-        selectedSpecialProducts[productId] = {
-            name: productName,
-            price: price,
-            unit: unit || 'ชิ้น',
-            sku: sku || ''
-        };
-    }
-    updateSelectedBadgeCount();
-    renderDetailSpecialPrices();
-}
+            if (selectedSpecialProducts[productId]) {
+                delete selectedSpecialProducts[productId];
+            } else {
+                selectedSpecialProducts[productId] = {
+                    name: productName,
+                    price: price,
+                    unit: unit || 'ชิ้น',
+                    sku: sku || ''
+                };
+            }
+            updateSelectedBadgeCount();
+            renderDetailSpecialPrices();
+        }
 
-function selectAllSpecialPrices() {
-    if (!currentOpenCompany || !currentOpenCompany.specialProducts) return;
-    currentOpenCompany.specialProducts.forEach(sp => {
-        const id = sp.id || sp.sku || sp.productName;
-        selectedSpecialProducts[id] = {
-            name: sp.productName,
-            price: sp.specialPrice,
-            unit: sp.unit || 'ชิ้น',
-            sku: sp.sku || ''
-        };
-    });
-    updateSelectedBadgeCount();
-    renderDetailSpecialPrices();
-}
+        function selectAllSpecialPrices() {
+            if (!currentOpenCompany || !currentOpenCompany.specialProducts) return;
+            currentOpenCompany.specialProducts.forEach(sp => {
+                const id = sp.id || sp.sku || sp.productName;
+                selectedSpecialProducts[id] = {
+                    name: sp.productName,
+                    price: sp.specialPrice,
+                    unit: sp.unit || 'ชิ้น',
+                    sku: sp.sku || ''
+                };
+            });
+            updateSelectedBadgeCount();
+            renderDetailSpecialPrices();
+        }
 
-function clearAllSpecialPricesSelection() {
-    selectedSpecialProducts = {};
-    updateSelectedBadgeCount();
-    renderDetailSpecialPrices();
-}
+        function clearAllSpecialPricesSelection() {
+            selectedSpecialProducts = {};
+            updateSelectedBadgeCount();
+            renderDetailSpecialPrices();
+        }
        
-function updateSelectedBadgeCount() {
-    const count = Object.keys(selectedSpecialProducts).length;
-    const badge = document.getElementById('selected-items-badge');
-    const quotBadge = document.getElementById('quot-selected-badge'); // ✅ เพิ่มตัวแปรนี้
+        function updateSelectedBadgeCount() {
+            const count = Object.keys(selectedSpecialProducts).length;
+            const badge = document.getElementById('selected-items-badge');
+            const quotBadge = document.getElementById('quot-selected-badge');
 
-    if (badge) {
-        if (count > 0) {
-            badge.textContent = count;
-            badge.classList.remove('hidden');
-        } else {
-            badge.classList.add('hidden');
+            if (badge) {
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            if (quotBadge) {
+                if (count > 0) {
+                    quotBadge.textContent = count;
+                    quotBadge.classList.remove('hidden');
+                } else {
+                    quotBadge.classList.add('hidden');
+                }
+            }
         }
-    }
 
-    // ✅ อัปเดตตัวเลขบนปุ่มออกใบเสนอราคา
-    if (quotBadge) {
-        if (count > 0) {
-            quotBadge.textContent = count;
-            quotBadge.classList.remove('hidden');
-        } else {
-            quotBadge.classList.add('hidden');
+        function sendSpecialPricesToQuotation() {
+            if (!currentOpenCompany) return;
+
+            const selectedEntries = Object.values(selectedSpecialProducts);
+            if (selectedEntries.length === 0) {
+                showToast('กรุณาคลิกเลือกรายการสินค้าในหัวข้อ "ราคาสินค้าเฉพาะบริษัท" อย่างน้อย 1 รายการก่อนครับ', 'error');
+                return;
+            }
+
+            const payload = {
+                companyName: currentOpenCompany.companyName || '',
+                customerName: currentOpenCompany.contacts?.[0]?.name || '',
+                address: currentOpenCompany.address || '',
+                taxNo: currentOpenCompany.taxNo || '',
+                items: selectedEntries.map(item => ({
+                    desc: item.name,
+                    model: item.sku || '',
+                    qty: 1,
+                    unit: item.unit || 'ชิ้น',
+                    price: Number(item.price) || 0
+                }))
+            };
+
+            const encodedData = encodeURIComponent(JSON.stringify(payload));
+            window.location.href = `quotation.html?source=company-purchase-history&data=${encodedData}`;
         }
-    }
-}
-
-// 2. ส่งข้อมูลสินค้าและราคาไปหน้า quotation.html ผ่าน URL โดยไม่ใช้ localStorage
-function sendSpecialPricesToQuotation() {
-    if (!currentOpenCompany) return;
-
-    const selectedEntries = Object.values(selectedSpecialProducts);
-    if (selectedEntries.length === 0) {
-        showToast('กรุณาคลิกเลือกรายการสินค้าในหัวข้อ "ราคาสินค้าเฉพาะบริษัท" อย่างน้อย 1 รายการก่อนครับ', 'error');
-        return;
-    }
-
-    // เตรียมโครงสร้างข้อมูลสำหรับส่งไปหน้าใบเสนอราคา
-    const payload = {
-        companyName: currentOpenCompany.companyName || '',
-        customerName: currentOpenCompany.contacts?.[0]?.name || '',
-        address: currentOpenCompany.address || '',
-        taxNo: currentOpenCompany.taxNo || '',
-        items: selectedEntries.map(item => ({
-            desc: item.name,
-            model: item.sku || '',
-            qty: 1,
-            unit: item.unit || 'ชิ้น',
-            price: Number(item.price) || 0
-        }))
-    };
-
-    // แปลงข้อมูลเป็น JSON และเข้ารหัส URL พร้อมเพิ่มพารามิเตอร์ซ่อน Address
-    const encodedData = encodeURIComponent(JSON.stringify(payload));
-    
-    // เปลี่ยนมาใช้ window.location.href เพื่อเปิดในหน้าเดิม
-    window.location.href = `quotation.html?source=company-purchase-history&hideAddress=true&data=${encodedData}`;
-}
 
         function openAddDeliveryBillModal() {
             if (!currentOpenCompany) return;
@@ -2105,7 +2120,6 @@ function sendSpecialPricesToQuotation() {
             document.getElementById('edit-delivery-id').value = '';
             document.getElementById('modal-delivery-title').textContent = `บันทึกบิลจัดส่งใหม่ (${currentOpenCompany.companyName})`;
             
-            // Set today's date as default in YYYY-MM-DD
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('bill-date').value = today;
 
@@ -2222,6 +2236,7 @@ function sendSpecialPricesToQuotation() {
                     companyName: currentOpenCompany.companyName,
                     companyDistrict: currentOpenCompany.companyDistrict || '',
                     companyCode: currentOpenCompany.companyCode || '',
+                    taxNo: currentOpenCompany.taxNo || '',
                     address: currentOpenCompany.address || '',
                     customerName: customerName || (currentOpenCompany.contacts[0]?.name || '-'),
                     phone: currentOpenCompany.contacts[0]?.phone || '',
@@ -2236,7 +2251,6 @@ function sendSpecialPricesToQuotation() {
 
                 await db.collection('deliveries').add(payload);
                 
-                // Reset selection after successful save
                 selectedSpecialProducts = {};
                 updateSelectedBadgeCount();
 
@@ -2392,6 +2406,7 @@ function sendSpecialPricesToQuotation() {
                 <span>${escapeHtml(comp.companyDistrict || 'ไม่ระบุอำเภอ/เขต')}</span>
             `;
             document.getElementById('detail-comp-address').textContent = comp.address || 'ยังไม่ได้ระบุที่อยู่';
+            document.getElementById('detail-comp-taxno').textContent = comp.taxNo || 'ไม่มีเลขประจำตัวผู้เสียภาษี';
             document.getElementById('detail-comp-notes').textContent = comp.notes || 'ไม่มีหมายเหตุเพิ่มเติม';
 
             document.getElementById('detail-edit-btn').onclick = () => {
