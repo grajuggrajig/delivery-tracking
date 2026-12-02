@@ -81,6 +81,68 @@
             to { opacity: 0; transform: translateY(-10px); }
         }
 
+        /* Sticky Action Toolbar (No Print) */
+        .toolbar {
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            max-width: 900px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 14px 28px;
+            border-radius: var(--radius-box);
+            box-shadow: 0 15px 35px -5px rgba(79, 70, 229, 0.12), 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .toolbar-title {
+            font-weight: 700; 
+            color: var(--primary-color); 
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
+            filter: brightness(1.05);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover {
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+
         /* Container & Page Layout for Print */
         .page-sheet {
             max-width: 900px;
@@ -164,12 +226,15 @@
             padding: 6px;
         }
         .top-info td:first-child {
-            width: 68% !important;
+            width: 55% !important;
         }
         .top-info td:last-child {
-            width: 32% !important;
+            width: 45% !important;
         }
-
+        .no-date-box .info-row input[data-field="billNo"] {
+            font-size: 11.5px !important;
+            letter-spacing: -0.3px;
+        }
         .customer-info-box {
             background: #f8fafc;
             border: 1px solid var(--border-color);
@@ -177,7 +242,6 @@
             border-radius: 12px;
             box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
         }
-
         .no-date-box {
             background-color: var(--primary-light);
             border: 1px solid #c7d2fe;
@@ -185,7 +249,13 @@
             border-radius: 12px;
             box-shadow: inset 0 2px 4px rgba(79, 70, 229, 0.02);
         }
-
+        .customer-info-box .inline-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: pre-wrap !important;
+        }
         .info-row {
             margin-bottom: 4px;
             display: flex;
@@ -240,6 +310,21 @@
             white-space: pre-wrap !important;
         }
 
+        @media print {
+            .inline-textarea {
+                border: none !important; 
+                padding: 2px 4px !important;
+                height: auto !important; 
+            }
+            .inline-textarea[data-field="custAddress"] {
+                min-height: 22px !important;
+                overflow: visible !important;
+                white-space: pre-wrap !important;
+                word-break: break-word !important;
+                overflow-wrap: anywhere !important;
+            }
+        }
+
         /* Table Styling */
         .table-responsive-wrapper {
             margin-bottom: 15px;
@@ -289,6 +374,29 @@
             white-space: pre-wrap !important;
             word-break: normal !important;
             overflow-wrap: anywhere !important;
+        }
+
+        .item-row > td:nth-child(2) {
+            vertical-align: middle !important;
+            overflow: visible;
+        }
+
+        @media print {
+            .data-table th, .data-table td {
+                border: 1px solid var(--border-color);
+                padding: 2px 5px !important;
+                vertical-align: middle !important;
+            }
+            .item-desc {
+                min-height: 22px !important;
+                border: none !important;
+                background: transparent !important;
+                display: block !important;
+                overflow: hidden !important;
+                white-space: pre-wrap !important;
+                word-break: normal !important;
+                overflow-wrap: anywhere !important;
+            }
         }
 
         .sku-input, .qty, .price, .unit-input {
@@ -343,13 +451,7 @@
             font-size: 12px;
         }
 
-        .footer-table td:first-child {
-            width: 50%;
-        }
-
-        .footer-table td.footer-total-label {
-            width: 25%;
-            white-space: nowrap;
+        .footer-total-label {
             background-color: var(--bg-light);
             font-weight: 600;
             color: #475569;
@@ -412,181 +514,11 @@
             font-family: inherit;
         }
 
-        /* Modern Toolbar Styling */
-        .modern-toolbar {
-            position: sticky;
-            top: 15px;
-            z-index: 1000;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 16px;
-            margin: 10px auto;
-            max-width: 900px;
-            background: rgba(255, 255, 255, 0.35);
-            backdrop-filter: blur(12px) saturate(180%);
-            -webkit-backdrop-filter: blur(12px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 99px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
-        }
-
-        .toolbar-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .icon-btn {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: none;
-            outline: none;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.08);
-        }
-
-        .icon-btn svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        .icon-btn:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 8px 15px -2px rgba(0, 0, 0, 0.15);
-        }
-
-        .icon-btn::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            bottom: -35px;
-            left: 50%;
-            transform: translateX(-50%) scale(0.8);
-            opacity: 0;
-            pointer-events: none;
-            background: rgba(15, 23, 42, 0.85);
-            color: #fff;
-            font-size: 11px;
-            font-weight: 500;
-            padding: 4px 8px;
-            border-radius: 6px;
-            white-space: nowrap;
-            transition: all 0.2s ease;
-        }
-
-        .icon-btn:hover::after {
-            opacity: 1;
-            transform: translateX(-50%) scale(1);
-        }
-
-        .btn-home { background: rgba(74, 20, 140, 0.85); color: #ffffff; }
-        .btn-save { background: rgba(233, 30, 99, 0.88); color: #ffffff; }
-        .btn-save-as { background: rgba(2, 132, 199, 0.88); color: #ffffff; }
-        .btn-add { background: rgba(124, 58, 237, 0.88); color: #ffffff; }
-        .btn-view { background: rgba(37, 99, 235, 0.88); color: #ffffff; }
-        .btn-reset { background: rgba(245, 158, 11, 0.9); color: #ffffff; }
-        .btn-print { background: rgba(46, 125, 50, 0.88); color: #ffffff; }
-
-        /* Modal Styling */
-        .view-modal-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 2000;
-            background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(6px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .view-modal-overlay.active {
-            display: flex;
-        }
-        .view-modal-box {
-            background: #ffffff;
-            width: 100%;
-            max-width: 760px;
-            max-height: 85vh;
-            border-radius: 18px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        #print-pages-container {
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            border: 1px solid #e2e8f0;
+            gap: 35px;
         }
-        .view-modal-header {
-            padding: 16px 22px;
-            background: linear-gradient(135deg, #4f46e5, #4338ca);
-            color: #ffffff;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .view-modal-header h3 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 700;
-        }
-        .view-modal-close {
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            color: #fff;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 16px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .view-modal-close:hover {
-            background: rgba(255, 255, 255, 0.35);
-        }
-        .view-modal-body {
-            padding: 18px 22px;
-            overflow-y: auto;
-            flex: 1;
-        }
-        .saved-list-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12.5px;
-        }
-        .saved-list-table th, .saved-list-table td {
-            border-bottom: 1px solid #e2e8f0;
-            padding: 10px 8px;
-            text-align: left;
-        }
-        .saved-list-table th {
-            background: #f8fafc;
-            font-weight: 700;
-            color: #475569;
-        }
-        .saved-list-table tr:hover td {
-            background: #f1f5f9;
-        }
-        .btn-mini {
-            border: none;
-            border-radius: 6px;
-            padding: 5px 10px;
-            font-family: inherit;
-            font-size: 11.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .btn-mini-edit { background: #e0e7ff; color: #4338ca; }
-        .btn-mini-edit:hover { background: #4f46e5; color: #fff; }
-        .btn-mini-del { background: #fee2e2; color: #dc2626; margin-left: 4px; }
-        .btn-mini-del:hover { background: #dc2626; color: #fff; }
 
         @media print {
             @page {
@@ -595,11 +527,14 @@
             }
             body {
                 background: #ffffff !important;
+                background-color: #ffffff !important;
                 padding: 0;
                 font-size: 11px;
                 line-height: 1.3;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
-            .modern-toolbar, .no-print, #toast-container {
+            .toolbar, .no-print, #toast-container {
                 display: none !important;
             }
             .page-sheet {
@@ -613,10 +548,91 @@
                 border: none !important;
                 page-break-after: always;
             }
-            .inline-textarea {
+            .header-section {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                border-bottom: 1.5px solid #f1f5f9;
+                padding-bottom: 4px;
+                margin-bottom: 4px;
+            }
+            .logo-container img {
+                width: 55px !important;
+            }
+            .shop-info-box .company-name {
+                font-size: 13px;
+            }
+            .shop-info-box .address-text, .shop-info-box .tax-text {
+                font-size: 10px;
+            }
+            .title-main {
+                font-size: 18px;
+            }
+            .top-info {
+                width: 100%;
+                margin-bottom: 6px;
+                border-collapse: collapse;
+            }
+            .customer-info-box, .no-date-box {
+                padding: 6px 8px !important;
+                border-radius: 8px;
+            }
+            .info-row {
+                margin-bottom: 4px;
+            }
+            .table-responsive-wrapper {
+                margin-bottom: 6px;
+                border-radius: 6px;
+                border: 1px solid var(--border-color);
+            }
+            .data-table th, .data-table td {
+                border: 1px solid var(--border-color);
+                padding: 2px 5px !important;
+                font-size: 11px;
+            }
+            .footer-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 6px;
+            }
+            .footer-table td {
+                padding: 2px 6px !important;
+                font-size: 11px;
+            }
+            .signature-section {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 8px !important;
+                gap: 15px;
+                page-break-inside: avoid;
+            }
+            .sig-box {
+                flex: 1;
+                text-align: center;
+                border: 1px solid var(--border-color);
+                padding: 6px 8px !important;
+                border-radius: 8px;
+                background-color: #f8fafc;
+            }
+            .sig-line {
+                border-bottom: 1.5px dotted #94a3b8;
+                margin: 25px 10px 4px 10px !important;
+            }
+            .sig-name-input::placeholder,
+            .sig-date-input::placeholder,
+            .inline-input::placeholder {
+                color: transparent !important;	
+            }
+            .sig-name-input,
+            .sig-date-input {
                 border: none !important;
-                padding: 2px 4px !important;
-                height: auto !important;
+                background: transparent !important;
+                text-align: center;
+            }
+            input::placeholder,
+            textarea::placeholder {
+                color: transparent !important;
+                -webkit-text-fill-color: transparent !important;
             }
         }
     </style>
@@ -625,7 +641,280 @@
 
 <div id="toast-container"></div>
 
-<!-- Modern Toolbar -->
+<style>
+  .modern-toolbar {
+    position: sticky;
+    top: 15px;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    margin: 10px auto;
+    max-width: 90%;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 99px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+  }
+
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.08);
+  }
+
+  .icon-btn svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .icon-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 15px -2px rgba(0, 0, 0, 0.15);
+  }
+
+  .icon-btn:active {
+    transform: translateY(0) scale(0.95);
+  }
+
+  .icon-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: -35px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  .icon-btn:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  .btn-home {
+    background: rgba(74, 20, 140, 0.85);
+    color: #ffffff;
+    border: 1px solid rgba(124, 77, 255, 0.4);
+  }
+  .btn-home:hover {
+    background: rgba(106, 27, 154, 0.95);
+  }
+
+  .btn-save {
+    background: rgba(233, 30, 99, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(255, 64, 129, 0.4);
+  }
+  .btn-save:hover {
+    background: rgba(216, 27, 96, 0.98);
+  }
+
+  .btn-save-as {
+    background: rgba(2, 132, 199, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .btn-save-as:hover {
+    background: rgba(3, 105, 161, 0.98);
+  }
+
+  .btn-add {
+    background: rgba(124, 58, 237, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(167, 139, 250, 0.4);
+  }
+  .btn-add:hover {
+    background: rgba(109, 40, 217, 0.98);
+  }
+
+  .btn-view {
+    background: rgba(37, 99, 235, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(96, 165, 250, 0.4);
+  }
+  .btn-view:hover {
+    background: rgba(29, 78, 216, 0.98);
+  }
+
+  .btn-reset {
+    background: rgba(245, 158, 11, 0.9);
+    color: #ffffff;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+  }
+  .btn-reset:hover {
+    background: rgba(217, 119, 6, 0.98);
+  }
+
+  .btn-print {
+    background: rgba(46, 125, 50, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(102, 187, 106, 0.4);
+  }
+  .btn-print:hover {
+    background: rgba(67, 160, 71, 0.98);
+  }
+
+  .view-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .view-modal-overlay.active {
+    display: flex;
+  }
+  .view-modal-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 760px;
+    max-height: 85vh;
+    border-radius: 18px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+  .view-modal-header {
+    padding: 16px 22px;
+    background: linear-gradient(135deg, #4f46e5, #4338ca);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .view-modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .view-modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .view-modal-close:hover {
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .view-modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .saved-list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .saved-list-table th, .saved-list-table td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 8px;
+    text-align: left;
+  }
+  .saved-list-table th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #475569;
+  }
+  .saved-list-table tr:hover td {
+    background: #f1f5f9;
+  }
+  .btn-mini {
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-mini-edit {
+    background: #e0e7ff;
+    color: #4338ca;
+  }
+  .btn-mini-edit:hover {
+    background: #4f46e5;
+    color: #fff;
+  }
+  .btn-mini-del {
+    background: #fee2e2;
+    color: #dc2626;
+    margin-left: 4px;
+  }
+  .btn-mini-del:hover {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  .top-info td:first-child {
+    width: 68% !important;
+  }
+  .top-info td:last-child {
+    width: 32% !important;
+  }
+
+  @media print {
+    .inline-textarea, .inline-input, textarea.meta-field {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        width: 100% !important;
+        height: auto !important;
+    }
+  }
+  .footer-table td:first-child {
+    width: 50%;
+  }
+  .footer-table td.footer-total-label {
+    width: 25%;
+    white-space: nowrap;
+  }
+</style>
+
 <div class="modern-toolbar no-print">
   <div class="toolbar-group">
     <a href="index.html" class="icon-btn btn-home" data-tooltip="หน้าแรก">
@@ -636,13 +925,13 @@
   </div>
   
   <div class="toolbar-group">
-    <button class="icon-btn btn-save" onclick="saveQuotationOnline(false)" data-tooltip="บันทึกออนไลน์บน Firebase">
+    <button class="icon-btn btn-save" onclick="saveQuotationData(false)" data-tooltip="บันทึก (Save)">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
       </svg>
     </button>
 
-    <button class="icon-btn btn-save-as" onclick="saveQuotationOnline(true)" data-tooltip="บันทึกเป็นฉบับใหม่ (Save New)">
+    <button class="icon-btn btn-save-as" onclick="saveAsQuotationData()" data-tooltip="บันทึกเป็นฉบับใหม่ (Save As)">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
       </svg>
@@ -654,7 +943,7 @@
       </svg>
     </button>
 
-    <button class="icon-btn btn-view" onclick="openViewDataModal()" data-tooltip="ดูข้อมูลที่บันทึกบน Firebase">
+    <button class="icon-btn btn-view" onclick="openViewDataModal()" data-tooltip="ดูข้อมูลที่บันทึก / กลับมาแก้ไข (View Data)">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
       </svg>
@@ -674,18 +963,18 @@
   </div>
 </div>
 
-<!-- Modal แสดงรายการใบเสนอราคาบน Firebase -->
+<!-- Modal แสดงรายการใบเสนอราคาที่บันทึกไว้ (View Data) -->
 <div id="viewDataModal" class="view-modal-overlay no-print" onclick="if(event.target === this) closeViewDataModal()">
   <div class="view-modal-box">
     <div class="view-modal-header">
-      <h3>📋 รายการใบเสนอราคาที่บันทึกบน Firebase</h3>
+      <h3>📋 รายการใบเสนอราคาที่บันทึกไว้ (View Data)</h3>
       <button class="view-modal-close" onclick="closeViewDataModal()">✕</button>
     </div>
     <div class="view-modal-body">
       <div style="margin-bottom: 12px; display: flex; gap: 8px;">
         <input type="text" id="filterSavedQuotInput" class="inline-input" style="flex:1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px;" placeholder="🔍 ค้นหาเลขที่ใบเสนอราคา หรือ ชื่อลูกค้า..." oninput="renderSavedQuotationsList()">
       </div>
-      <div id="savedQuotationsTableWrapper"><div style="text-align:center; padding:20px; color:#64748b;">กำลังโหลดข้อมูลจาก Firebase...</div></div>
+      <div id="savedQuotationsTableWrapper"></div>
     </div>
   </div>
 </div>
@@ -693,7 +982,7 @@
 <!-- พื้นที่แสดงหน้าเอกสารทั้งหมด -->
 <div id="print-pages-container"></div>
 
-<!-- Firebase SDKs -->
+<!-- Firebase SDK: ใช้โปรเจกต์และบัญชีเดียวกับหน้า Login -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
@@ -710,28 +999,71 @@
             <span>${message}</span>
         `;
         container.appendChild(toast);
-        setTimeout(() => toast.remove(), 3000);
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
     }
 
-    // Firebase Configuration (เชื่อมต่อระบบเดียวกับใบสั่งซื้อและ CRM)
-    const quotFirebaseConfig = {
+    // Firebase Authentication / Firestore: บัญชีเดียวกับหน้า Login
+    const quotationFirebaseConfig = {
         apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
         authDomain: "delivery-tracking-2313a.firebaseapp.com",
         projectId: "delivery-tracking-2313a",
         storageBucket: "delivery-tracking-2313a.firebasestorage.app",
         messagingSenderId: "631670801383",
-        appId: "1:631670801383:web:e720570af97bad7011f342"
+        appId: "1:631670801383:web:e720570af97bad7011f342",
+        measurementId: "G-BB2D5DJH3F"
     };
-    if (!firebase.apps.length) firebase.initializeApp(quotFirebaseConfig);
-    const quotAuth = firebase.auth();
-    const quotDb = firebase.firestore();
-    let quotCurrentUser = null;
-    let quotSaving = false;
-    let quotCurrentRecordId = null;
-    quotAuth.onAuthStateChanged(user => { quotCurrentUser = user || null; });
+    if (!firebase.apps.length) firebase.initializeApp(quotationFirebaseConfig);
+    const quotationAuth = firebase.auth();
+    const quotationDb = firebase.firestore();
+    let quotationCurrentUser = null;
+    let quotationAuthResolved = false;
+    window.quotationAuthReady = new Promise(resolve => {
+        quotationAuth.onAuthStateChanged(user => {
+            quotationCurrentUser = user || null;
+            quotationAuthResolved = true;
+            resolve(user || null);
+            if (!user) showToast("กรุณาเข้าสู่ระบบด้วยบัญชีเดียวกับระบบ Delivery Tracking ก่อนใช้งานใบเสนอราคา", true);
+        }, error => {
+            console.error("ตรวจสอบสถานะ Login ไม่สำเร็จ:", error);
+            quotationAuthResolved = true;
+            resolve(null);
+            showToast("ไม่สามารถตรวจสอบบัญชีผู้ใช้ได้ กรุณาเข้าสู่ระบบใหม่", true);
+        });
+    });
 
-    function getQuotationDocId(quotNo, uid) {
-        return `${uid}_${encodeURIComponent(String(quotNo || '').trim()).replace(/\./g, '%2E')}`;
+    async function requireQuotationUser() {
+        if (!quotationAuthResolved) await window.quotationAuthReady;
+        if (!quotationCurrentUser) {
+            showToast("กรุณาเข้าสู่ระบบก่อนใช้งานข้อมูลใบเสนอราคา", true);
+            return null;
+        }
+        return quotationCurrentUser;
+    }
+
+    function quotationDocumentId(uid, billNo) {
+        return `${uid}__${encodeURIComponent(String(billNo || '').trim())}`;
+    }
+
+    function quotationCacheKey(uid) {
+        return `saved_quotations_${uid}`;
+    }
+
+    async function getCloudQuotationList() {
+        const user = await requireQuotationUser();
+        if (!user) return [];
+        const snapshot = await quotationDb.collection("quotations").where("ownerUid", "==", user.uid).get();
+        const records = [];
+        snapshot.forEach(doc => records.push({ ...doc.data(), _firestoreId: doc.id }));
+        records.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+        try { localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(records)); }
+        catch (error) { console.warn("ไม่สามารถอัปเดต Cache ใบเสนอราคาได้:", error); }
+        return records;
+    }
+
+    function initRealtimeMasterData() {
+        console.log("Realtime Master Data initialized.");
     }
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -744,9 +1076,10 @@
     const today = new Date();
     const day = String(today.getDate()).padStart(2, '0');
     const month = String(today.getMonth() + 1).padStart(2, '0');
-    const year = today.getFullYear() + 543;
+    const year = today.getFullYear();
     const currentDateFormatted = `${day}/${month}/${year}`;
 
+    // ฟังก์ชันสร้างเลขสุ่มรูปแบบ QTXXXXXXX (X คือตัวเลขทั้งหมด 7 หลัก)
     function generateRandomQuotationNo() {
         const randomDigits = Math.floor(1000000 + Math.random() * 9000000);
         return `QT${randomDigits}`;
@@ -772,6 +1105,14 @@
     };
 
     let itemsData = [
+        { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
@@ -818,35 +1159,44 @@
 
                 <table class="top-info">
                     <tr>
-                        <td>
+                        <td style="width: 58%;">
                             <div class="customer-info-box">
-                                <div class="info-row no-print" style="margin-bottom: 8px;">
+                                <div class="info-row no-print" style="margin-bottom: 10px;">
                                     <span class="info-label" style="color: var(--primary-color);">🔍 เลือกลูกค้า:</span>
                                     <select id="customerSelect" class="inline-input customerSelect" style="width: 180px; font-weight: 600;" onchange="selectCustomer(this)">
                                         <option value="">-- เลือกลูกค้า --</option>
                                     </select>
                                 </div>
+								
                                 <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
-                                    <span class="info-label">นามลูกค้า (Attention):</span>
-                                    <textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า...">${docMeta.custName}</textarea>
-                                </div>
-                                <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
-                                    <span class="info-label">ที่อยู่ (Address):</span>
-                                    <textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่ลูกค้า...">${docMeta.custAddress}</textarea>
-                                </div>
-                                <div class="info-row" style="margin-top: 6px;">
-                                    <span class="info-label">เลขผู้เสียภาษี:</span>
-                                    <input type="text" class="inline-input meta-field" data-field="custTaxNo" style="flex:1;" value="${docMeta.custTaxNo}" placeholder="เลขประจำตัวผู้เสียภาษี...">
-                                </div>
+									<span class="info-label">นามลูกค้า (Attention):</span>
+									<textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${docMeta.custName}</textarea>
+								</div>
+								
+								<div class="info-row" style="margin-top: 6px;">
+									<span class="info-label">เลขผู้เสียภาษี:</span>
+									<input type="text" class="inline-input meta-field" data-field="custTaxNo" style="flex:1;" value="${docMeta.custTaxNo}" placeholder="เลขประจำตัวผู้เสียภาษี...">
+								</div>
+								
                                 <div class="info-row" style="margin-top: 6px;">
                                     <span class="info-label">เรื่อง (Subject):</span>
                                     <input type="text" class="inline-input meta-field" data-field="quotSubject" style="flex:1;" value="${docMeta.quotSubject}" placeholder="หัวข้อเรื่อง...">
                                 </div>
+								
+                                <div class="info-row" style="margin-top: 6px;">
+                                    <span class="info-label">สิ่งที่ส่งมาด้วย:</span>
+                                    <input type="text" class="inline-input meta-field" data-field="quotEnclose" style="flex:1;" value="${docMeta.quotEnclose}">
+                                </div>
                             </div>
                         </td>
-                        <td style="padding-left: 10px;">
+                        <td style="width: 42%; padding-left: 10px;">
                             <div class="no-date-box">
-                                <div class="info-row" style="margin-top: 2px;">
+                                <div class="info-row no-print" style="margin-bottom: 8px;">
+                                    <span class="info-label" style="color: var(--primary-color); min-width: 90px;">🔍 ค้นหาบิล:</span>
+                                    <input type="text" id="searchOldBillNo" class="inline-input" style="width: 90px;" placeholder="เลขที่บิล">
+                                    <button class="btn-action" style="padding: 2px 6px; font-size: 10px;" onclick="loadDataByBillNo()">ดึงรายการบิล</button>
+                                </div>
+                                <div class="info-row">
                                     <span class="info-label" style="min-width: 95px;">เล่มที่ (Book No.):</span>
                                     <input type="text" class="inline-input meta-field" data-field="bookNo" style="flex:1;" value="${docMeta.bookNo}">
                                 </div>
@@ -885,14 +1235,14 @@
             } else {
                 pageItems.forEach((item, idx) => {
                     const actualIndex = startIdx + idx;
-                    const itemPrice = Number(item.price || 0);
+                    const itemPrice = Number(item.price || item.unitPrice || 0);
                     const itemQty = Number(item.qty || 0);
                     const itemAmount = itemQty * itemPrice;
 
                     pageHTML += `
-                        <tr class="item-row" data-item-index="${actualIndex}">
+                        <tr class="item-row">
                             <td style="text-align: center; font-weight: 600;">${actualIndex + 1}</td>
-                            <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || ""}</textarea></td>
+                            <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || item.name || ""}</textarea></td>
                             <td><input type="text" class="sku-input" placeholder="-" value="${item.model || ""}" oninput="updateItemData(${actualIndex}, 'model', this.value)"></td>
                             <td><input type="text" class="qty" placeholder="1" value="${item.qty || 1}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
                             <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
@@ -917,7 +1267,7 @@
 
                 <table class="footer-table">
                     <tr>
-                        <td rowspan="5" style="vertical-align: middle; text-align: center; background-color: var(--bg-light);">
+                        <td rowspan="5" style="width: 50%; vertical-align: middle; text-align: center; background-color: var(--bg-light);">
                             <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">(จำนวนเงินรวมตัวอักษร)</div>
                             <div class="textAmount" style="font-size: 14px; color: var(--primary-color); font-weight: 700;">ศูนย์บาทถ้วน</div>
                         </td>
@@ -1001,10 +1351,6 @@
     }
 
     function removeRow(index) {
-        if (itemsData.length <= 1) {
-            showToast("ต้องมีรายการสินค้าอย่างน้อย 1 รายการ", true);
-            return;
-        }
         itemsData.splice(index, 1);
         renderDocument();
     }
@@ -1065,9 +1411,9 @@
             if (textAmountEl) textAmountEl.textContent = displayThaiText;
         });
 
-        document.querySelectorAll(".item-row").forEach((row) => {
-            const idx = parseInt(row.getAttribute("data-item-index"), 10);
-            if (!isNaN(idx) && itemsData[idx]) {
+        const rows = document.querySelectorAll(".item-row");
+        rows.forEach((row, idx) => {
+            if (itemsData[idx]) {
                 const q = parseFloat(String(itemsData[idx].qty).replace(/,/g, '')) || 0;
                 const p = parseFloat(String(itemsData[idx].price).replace(/,/g, '')) || 0;
                 const amtCell = row.querySelector(".amount");
@@ -1155,101 +1501,452 @@
         if (localCustomers.length > 0) {
             updateCustomerDropdownUI(localCustomers);
         }
+        initRealtimeMasterData();
     }
 
-    function selectCustomer(selectElement) {
-        const selectedName = selectElement.value;
-        let foundCustomer = allCustomersData.find(c => {
-            let cName = typeof c === 'string' ? c : (c.name || c.customerName || c.companyName || '');
-            return cName === selectedName;
-        });
+    async function autoLoadBillDataOnStartup(billNo, bookNo) {
+        try {
+            let searchInput = document.getElementById('searchOldBillNo');
+            if (searchInput) searchInput.value = billNo;
 
-        if (foundCustomer && typeof foundCustomer === 'object') {
-            docMeta.custName = foundCustomer.name || foundCustomer.customerName || foundCustomer.companyName || selectedName;
-            docMeta.custAddress = foundCustomer.address || foundCustomer.custAddress || '';
-            docMeta.custTaxNo = foundCustomer.taxNo || foundCustomer.customerTaxNo || foundCustomer.tax || ''; 
-        } else {
-            docMeta.custName = selectedName;
-            docMeta.custAddress = "";
-            docMeta.custTaxNo = "";
+            await loadDataByBillNo(billNo, true);
+
+            if (bookNo) {
+                docMeta.bookNo = bookNo;
+                let bookInput = document.querySelector('.meta-field[data-field="bookNo"]');
+                if (bookInput) bookInput.value = bookNo;
+            }
+        } catch (error) {
+            console.warn("⚠️ ไม่สามารถโหลดข้อมูลอัตโนมัติได้:", error);
         }
-        renderDocument();
     }
 
-    // ฟังก์ชันบันทึกข้อมูลใบเสนอราคาลงบน Firebase Firestore
-    async function saveQuotationOnline(saveAsNew = false) {
-        if (quotSaving) return;
-        if (!quotCurrentUser) { 
-            showToast("กรุณาเข้าสู่ระบบจากหน้า CRM ก่อนบันทึกข้อมูลออนไลน์", true); 
-            return; 
-        }
+    async function loadDataByBillNo(targetBillNo, isAuto = false) {
+        const bNo = (typeof targetBillNo === 'string' ? targetBillNo : null) || document.getElementById("searchOldBillNo")?.value || "";
+        const trimmedBNo = bNo.trim();
 
-        const validItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
-        if (!validItems.length) {
-            showToast("กรุณาระบุรายการสินค้าอย่างน้อย 1 รายการก่อนบันทึก", true);
+        if (!trimmedBNo) {
+            showToast("กรุณากรอกเลขที่บิลที่ต้องการค้นหา", true);
             return;
         }
 
+        let foundBill = null;
+
         try {
-            quotSaving = true;
-            let targetBillNo = (docMeta.billNo || '').trim();
+            const user = await requireQuotationUser();
+            if (!user) return;
+            const docRef = await quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, trimmedBNo)).get();
+            if (docRef.exists && docRef.data().ownerUid === user.uid) foundBill = docRef.data();
+        } catch (error) {
+            console.error("⚠️ ไม่สามารถดึงข้อมูลจาก Firebase ได้:", error);
+            showToast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore", true);
+        }
 
-            if (saveAsNew || !quotCurrentRecordId || !targetBillNo || targetBillNo === autoBillNo) {
-                targetBillNo = generateRandomQuotationNo();
-                docMeta.billNo = targetBillNo;
-                document.querySelectorAll('.meta-field[data-field="billNo"]').forEach(el => el.value = targetBillNo);
+        if (!foundBill) {
+            let savedBills = [];
+            const source1 = localStorage.getItem('saved_quotations');
+            const source2 = localStorage.getItem('saved_quot_purchases');
+
+            if (source1) {
+                try { savedBills = savedBills.concat(JSON.parse(source1)); } catch(e){}
+            }
+            if (source2) {
+                try { savedBills = savedBills.concat(JSON.parse(source2)); } catch(e){}
             }
 
-            let docId;
-            if (saveAsNew) {
-                docId = `${quotCurrentUser.uid}_new_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-            } else if (quotCurrentRecordId) {
-                docId = quotCurrentRecordId;
-            } else {
-                docId = getQuotationDocId(targetBillNo, quotCurrentUser.uid);
-            }
-
-            let subTotal = 0;
-            validItems.forEach(it => {
-                subTotal += (parseFloat(String(it.qty).replace(/,/g, '')) || 0) * (parseFloat(String(it.price).replace(/,/g, '')) || 0);
+            foundBill = savedBills.find(b => {
+                let currentBillNo = (b.billNo || b.quotationNo || '').toString().trim();
+                return currentBillNo === trimmedBNo;
             });
-            const discountRate = parseFloat(docMeta.discountRate) || 0;
-            const netTotal = Math.max(0, subTotal - (subTotal * discountRate / 100));
-            const grandTotal = netTotal * 1.07;
+        }
 
-            const record = {
-                ...docMeta,
-                billNo: targetBillNo,
-                ownerUid: quotCurrentUser.uid,
-                items: JSON.parse(JSON.stringify(validItems)),
-                grandTotal: grandTotal,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                updatedAtClient: new Date().toISOString()
-            };
-
-            if (saveAsNew) {
-                await quotDb.collection('quotations').doc(docId).set({
-                    ...record,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    createdAtClient: new Date().toISOString()
-                });
-                showToast(`Save New: บันทึกใบเสนอราคาเลขที่ ${targetBillNo} เป็นฉบับใหม่เรียบร้อยแล้ว`);
-            } else {
-                await quotDb.collection('quotations').doc(docId).set(record, { merge: true });
-                showToast(`บันทึกใบเสนอราคาเลขที่ ${targetBillNo} บน Firebase สำเร็จแล้ว`);
+        if (foundBill) {
+            docMeta.custName = foundBill.custName || foundBill.customerName || "";
+            docMeta.custAddress = foundBill.custAddress || foundBill.address || "";
+            docMeta.custTaxNo = foundBill.custTaxNo || foundBill.customerTaxNo || foundBill.taxNo || foundBill.tax || "";
+            docMeta.quotSubject = foundBill.quotSubject || foundBill.subject || "";
+            docMeta.quotEnclose = foundBill.quotEnclose || foundBill.enclose || "-";
+            docMeta.bookNo = foundBill.bookNo || "-";
+            docMeta.billNo = foundBill.billNo || foundBill.quotationNo || autoBillNo;
+            docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
+            docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
+            docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
+            docMeta.sigSalesName = foundBill.sigSalesName || foundBill.salesName || sessionStorage.getItem('temp_sales_name') || "";
+            docMeta.sigSalesDate = foundBill.sigSalesDate || foundBill.salesDate || foundBill.billDate || currentDateFormatted;
+            
+            if (foundBill.items && Array.isArray(foundBill.items)) {
+                itemsData = foundBill.items;
+            } else if (foundBill.itemsData && Array.isArray(foundBill.itemsData)) {
+                itemsData = foundBill.itemsData;
             }
-            quotCurrentRecordId = docId;
-            itemsData = validItems;
-            renderDocument();
-        } catch (err) {
-            console.error("⚠️ บันทึกลง Firebase ไม่สำเร็จ:", err);
-            showToast("บันทึกออนไลน์ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ", true);
-        } finally {
-            quotSaving = false;
+
+            if (typeof renderDocument === 'function') {
+                renderDocument();
+            }
+            
+            let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
+            if (dateInput) {
+                dateInput.value = docMeta.billDate;
+            }
+
+            let salesDateInput = document.querySelector('.meta-field[data-field="sigSalesDate"]') || document.getElementById('sigSalesDate');
+            if (salesDateInput) {
+                salesDateInput.value = docMeta.sigSalesDate;
+            }
+
+            showToast(`ดึงข้อมูลใบเสนอราคาเลขที่ ${trimmedBNo} สำเร็จ!`);
+        } else {
+            if (!isAuto) {
+                showToast("ไม่พบข้อมูลเลขที่ใบเสนอราคานี้ในระบบ", true);
+            }
         }
     }
 
-    async function openViewDataModal() {
+    window.onload = function() {
+        calculateTotals();
+        loadCustomerDropdown();
+        renderDocument(); 
+        
+        let dateField = document.getElementById('billDate');
+        let sigSalesDate = document.getElementById('sigSalesDate');
+        let billNoField = document.getElementById('billNo');
+        
+        let d = new Date();
+        let day = String(d.getDate()).padStart(2, '0');
+        let month = String(d.getMonth() + 1).padStart(2, '0');
+        let year = d.getFullYear() + 543;
+        let currentDateStr = `${day}/${month}/${year}`;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const hasBillNoParam = urlParams.has('billNo') || urlParams.has('source');
+
+        if (!hasBillNoParam) {
+            if(!dateField || !dateField.value) docMeta.billDate = currentDateStr;
+            if(!sigSalesDate || !sigSalesDate.value) docMeta.sigSalesDate = currentDateStr;
+        }
+
+        if (billNoField && !billNoField.value) {
+            let purchases = JSON.parse(localStorage.getItem('saved_quot_purchases') || '[]');
+            if (purchases.length > 0) {
+                let latestBill = purchases[purchases.length - 1];
+                if (latestBill && latestBill.billNo) {
+                     billNoField.value = latestBill.billNo;
+                     docMeta.billNo = latestBill.billNo;
+                }
+            }
+        }
+        
+        renderDocument();
+    };
+    
+    function formatToInputDate(dateStr) {
+        if (!dateStr) return "";
+        if (dateStr.includes('T')) {
+            return dateStr.split('T')[0];
+        }
+        let d = new Date(dateStr);
+        if (!isNaN(d.getTime())) {
+            let year = d.getFullYear();
+            let month = String(d.getMonth() + 1).padStart(2, '0');
+            let day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        return dateStr;
+    }
+
+    let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
+    if (dateInput) {
+        dateInput.value = formatToInputDate(docMeta.billDate);
+    }
+
+    let sigDateInput = document.querySelector('.meta-field[data-field="sigSalesDate"]') || document.getElementById('sigSalesDate');
+    if (sigDateInput) {
+        sigDateInput.value = formatToInputDate(docMeta.sigSalesDate);
+    }	
+	
+    function selectCustomer(selectElement) {
+        const selectedName = selectElement.value;
+        
+        let foundCustomer = null;
+        if (typeof allCustomersData !== 'undefined' && Array.isArray(allCustomersData)) {
+            foundCustomer = allCustomersData.find(c => {
+                let cName = typeof c === 'string' ? c : (c.name || c.customerName || c.companyName || '');
+                return cName === selectedName;
+            });
+        }
+
+        let custNameValue = "";
+        let custAddressValue = "";
+        let custTaxNoValue = ""; 
+        let custItems = null;
+
+        if (foundCustomer && typeof foundCustomer === 'object') {
+            custNameValue = foundCustomer.name || foundCustomer.customerName || foundCustomer.companyName || selectedName;
+            custAddressValue = foundCustomer.address || foundCustomer.custAddress || '';
+            custTaxNoValue = foundCustomer.taxNo || foundCustomer.customerTaxNo || foundCustomer.tax || ''; 
+            custItems = foundCustomer.items || null;
+        } else {
+            custNameValue = selectedName;
+            custAddressValue = "";
+            custTaxNoValue = "";
+        }
+
+        docMeta.custName = custNameValue;
+        docMeta.custAddress = custAddressValue;
+        docMeta.custTaxNo = custTaxNoValue; 
+
+        if (custItems && Array.isArray(custItems) && custItems.length > 0) {
+            itemsData = custItems;
+        }
+
+        renderDocument();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const billNoParam = urlParams.get('billNo');
+        const bookNoParam = urlParams.get('bookNo');
+        const salesNameParam = urlParams.get('salesName'); 
+        const autoPrint = urlParams.get('autoPrint'); 
+
+        if (salesNameParam) {
+            const decodedSalesName = decodeURIComponent(salesNameParam);
+            sessionStorage.setItem('temp_sales_name', decodedSalesName);
+            let salesNameInput = document.getElementById('sigSalesName');
+            if (salesNameInput) {
+                salesNameInput.value = decodedSalesName;
+            }
+        }
+
+        if (billNoParam) {
+            const cleanBillNo = billNoParam.replace(/^:/, '').trim();
+            const cleanBookNo = bookNoParam ? bookNoParam.replace(/^:/, '').trim() : '';
+
+            let searchInput = document.getElementById('searchOldBillNo');
+            if (searchInput) searchInput.value = cleanBillNo;
+
+            if (typeof autoLoadBillDataOnStartup === 'function') {
+                autoLoadBillDataOnStartup(cleanBillNo, cleanBookNo);
+            }
+        }
+
+        setTimeout(() => {
+            let savedSalesName = sessionStorage.getItem('temp_sales_name') || (salesNameParam ? decodeURIComponent(salesNameParam) : '');
+            if (savedSalesName) {
+                let salesNameInput = document.getElementById('sigSalesName');
+                if (salesNameInput) {
+                    salesNameInput.value = savedSalesName;
+                }
+            }
+        }, 500);
+
+        if (autoPrint === 'true') {
+            setTimeout(() => {
+                window.print();
+            }, 1200);
+        }
+
+        // รับข้อมูลผ่าน URL Query Parameter แทน localStorage
+        if (urlParams.get('source') === 'company-purchase-history') {
+            if (window.history && window.history.replaceState) {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('source');
+                cleanUrl.searchParams.delete('data');
+                window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
+            }
+            try {
+                const encodedData = urlParams.get('data');
+                let payload = null;
+                if (encodedData) {
+                    payload = JSON.parse(decodeURIComponent(encodedData));
+                }
+
+                if (payload && Array.isArray(payload.items)) {
+                    docMeta.custName = String(payload.companyName || payload.customerName || '');
+                    docMeta.custAddress = String(payload.address || '');
+                    docMeta.custTaxNo = String(payload.taxNo || '');
+                    docMeta.quotSubject = 'เสนอราคาสินค้า';
+                    
+                    itemsData = payload.items.map(item => ({
+                        desc: String(item.desc || item.name || ''),
+                        model: String(item.model || item.code || ''),
+                        qty: Math.max(1, Number(item.qty) || 1),
+                        unit: String(item.unit || ''),
+                        price: Math.max(0, Number(item.price) || 0)
+                    })).filter(item => item.desc.trim());
+
+                    if (!itemsData.length) {
+                        itemsData = [{ desc: '', model: '', qty: 1, unit: '', price: 0 }];
+                    }
+
+                    renderDocument();
+
+                    document.querySelectorAll('.meta-field[data-field="custName"]').forEach(el => el.value = docMeta.custName);
+                    document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress);
+                    document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
+                    document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
+
+                    if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
+                    if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
+                    if (typeof showToast === 'function') showToast(`รับรายการสินค้าแล้ว ${itemsData.length} รายการ`);
+                }
+            } catch (err) {
+                console.error('นำเข้ารายการสินค้าไม่สำเร็จ:', err);
+                alert('ไม่สามารถนำรายการสินค้ามาแสดงได้ กรุณาลองใหม่อีกครั้ง');
+            }
+        }
+    });
+
+    window.matchMedia('print').addEventListener('change', function(mql) {
+        if (!mql.matches) {
+            window.location.href = 'index.html';
+        }
+    });
+ 
+    function adjustTextareaHeight(ta) {
+        if (!ta) return;
+        ta.style.height = '22px';
+        const contentHeight = Math.max(22, ta.scrollHeight);
+        ta.style.height = contentHeight + 'px';
+    }
+
+    function adjustAllItemDescriptions() {
+        document.querySelectorAll('textarea.item-desc').forEach(function(ta) {
+            adjustTextareaHeight(ta);
+        });
+    }
+
+    function adjustCustomerAddressHeight() {
+        document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
+            ta.style.height = 'auto';
+            const contentHeight = Math.max(22, ta.scrollHeight);
+            ta.style.height = contentHeight + 'px';
+        });
+    }
+
+    window.addEventListener('load', function() {
+        document.querySelectorAll('textarea.item-desc').forEach(function(ta) {
+            adjustTextareaHeight(ta);
+        });
+        adjustCustomerAddressHeight();
+    });
+
+    document.addEventListener('input', function(e) {
+        if (!e.target) return;
+
+        if (e.target.matches('textarea.item-desc')) {
+            adjustTextareaHeight(e.target);
+        } else if (e.target.matches('textarea[data-field="custAddress"]')) {
+            adjustCustomerAddressHeight();
+        } else if (e.target.matches('textarea.inline-textarea, textarea.meta-field')) {
+            e.target.style.height = 'auto';
+            e.target.style.height = Math.max(22, e.target.scrollHeight) + 'px';
+        }
+    });
+
+    window.addEventListener('resize', function() {
+        requestAnimationFrame(adjustAllItemDescriptions);
+    });
+
+    window.addEventListener('beforeprint', function() {
+        adjustAllItemDescriptions();
+        adjustCustomerAddressHeight();
+        document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
+            const contentHeight = Math.max(22, ta.scrollHeight);
+            ta.style.setProperty('height', contentHeight + 'px', 'important');
+        });
+    });
+
+    window.addEventListener('afterprint', function() {
+        document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
+            ta.style.removeProperty('height');
+        });
+        requestAnimationFrame(function() {
+            adjustAllItemDescriptions();
+            adjustCustomerAddressHeight();
+        });
+    });
+
+    // ปรับเปลี่ยนให้สร้างเลขอัตโนมัติเป็นเลขสุ่มทั้งหมด (QTXXXXXXX)
+    function generateNextQuotationNo() {
+        return generateRandomQuotationNo();
+    }
+
+    async function saveQuotationData(isSaveAs = false) {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        let targetBillNo = (docMeta.billNo || '').trim();
+        if (!targetBillNo) {
+            targetBillNo = generateNextQuotationNo();
+            docMeta.billNo = targetBillNo;
+        }
+
+        const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
+        const itemsToSave = cleanItems.length
+            ? JSON.parse(JSON.stringify(cleanItems))
+            : JSON.parse(JSON.stringify(itemsData));
+
+        let subTotal = 0;
+        itemsToSave.forEach(it => {
+            subTotal += (parseFloat(String(it.qty).replace(/,/g, '')) || 0) *
+                        (parseFloat(String(it.price).replace(/,/g, '')) || 0);
+        });
+        const discountRate = parseFloat(docMeta.discountRate) || 0;
+        const netTotal = Math.max(0, subTotal - (subTotal * discountRate / 100));
+        const grandTotal = netTotal * 1.07;
+        const now = new Date().toISOString();
+        const record = {
+            ...docMeta,
+            billNo: targetBillNo,
+            items: itemsToSave,
+            grandTotal,
+            ownerUid: user.uid,
+            ownerEmail: user.email || '',
+            updatedAt: now
+        };
+
+        const docRef = quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, targetBillNo));
+        try {
+            const existing = await docRef.get();
+            await docRef.set({
+                ...record,
+                createdAt: existing.exists && existing.data().createdAt ? existing.data().createdAt : now
+            }, { merge: true });
+
+            let savedList = [];
+            try { savedList = JSON.parse(localStorage.getItem(quotationCacheKey(user.uid)) || '[]'); }
+            catch (e) { savedList = []; }
+            const index = savedList.findIndex(b => String(b.billNo || '').trim() === targetBillNo);
+            if (index >= 0) savedList[index] = record;
+            else savedList.unshift(record);
+            localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(savedList));
+            localStorage.setItem('saved_quotations', JSON.stringify(savedList));
+
+            renderDocument();
+            showToast(isSaveAs
+                ? `บันทึกใบเสนอราคาใหม่ ${targetBillNo} ลง Firebase สำเร็จ`
+                : `บันทึกใบเสนอราคา ${targetBillNo} ลง Firebase สำเร็จ`);
+        } catch (err) {
+            console.error("บันทึกใบเสนอราคาลง Firebase ไม่สำเร็จ:", err);
+            showToast(`บันทึก Firebase ไม่สำเร็จ: ${err.message || err.code || 'โปรดตรวจสอบ Firestore Rules'}`, true);
+        }
+    }
+
+    function saveAsQuotationData() {
+        const suggestedNo = generateNextQuotationNo();
+        const newNo = prompt("ระบุเลขที่ใบเสนอราคาใหม่ (Save As):", suggestedNo);
+        if (newNo === null) return;
+        const trimmedNo = newNo.trim();
+        if (!trimmedNo) {
+            showToast("กรุณาระบุเลขที่ใบเสนอราคา", true);
+            return;
+        }
+        docMeta.billNo = trimmedNo;
+        saveQuotationData(true);
+    }
+
+    function openViewDataModal() {
         const modal = document.getElementById('viewDataModal');
         if (modal) {
             modal.classList.add('active');
@@ -1257,7 +1954,7 @@
         }
     }
 
-    async function closeViewDataModal() {
+    function closeViewDataModal() {
         const modal = document.getElementById('viewDataModal');
         if (modal) {
             modal.classList.remove('active');
@@ -1267,99 +1964,100 @@
     async function renderSavedQuotationsList() {
         const wrapper = document.getElementById('savedQuotationsTableWrapper');
         if (!wrapper) return;
-        wrapper.innerHTML = `<div style="text-align:center; padding:20px; color:#64748b;">กำลังโหลดข้อมูลจาก Firebase...</div>`;
-
-        if (!quotCurrentUser) {
-            wrapper.innerHTML = `<div style="text-align:center; padding:30px; color:#dc2626;">กรุณาเข้าสู่ระบบก่อนเรียกดูรายการ</div>`;
+        const user = await requireQuotationUser();
+        if (!user) {
+            wrapper.innerHTML = `<div style="text-align:center;padding:30px;color:#dc2626;">กรุณาเข้าสู่ระบบก่อนดูรายการใบเสนอราคา</div>`;
+            return;
+        }
+        wrapper.innerHTML = `<div style="text-align:center;padding:30px;color:#64748b;">กำลังโหลดข้อมูลจาก Firebase...</div>`;
+        const keyword = (document.getElementById('filterSavedQuotInput')?.value || '').trim().toLowerCase();
+        let savedList = [];
+        try {
+            savedList = await getCloudQuotationList();
+        } catch (error) {
+            console.error("โหลดรายการใบเสนอราคาไม่สำเร็จ:", error);
+            wrapper.innerHTML = `<div style="text-align:center;padding:30px;color:#dc2626;">โหลดข้อมูลจาก Firebase ไม่สำเร็จ (${String(error.code || error.message || 'Unknown error')})</div>`;
             return;
         }
 
-        try {
-            const snapshot = await quotDb.collection('quotations').where('ownerUid', '==', quotCurrentUser.uid).get();
-            let savedList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            savedList.sort((a,b) => String(b.updatedAtClient || '').localeCompare(String(a.updatedAtClient || '')));
+        if (keyword) {
+            savedList = savedList.filter(item =>
+                String(item.billNo || '').toLowerCase().includes(keyword) ||
+                String(item.custName || '').toLowerCase().includes(keyword)
+            );
+        }
 
-            const keyword = (document.getElementById('filterSavedQuotInput')?.value || '').trim().toLowerCase();
-            if (keyword) {
-                savedList = savedList.filter(item =>
-                    String(item.billNo || '').toLowerCase().includes(keyword) ||
-                    String(item.custName || '').toLowerCase().includes(keyword)
-                );
-            }
+        if (savedList.length === 0) {
+            wrapper.innerHTML = `<div style="text-align:center; padding: 30px; color: #94a3b8;">ยังไม่มีข้อมูลใบเสนอราคาที่บันทึกไว้</div>`;
+            return;
+        }
 
-            if (savedList.length === 0) {
-                wrapper.innerHTML = `<div style="text-align:center; padding: 30px; color: #94a3b8;">ยังไม่มีข้อมูลใบเสนอราคาบน Firebase</div>`;
-                return;
-            }
-
-            let html = `
-                <table class="saved-list-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 18%;">เลขที่</th>
-                            <th style="width: 15%;">วันที่</th>
-                            <th style="width: 32%;">ชื่อลูกค้า</th>
-                            <th style="width: 15%; text-align: right;">ยอดสุทธิ</th>
-                            <th style="width: 20%; text-align: center;">จัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
-
-            savedList.forEach(item => {
-                const total = Number(item.grandTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                const safeId = item.id;
-                html += `
+        let html = `
+            <table class="saved-list-table">
+                <thead>
                     <tr>
-                        <td style="font-weight: 700; color: var(--primary-color);">${item.billNo || '-'}</td>
-                        <td>${item.billDate || '-'}</td>
-                        <td>${item.custName || '<span style="color:#94a3b8;">ไม่ระบุชื่อลูกค้า</span>'}</td>
-                        <td style="text-align: right; font-weight: 600;">${total}</td>
-                        <td style="text-align: center; white-space: nowrap;">
-                            <button class="btn-mini btn-mini-edit" onclick='loadQuotationRecord(${JSON.stringify(item)})'>แก้ไข</button>
-                            <button class="btn-mini btn-mini-del" onclick="deleteSavedQuotation('${safeId}', '${item.billNo || ''}')">ลบ</button>
-                        </td>
+                        <th style="width: 18%;">เลขที่</th>
+                        <th style="width: 15%;">วันที่</th>
+                        <th style="width: 32%;">ชื่อลูกค้า</th>
+                        <th style="width: 15%; text-align: right;">ยอดสุทธิ</th>
+                        <th style="width: 20%; text-align: center;">จัดการ</th>
                     </tr>
-                `;
-            });
+                </thead>
+                <tbody>
+        `;
 
-            html += `</tbody></table>`;
-            wrapper.innerHTML = html;
-        } catch (error) {
-            console.error('Load quotations from Firebase failed:', error);
-            wrapper.innerHTML = `<div style="text-align:center; padding:30px; color:#dc2626;">โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ</div>`;
-        }
+        savedList.forEach(item => {
+            const safeBillNo = String(item.billNo || '').replace(/'/g, "\\'");
+            const total = Number(item.grandTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            html += `
+                <tr>
+                    <td style="font-weight: 700; color: var(--primary-color);">${item.billNo || '-'}</td>
+                    <td>${item.billDate || '-'}</td>
+                    <td>${item.custName || '<span style="color:#94a3b8;">ไม่ระบุชื่อลูกค้า</span>'}</td>
+                    <td style="text-align: right; font-weight: 600;">${total}</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                        <button class="btn-mini btn-mini-edit" onclick="editSavedQuotation('${safeBillNo}')">แก้ไข</button>
+                        <button class="btn-mini btn-mini-del" onclick="deleteSavedQuotation('${safeBillNo}')">ลบ</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        wrapper.innerHTML = html;
     }
 
-    function loadQuotationRecord(record) {
-        if (!record) return;
-        if (!confirm(`ต้องการเปิดใบเสนอราคา ${record.billNo || ''} เพื่อแก้ไขหรือไม่?`)) return;
-        quotCurrentRecordId = record.id;
-        docMeta = { ...docMeta, ...record };
-        if (record.items && Array.isArray(record.items)) {
-            itemsData = record.items;
-        }
+    async function editSavedQuotation(billNo) {
         closeViewDataModal();
-        renderDocument();
-        showToast(`เปิดใบเสนอราคา ${record.billNo || ''} เรียบร้อยแล้ว`);
+        await loadDataByBillNo(billNo, false);
     }
 
-    async function deleteSavedQuotation(docId, billNo) {
-        if (!confirm(`ต้องการลบใบเสนอราคาเลขที่ ${billNo || docId} จาก Firebase ใช่หรือไม่?`)) return;
+    async function deleteSavedQuotation(billNo) {
+        if (!confirm(`ต้องการลบใบเสนอราคาเลขที่ ${billNo} ใช่หรือไม่?`)) return;
+        const user = await requireQuotationUser();
+        if (!user) return;
         try {
-            await quotDb.collection('quotations').doc(docId).delete();
-            showToast(`ลบใบเสนอราคา ${billNo || ''} สำเร็จ`);
-            renderSavedQuotationsList();
+            const docRef = quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, billNo));
+            const snapshot = await docRef.get();
+            if (snapshot.exists && snapshot.data().ownerUid === user.uid) await docRef.delete();
+
+            let savedList = [];
+            try { savedList = JSON.parse(localStorage.getItem(quotationCacheKey(user.uid)) || '[]'); }
+            catch (e) { savedList = []; }
+            savedList = savedList.filter(b => String(b.billNo || '').trim() !== String(billNo).trim());
+            localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(savedList));
+            localStorage.setItem('saved_quotations', JSON.stringify(savedList));
+            await renderSavedQuotationsList();
+            showToast(`ลบใบเสนอราคาเลขที่ ${billNo} จาก Firebase แล้ว`);
         } catch (err) {
-            console.warn("⚠️ ลบข้อมูลบน Firebase ไม่สำเร็จ:", err);
-            showToast("ลบข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", true);
+            console.error("ลบใบเสนอราคาจาก Firebase ไม่สำเร็จ:", err);
+            showToast(`ลบข้อมูลไม่สำเร็จ: ${err.message || err.code || 'โปรดตรวจสอบ Firestore Rules'}`, true);
         }
     }
 
     function resetNewQuotation() {
         if (!confirm("ต้องการล้างข้อมูลหน้าปัจจุบันเพื่อสร้างใบเสนอราคาใหม่ใช่หรือไม่?")) return;
-        quotCurrentRecordId = null;
-        const nextNo = generateRandomQuotationNo();
+        const nextNo = generateNextQuotationNo();
         docMeta = {
             custName: "",
             custAddress: "",
@@ -1376,19 +2074,22 @@
             sigSalesName: sessionStorage.getItem('temp_sales_name') || "",
             sigSalesDate: currentDateFormatted
         };
-        itemsData = [
-            { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
-            { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
-            { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
-            { desc: "", model: "", qty: 1, unit: "", price: 0.00 }
-        ];
+        itemsData = Array.from({ length: 12 }, () => ({ desc: "", model: "", qty: 1, unit: "", price: 0.00 }));
         renderDocument();
         showToast(`เริ่มใบเสนอราคาใหม่เลขที่ ${nextNo}`);
     }
 
-    window.onload = function() {
-        loadCustomerDropdown();
-        renderDocument();
+    const originalRenderDocument = renderDocument;
+    renderDocument = function() {
+        originalRenderDocument();
+        requestAnimationFrame(function() {
+            adjustAllItemDescriptions();
+            adjustCustomerAddressHeight();
+            requestAnimationFrame(function() {
+                adjustAllItemDescriptions();
+                adjustCustomerAddressHeight();
+            });
+        });
     };
 </script>
 
