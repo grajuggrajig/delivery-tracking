@@ -1115,16 +1115,19 @@
     }
 
     async function getCloudQuotationList() {
-        const user = await requireQuotationUser();
-        if (!user) return [];
-        const snapshot = await quotationDb.collection("quotations").where("ownerUid", "==", user.uid).get();
-        const records = [];
-        snapshot.forEach(doc => records.push({ ...doc.data(), _firestoreId: doc.id }));
-        records.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-        try { localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(records)); }
-        catch (error) { console.warn("ไม่สามารถอัปเดต Cache ใบเสนอราคาได้:", error); }
-        return records;
-    }
+    const user = await requireQuotationUser();
+    if (!user) return [];
+    const snapshot = await quotationDb.collection("quotations").where("ownerUid", "==", user.uid).get();
+    const records = [];
+    snapshot.forEach(doc => records.push({ ...doc.data(), _firestoreId: doc.id }));
+    
+    // 💡 เปลี่ยนมาเรียงตาม createdAt (ถ้าไม่มีให้ใช้ updatedAt) จากใหม่ไปเก่า
+    records.sort((a, b) => String(b.createdAt || b.updatedAt || '').localeCompare(String(a.createdAt || a.updatedAt || '')));
+    
+    try { localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(records)); }
+    catch (error) { console.warn("ไม่สามารถอัปเดต Cache ใบเสนอราคาได้:", error); }
+    return records;
+}
 
     function initRealtimeMasterData() {
         console.log("Realtime Master Data initialized.");
