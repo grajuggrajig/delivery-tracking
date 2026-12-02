@@ -1696,6 +1696,11 @@
                                                         <i class="fa-brands fa-line text-sm"></i> ${escapeHtml(comp.contacts[0].lineId)}
                                                     </span>
                                                 ` : ''}
+												${comp.contacts[0].email ? `
+													<a href="mailto:${escapeHtml(comp.contacts[0].email)}" class="inline-flex items-center gap-1.5 hover:text-amber-700 font-semibold break-all">
+														<i class="fa-solid fa-envelope text-[10px] text-amber-500"></i> ${escapeHtml(comp.contacts[0].email)}
+													</a>
+    ` 											  : ''}
                                             </div>
                                         </div>
                                     ` : `
