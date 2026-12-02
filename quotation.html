@@ -636,6 +636,7 @@
             }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
 
@@ -773,6 +774,15 @@
   }
   .btn-reset:hover {
     background: rgba(217, 119, 6, 0.98);
+  }
+
+  .btn-machine-id {
+    background: rgba(71, 85, 105, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+  }
+  .btn-machine-id:hover {
+    background: rgba(51, 65, 85, 0.98);
   }
 
   .btn-print {
@@ -955,6 +965,12 @@
       </svg>
     </button>
     
+    <button class="icon-btn btn-machine-id" onclick="setMachineId()" data-tooltip="ตั้งค่ารหัสประจำเครื่อง">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+      </svg>
+    </button>
+
     <button class="icon-btn btn-print" onclick="window.print()" data-tooltip="พิมพ์ / บันทึก PDF">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
@@ -1079,13 +1095,64 @@
     const year = today.getFullYear();
     const currentDateFormatted = `${day}/${month}/${year}`;
 
-    // ฟังก์ชันสร้างเลขสุ่มรูปแบบ QTXXXXXXX (X คือตัวเลขทั้งหมด 7 หลัก)
-    function generateRandomQuotationNo() {
-        const randomDigits = Math.floor(1000000 + Math.random() * 9000000);
-        return `QT${randomDigits}`;
+    // ฟังก์ชันสร้างเลขที่ใบเสนอราคาแบบมืออาชีพ: QT + ปีพ.ศ.(2 หลัก) + เดือน(2 หลัก) + รหัสเครื่อง(2 หลัก) + เลขรัน(3 หลัก)
+    function generateFormattedQuotationNo(increment = true) {
+        let machineId = localStorage.getItem('quot_machine_id');
+        if (!machineId) {
+            machineId = '01';
+            localStorage.setItem('quot_machine_id', machineId);
+        }
+
+        const now = new Date();
+        const thaiYear = String(now.getFullYear() + 543).slice(-2);
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const prefixDate = `${thaiYear}${month}`;
+
+        const counterKey = `quot_counter_${prefixDate}_m${machineId}`;
+        const currentCount = parseInt(localStorage.getItem(counterKey) || '0', 10);
+        const nextCount = currentCount + 1;
+
+        if (increment) {
+            localStorage.setItem(counterKey, nextCount);
+        }
+
+        const runningStr = String(nextCount).padStart(3, '0');
+        return `QT${prefixDate}${machineId}${runningStr}`;
     }
 
-    const autoBillNo = paramBillNo || generateRandomQuotationNo();
+    // ฟังก์ชันสำหรับเปลี่ยนรหัสประจำเครื่อง
+    function setMachineId() {
+        let currentId = localStorage.getItem('quot_machine_id') || '01';
+        Swal.fire({
+            title: 'ตั้งค่ารหัสประจำเครื่อง',
+            text: 'ระบุรหัสเครื่องหรือรหัสพนักงาน (2 หลัก เช่น 01, 02, 03) เพื่อป้องกันเลขบิลชนกัน',
+            input: 'text',
+            inputValue: currentId,
+            showCancelButton: true,
+            confirmButtonText: 'บันทึก',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#0284c7',
+            inputValidator: (value) => {
+                if (!value || value.trim() === '') {
+                    return 'กรุณากรอกรหัสเครื่อง!';
+                }
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                let newId = result.value.trim().padStart(2, '0');
+                localStorage.setItem('quot_machine_id', newId);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'บันทึกสำเร็จ',
+                    text: `รหัสเครื่องปัจจุบันคือ: ${newId}`,
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            }
+        });
+    }
+
+    const autoBillNo = paramBillNo || generateFormattedQuotationNo(true);
 
     let docMeta = {
         custName: "",
@@ -1875,9 +1942,9 @@ if (urlParams.get('source') === 'company-purchase-history') {
         });
     });
 
-    // ปรับเปลี่ยนให้สร้างเลขอัตโนมัติเป็นเลขสุ่มทั้งหมด (QTXXXXXXX)
-    function generateNextQuotationNo() {
-        return generateRandomQuotationNo();
+    // สร้างเลขที่ใบเสนอราคาถัดไปตามรูปแบบ QT + ปีพ.ศ.(2 หลัก) + เดือน(2 หลัก) + รหัสเครื่อง(2 หลัก) + เลขรัน(3 หลัก)
+    function generateNextQuotationNo(increment = true) {
+        return generateFormattedQuotationNo(increment);
     }
 
     async function saveQuotationData(isSaveAs = false) {
@@ -1942,13 +2009,16 @@ if (urlParams.get('source') === 'company-purchase-history') {
     }
 
     function saveAsQuotationData() {
-        const suggestedNo = generateNextQuotationNo();
+        const suggestedNo = generateNextQuotationNo(false);
         const newNo = prompt("ระบุเลขที่ใบเสนอราคาใหม่ (Save As):", suggestedNo);
         if (newNo === null) return;
         const trimmedNo = newNo.trim();
         if (!trimmedNo) {
             showToast("กรุณาระบุเลขที่ใบเสนอราคา", true);
             return;
+        }
+        if (trimmedNo === suggestedNo) {
+            generateNextQuotationNo(true);
         }
         docMeta.billNo = trimmedNo;
         saveQuotationData(true);
