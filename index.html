@@ -425,10 +425,15 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                        <div class="sm:col-span-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
                             <label class="block text-xs font-medium text-slate-700 mb-1">อำเภอ / เขต</label>
                             <input type="text" id="comp-district" placeholder="เช่น เมือง, บางพลี"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">เลขประจำตัวผู้เสียภาษี</label>
+                            <input type="text" id="comp-tax" placeholder="เช่น 0105544005337"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none">
                         </div>
                     </div>
@@ -1799,6 +1804,7 @@
                     document.getElementById('comp-code').value = comp.companyCode || '';
                     document.getElementById('comp-name').value = comp.companyName;
                     document.getElementById('comp-district').value = comp.companyDistrict || '';
+                    document.getElementById('comp-tax').value = comp.taxNo || '';
                     document.getElementById('comp-address').value = comp.address || '';
                     document.getElementById('comp-notes').value = comp.notes || '';
 
@@ -1881,6 +1887,7 @@
             const originalCompName = document.getElementById('edit-original-company-name').value.trim();
             const compCode = document.getElementById('comp-code').value.trim();
             const compDistrict = document.getElementById('comp-district').value.trim();
+            const compTax = document.getElementById('comp-tax').value.trim();
             const compAddress = document.getElementById('comp-address').value.trim();
             const compNotes = document.getElementById('comp-notes').value.trim();
 
@@ -1941,6 +1948,7 @@
                     companyCode: compCode,
                     companyName: compName,
                     companyDistrict: compDistrict,
+                    taxNo: compTax,
                     address: compAddress,
                     notes: compNotes,
                     contacts: contacts,
@@ -1967,6 +1975,7 @@
                         companyCode: compCode,
                         companyName: compName,
                         companyDistrict: compDistrict,
+                        taxNo: compTax,
                         address: compAddress,
                         ownerUid: currentUser.uid,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2228,6 +2237,7 @@
                     companyName: currentOpenCompany.companyName,
                     companyDistrict: currentOpenCompany.companyDistrict || '',
                     companyCode: currentOpenCompany.companyCode || '',
+                    taxNo: currentOpenCompany.taxNo || '',
                     address: currentOpenCompany.address || '',
                     customerName: customerName || (currentOpenCompany.contacts[0]?.name || '-'),
                     phone: currentOpenCompany.contacts[0]?.phone || '',
