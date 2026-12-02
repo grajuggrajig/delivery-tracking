@@ -2012,11 +2012,14 @@ if (urlParams.get('source') === 'company-purchase-history') {
 }
     });
 
-    window.matchMedia('print').addEventListener('change', function(mql) {
-        if (!mql.matches) {
-            window.location.href = 'index.html';
-        }
-    });
+// ❌ โค้ดเดิม (ทำให้เด้งไป index.html หลังพิมพ์หรือยกเลิก)
+/*
+window.matchMedia('print').addEventListener('change', function(mql) {
+    if (!mql.matches) {
+        window.location.href = 'index.html';
+    }
+});
+*/
  
     function adjustTextareaHeight(ta) {
         if (!ta) return;
