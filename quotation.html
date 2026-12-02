@@ -1016,7 +1016,13 @@
     const year = today.getFullYear();
     const currentDateFormatted = `${day}/${month}/${year}`;
 
-    const autoBillNo = paramBillNo || `QT${year}${month}001`;
+    // ฟังก์ชันสร้างเลขสุ่มรูปแบบ QTXXXXXXX (X คือตัวเลขทั้งหมด 7 หลัก)
+    function generateRandomQuotationNo() {
+        const randomDigits = Math.floor(1000000 + Math.random() * 9000000);
+        return `QT${randomDigits}`;
+    }
+
+    const autoBillNo = paramBillNo || generateRandomQuotationNo();
 
     let docMeta = {
         custName: "",
@@ -1800,18 +1806,9 @@
         });
     });
 
+    // ปรับเปลี่ยนให้สร้างเลขอัตโนมัติเป็นเลขสุ่มทั้งหมด (QTXXXXXXX)
     function generateNextQuotationNo() {
-        const saved = JSON.parse(localStorage.getItem('saved_quotations') || '[]');
-        const prefix = `QT${year}${month}`;
-        let maxSeq = 0;
-        saved.forEach(item => {
-            const bNo = String(item.billNo || '');
-            if (bNo.startsWith(prefix)) {
-                const seq = parseInt(bNo.slice(prefix.length), 10);
-                if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
-            }
-        });
-        return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+        return generateRandomQuotationNo();
     }
 
     async function saveQuotationData(isSaveAs = false) {
