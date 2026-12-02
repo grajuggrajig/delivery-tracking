@@ -41,6 +41,44 @@
             print-color-adjust: exact;
         }
 
+        /* Cloud Loading Overlay */
+        #cloud-loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        #cloud-loading-overlay.active {
+            display: flex;
+        }
+        .cloud-loading-card {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--primary-dark);
+        }
+        .cloud-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--primary-light);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spinLoader 0.75s linear infinite;
+        }
+        @keyframes spinLoader {
+            to { transform: rotate(360deg); }
+        }
+
         /* Toast Notification Styling */
         #toast-container {
             position: fixed;
@@ -641,6 +679,12 @@
 <body>
 
 <div id="toast-container"></div>
+<div id="cloud-loading-overlay" class="no-print">
+    <div class="cloud-loading-card">
+        <div class="cloud-spinner"></div>
+        <span id="cloud-loading-text">กำลังเชื่อมต่อฐานข้อมูล...</span>
+    </div>
+</div>
 
 <style>
   .modern-toolbar {
@@ -1040,7 +1084,11 @@
             quotationCurrentUser = user || null;
             quotationAuthResolved = true;
             resolve(user || null);
-            if (!user) showToast("กรุณาเข้าสู่ระบบด้วยบัญชีเดียวกับระบบ Delivery Tracking ก่อนใช้งานใบเสนอราคา", true);
+            if (user) {
+                getMachineIdFromCloud().catch(() => {});
+            } else {
+                showToast("กรุณาเข้าสู่ระบบด้วยบัญชีเดียวกับระบบ Delivery Tracking ก่อนใช้งานใบเสนอราคา", true);
+            }
         }, error => {
             console.error("ตรวจสอบสถานะ Login ไม่สำเร็จ:", error);
             quotationAuthResolved = true;
@@ -1095,37 +1143,114 @@
     const year = today.getFullYear();
     const currentDateFormatted = `${day}/${month}/${year}`;
 
-    // ฟังก์ชันสร้างเลขที่ใบเสนอราคาแบบมืออาชีพ: QT + ปีพ.ศ.(2 หลัก) + เดือน(2 หลัก) + รหัสเครื่อง(2 หลัก) + เลขรัน(3 หลัก)
-    function generateFormattedQuotationNo(increment = true) {
-        let machineId = localStorage.getItem('quot_machine_id');
-        if (!machineId) {
-            machineId = '01';
-            localStorage.setItem('quot_machine_id', machineId);
+    function showCloudLoading(text = "กำลังประมวลผล...") {
+        const overlay = document.getElementById('cloud-loading-overlay');
+        const label = document.getElementById('cloud-loading-text');
+        if (label) label.textContent = text;
+        if (overlay) overlay.classList.add('active');
+    }
+
+    function hideCloudLoading() {
+        const overlay = document.getElementById('cloud-loading-overlay');
+        if (overlay) overlay.classList.remove('active');
+    }
+
+    function getMachineIdCacheKey(uid) {
+        return uid ? `quot_machine_id_${uid}` : 'quot_machine_id';
+    }
+
+    // โหลดรหัสเครื่องจาก Firestore (ผูกรหัสกับบัญชีผู้ใช้) พร้อม fallback ใน localStorage
+    async function getMachineIdFromCloud() {
+        const user = await requireQuotationUser();
+        let cachedId = (user && localStorage.getItem(getMachineIdCacheKey(user.uid))) || localStorage.getItem('quot_machine_id') || '01';
+        if (!user) return cachedId.padStart(2, '0');
+
+        try {
+            const userSettingRef = quotationDb.collection("quotation_settings").doc(user.uid);
+            const snap = await userSettingRef.get();
+            if (snap.exists && snap.data().machineId) {
+                const cloudId = String(snap.data().machineId).trim().padStart(2, '0');
+                localStorage.setItem(getMachineIdCacheKey(user.uid), cloudId);
+                localStorage.setItem('quot_machine_id', cloudId);
+                return cloudId;
+            } else {
+                const initialId = cachedId.padStart(2, '0');
+                await userSettingRef.set({
+                    machineId: initialId,
+                    ownerUid: user.uid,
+                    ownerEmail: user.email || '',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                localStorage.setItem(getMachineIdCacheKey(user.uid), initialId);
+                localStorage.setItem('quot_machine_id', initialId);
+                return initialId;
+            }
+        } catch (err) {
+            console.warn("ไม่สามารถโหลดรหัสเครื่องจาก Firestore ได้ ใช้ค่าสำรองในเครื่อง:", err);
+            return cachedId.padStart(2, '0');
+        }
+    }
+
+    // ฟังก์ชันสร้างเลขที่ใบเสนอราคาแบบมืออาชีพผ่าน Firestore Transaction: QT + ปีพ.ศ.(2 หลัก) + เดือน(2 หลัก) + รหัสเครื่อง(2 หลัก) + เลขรัน(3 หลัก)
+    async function generateFormattedQuotationNo(increment = true) {
+        const user = await requireQuotationUser();
+        if (!user) {
+            throw new Error("กรุณาเข้าสู่ระบบก่อนสร้างเลขที่ใบเสนอราคา");
         }
 
+        const machineId = await getMachineIdFromCloud();
         const now = new Date();
         const thaiYear = String(now.getFullYear() + 543).slice(-2);
         const month = String(now.getMonth() + 1).padStart(2, '0');
         const prefixDate = `${thaiYear}${month}`;
 
-        const counterKey = `quot_counter_${prefixDate}_m${machineId}`;
-        const currentCount = parseInt(localStorage.getItem(counterKey) || '0', 10);
-        const nextCount = currentCount + 1;
+        const counterDocId = `${user.uid}__${prefixDate}_m${machineId}`;
+        const counterRef = quotationDb.collection("quotation_counters").doc(counterDocId);
 
-        if (increment) {
-            localStorage.setItem(counterKey, nextCount);
+        if (!increment) {
+            // โหมดดูเลขถัดไปล่วงหน้า (Preview) โดยยังไม่บวกตัวนับจริงบน Firestore
+            const snap = await counterRef.get();
+            const currentCount = snap.exists ? (parseInt(snap.data().lastNumber, 10) || 0) : 0;
+            const nextCount = currentCount + 1;
+            const runningStr = String(nextCount).padStart(3, '0');
+            return `QT${prefixDate}${machineId}${runningStr}`;
         }
+
+        // โหมดออกเลขจริง ใช้ Firestore Transaction ป้องกันเลขชนกันข้ามเครื่อง/ข้ามแท็บ
+        const nextCount = await quotationDb.runTransaction(async (transaction) => {
+            const snap = await transaction.get(counterRef);
+            const currentCount = snap.exists ? (parseInt(snap.data().lastNumber, 10) || 0) : 0;
+            const updatedCount = currentCount + 1;
+            transaction.set(counterRef, {
+                lastNumber: updatedCount,
+                prefixDate: prefixDate,
+                machineId: machineId,
+                ownerUid: user.uid,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+            return updatedCount;
+        });
 
         const runningStr = String(nextCount).padStart(3, '0');
         return `QT${prefixDate}${machineId}${runningStr}`;
     }
 
-    // ฟังก์ชันสำหรับเปลี่ยนรหัสประจำเครื่อง
-    function setMachineId() {
-        let currentId = localStorage.getItem('quot_machine_id') || '01';
-        Swal.fire({
-            title: 'ตั้งค่ารหัสประจำเครื่อง',
-            text: 'ระบุรหัสเครื่องหรือรหัสพนักงาน (2 หลัก เช่น 01, 02, 03) เพื่อป้องกันเลขบิลชนกัน',
+    // ฟังก์ชันสำหรับเปลี่ยนรหัสประจำเครื่อง และบันทึกลง Firestore ทันที
+    async function setMachineId() {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        showCloudLoading("กำลังโหลดรหัสเครื่องปัจจุบัน...");
+        let currentId = '01';
+        try {
+            currentId = await getMachineIdFromCloud();
+        } finally {
+            hideCloudLoading();
+        }
+
+        const result = await Swal.fire({
+            title: 'ตั้งค่ารหัสประจำเครื่อง (Cloud)',
+            text: 'ระบุรหัสเครื่องหรือรหัสพนักงาน (2 หลัก เช่น 01, 02, 03) ข้อมูลจะถูกบันทึกบน Firebase',
             input: 'text',
             inputValue: currentId,
             showCancelButton: true,
@@ -1136,23 +1261,44 @@
                 if (!value || value.trim() === '') {
                     return 'กรุณากรอกรหัสเครื่อง!';
                 }
+                if (value.trim().length > 4) {
+                    return 'กรุณากรอกรหัสไม่เกิน 4 ตัวอักษร (แนะนำตัวเลข 2 หลัก เช่น 01)';
+                }
             }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                let newId = result.value.trim().padStart(2, '0');
+        });
+
+        if (result.isConfirmed) {
+            const newId = result.value.trim().padStart(2, '0');
+            showCloudLoading("กำลังบันทึกรหัสเครื่องลง Firebase...");
+            try {
+                await quotationDb.collection("quotation_settings").doc(user.uid).set({
+                    machineId: newId,
+                    ownerUid: user.uid,
+                    ownerEmail: user.email || '',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+
+                localStorage.setItem(getMachineIdCacheKey(user.uid), newId);
                 localStorage.setItem('quot_machine_id', newId);
+
                 Swal.fire({
                     icon: 'success',
                     title: 'บันทึกสำเร็จ',
-                    text: `รหัสเครื่องปัจจุบันคือ: ${newId}`,
+                    text: `รหัสเครื่องปัจจุบันบน Cloud คือ: ${newId}`,
                     timer: 1500,
                     showConfirmButton: false
                 });
+            } catch (err) {
+                console.error("บันทึกรหัสเครื่องลง Firebase ไม่สำเร็จ:", err);
+                showToast(`บันทึกรหัสเครื่องไม่สำเร็จ: ${err.message || err.code || 'โปรดตรวจสอบ Firestore Rules'}`, true);
+            } finally {
+                hideCloudLoading();
             }
-        });
+        }
     }
 
-    const autoBillNo = paramBillNo || generateFormattedQuotationNo(true);
+    // ไม่รันเลขบิลทิ้งไว้ตอนเปิดหน้าใหม่ เพื่อไม่ให้เลขรันกระโดดข้ามเลขที่ไม่ได้ใช้งาน (เว้นแต่เปิดบิลเดิมผ่านพารามิเตอร์ billNo)
+    const autoBillNo = paramBillNo ? paramBillNo.trim() : "";
 
     let docMeta = {
         custName: "",
@@ -1274,7 +1420,7 @@
                                 </div>
                                 <div class="info-row" style="margin-top: 6px;">
                                     <span class="info-label" style="min-width: 95px;">เลขที่ (No.):</span>
-                                    <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" value="${docMeta.billNo}">
+                                    <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" placeholder="(ออกเลขอัตโนมัติเมื่อบันทึก)" value="${docMeta.billNo}">
                                 </div>
                                 <div class="info-row" style="margin-top: 6px;">
                                     <span class="info-label" style="min-width: 95px;">วันที่ (Date):</span>
@@ -1697,16 +1843,7 @@
             if(!sigSalesDate || !sigSalesDate.value) docMeta.sigSalesDate = currentDateStr;
         }
 
-        if (billNoField && !billNoField.value) {
-            let purchases = JSON.parse(localStorage.getItem('saved_quot_purchases') || '[]');
-            if (purchases.length > 0) {
-                let latestBill = purchases[purchases.length - 1];
-                if (latestBill && latestBill.billNo) {
-                     billNoField.value = latestBill.billNo;
-                     docMeta.billNo = latestBill.billNo;
-                }
-            }
-        }
+
         
         renderDocument();
     };
@@ -1942,47 +2079,57 @@ if (urlParams.get('source') === 'company-purchase-history') {
         });
     });
 
-    // สร้างเลขที่ใบเสนอราคาถัดไปตามรูปแบบ QT + ปีพ.ศ.(2 หลัก) + เดือน(2 หลัก) + รหัสเครื่อง(2 หลัก) + เลขรัน(3 หลัก)
-    function generateNextQuotationNo(increment = true) {
-        return generateFormattedQuotationNo(increment);
+    // สร้างเลขที่ใบเสนอราคาถัดไปจาก Firestore
+    async function generateNextQuotationNo(increment = true) {
+        return await generateFormattedQuotationNo(increment);
     }
 
     async function saveQuotationData(isSaveAs = false) {
         const user = await requireQuotationUser();
         if (!user) return;
 
-        let targetBillNo = (docMeta.billNo || '').trim();
-        if (!targetBillNo) {
-            targetBillNo = generateNextQuotationNo();
-            docMeta.billNo = targetBillNo;
+        const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
+        if (cleanItems.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ไม่สามารถบันทึกได้',
+                text: 'กรุณากรอกรายการสินค้าอย่างน้อย 1 รายการก่อนทำการบันทึก',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
         }
 
-        const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
-        const itemsToSave = cleanItems.length
-            ? JSON.parse(JSON.stringify(cleanItems))
-            : JSON.parse(JSON.stringify(itemsData));
-
-        let subTotal = 0;
-        itemsToSave.forEach(it => {
-            subTotal += (parseFloat(String(it.qty).replace(/,/g, '')) || 0) *
-                        (parseFloat(String(it.price).replace(/,/g, '')) || 0);
-        });
-        const discountRate = parseFloat(docMeta.discountRate) || 0;
-        const netTotal = Math.max(0, subTotal - (subTotal * discountRate / 100));
-        const grandTotal = netTotal * 1.07;
-        const now = new Date().toISOString();
-        const record = {
-            ...docMeta,
-            billNo: targetBillNo,
-            items: itemsToSave,
-            grandTotal,
-            ownerUid: user.uid,
-            ownerEmail: user.email || '',
-            updatedAt: now
-        };
-
-        const docRef = quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, targetBillNo));
+        showCloudLoading("กำลังออกเลขที่บิลและบันทึกลง Firebase...");
         try {
+            let targetBillNo = (docMeta.billNo || '').trim();
+            if (!targetBillNo) {
+                targetBillNo = await generateNextQuotationNo(true);
+                docMeta.billNo = targetBillNo;
+            }
+
+            const itemsToSave = JSON.parse(JSON.stringify(cleanItems));
+
+            let subTotal = 0;
+            itemsToSave.forEach(it => {
+                subTotal += (parseFloat(String(it.qty).replace(/,/g, '')) || 0) *
+                            (parseFloat(String(it.price).replace(/,/g, '')) || 0);
+            });
+            const discountRate = parseFloat(docMeta.discountRate) || 0;
+            const netTotal = Math.max(0, subTotal - (subTotal * discountRate / 100));
+            const grandTotal = netTotal * 1.07;
+            const now = new Date().toISOString();
+            const record = {
+                ...docMeta,
+                billNo: targetBillNo,
+                items: itemsToSave,
+                grandTotal,
+                ownerUid: user.uid,
+                ownerEmail: user.email || '',
+                updatedAt: now
+            };
+
+            const docRef = quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, targetBillNo));
             const existing = await docRef.get();
             await docRef.set({
                 ...record,
@@ -2005,23 +2152,61 @@ if (urlParams.get('source') === 'company-purchase-history') {
         } catch (err) {
             console.error("บันทึกใบเสนอราคาลง Firebase ไม่สำเร็จ:", err);
             showToast(`บันทึก Firebase ไม่สำเร็จ: ${err.message || err.code || 'โปรดตรวจสอบ Firestore Rules'}`, true);
+        } finally {
+            hideCloudLoading();
         }
     }
 
-    function saveAsQuotationData() {
-        const suggestedNo = generateNextQuotationNo(false);
-        const newNo = prompt("ระบุเลขที่ใบเสนอราคาใหม่ (Save As):", suggestedNo);
-        if (newNo === null) return;
-        const trimmedNo = newNo.trim();
-        if (!trimmedNo) {
-            showToast("กรุณาระบุเลขที่ใบเสนอราคา", true);
+    async function saveAsQuotationData() {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        showCloudLoading("กำลังดึงเลขที่ใบเสนอราคาถัดไป...");
+        let suggestedNo = "";
+        try {
+            suggestedNo = await generateNextQuotationNo(false);
+        } catch (err) {
+            console.error("ดึงเลขที่ใบเสนอราคาถัดไปไม่สำเร็จ:", err);
+            showToast(`ไม่สามารถดึงเลขที่บิลถัดไปได้: ${err.message || err.code}`, true);
+            return;
+        } finally {
+            hideCloudLoading();
+        }
+
+        const result = await Swal.fire({
+            title: 'บันทึกเป็นฉบับใหม่ (Save As)',
+            text: 'ตรวจสอบหรือระบุเลขที่ใบเสนอราคาใหม่',
+            input: 'text',
+            inputValue: suggestedNo,
+            showCancelButton: true,
+            confirmButtonText: 'บันทึกฉบับใหม่',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#0284c7',
+            inputValidator: (value) => {
+                if (!value || value.trim() === '') {
+                    return 'กรุณาระบุเลขที่ใบเสนอราคา';
+                }
+            }
+        });
+
+        if (!result.isConfirmed) return;
+        const trimmedNo = result.value.trim();
+
+        showCloudLoading("กำลังจองเลขที่บิลและบันทึกข้อมูล...");
+        try {
+            if (trimmedNo === suggestedNo) {
+                // จองเลขจริงผ่าน Transaction เพื่อให้ได้เลขล่าสุดที่ยังไม่ถูกใช้
+                docMeta.billNo = await generateNextQuotationNo(true);
+            } else {
+                docMeta.billNo = trimmedNo;
+            }
+        } catch (err) {
+            hideCloudLoading();
+            showToast(`จองเลขที่บิลไม่สำเร็จ: ${err.message || err.code}`, true);
             return;
         }
-        if (trimmedNo === suggestedNo) {
-            generateNextQuotationNo(true);
-        }
-        docMeta.billNo = trimmedNo;
-        saveQuotationData(true);
+
+        await saveQuotationData(true);
     }
 
     function openViewDataModal() {
@@ -2133,9 +2318,18 @@ if (urlParams.get('source') === 'company-purchase-history') {
         }
     }
 
-    function resetNewQuotation() {
-        if (!confirm("ต้องการล้างข้อมูลหน้าปัจจุบันเพื่อสร้างใบเสนอราคาใหม่ใช่หรือไม่?")) return;
-        const nextNo = generateNextQuotationNo();
+    async function resetNewQuotation() {
+        const confirmResult = await Swal.fire({
+            title: 'สร้างใบเสนอราคาใหม่?',
+            text: 'ต้องการล้างข้อมูลหน้าปัจจุบันเพื่อเริ่มใบเสนอราคาใหม่ใช่หรือไม่? (ระบบจะออกเลขที่บิลให้อัตโนมัติเมื่อกดบันทึก)',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'ล้างฟอร์ม',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#f59e0b'
+        });
+        if (!confirmResult.isConfirmed) return;
+
         docMeta = {
             custName: "",
             custAddress: "",
@@ -2143,7 +2337,7 @@ if (urlParams.get('source') === 'company-purchase-history') {
             quotSubject: "",
             quotEnclose: "-",
             bookNo: "-",
-            billNo: nextNo,
+            billNo: "",
             billDate: currentDateFormatted,
             remarkText: "ราคานี้ยังไม่รวมภาษีมูลค่าเพิ่ม / ยืนราคา 30 วัน",
             discountRate: 0,
@@ -2154,7 +2348,7 @@ if (urlParams.get('source') === 'company-purchase-history') {
         };
         itemsData = Array.from({ length: 12 }, () => ({ desc: "", model: "", qty: 1, unit: "", price: 0.00 }));
         renderDocument();
-        showToast(`เริ่มใบเสนอราคาใหม่เลขที่ ${nextNo}`);
+        showToast("ล้างฟอร์มเรียบร้อย พร้อมสร้างใบเสนอราคาใหม่ (เลขที่บิลจะรันเมื่อกดบันทึก)");
     }
 
     const originalRenderDocument = renderDocument;
