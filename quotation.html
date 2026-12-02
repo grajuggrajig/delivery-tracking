@@ -1175,7 +1175,7 @@
 								<!-- เพิ่มช่องกรอกที่อยู่ตรงนี้ -->
 								<div class="info-row" style="align-items: flex-start; margin-top: 6px;">
 									<span class="info-label">ที่อยู่ (Address):</span>
-									<textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่บริษัท/ลูกค้า..." style="min-height: 45px;"></textarea>
+									<textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่บริษัท/ลูกค้า..." style="min-height: 45px;">${docMeta.custAddress}</textarea>
 								</div>
 								
 								<div class="info-row" style="margin-top: 6px;">
@@ -1752,54 +1752,57 @@
         }
 
         // รับข้อมูลผ่าน URL Query Parameter แทน localStorage
-        if (urlParams.get('source') === 'company-purchase-history') {
-            if (window.history && window.history.replaceState) {
-                const cleanUrl = new URL(window.location.href);
-                cleanUrl.searchParams.delete('source');
-                cleanUrl.searchParams.delete('data');
-                window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
-            }
-            try {
-                const encodedData = urlParams.get('data');
-                let payload = null;
-                if (encodedData) {
-                    payload = JSON.parse(decodeURIComponent(encodedData));
-                }
-
-                if (payload && Array.isArray(payload.items)) {
-                    docMeta.custName = String(payload.companyName || payload.customerName || '');
-                    docMeta.custAddress = String(payload.address || '');
-                    docMeta.custTaxNo = String(payload.taxNo || '');
-                    docMeta.quotSubject = 'เสนอราคาสินค้า';
-                    
-                    itemsData = payload.items.map(item => ({
-                        desc: String(item.desc || item.name || ''),
-                        model: String(item.model || item.code || ''),
-                        qty: Math.max(1, Number(item.qty) || 1),
-                        unit: String(item.unit || ''),
-                        price: Math.max(0, Number(item.price) || 0)
-                    })).filter(item => item.desc.trim());
-
-                    if (!itemsData.length) {
-                        itemsData = [{ desc: '', model: '', qty: 1, unit: '', price: 0 }];
-                    }
-
-                    renderDocument();
-
-                    document.querySelectorAll('.meta-field[data-field="custName"]').forEach(el => el.value = docMeta.custName);
-                    document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress);
-                    document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
-                    document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
-
-                    if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
-                    if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
-                    if (typeof showToast === 'function') showToast(`รับรายการสินค้าแล้ว ${itemsData.length} รายการ`);
-                }
-            } catch (err) {
-                console.error('นำเข้ารายการสินค้าไม่สำเร็จ:', err);
-                alert('ไม่สามารถนำรายการสินค้ามาแสดงได้ กรุณาลองใหม่อีกครั้ง');
-            }
+        // รับข้อมูลผ่าน URL Query Parameter
+if (urlParams.get('source') === 'company-purchase-history') {
+    if (window.history && window.history.replaceState) {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('source');
+        cleanUrl.searchParams.delete('data');
+        window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
+    }
+    try {
+        const encodedData = urlParams.get('data');
+        let payload = null;
+        if (encodedData) {
+            payload = JSON.parse(decodeURIComponent(encodedData));
         }
+
+        if (payload && Array.isArray(payload.items)) {
+            // นำข้อมูลชื่อ ที่อยู่ และเลขผู้เสียภาษีมาใส่ใน docMeta
+            docMeta.custName = String(payload.companyName || payload.customerName || '');
+            docMeta.custAddress = String(payload.address || ''); // <-- ดึงที่อยู่อัตโนมัติ
+            docMeta.custTaxNo = String(payload.taxNo || '');     // <-- ดึงเลขผู้เสียภาษีอัตโนมัติ
+            docMeta.quotSubject = 'เสนอราคาสินค้า';
+            
+            itemsData = payload.items.map(item => ({
+                desc: String(item.desc || item.name || ''),
+                model: String(item.model || item.code || ''),
+                qty: Math.max(1, Number(item.qty) || 1),
+                unit: String(item.unit || ''),
+                price: Math.max(0, Number(item.price) || 0)
+            })).filter(item => item.desc.trim());
+
+            if (!itemsData.length) {
+                itemsData = [{ desc: '', model: '', qty: 1, unit: '', price: 0 }];
+            }
+
+            renderDocument();
+
+            // สั่งอัปเดตค่าลงในช่อง input/textarea บนหน้าจอทันที
+            document.querySelectorAll('.meta-field[data-field="custName"]').forEach(el => el.value = docMeta.custName);
+            document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress); // <-- อัปเดตช่องที่อยู่
+            document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
+            document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
+
+            if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
+            if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
+            if (typeof showToast === 'function') showToast(`นำเข้ารายการสินค้าและที่อยู่สำเร็จ (${itemsData.length} รายการ)`);
+        }
+    } catch (err) {
+        console.error('นำเข้ารายการสินค้าไม่สำเร็จ:', err);
+        alert('ไม่สามารถนำรายการสินค้ามาแสดงได้ กรุณาลองใหม่อีกครั้ง');
+    }
+}
     });
 
     window.matchMedia('print').addEventListener('change', function(mql) {
