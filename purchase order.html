@@ -1019,12 +1019,16 @@
             try {
                 const credential = firebase.auth.EmailAuthProvider.credential(poCurrentUser.email, password);
                 await poCurrentUser.reauthenticateWithCredential(credential);
-                
+
+                // เก็บ callback ไว้ก่อนปิดหน้าต่าง เนื่องจากฟังก์ชันปิดหน้าต่าง
+                // จะล้าง pendingActionCallback เพื่อป้องกันการทำรายการซ้ำ
+                const actionToRun = pendingActionCallback;
                 closePasswordConfirmModal();
                 showToast('ยืนยันรหัสผ่านสำเร็จ');
-                
-                if (typeof pendingActionCallback === 'function') {
-                    pendingActionCallback();
+
+                // ทำรายการที่ผู้ใช้เลือกต่อทันทีหลังตรวจสอบรหัสผ่านผ่าน
+                if (typeof actionToRun === 'function') {
+                    await actionToRun();
                 }
             } catch (error) {
                 console.error("Re-authentication error:", error);
