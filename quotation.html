@@ -655,6 +655,26 @@
             transform: scale(1.05);
         }
 
+        .btn-insert {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: none;
+            padding: 4px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 3px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-insert:hover {
+            background-color: #16a34a;
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
         /* Footer & Summary Table */
         .footer-table {
             width: 100%;
@@ -1931,13 +1951,13 @@
                         <thead>
                             <tr>
                                 <th style="width: 6%;">ลำดับ</th>
-                                <th style="width: 37%;">รายการสินค้า / รายละเอียด (Description)</th>
+                                <th style="width: 34%;">รายการสินค้า / รายละเอียด (Description)</th>
                                 <th style="width: 10%;">แบบรุ่น (Model)</th>
                                 <th style="width: 8%;">จำนวน (Qty)</th>
                                 <th style="width: 8%;">หน่วย (Unit)</th>
                                 <th style="width: 12%;">ราคา/หน่วย (Unit Price)</th>
                                 <th style="width: 13%;">จำนวนเงิน (Amount)</th>
-                                <th class="no-print" style="width: 6%;">จัดการ</th>
+                                <th class="no-print" style="width: 9%;">แทรก / ลบ</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1961,7 +1981,10 @@
                             <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
                             <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toFixed(2)}" oninput="updateItemData(${actualIndex}, 'price', this.value)"></td>
                             <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                            <td class="no-print" style="text-align: center;"><button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button></td>
+                            <td class="no-print" style="text-align: center; white-space: nowrap;">
+                                <button class="btn-insert" onclick="insertRowAfter(${actualIndex})" title="แทรกแถวใหม่ถัดจากรายการนี้">＋ แทรก</button>
+                                <button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button>
+                            </td>
                         </tr>
                     `;
                 });
@@ -2061,6 +2084,30 @@
     function addRow() {
         itemsData.push({ desc: "", model: "", qty: 1, unit: "", price: 0.00 });
         renderDocument();
+    }
+
+    // แทรกแถวว่างถัดจากรายการที่เลือก โดยไม่เขียนทับข้อมูลเดิม
+    function insertRowAfter(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= itemsData.length) return;
+
+        itemsData.splice(index + 1, 0, {
+            desc: "",
+            model: "",
+            qty: 1,
+            unit: "",
+            price: 0.00
+        });
+
+        renderDocument();
+
+        // โฟกัสช่องรายละเอียดของแถวที่เพิ่งแทรก เพื่อให้พิมพ์ต่อได้ทันที
+        requestAnimationFrame(() => {
+            const insertedRow = document.querySelector(`.item-desc[oninput*="updateItemData(${index + 1},"]`);
+            if (insertedRow) {
+                insertedRow.focus();
+                insertedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
     }
 
     function removeRow(index) {
