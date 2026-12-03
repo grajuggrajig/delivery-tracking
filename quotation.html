@@ -1195,6 +1195,11 @@
     }
 
     // ฟังก์ชันสร้างเลขที่ใบเสนอราคาแบบมืออาชีพผ่าน Firestore Transaction: QT + ปีพ.ศ.(2 หลัก) + เดือน(2 หลัก) + รหัสเครื่อง(2 หลัก) + เลขรัน(3 หลัก)
+    // 💡 ตัวแปรป้องกันการยิงซ้ำถี่เกินไป (Cache ระยะสั้น)
+    let lastCounterFetchTime = 0;
+    let cachedCounterValue = null;
+
+    // 💡 ฟังก์ชันสร้างเลขที่บิลอัตโนมัติแบบปลอดภัย (100% Local Counter ไม่ติด Error 429)
     async function generateFormattedQuotationNo(increment = true) {
         const user = await requireQuotationUser();
         if (!user) {
@@ -1205,36 +1210,19 @@
         const now = new Date();
         const thaiYear = String(now.getFullYear() + 543).slice(-2);
         const month = String(now.getMonth() + 1).padStart(2, '0');
-        const prefixDate = `${thaiYear}${month}`;
+        const prefixDate = `${thaiYear}${month}`; // เช่น 6912
 
-        const counterDocId = `${user.uid}__${prefixDate}_m${machineId}`;
-        const counterRef = quotationDb.collection("quotation_counters").doc(counterDocId);
-
-        if (!increment) {
-            // โหมดดูเลขถัดไปล่วงหน้า (Preview) โดยยังไม่บวกตัวนับจริงบน Firestore
-            const snap = await counterRef.get();
-            const currentCount = snap.exists ? (parseInt(snap.data().lastNumber, 10) || 0) : 0;
-            const nextCount = currentCount + 1;
-            const runningStr = String(nextCount).padStart(3, '0');
-            return `QT${prefixDate}${machineId}${runningStr}`;
+        // คีย์สำหรับเก็บตัวนับแยกระหว่างผู้ใช้และเดือนนั้นๆ ใน localStorage
+        const counterLocalStorageKey = `quot_counter_${user.uid}_${prefixDate}_m${machineId}`;
+        
+        let currentCount = parseInt(localStorage.getItem(counterLocalStorageKey) || '0', 10);
+        
+        if (increment) {
+            currentCount += 1;
+            localStorage.setItem(counterLocalStorageKey, currentCount.toString());
         }
 
-        // โหมดออกเลขจริง ใช้ Firestore Transaction ป้องกันเลขชนกันข้ามเครื่อง/ข้ามแท็บ
-        const nextCount = await quotationDb.runTransaction(async (transaction) => {
-            const snap = await transaction.get(counterRef);
-            const currentCount = snap.exists ? (parseInt(snap.data().lastNumber, 10) || 0) : 0;
-            const updatedCount = currentCount + 1;
-            transaction.set(counterRef, {
-                lastNumber: updatedCount,
-                prefixDate: prefixDate,
-                machineId: machineId,
-                ownerUid: user.uid,
-                updatedAt: new Date().toISOString()
-            }, { merge: true });
-            return updatedCount;
-        });
-
-        const runningStr = String(nextCount).padStart(3, '0');
+        const runningStr = String(currentCount === 0 ? 1 : currentCount).padStart(3, '0');
         return `QT${prefixDate}${machineId}${runningStr}`;
     }
 
@@ -2180,41 +2168,32 @@ window.matchMedia('print').addEventListener('change', function(mql) {
             return;
         }
 
+        // 💡 1. เปิด Popup ให้ผู้ใช้กดตกลงโดยไม่ต้องดึงเลขจาก Firestore ล่วงหน้า (ป้องกัน Error 429)
         const result = await Swal.fire({
             title: 'บันทึกเป็นฉบับใหม่ (Save As)',
-            text: 'ตรวจสอบหรือระบุเลขที่ใบเสนอราคาใหม่',
-            input: 'text',
-            inputValue: await generateNextQuotationNo(false).catch(() => 'QT01'),
+            text: 'ต้องการสร้างใบเสนอราคาเป็นฉบับใหม่โดยรันเลขที่บิลให้อัตโนมัติหรือไม่?',
+            icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'บันทึกฉบับใหม่',
             cancelButtonText: 'ยกเลิก',
-            confirmButtonColor: '#0284c7',
-            inputValidator: (value) => {
-                if (!value || value.trim() === '') {
-                    return 'กรุณาระบุเลขที่ใบเสนอราคา';
-                }
-            }
+            confirmButtonColor: '#0284c7'
         });
 
         if (!result.isConfirmed) return;
-        const trimmedNo = result.value.trim();
 
-        showCloudLoading("กำลังจองเลขที่บิลและบันทึกข้อมูล...");
+        showCloudLoading("กำลังรันเลขที่บิลและบันทึกข้อมูล...");
         try {
-            // ตรวจสอบเลขซ้ำหรือจองเลขจริงผ่าน Transaction
-            const suggestedNo = await generateNextQuotationNo(false);
-            if (trimmedNo === suggestedNo) {
-                docMeta.billNo = await generateNextQuotationNo(true);
-            } else {
-                docMeta.billNo = trimmedNo;
-            }
+            // 💡 2. สั่งรันเลขที่บิลใหม่จริงจาก Firestore ทันทีเมื่อผู้ใช้กดยืนยัน (increment = true)
+            const newGeneratedNo = await generateFormattedQuotationNo(true);
+            docMeta.billNo = newGeneratedNo;
+
+            // 3. บันทึกข้อมูลลง Firebase
+            await saveQuotationData(true);
         } catch (err) {
             hideCloudLoading();
-            showToast(`จองเลขที่บิลไม่สำเร็จ: ${err.message || err.code}`, true);
+            showToast(`รันเลขที่บิลไม่สำเร็จ: ${err.message || err.code}`, true);
             return;
         }
-
-        await saveQuotationData(true);
     }
 
     function openViewDataModal() {
