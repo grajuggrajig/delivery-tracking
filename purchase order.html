@@ -8,12 +8,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0f766e;       /* ปรับโทนสีเป็น Teal เข้ม สุภาพสำหรับเอกสารจัดซื้อ */
+            --primary-color: #0f766e;       
             --primary-dark: #115e59;
             --primary-light: #ccfbf1;
             --secondary-color: #1e293b;
             --border-color: #cbd5e1;
-            --bg-light: #f4faf8;            /* ปรับให้เข้ากับธีมใหม่ */
+            --bg-light: #f4faf8;            
             --success-color: #10b981;
             --danger-color: #ef4444;
             --shadow-subtle: 0 10px 35px -5px rgba(15, 118, 110, 0.05), 0 8px 20px -6px rgba(0, 0, 0, 0.02);
@@ -26,7 +26,6 @@
 
         body {
             font-family: 'Sarabun', 'Inter', sans-serif;
-            /* ปรับปรุงพื้นหลังไล่โทนสีตามภาพที่แนบมา (ธีมสีเขียวมิ้นต์/ฟ้าพาสเทล) */
             background: linear-gradient(135deg, #f0fdfa 0%, #e6faf4 30%, #ecfeff 70%, #e0f2fe 100%);
             background-attachment: fixed;
             color: var(--secondary-color);
@@ -38,12 +37,216 @@
             print-color-adjust: exact;
         }
 
+        /* Auth Gate Overlay (บังคับ Login ก่อนเข้าใช้งาน) */
+        #auth-gate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30000;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(79, 70, 229, 0.2) 0%, transparent 50%),
+                linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 50%, #ecfdf5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #auth-gate-overlay.hidden-gate {
+            display: none !important;
+        }
+        .auth-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 420px;
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            animation: authFadeIn 0.25s ease-out;
+        }
+        @keyframes authFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .auth-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0d9488, #10b981);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px auto;
+            box-shadow: 0 10px 20px -5px rgba(13, 148, 136, 0.4);
+        }
+        .auth-title {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+        .auth-subtitle {
+            text-align: center;
+            font-size: 12.5px;
+            color: #64748b;
+            margin: 0 0 20px 0;
+        }
+        .auth-error-box {
+            display: none;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .auth-error-box.success {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+        .auth-error-box.show {
+            display: block;
+        }
+        .auth-field {
+            margin-bottom: 14px;
+        }
+        .auth-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .auth-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .auth-forgot-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0d9488;
+            cursor: pointer;
+        }
+        .auth-forgot-btn:hover {
+            text-decoration: underline;
+        }
+        .auth-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 10px 38px 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .auth-input:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+        .auth-submit-btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0d9488, #0f766e);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 8px 18px -4px rgba(13, 148, 136, 0.35);
+            transition: all 0.2s;
+        }
+        .auth-submit-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .auth-submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .auth-footer-links {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .auth-footer-links a {
+            color: #0d9488;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Password Confirmation Modal (รหัสผ่านยืนยันก่อนแก้ไข/ลบ) */
+        #reauth-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 40000;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #reauth-modal.show {
+            display: flex;
+        }
+        .reauth-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        /* User Badge Pill บน Toolbar */
+        .user-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(203, 213, 225, 0.7);
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+
         /* Toast Notification Styling */
         #toast-container {
             position: fixed;
             top: 20px;
             right: 20px;
-            z-index: 9999;
+            z-index: 35000;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -156,6 +359,7 @@
         .btn-add { background: rgba(233, 30, 99, 0.85); color: #ffffff; }
         .btn-clear { background: #f59e0b; color: #ffffff; }
         .btn-print { background: rgba(15, 118, 110, 0.9); color: #ffffff; }
+        .btn-logout { background: rgba(220, 38, 38, 0.88); color: #ffffff; }
 
         .btn-action {
             background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
@@ -319,7 +523,6 @@
             white-space: pre-wrap !important;
         }
 
-        /* Delivery Box (สถานที่จัดส่งสำหรับใบสั่งซื้อ) */
         .delivery-box {
             background: #f8fafc;
             border: 1px solid var(--border-color);
@@ -332,7 +535,6 @@
             align-items: center;
         }
 
-        /* Table Styling */
         .table-responsive-wrapper {
             margin-bottom: 15px;
             border-radius: 10px;
@@ -414,7 +616,6 @@
             opacity: 0.6;
         }
 
-        /* Footer & Summary Table */
         .footer-table {
             width: 100%;
             border-collapse: collapse;
@@ -438,7 +639,6 @@
             white-space: nowrap;
         }
 
-        /* Signature Section (3 ช่องสำหรับใบสั่งซื้อ: ผู้จัดทำ / ผู้ตรวจสอบ / ผู้อนุมัติสั่งซื้อ) */
         .signature-section {
             display: flex;
             justify-content: space-between;
@@ -459,7 +659,6 @@
             align-items: center;
         }
 
-        /* พื้นที่แสดงรูปภาพลายเซ็นและปุ่มอัปโหลด */
         .sig-pad-area {
             width: 100%;
             height: 62px;
@@ -577,7 +776,6 @@
         .po-saved-row button { border:0; border-radius:8px; padding:7px 12px; background:#0f766e; color:#fff; cursor:pointer; font-family:inherit; }
         .po-saved-row button.btn-danger-row { background:#ef4444; }
 
-        /* Print Settings */
         @media print {
             @page {
                 size: A4;
@@ -589,7 +787,7 @@
                 font-size: 11px;
                 line-height: 1.3;
             }
-            .modern-toolbar, .no-print, #toast-container, .add-row-floating-wrap, .po-load-modal, .btn-upload-sig, .btn-remove-sig {
+            .modern-toolbar, .no-print, #toast-container, .add-row-floating-wrap, .po-load-modal, .btn-upload-sig, .btn-remove-sig, #auth-gate-overlay, #reauth-modal {
                 display: none !important;
             }
             .page-sheet {
@@ -640,6 +838,79 @@
 </head>
 <body>
 
+<!-- หน้าจอ Login บังคับยืนยันตัวตนก่อนเข้าใช้งาน (Auth Gate Overlay) -->
+<div id="auth-gate-overlay" class="no-print">
+    <div class="auth-card">
+        <div class="auth-icon-box">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+        </div>
+        <h2 class="auth-title">เข้าสู่ระบบใบสั่งซื้อ (Purchase Order)</h2>
+        <p class="auth-subtitle">ใช้บัญชีเดียวกับระบบติดตามงานจัดส่ง (Delivery Tracking)</p>
+
+        <div id="quot-login-error-box" class="auth-error-box">
+            <span id="quot-login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
+        </div>
+
+        <form id="quot-login-form">
+            <div class="auth-field">
+                <div class="auth-label-row">
+                    <label class="auth-label" for="quot-login-username">ชื่อผู้ใช้งาน (Username หรือ Email)</label>
+                </div>
+                <div class="auth-input-wrap">
+                    <input type="text" id="quot-login-username" class="auth-input" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน หรืออีเมล">
+                </div>
+            </div>
+
+            <div class="auth-field">
+                <div class="auth-label-row">
+                    <label class="auth-label" for="quot-login-password">รหัสผ่าน (Password)</label>
+                    <button type="button" id="quot-forgot-password" class="auth-forgot-btn">ลืมรหัสผ่าน?</button>
+                </div>
+                <div class="auth-input-wrap">
+                    <input type="password" id="quot-login-password" class="auth-input" required autocomplete="current-password" placeholder="••••••••">
+                    <button type="button" id="quot-toggle-password" class="auth-eye-btn" title="แสดง/ซ่อนรหัสผ่าน" style="position:absolute; right:10px; background:none; border:none; color:#64748b; cursor:pointer;">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:18px;height:18px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="btn-quot-login-submit" class="auth-submit-btn">เข้าสู่ระบบ</button>
+        </form>
+
+        <div class="auth-footer-links">
+            <span>ต้องการกลับหน้าหลัก?</span>
+            <a href="index.html">ไปที่หน้าหลัก (index.html) ↗</a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ยืนยันรหัสผ่านก่อนแก้ไขหรือลบใบสั่งซื้อ -->
+<div id="reauth-modal" class="no-print">
+    <div class="reauth-card">
+        <h3 style="margin-top:0; color:#0f766e; font-size:16px; margin-bottom:8px;">🔒 ยืนยันรหัสผ่านเพื่อดำเนินการ</h3>
+        <p id="reauth-action-desc" style="font-size:12px; color:#64748b; margin-bottom:14px;">กรุณากรอกรหัสผ่านของคุณอีกครั้งเพื่อยืนยันการแก้ไขหรือลบใบสั่งซื้อ</p>
+        
+        <div id="reauth-error-box" class="auth-error-box" style="margin-bottom:10px;">
+            <span id="reauth-error-text">รหัสผ่านไม่ถูกต้อง</span>
+        </div>
+
+        <div class="auth-field" style="margin-bottom:14px;">
+            <label class="auth-label" style="display:block; margin-bottom:5px;">รหัสผ่านปัจจุบัน (Password)</label>
+            <input type="password" id="reauth-password-input" class="auth-input" placeholder="••••••••">
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" onclick="closeReauthModal()" style="background:#f1f5f9; border:0; padding:8px 14px; border-radius:8px; cursor:pointer; font-family:inherit;">ยกเลิก</button>
+            <button type="button" id="btn-confirm-reauth" class="btn-action" style="padding:8px 16px; border-radius:8px;">ยืนยัน</button>
+        </div>
+    </div>
+</div>
+
 <div id="toast-container"></div>
 <div id="po-load-modal" class="po-load-modal no-print" role="dialog" aria-modal="true" aria-labelledby="po-load-title">
   <div class="po-load-panel">
@@ -651,40 +922,52 @@
   </div>
 </div>
 
-<!-- แถบเครื่องมือด้านบน -->
-<div class="modern-toolbar no-print">
-  <div class="toolbar-group">
-    <a href="index.html" class="icon-btn btn-home" data-tooltip="หน้าแรก">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-      </svg>
-    </a>
-  </div>
-  
-  <div class="toolbar-group">
-    <button class="icon-btn btn-add" onclick="savePurchaseOrderOnline()" data-tooltip="บันทึกใบสั่งซื้อออนไลน์" aria-label="บันทึกใบสั่งซื้อออนไลน์">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4.5h12l2.5 2.5v12.5H4.5v-15H5Z M8 4.5v5h8v-5 M8 19.5v-6h8v6" /></svg>
-    </button>
-    <button class="icon-btn" style="background:#7c3aed;color:#fff;" onclick="savePurchaseOrderOnline(true)" data-tooltip="Save New - บันทึกเป็นใบสั่งซื้อใหม่" aria-label="Save New">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" /></svg>
-    </button>
-    <button class="icon-btn" style="background:#2563eb;color:#fff;" onclick="openSavedPurchaseOrders()" data-tooltip="เรียกดู / แก้ไขใบสั่งซื้อที่บันทึกไว้" aria-label="เรียกดูใบสั่งซื้อ">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5h16M4 12h16M4 18.5h16" /></svg>
-    </button>
-    <button class="icon-btn btn-clear" onclick="clearPurchaseOrder(true)" data-tooltip="เคลียร์รายการทั้งหมด" aria-label="เคลียร์รายการ">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
-    </button>
-    
-    <button class="icon-btn btn-print" onclick="window.print()" data-tooltip="พิมพ์ / บันทึก PDF">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
-      </svg>
-    </button>
-  </div>
-</div>
+<!-- ส่วนทำงานหลัก (#main-app-wrapper) จะถูกซ่อนไว้จนกว่าจะเข้าสู่ระบบสำเร็จ -->
+<div id="main-app-wrapper" style="display: none;">
+    <!-- แถบเครื่องมือด้านบน -->
+    <div class="modern-toolbar no-print">
+      <div class="toolbar-group">
+        <a href="index.html" class="icon-btn btn-home" data-tooltip="หน้าแรก">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+          </svg>
+        </a>
+        <!-- ป้ายแสดงชื่อบัญชีผู้ใช้งานที่กำลังใช้งานอยู่ -->
+        <span id="logged-in-user-badge" class="user-badge-pill">👤 ผู้ใช้งาน</span>
+      </div>
+      
+      <div class="toolbar-group">
+        <button class="icon-btn btn-add" onclick="requestSaveOrUpdateOnline(false)" data-tooltip="บันทึก / แก้ไขใบสั่งซื้อออนไลน์" aria-label="บันทึกใบสั่งซื้อออนไลน์">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4.5h12l2.5 2.5v12.5H4.5v-15H5Z M8 4.5v5h8v-5 M8 19.5v-6h8v6" /></svg>
+        </button>
+        <button class="icon-btn" style="background:#7c3aed;color:#fff;" onclick="requestSaveOrUpdateOnline(true)" data-tooltip="Save New - บันทึกเป็นใบสั่งซื้อใหม่" aria-label="Save New">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" /></svg>
+        </button>
+        <button class="icon-btn" style="background:#2563eb;color:#fff;" onclick="openSavedPurchaseOrders()" data-tooltip="เรียกดู / แก้ไขใบสั่งซื้อที่บันทึกไว้" aria-label="เรียกดูใบสั่งซื้อ">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5h16M4 12h16M4 18.5h16" /></svg>
+        </button>
+        <button class="icon-btn btn-clear" onclick="clearPurchaseOrder(true)" data-tooltip="เคลียร์รายการทั้งหมด" aria-label="เคลียร์รายการ">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+        </button>
+        
+        <button class="icon-btn btn-print" onclick="window.print()" data-tooltip="พิมพ์ / บันทึก PDF">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
+          </svg>
+        </button>
 
-<!-- พื้นที่แสดงหน้าเอกสาร -->
-<div id="print-pages-container"></div>
+        <!-- ปุ่มออกจากระบบ (Logout) -->
+        <button class="icon-btn btn-logout" onclick="logoutPurchaseOrderSystem()" data-tooltip="ออกจากระบบ (Logout)">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- พื้นที่แสดงหน้าเอกสาร -->
+    <div id="print-pages-container"></div>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
@@ -712,7 +995,6 @@
     const yearBE = yearAD + 543;
     const currentDateFormatted = `${day}/${month}/${yearBE}`;
 
-    // ฟังก์ชันสร้างเลข PO เป็นตัวเลขทั้งหมด (เช่น PO-123456789)
     function generateRandomPoNo() {
         let randomPart = '';
         for (let i = 0; i < 9; i++) {
@@ -723,7 +1005,6 @@
 
     const autoPoNo = urlParams.get('poNo') || generateRandomPoNo();
 
-    // Firebase โปรเจกต์เดียวกับ CRM ใช้ session การเข้าสู่ระบบเดิม
     const poFirebaseConfig = {
         apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
         authDomain: "delivery-tracking-2313a.firebaseapp.com",
@@ -732,19 +1013,205 @@
         messagingSenderId: "631670801383",
         appId: "1:631670801383:web:e720570af97bad7011f342"
     };
+    const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
+
     if (!firebase.apps.length) firebase.initializeApp(poFirebaseConfig);
     const poAuth = firebase.auth();
     const poDb = firebase.firestore();
     let poCurrentUser = null;
     let poSaving = false;
     let poCurrentRecordId = null;
-    poAuth.onAuthStateChanged(user => { poCurrentUser = user || null; });
+
+    // ตัวแปรสำหรับจัดการ Callback ยืนยันรหัสผ่าน (Re-authentication)
+    let pendingReauthAction = null;
+
+    function friendlyAuthError(code) {
+        const map = {
+            'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง',
+            'auth/user-not-found': 'ไม่พบผู้ใช้งานนี้ในระบบ',
+            'auth/wrong-password': 'รหัสผ่านไม่ถูกต้อง',
+            'auth/invalid-credential': 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+            'auth/too-many-requests': 'มีการลองหลายครั้งเกินไป กรุณารอสักครู่',
+            'auth/user-disabled': 'บัญชีนี้ถูกปิดการใช้งาน',
+            'auth/network-request-failed': 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้'
+        };
+        return map[code] || 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+    }
+
+    function showAuthGateMessage(text, type = 'error') {
+        const box = document.getElementById('quot-login-error-box');
+        const label = document.getElementById('quot-login-error-text');
+        if (!box || !label) return;
+        label.textContent = text;
+        box.className = `auth-error-box show ${type === 'success' ? 'success' : ''}`;
+    }
+
+    function showReauthError(text) {
+        const box = document.getElementById('reauth-error-box');
+        const label = document.getElementById('reauth-error-text');
+        if (!box || !label) return;
+        label.textContent = text;
+        box.classList.add('show');
+    }
+
+    function closeReauthModal() {
+        document.getElementById('reauth-modal').classList.remove('show');
+        document.getElementById('reauth-password-input').value = '';
+        document.getElementById('reauth-error-box').classList.remove('show');
+        pendingReauthAction = null;
+    }
+
+    // ฟังก์ชันเปิดกล่องขอรหัสผ่านยืนยันทุกครั้งก่อน แก้ไข หรือ ลบ
+    function promptPasswordConfirmation(actionDescription, callback) {
+        if (!poCurrentUser || !poCurrentUser.email) {
+            showToast("กรุณาเข้าสู่ระบบใหม่", true);
+            return;
+        }
+        document.getElementById('reauth-action-desc').textContent = actionDescription;
+        document.getElementById('reauth-password-input').value = '';
+        document.getElementById('reauth-error-box').classList.remove('show');
+        pendingReauthAction = callback;
+        document.getElementById('reauth-modal').classList.add('show');
+        setTimeout(() => document.getElementById('reauth-password-input').focus(), 100);
+    }
+
+    document.getElementById('btn-confirm-reauth').addEventListener('click', async function() {
+        const password = document.getElementById('reauth-password-input').value;
+        if (!password) {
+            showReauthError('กรุณากรอกรหัสผ่าน');
+            return;
+        }
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'กำลังตรวจสอบ...';
+
+        try {
+            const credential = firebase.auth.EmailAuthProvider.credential(poCurrentUser.email, password);
+            await poCurrentUser.reauthenticateWithCredential(credential);
+            
+            // รหัสผ่านถูกต้อง ปิด modal แล้วทำ Action ต่อไป
+            closeReauthModal();
+            if (typeof pendingReauthAction === 'function') {
+                pendingReauthAction();
+            }
+        } catch (error) {
+            console.error("Re-authentication error:", error);
+            showReauthError('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'ยืนยัน';
+        }
+    });
+
+    // ควบคุมการแสดงผล UI ตามสถานะ Auth
+    function updateAuthUIState(user) {
+        const gateOverlay = document.getElementById('auth-gate-overlay');
+        const mainWrapper = document.getElementById('main-app-wrapper');
+        const userBadge = document.getElementById('logged-in-user-badge');
+
+        if (user) {
+            if (gateOverlay) gateOverlay.classList.add('hidden-gate');
+            if (mainWrapper) mainWrapper.style.display = 'block';
+            if (userBadge) {
+                const email = user.email || '';
+                const shortName = email.endsWith(AUTH_DOMAIN_SUFFIX)
+                    ? email.replace(AUTH_DOMAIN_SUFFIX, '')
+                    : email;
+                userBadge.textContent = `👤 ${shortName || 'ผู้ใช้งาน'}`;
+                userBadge.title = email;
+            }
+            requestAnimationFrame(() => {
+                renderDocument();
+            });
+        } else {
+            if (gateOverlay) gateOverlay.classList.remove('hidden-gate');
+            if (mainWrapper) mainWrapper.style.display = 'none';
+        }
+    }
+
+    // จัดการ Login Event
+    (function initPoAuthGate() {
+        const loginForm = document.getElementById('quot-login-form');
+        const usernameInput = document.getElementById('quot-login-username');
+        const passwordInput = document.getElementById('quot-login-password');
+        const loginBtn = document.getElementById('btn-quot-login-submit');
+        const toggleBtn = document.getElementById('quot-toggle-password');
+        const forgotBtn = document.getElementById('quot-forgot-password');
+
+        if (toggleBtn && passwordInput) {
+            toggleBtn.addEventListener('click', function() {
+                const isPass = passwordInput.type === 'password';
+                passwordInput.type = isPass ? 'text' : 'password';
+            });
+        }
+
+        if (forgotBtn && usernameInput) {
+            forgotBtn.addEventListener('click', async function() {
+                const rawUser = usernameInput.value.trim();
+                if (!rawUser) {
+                    showAuthGateMessage('กรุณากรอกชื่อผู้ใช้งานหรืออีเมลก่อนกด "ลืมรหัสผ่าน"');
+                    usernameInput.focus();
+                    return;
+                }
+                const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
+                try {
+                    await poAuth.sendPasswordResetEmail(email);
+                    showAuthGateMessage('ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว', 'success');
+                } catch (error) {
+                    showAuthGateMessage(friendlyAuthError(error.code));
+                }
+            });
+        }
+
+        if (loginForm) {
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const rawUser = usernameInput.value.trim();
+                const pass = passwordInput.value;
+                if (!rawUser || !pass) return;
+
+                const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
+
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+                const errBox = document.getElementById('quot-login-error-box');
+                if (errBox) errBox.classList.remove('show');
+
+                try {
+                    await poAuth.signInWithEmailAndPassword(email, pass);
+                    passwordInput.value = '';
+                    showToast('เข้าสู่ระบบสำเร็จ');
+                } catch (error) {
+                    console.error("Login error:", error);
+                    showAuthGateMessage(friendlyAuthError(error.code));
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'เข้าสู่ระบบ';
+                }
+            });
+        }
+    })();
+
+    poAuth.onAuthStateChanged(user => {
+        poCurrentUser = user || null;
+        updateAuthUIState(poCurrentUser);
+    });
+
+    async function logoutPurchaseOrderSystem() {
+        if (!confirm('ต้องการออกจากระบบใบสั่งซื้อใช่หรือไม่?')) return;
+        try {
+            await poAuth.signOut();
+            showToast('ออกจากระบบเรียบร้อยแล้ว');
+        } catch (err) {
+            console.error("Logout error:", err);
+            showToast('ออกจากระบบไม่สำเร็จ', true);
+        }
+    }
+
     function getPurchaseOrderDocId(poNo, uid) {
         return `${uid}_${encodeURIComponent(String(poNo || '').trim()).replace(/\./g, '%2E')}`;
     }
 
-
-    // ข้อมูลหลักของใบสั่งซื้อ (Purchase Order)
     let docMeta = {
         vendorName: "",
         vendorAddress: "",
@@ -759,7 +1226,7 @@
         deliveryAddress: "บริษัท เค แอล สเตชั่นเนอรี่ จำกัด 873, 875 ถนนสุขุมวิท 105 แขวงบางนาใต้ เขตบางนา กรุงเทพมหานคร 10260",
         remarkText: "1. กรุณาระบุเลขที่ใบสั่งซื้อ (PO No.) ในใบส่งของและใบกำกับภาษีทุกครั้ง\n2. การส่งมอบสินค้าถือว่าสมบูรณ์เมื่อผ่านการตรวจรับจากแผนกคลังสินค้าเรียบร้อยแล้ว",
         discountRate: 0,
-        vatType: "exclude", // 'exclude' = แยก VAT 7%, 'none' = ไม่มี VAT
+        vatType: "exclude", 
         sigPreparedName: "",
         sigPreparedDate: currentDateFormatted,
         sigPreparedImg: "",
@@ -771,14 +1238,12 @@
         sigApprovedImg: ""
     };
 
-    // กำหนดค่าเริ่มต้นให้มีเพียง 1 รายการเท่านั้น
     let itemsData = [
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 }
     ];
 
     const ITEMS_PER_PAGE = 14;
 
-    // ฟังก์ชันอัปโหลดและบีบอัดรูปภาพลายเซ็น (รองรับพื้นหลังโปร่งใส PNG)
     function handleSignatureUpload(field, inputEl) {
         const file = inputEl.files && inputEl.files[0];
         if (!file) return;
@@ -810,7 +1275,6 @@
                 ctx.clearRect(0, 0, width, height);
                 ctx.drawImage(img, 0, 0, width, height);
 
-                // แปลงเป็น PNG เพื่อคงความโปร่งใสของพื้นหลังลายเซ็น
                 const compressedBase64 = canvas.toDataURL('image/png');
                 docMeta[field] = compressedBase64;
                 renderDocument();
@@ -821,7 +1285,6 @@
         reader.readAsDataURL(file);
     }
 
-    // ฟังก์ชันลบรูปภาพลายเซ็น
     function removeSignatureImage(field) {
         docMeta[field] = "";
         renderDocument();
@@ -830,6 +1293,7 @@
 
     function renderDocument() {
         const container = document.getElementById("print-pages-container");
+        if (!container) return;
         container.innerHTML = "";
 
         const totalPages = Math.ceil(itemsData.length / ITEMS_PER_PAGE) || 1;
@@ -846,7 +1310,6 @@
             pageDiv.setAttribute("data-is-last", isLastPage ? "true" : "false");
 
             let pageHTML = `
-                <!-- ส่วนหัวบริษัทผู้สั่งซื้อ -->
                 <div class="header-section">
                     <div class="header-left">
                         <div class="logo-container">
@@ -865,7 +1328,6 @@
                     </div>
                 </div>
 
-                <!-- ข้อมูลผู้ขาย (Vendor) และรายละเอียดใบสั่งซื้อ -->
                 <table class="top-info">
                     <tr>
                         <td>
@@ -927,13 +1389,11 @@
                     </tr>
                 </table>
 
-                <!-- สถานที่จัดส่งสินค้า -->
                 <div class="delivery-box">
                     <span style="font-weight: 700; color: var(--primary-dark); font-size: 11.5px; white-space: nowrap;">📍 สถานที่ส่งมอบสินค้า (Ship To):</span>
                     <input type="text" class="inline-input meta-field" data-field="deliveryAddress" style="flex: 1; font-size: 11.5px;" value="${docMeta.deliveryAddress}">
                 </div>
 
-                <!-- ตารางรายการสินค้า -->
                 <div class="table-responsive-wrapper">
                     <table class="data-table">
                         <thead>
@@ -959,8 +1419,6 @@
                     const itemPrice = Number(item.price || 0);
                     const itemQty = Number(item.qty || 0);
                     const itemAmount = itemQty * itemPrice;
-                    
-                    // เงื่อนไข: หากมีรายการเหลือเพียง 1 รายการ จะไม่อนุญาตให้ลบ (ปิดการใช้งานปุ่มลบ)
                     const isOnlyOneRow = itemsData.length <= 1;
 
                     pageHTML += `
@@ -995,7 +1453,6 @@
                     </div>
                 ` : ''}
 
-                <!-- ตารางสรุปยอดเงิน -->
                 <table class="footer-table">
                     <tr>
                         <td rowspan="5" style="width: 50%; vertical-align: middle; text-align: center; background-color: var(--bg-light);">
@@ -1036,13 +1493,11 @@
                     </tr>
                 </table>
 
-                <!-- หมายเหตุและเงื่อนไขการสั่งซื้อ -->
                 <div style="margin-bottom: 12px; font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px;">
                     <strong style="white-space: nowrap; padding-top: 4px;">เงื่อนไข / หมายเหตุ :</strong> 
                     <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขการสั่งซื้อหรือหมายเหตุเพิ่มเติม...">${docMeta.remarkText}</textarea>
                 </div>
 
-                <!-- ส่วนลงนาม 3 ช่องมาตรฐานใบสั่งซื้อ รองรับรูปภาพลายเซ็นดิจิทัล -->
                 <div class="signature-section">
                     <div class="sig-box">
                         <div class="sig-pad-area">
@@ -1104,7 +1559,6 @@
             container.appendChild(pageDiv);
         }
 
-        // ซิงค์ข้อมูล meta-field ทุกหน้าเมื่อมีหลายหน้า
         document.querySelectorAll('.meta-field').forEach(input => {
             input.addEventListener('input', function() {
                 const field = this.getAttribute('data-field');
@@ -1137,7 +1591,6 @@
     }
 
     function removeRow(index) {
-        // ป้องกันไม่ให้ลบจนหมดตาราง (ต้องเหลืออย่างน้อย 1 รายการเสมอ)
         if (itemsData.length <= 1) {
             showToast("ต้องมีรายการสินค้าอย่างน้อย 1 รายการ ไม่สามารถลบได้", true);
             return;
@@ -1146,7 +1599,6 @@
         renderDocument();
     }
 
-    // ฟังก์ชันคำนวณยอดเงินทั้งหมดตามรูปแบบต้นฉบับ
     function calculateTotals() {
         let subTotal = 0;
 
@@ -1203,7 +1655,6 @@
             if (textAmountEl) textAmountEl.textContent = displayThaiText;
         });
 
-        // อัปเดตยอดรวมรายบรรทัด
         document.querySelectorAll(".item-row").forEach((row) => {
             const idx = parseInt(row.getAttribute("data-item-index"), 10);
             if (!isNaN(idx) && itemsData[idx]) {
@@ -1217,7 +1668,6 @@
         });
     }
 
-    // แปลงตัวเลขเป็นคำอ่านภาษาไทย (รองรับหลักล้านขึ้นไป)
     function arabicToThaiText(amount) {
         if (!amount || amount === 0) return "ศูนย์บาทถ้วน";
         const arabicNumber = amount.toFixed(2);
@@ -1269,7 +1719,6 @@
         ).map(item => ({ ...item }));
     }
 
-    // ฟังก์ชันเคลียร์รายการทั้งหมดเพื่อเริ่มการสั่งซื้อใหม่พร้อมสุ่มรหัส PO ใหม่
     async function clearPurchaseOrder(askConfirm = false) {
         if (askConfirm && !confirm("คุณต้องการเคลียร์รายการทั้งหมดเพื่อเริ่มการสั่งซื้อใหม่ใช่หรือไม่?")) return;
         poCurrentRecordId = null;
@@ -1306,9 +1755,17 @@
         showToast("เคลียร์รายการและสุ่มเลข PO ใหม่เรียบร้อยแล้ว");
     }
 
+    // ฟังก์ชันห่อหุ้มก่อนบันทึก/แก้ไข ต้องผ่าน Re-authentication ทุกครั้ง
+    function requestSaveOrUpdateOnline(saveAsNew = false) {
+        const actionName = saveAsNew ? "บันทึกเป็นใบสั่งซื้อใหม่" : (poCurrentRecordId ? "บันทึกการแก้ไขใบสั่งซื้อ" : "บันทึกใบสั่งซื้อใหม่");
+        promptPasswordConfirmation(`กรุณากรอกรหัสผ่านเพื่อยืนยันการ "${actionName}"`, () => {
+            savePurchaseOrderOnline(saveAsNew);
+        });
+    }
+
     async function savePurchaseOrderOnline(saveAsNew = false) {
         if (poSaving) return;
-        if (!poCurrentUser) { showToast("กรุณาเข้าสู่ระบบจากหน้า CRM ก่อนบันทึกออนไลน์", true); return; }
+        if (!poCurrentUser) { showToast("กรุณาเข้าสู่ระบบก่อนบันทึกออนไลน์", true); return; }
         const validItems = getValidPurchaseOrderItems();
         if (!validItems.length) {
             showToast("ไม่สามารถบันทึกได้ เนื่องจากยังไม่มีรายการสินค้า กรุณาเพิ่มชื่อสินค้าหรือรายละเอียดอย่างน้อย 1 รายการ", true);
@@ -1319,7 +1776,6 @@
             poSaving = true;
             let poNo = String(docMeta.poNo || '').trim();
 
-            // สุ่มเลข PO ใหม่เมื่อกดบันทึกเป็นบิลใหม่ (Save New) หรือสร้างใหม่
             if (saveAsNew || !poCurrentRecordId || !poNo || poNo === autoPoNo) {
                 poNo = generateRandomPoNo();
                 docMeta.poNo = poNo;
@@ -1347,7 +1803,7 @@
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                     createdAtClient: new Date().toISOString()
                 });
-                showToast(`Save New: สร้างใบสั่งซื้อ ${poNo} เป็นเอกสารใหม่เรียบร้อยแล้ว (ไม่ทับบิลเดิม)`);
+                showToast(`Save New: สร้างใบสั่งซื้อ ${poNo} เป็นเอกสารใหม่เรียบร้อยแล้ว`);
             } else {
                 await poDb.collection('purchaseOrders').doc(docId).set(payload, { merge: true });
                 showToast(`บันทึกใบสั่งซื้อ ${poNo} ออนไลน์เรียบร้อยแล้ว`);
@@ -1366,7 +1822,7 @@
         const list = document.getElementById('po-saved-list');
         modal.classList.add('show');
         list.textContent = 'กำลังโหลดข้อมูลจาก Firebase...';
-        if (!poCurrentUser) { list.textContent = 'กรุณาเข้าสู่ระบบจากหน้า CRM ก่อนเรียกดูใบสั่งซื้อ'; return; }
+        if (!poCurrentUser) { list.textContent = 'กรุณาเข้าสู่ระบบก่อนเรียกดูใบสั่งซื้อ'; return; }
         try {
             const snapshot = await poDb.collection('purchaseOrders').where('ownerUid', '==', poCurrentUser.uid).get();
             const records = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -1387,9 +1843,13 @@
                 const btnOpen = document.createElement('button'); btnOpen.type = 'button'; btnOpen.textContent = 'เปิดแก้ไข';
                 btnOpen.addEventListener('click', () => loadPurchaseOrderRecord(record));
                 
-                // เพิ่มปุ่มลบรายการออนไลน์ในหน้าต่างจัดการใบสั่งซื้อ
                 const btnDelete = document.createElement('button'); btnDelete.type = 'button'; btnDelete.className = 'btn-danger-row'; btnDelete.textContent = 'ลบ';
-                btnDelete.addEventListener('click', () => deletePurchaseOrderRecord(record.id, record.poNo));
+                // บังคับกรองรหัสผ่านก่อนลบเอกสาร
+                btnDelete.addEventListener('click', () => {
+                    promptPasswordConfirmation(`ยืนยันรหัสผ่านเพื่อลบใบสั่งซื้อ "${record.poNo || ''}"`, () => {
+                        deletePurchaseOrderRecord(record.id, record.poNo);
+                    });
+                });
                 
                 actionsDiv.append(btnOpen, btnDelete);
                 row.append(info, actionsDiv); 
@@ -1402,11 +1862,10 @@
     }
 
     async function deletePurchaseOrderRecord(docId, poNo) {
-        if (!confirm(`คุณต้องการลบใบสั่งซื้อเลขที่ "${poNo || docId}" จากระบบออนไลน์ใช่หรือไม่?`)) return;
         try {
             await poDb.collection('purchaseOrders').doc(docId).delete();
             showToast(`ลบใบสั่งซื้อ ${poNo || ''} สำเร็จ`);
-            openSavedPurchaseOrders(); // รีเฟรชรายการในโมดอล
+            openSavedPurchaseOrders();
         } catch (error) {
             console.error('Delete online purchase order failed:', error);
             showToast('ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', true);
@@ -1421,11 +1880,10 @@
         itemsData = record.itemsData.map(item => ({ desc:'', model:'', qty:1, unit:'', price:0, ...item }));
         closeSavedPurchaseOrders();
         renderDocument();
-        showToast(`เปิดใบสั่งซื้อ ${record.poNo || ''} เรียบร้อยแล้ว สามารถแก้ไขและบันทึกทับ หรือกด Save New เพื่อสร้างบิลใหม่ได้`);
+        showToast(`เปิดใบสั่งซื้อ ${record.poNo || ''} เรียบร้อยแล้ว`);
     }
     function closeSavedPurchaseOrders() { document.getElementById('po-load-modal').classList.remove('show'); }
 
-    // โหลดรายชื่อผู้ขาย (Vendor) จาก localStorage (ถ้ามีเก็บไว้ในระบบ)
     let allVendorsData = [];
     function loadVendorDropdown() {
         const localVendors = JSON.parse(localStorage.getItem('saved_po_vendors') || localStorage.getItem('saved_quot_customers') || '[]');
@@ -1463,7 +1921,6 @@
         renderDocument();
     }
 
-    // ดึงรายการสินค้าจากเลขที่ใบเสนอราคา (Quotation) ใน localStorage มาออกใบสั่งซื้อ
     function importFromQuotation(btnEl) {
         const box = btnEl.closest('.po-meta-box');
         const qNo = (box?.querySelector('.searchQuotationInput')?.value || '').trim();
@@ -1497,7 +1954,6 @@
         }
     }
 
-    // ปรับความสูง Textarea อัตโนมัติ
     function adjustTextareaHeight(ta) {
         if (!ta) return;
         ta.style.height = '22px';
@@ -1519,7 +1975,6 @@
     window.addEventListener('resize', adjustAllTextareas);
     window.addEventListener('beforeprint', adjustAllTextareas);
 
-    // ก่อนพิมพ์ ซ่อนแถวสินค้าที่ว่างและเรียงเลขลำดับใหม่
     let poPrintRowState = [];
     window.addEventListener('beforeprint', function() {
         poPrintRowState = [];
@@ -1555,13 +2010,11 @@
             delete wrapper.dataset.poWasEmpty;
         });
         poPrintRowState = [];
-        // เคลียร์รายการและสุ่มเลข PO ใหม่หลังพิมพ์สำเร็จเพื่อเริ่มการสั่งซื้อครั้งใหม่
         clearPurchaseOrder(false);
     });
 
-
     window.onload = function() {
-        renderDocument();
+        // การแสดงผลเอกสารจะเกิดขึ้นอัตโนมัติเมื่อตรวจสอบสถานะ Auth สำเร็จผ่าน onAuthStateChanged
     };
 </script>
 
