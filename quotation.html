@@ -1276,11 +1276,11 @@
       </svg>
     </button>
 
-    <button class="icon-btn btn-print" onclick="window.print()" data-tooltip="พิมพ์ / บันทึก PDF">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
-      </svg>
-    </button>
+<button class="icon-btn btn-print" onclick="printCustomPDF()" data-tooltip="พิมพ์ / บันทึก PDF">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
+  </svg>
+</button>
 
     <button class="icon-btn btn-logout" onclick="logoutQuotationSystem()" data-tooltip="ออกจากระบบ (Logout)">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -2907,6 +2907,53 @@
             });
         });
     };
+	
+	function printCustomPDF() {
+    // ดึงชื่อบริษัทจากช่องกรอกข้อมูลลูกค้า (docMeta.custName หรือฟิลด์ในหน้าจอ)
+    let companyName = (docMeta.custName || "บริษัทลูกค้า").split('\n')[0].trim();
+    // ทำความสะอาดชื่อไฟล์ไม่ให้มีอักขระพิเศษที่อาจทำให้ระบบบันทึกไฟล์มีปัญหา
+    companyName = companyName.replace(/[\/\\?%*:|"<>]/g, '_');
+
+    // ดึงเลขที่ใบเสนอราคาหรือสามารถปรับให้ดึงเลขที่ PO (ถ้ามีช่องกรอก PO เพิ่มเติม)
+    // ในที่นี้ดึงจากเลขที่บิลหรือช่องที่เกี่ยวข้อง
+    let billNo = (docMeta.billNo || "PO-XXXX").trim();
+
+    // แสดง Prompt ให้ผู้ใช้ตรวจสอบหรือแก้ไขชื่อไฟล์ PDF ก่อนบันทึก
+    Swal.fire({
+        title: 'ตั้งชื่อไฟล์ PDF ก่อนพิมพ์/บันทึก',
+        input: 'text',
+        inputValue: `${companyName}_${billNo}`,
+        inputAttributes: {
+            autocapitalize: 'off'
+        },
+        showCancelButton: true,
+        confirmButtonText: 'พิมพ์ / บันทึก PDF',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#2e7d32',
+        cancelButtonColor: '#64748b',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'กรุณากรอกชื่อไฟล์ PDF!';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed && result.value) {
+            let customFileName = result.value.trim();
+            
+            // เปลี่ยน title ของหน้าเว็บชั่วคราวเพื่อให้เบราว์เซอร์ใช้เป็นชื่อไฟล์ PDF เริ่มต้น
+            let originalTitle = document.title;
+            document.title = customFileName;
+
+            // สั่งพิมพ์หน้าจอ
+            window.print();
+
+            // คืนค่า title เดิมกลับหลังพิมพ์เสร็จ
+            setTimeout(() => {
+                document.title = originalTitle;
+            }, 1000);
+        }
+    });
+}
 </script>
 
 </body>
