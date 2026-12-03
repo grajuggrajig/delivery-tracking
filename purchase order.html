@@ -852,7 +852,8 @@
         return `PO-${randomPart}`;
     }
 
-    const autoPoNo = urlParams.get('poNo') || generateRandomPoNo();
+    // กำหนดค่าเริ่มต้น poNo ให้เป็นค่าว่าง เว้นแต่จะมีการส่งผ่าน URL parameter มา
+    const initialPoNo = urlParams.get('poNo') || "";
 
     const poFirebaseConfig = {
         apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
@@ -1046,7 +1047,7 @@
         vendorTaxNo: "",
         vendorContact: "",
         vendorTel: "",
-        poNo: autoPoNo,
+        poNo: initialPoNo,
         poDate: currentDateFormatted,
         refQuotationNo: urlParams.get('refQuotationNo') || "-",
         creditTerm: "",
@@ -1193,7 +1194,7 @@
                                 </div>
                                 <div class="info-row">
                                     <span class="info-label" style="min-width: 110px;">เลขที่ใบสั่งซื้อ (PO No.):</span>
-                                    <input type="text" class="inline-input meta-field" data-field="poNo" style="flex:1; font-weight: 700; color: var(--primary-dark);" value="${docMeta.poNo}">
+                                    <input type="text" class="inline-input meta-field" data-field="poNo" style="flex:1; font-weight: 700; color: var(--primary-dark);" value="${docMeta.poNo}" placeholder="สร้างอัตโนมัติเมื่อกดบันทึก">
                                 </div>
                                 <div class="info-row" style="margin-top: 5px;">
                                     <span class="info-label" style="min-width: 110px;">วันที่สั่งซื้อ (Date):</span>
@@ -1549,14 +1550,13 @@
     async function clearPurchaseOrder(askConfirm = false) {
         if (askConfirm && !confirm("คุณต้องการเคลียร์รายการทั้งหมดเพื่อเริ่มการสั่งซื้อใหม่ใช่หรือไม่?")) return;
         poCurrentRecordId = null;
-        const randomPoNo = generateRandomPoNo();
         docMeta = {
             vendorName: "",
             vendorAddress: "",
             vendorTaxNo: "",
             vendorContact: "",
             vendorTel: "",
-            poNo: randomPoNo,
+            poNo: "", // ล้างค่าเลขที่ PO ให้เป็นค่าว่างเมื่อเคลียร์รายการ
             poDate: currentDateFormatted,
             refQuotationNo: "-",
             creditTerm: "",
@@ -1579,7 +1579,7 @@
             { desc: "", model: "", qty: 1, unit: "", price: 0.00 }
         ];
         renderDocument();
-        showToast("เคลียร์รายการและสุ่มเลข PO ใหม่เรียบร้อยแล้ว");
+        showToast("เคลียร์รายการเรียบร้อยแล้ว");
     }
 
     async function savePurchaseOrderOnline(saveAsNew = false) {
@@ -1595,7 +1595,8 @@
             poSaving = true;
             let poNo = String(docMeta.poNo || '').trim();
 
-            if (saveAsNew || !poCurrentRecordId || !poNo || poNo === autoPoNo) {
+            // หากยังไม่มีเลขที่ PO (กรณีสร้างใหม่) หรือต้องการ Save New ให้สร้างเลขที่ PO สุ่มใหม่ตรงนี้
+            if (saveAsNew || !poCurrentRecordId || !poNo) {
                 poNo = generateRandomPoNo();
                 docMeta.poNo = poNo;
                 document.querySelectorAll('.meta-field[data-field="poNo"]').forEach(el => { el.value = poNo; });
