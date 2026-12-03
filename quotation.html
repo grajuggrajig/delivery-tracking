@@ -1096,10 +1096,11 @@
     background: rgba(185, 28, 28, 0.98);
   }
 
+  /* ปรับ z-index ของ View Data Modal ให้ต่ำกว่า SweetAlert2 เพื่อไม่ให้บังหน้าต่างใส่รหัสผ่าน */
   .view-modal-overlay {
     position: fixed;
     inset: 0;
-    z-index: 2000;
+    z-index: 1050;
     background: rgba(15, 23, 42, 0.45);
     backdrop-filter: blur(6px);
     display: none;
@@ -1578,14 +1579,14 @@
         return `saved_quotations_${uid}`;
     }
 
-async function getCloudQuotationList() {
+    async function getCloudQuotationList() {
         const user = await requireQuotationUser();
         if (!user) return [];
         const snapshot = await quotationDb.collection("quotations").where("ownerUid", "==", user.uid).get();
         const records = [];
         snapshot.forEach(doc => records.push({ ...doc.data(), _firestoreId: doc.id }));
         
-        // 💡 แก้ไขตรงนี้: เรียงตามเลขที่บิล (billNo) จากมากไปน้อย (ตัวล่าสุดอยู่บนสุด)
+        // เรียงตามเลขที่บิล (billNo) จากมากไปน้อย (ตัวล่าสุดอยู่บนสุด)
         records.sort((a, b) => String(b.billNo || '').localeCompare(String(a.billNo || ''), 'en', { numeric: true }));
         
         try { localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(records)); }
@@ -1626,7 +1627,6 @@ async function getCloudQuotationList() {
         return uid ? `quot_machine_id_${uid}` : 'quot_machine_id';
     }
 
-    // โหลดรหัสเครื่องจาก Firestore (ผูกรหัสกับบัญชีผู้ใช้) พร้อม fallback ใน localStorage
     async function getMachineIdFromCloud() {
         const user = await requireQuotationUser();
         let cachedId = (user && localStorage.getItem(getMachineIdCacheKey(user.uid))) || localStorage.getItem('quot_machine_id') || '01';
@@ -1658,11 +1658,6 @@ async function getCloudQuotationList() {
         }
     }
 
-    // ฟังก์ชันสร้างเลขที่ใบเสนอราคาแบบมืออาชีพผ่าน Firestore Transaction: QT + ปีพ.ศ.(2 หลัก) + เดือน(2 หลัก) + รหัสเครื่อง(2 หลัก) + เลขรัน(3 หลัก)
-    let lastCounterFetchTime = 0;
-    let cachedCounterValue = null;
-
-    // 💡 ฟังก์ชันสร้างเลขที่บิลอัตโนมัติ บันทึก Counter ไว้ใน quotation_settings ที่มีสิทธิ์เขียนแน่นอน
     async function generateFormattedQuotationNo(increment = true) {
         const user = await requireQuotationUser();
         if (!user) {
@@ -1673,7 +1668,7 @@ async function getCloudQuotationList() {
         const now = new Date();
         const thaiYear = String(now.getFullYear() + 543).slice(-2);
         const month = String(now.getMonth() + 1).padStart(2, '0');
-        const prefixDate = `${thaiYear}${month}`; // เช่น 6912
+        const prefixDate = `${thaiYear}${month}`;
 
         const prefixPattern = `QT${prefixDate}${machineId}`;
         const settingRef = quotationDb.collection("quotation_settings").doc(user.uid);
@@ -1681,7 +1676,6 @@ async function getCloudQuotationList() {
         let nextCount = 1;
 
         try {
-            // ดึงข้อมูล Settings ปัจจุบันของผู้ใช้
             const docSnap = await settingRef.get();
             let counters = {};
             if (docSnap.exists && docSnap.data().counters) {
@@ -1692,7 +1686,6 @@ async function getCloudQuotationList() {
             let currentMaxRun = counters[counterKey] || 0;
 
             if (currentMaxRun === 0) {
-                // หากยังไม่เคยบันทึกค่าใน settings ให้สแกนหาค่าสูงสุดจากบิลที่มีอยู่เดิมเฉพาะครั้งแรก
                 const snapshot = await quotationDb.collection("quotations")
                     .where("ownerUid", "==", user.uid)
                     .get();
@@ -1708,13 +1701,11 @@ async function getCloudQuotationList() {
                 });
             }
 
-            // คำนวณเลขถัดไป
             nextCount = currentMaxRun + 1;
             if (!increment && currentMaxRun > 0) {
                 nextCount = currentMaxRun;
             }
 
-            // บันทึกค่า maxRun สูงสุดใหม่เก็บไว้ใน quotation_settings บน Firebase ทันที (ค่านี้จะไม่มีวันลดลงแม้จะลบบิลทิ้ง)
             if (increment) {
                 counters[counterKey] = nextCount;
                 await settingRef.set({
@@ -1725,7 +1716,6 @@ async function getCloudQuotationList() {
 
         } catch (err) {
             console.warn("⚠️ ไม่สามารถบันทึก Counter ลง Firebase ได้:", err);
-            // Fallback กรณีออฟไลน์
             let existingList = await getCloudQuotationList();
             let maxRun = 0;
             existingList.forEach(item => {
@@ -1742,7 +1732,6 @@ async function getCloudQuotationList() {
         return `${prefixPattern}${runningStr}`;
     }
 
-    // ฟังก์ชันสำหรับเปลี่ยนรหัสประจำเครื่อง และบันทึกลง Firestore ทันที
     async function setMachineId() {
         const user = await requireQuotationUser();
         if (!user) return;
@@ -1804,7 +1793,6 @@ async function getCloudQuotationList() {
         }
     }
 
-    // ไม่รันเลขบิลทิ้งไว้ตอนเปิดหน้าใหม่ เพื่อไม่ให้เลขรันกระโดดข้ามเลขที่ไม่ได้ใช้งาน (เว้นแต่เปิดบิลเดิมผ่านพารามิเตอร์ billNo)
     const autoBillNo = paramBillNo ? paramBillNo.trim() : "";
 
     let docMeta = {
@@ -1892,7 +1880,7 @@ async function getCloudQuotationList() {
 									<span class="info-label">นามลูกค้า (Attention):</span>
 									<textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${docMeta.custName}</textarea>
 								</div>
-								<!-- เพิ่มช่องกรอกที่อยู่ตรงนี้ -->
+								
 								<div class="info-row" style="align-items: flex-start; margin-top: 6px;">
 									<span class="info-label">ที่อยู่ (Address):</span>
 									<textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่บริษัท/ลูกค้า..." style="min-height: 45px;">${docMeta.custAddress}</textarea>
@@ -2464,57 +2452,54 @@ async function getCloudQuotationList() {
             }, 1200);
         }
 
-        // รับข้อมูลผ่าน URL Query Parameter
-if (urlParams.get('source') === 'company-purchase-history') {
-    if (window.history && window.history.replaceState) {
-        const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete('source');
-        cleanUrl.searchParams.delete('data');
-        window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
-    }
-    try {
-        const encodedData = urlParams.get('data');
-        let payload = null;
-        if (encodedData) {
-            payload = JSON.parse(decodeURIComponent(encodedData));
-        }
-
-        if (payload && Array.isArray(payload.items)) {
-            // นำข้อมูลชื่อ ที่อยู่ และเลขผู้เสียภาษีมาใส่ใน docMeta
-            docMeta.custName = String(payload.companyName || payload.customerName || '');
-            docMeta.custAddress = String(payload.address || ''); // <-- ดึงที่อยู่อัตโนมัติ
-            docMeta.custTaxNo = String(payload.taxNo || '');     // <-- ดึงเลขผู้เสียภาษีอัตโนมัติ
-            docMeta.quotSubject = 'เสนอราคาสินค้า';
-            
-            itemsData = payload.items.map(item => ({
-                desc: String(item.desc || item.name || ''),
-                model: String(item.model || item.code || ''),
-                qty: Math.max(1, Number(item.qty) || 1),
-                unit: String(item.unit || ''),
-                price: Math.max(0, Number(item.price) || 0)
-            })).filter(item => item.desc.trim());
-
-            if (!itemsData.length) {
-                itemsData = [{ desc: '', model: '', qty: 1, unit: '', price: 0 }];
+        if (urlParams.get('source') === 'company-purchase-history') {
+            if (window.history && window.history.replaceState) {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('source');
+                cleanUrl.searchParams.delete('data');
+                window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
             }
+            try {
+                const encodedData = urlParams.get('data');
+                let payload = null;
+                if (encodedData) {
+                    payload = JSON.parse(decodeURIComponent(encodedData));
+                }
 
-            renderDocument();
+                if (payload && Array.isArray(payload.items)) {
+                    docMeta.custName = String(payload.companyName || payload.customerName || '');
+                    docMeta.custAddress = String(payload.address || ''); 
+                    docMeta.custTaxNo = String(payload.taxNo || '');     
+                    docMeta.quotSubject = 'เสนอราคาสินค้า';
+                    
+                    itemsData = payload.items.map(item => ({
+                        desc: String(item.desc || item.name || ''),
+                        model: String(item.model || item.code || ''),
+                        qty: Math.max(1, Number(item.qty) || 1),
+                        unit: String(item.unit || ''),
+                        price: Math.max(0, Number(item.price) || 0)
+                    })).filter(item => item.desc.trim());
 
-            // สั่งอัปเดตค่าลงในช่อง input/textarea บนหน้าจอทันที
-            document.querySelectorAll('.meta-field[data-field="custName"]').forEach(el => el.value = docMeta.custName);
-            document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress); // <-- อัปเดตช่องที่อยู่
-            document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
-            document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
+                    if (!itemsData.length) {
+                        itemsData = [{ desc: '', model: '', qty: 1, unit: '', price: 0 }];
+                    }
 
-            if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
-            if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
-            if (typeof showToast === 'function') showToast(`นำเข้ารายการสินค้าและที่อยู่สำเร็จ (${itemsData.length} รายการ)`);
+                    renderDocument();
+
+                    document.querySelectorAll('.meta-field[data-field="custName"]').forEach(el => el.value = docMeta.custName);
+                    document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress); 
+                    document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
+                    document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
+
+                    if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
+                    if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
+                    if (typeof showToast === 'function') showToast(`นำเข้ารายการสินค้าและที่อยู่สำเร็จ (${itemsData.length} รายการ)`);
+                }
+            } catch (err) {
+                console.error('นำเข้ารายการสินค้าไม่สำเร็จ:', err);
+                alert('ไม่สามารถนำรายการสินค้ามาแสดงได้ กรุณาลองใหม่อีกครั้ง');
+            }
         }
-    } catch (err) {
-        console.error('นำเข้ารายการสินค้าไม่สำเร็จ:', err);
-        alert('ไม่สามารถนำรายการสินค้ามาแสดงได้ กรุณาลองใหม่อีกครั้ง');
-    }
-}
     });
 
     function adjustTextareaHeight(ta) {
@@ -2581,7 +2566,6 @@ if (urlParams.get('source') === 'company-purchase-history') {
         });
     });
 
-    // สร้างเลขที่ใบเสนอราคาถัดไปจาก Firestore
     async function generateNextQuotationNo(increment = true) {
         return await generateFormattedQuotationNo(increment);
     }
@@ -2619,7 +2603,6 @@ if (urlParams.get('source') === 'company-purchase-history') {
             }
         }
 
-        // หากเป็นการบันทึกแก้ไขบิลเดิมที่มีอยู่แล้วในระบบ บังคับยืนยันรหัสผ่านที่ใช้ Login เสมอ
         if (isUpdatingExistingBill) {
             const verified = await verifyCurrentUserPassword(
                 `ยืนยันรหัสผ่านเพื่อแก้ไขบิล ${targetBillNo}`,
@@ -2690,7 +2673,6 @@ if (urlParams.get('source') === 'company-purchase-history') {
         const user = await requireQuotationUser();
         if (!user) return;
 
-        // ตรวจสอบรายการสินค้าว่างเปล่าก่อนเริ่มทำงาน
         const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
         if (cleanItems.length === 0) {
             Swal.fire({
@@ -2717,11 +2699,9 @@ if (urlParams.get('source') === 'company-purchase-history') {
 
         showCloudLoading("กำลังรันเลขที่บิลและบันทึกข้อมูล...");
         try {
-            // 1. สั่งรันเลขที่บิลใหม่จริงจากระบบ
             const newGeneratedNo = await generateFormattedQuotationNo(true);
             docMeta.billNo = newGeneratedNo;
 
-            // 💡 2. อัปเดตวันที่เป็น "วันที่ปัจจุบัน" อัตโนมัติเฉพาะตอน Save As
             const d = new Date();
             const day = String(d.getDate()).padStart(2, '0');
             const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -2731,11 +2711,9 @@ if (urlParams.get('source') === 'company-purchase-history') {
             docMeta.billDate = currentStr;
             docMeta.sigSalesDate = currentStr;
 
-            // อัปเดตช่อง input วันที่บนหน้าจอให้แสดงผลเป็นวันปัจจุบันทันที
             document.querySelectorAll('.meta-field[data-field="billDate"]').forEach(el => el.value = currentStr);
             document.querySelectorAll('.meta-field[data-field="sigSalesDate"]').forEach(el => el.value = currentStr);
 
-            // 3. บันทึกข้อมูลลง Firebase
             await saveQuotationData(true);
         } catch (err) {
             hideCloudLoading();
@@ -2829,6 +2807,9 @@ if (urlParams.get('source') === 'company-purchase-history') {
         const user = await requireQuotationUser();
         if (!user) return;
 
+        // ปิด Modal รายการที่บันทึกไว้ทันทีก่อนเรียกหน้าต่างรหัสผ่าน เพื่อไม่ให้บังกัน
+        closeViewDataModal();
+
         // บังคับใส่รหัสผ่านที่ใช้ Login เสมอก่อนเปิดแก้ไขบิล
         const verified = await verifyCurrentUserPassword(
             `ยืนยันรหัสผ่านเพื่อแก้ไขบิล ${billNo}`,
@@ -2836,13 +2817,15 @@ if (urlParams.get('source') === 'company-purchase-history') {
         );
         if (!verified) return;
 
-        closeViewDataModal();
         await loadDataByBillNo(billNo, false);
     }
 
     async function deleteSavedQuotation(billNo) {
         const user = await requireQuotationUser();
         if (!user) return;
+
+        // ปิด Modal รายการที่บันทึกไว้ทันทีก่อนเรียกหน้าต่างรหัสผ่าน เพื่อไม่ให้บังกัน
+        closeViewDataModal();
 
         // บังคับใส่รหัสผ่านที่ใช้ Login เสมอก่อนลบบิล
         const verified = await verifyCurrentUserPassword(
