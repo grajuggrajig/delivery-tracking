@@ -161,14 +161,6 @@
                     </label>
                 </div>
 
-                <!-- เพิ่มตัวเลือกสแกนไฟล์ทั้งหมดใน Storage Bucket -->
-                <div class="pt-2 border-t border-slate-100">
-                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-pink-50/70 border border-pink-200 cursor-pointer hover:bg-pink-100/70 transition text-xs font-semibold">
-                        <input type="checkbox" id="scan-storage-bucket" checked class="accent-pink-500">
-                        <span class="text-pink-900">🖼️ ลบไฟล์รูปภาพทั้งหมดใน Storage (ทุกโฟลเดอร์)</span>
-                    </label>
-                </div>
-
                 <!-- เงื่อนไขการค้นหาพิเศษเพิ่มเติม -->
                 <div class="space-y-2 pt-2 border-t border-slate-100">
                     <label class="block text-xs font-bold text-teal-800 mb-1">⚙️ เงื่อนไขพิเศษ (Advanced Filters)</label>
@@ -307,7 +299,6 @@
 
         async function scanDatabase() {
             const selectedCols = Array.from(document.querySelectorAll('input[name="target-col"]:checked')).map(el => el.value);
-            const scanStorageBucket = document.getElementById('scan-storage-bucket').checked;
             const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
             const filterNoProducts = document.getElementById('filter-no-products').checked;
             const filterUnboundProducts = document.getElementById('filter-unbound-products').checked;
@@ -319,58 +310,16 @@
             const badge = document.getElementById('scan-count-badge');
             const deleteBtn = document.getElementById('delete-btn');
 
-            if (!selectedCols.length && !scanStorageBucket) {
-                alert('กรุณาเลือกหมวดหมู่ข้อมูลหรือเลือกสแกนไฟล์ใน Storage อย่างน้อย 1 รายการ');
+            if (!selectedCols.length) {
+                alert('กรุณาเลือกหมวดหมู่อย่างน้อย 1 หมวด');
                 return;
             }
 
-            container.innerHTML = '<div class="text-center py-12 text-teal-600 animate-pulse">กำลังสแกนวิเคราะห์ข้อมูลและดึงรายการไฟล์จาก Firebase Storage...</div>';
+            container.innerHTML = '<div class="text-center py-12 text-teal-600 animate-pulse">กำลังสแกนวิเคราะห์ข้อมูลและตรวจสอบรูปภาพในระบบ...</div>';
             scannedItemsMap.clear();
             let totalFound = 0;
 
             try {
-                // 1. สแกนไฟล์ทั้งหมดใน Firebase Storage Bucket โดยตรง (ถ้าติ๊กเลือก)
-                if (scanStorageBucket) {
-                    async function listAllFiles(ref) {
-                        let files = [];
-                        const res = await ref.listAll();
-                        for (const itemRef of res.items) {
-                            files.push(itemRef);
-                        }
-                        for (const folderRef of res.prefixes) {
-                            const subFiles = await listAllFiles(folderRef);
-                            files.push(...subFiles);
-                        }
-                        return files;
-                    }
-
-                    const allStorageFiles = await listAllFiles(storage.ref());
-                    for (const fileRef of allStorageFiles) {
-                        totalFound++;
-                        const uniqueKey = `storage_${fileRef.fullPath}`;
-                        const url = await fileRef.getDownloadURL().catch(() => '');
-                        
-                        scannedItemsMap.set(uniqueKey, { type: 'storage', ref: fileRef, title: fileRef.name, fullPath: fileRef.fullPath });
-
-                        const itemDiv = document.createElement('div');
-                        itemDiv.className = 'flex items-center justify-between p-2.5 bg-white rounded-xl border border-teal-100 hover:border-teal-300 transition shadow-2xs';
-                        itemDiv.innerHTML = `
-                            <div class="flex items-center gap-3 min-w-0 pr-2">
-                                <input type="checkbox" id="chk_${uniqueKey}" value="${uniqueKey}" onchange="updateSelectedCount()" class="item-checkbox accent-teal-600 w-4 h-4 cursor-pointer" checked>
-                                <div class="min-w-0 flex items-center gap-2">
-                                    ${url ? `<img src="${url}" class="w-8 h-8 object-cover rounded-lg shrink-0 border border-slate-100">` : `<div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-xs shrink-0">📁</div>`}
-                                    <div class="min-w-0">
-                                        <div class="font-bold text-slate-800 truncate">[Storage] ${escapeHTML(fileRef.fullPath)}</div>
-                                        <div class="text-[10px] text-slate-400 truncate">ไฟล์ในระบบจัดเก็บรูปภาพ Storage</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <span class="text-[10px] bg-pink-50 text-pink-600 px-2 py-1 rounded-lg font-bold shrink-0 border border-pink-100">🖼️ รูปภาพใน Storage</span>
-                        `;
-                        container.appendChild(itemDiv);
-                    }
-                }
-
                 // รวบรวมข้อมูลอ้างอิงสำหรับตรวจสอบสินค้าไร้บริษัท หรือบิลไร้บริษัท
                 const companyProductsSnapshot = await db.collection('companyProducts').get().catch(() => ({ forEach: () => {} }));
                 const deliveriesSnapshot = await db.collection('deliveries').get().catch(() => ({ forEach: () => {} }));
@@ -400,7 +349,7 @@
                     });
                 });
 
-                // 2. สแกน Firestore Collections (รวมถึง customers, contacts และอื่นๆ)
+                // สแกน Firestore Collections ทั้งหมดที่ผู้ใช้เลือก (รวม customers, contacts, deliveries ฯลฯ)
                 for (const colName of selectedCols) {
                     const snapshot = await db.collection(colName).get().catch(() => ({ forEach: () => {} }));
                     snapshot.forEach(doc => {
@@ -409,7 +358,7 @@
                         const titleLower = String(title).toLowerCase();
                         const stringified = JSON.stringify(data).toLowerCase();
 
-                        // ตรวจสอบรูปภาพภายในเอกสาร
+                        // ตรวจสอบรูปภาพภายในเอกสาร (รวมรูปภาพลูกค้า ผู้ติดต่อ และสลิปต่างๆ)
                         let hasImages = false;
                         let extractedImageUrls = [];
 
@@ -481,9 +430,9 @@
                         if (isMatch) {
                             totalFound++;
                             const uniqueKey = `${colName}_${doc.id}`;
-                            const subText = data.itemInput || data.price || data.phone || data.email ? `ข้อมูล: ${data.phone || data.email || data.price || '-'} | มีรูปภาพ: ${hasImages ? 'มี' : 'ไม่มี'}` : JSON.stringify(data).substring(0, 50);
+                            const subText = data.itemInput || data.price || data.phone || data.email ? `ข้อมูล: ${data.phone || data.email || data.price || '-'} | รูปภาพ: ${hasImages ? extractedImageUrls.length + ' รูป' : 'ไม่มี'}` : JSON.stringify(data).substring(0, 50);
 
-                            scannedItemsMap.set(uniqueKey, { type: 'firestore', collection: colName, id: doc.id, title, imageUris: extractedImageUrls });
+                            scannedItemsMap.set(uniqueKey, { collection: colName, id: doc.id, title, imageUris: extractedImageUrls });
 
                             const itemDiv = document.createElement('div');
                             itemDiv.className = 'flex items-center justify-between p-2.5 bg-white rounded-xl border border-teal-100 hover:border-teal-300 transition shadow-2xs';
@@ -504,11 +453,7 @@
 
                 badge.textContent = `${totalFound} รายการ`;
                 if (totalFound === 0) {
-                    if (scanStorageBucket && container.children.length === 0) {
-                        container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบไฟล์ใน Storage และไม่พบข้อมูลที่ตรงกับเงื่อนไข</div>';
-                    } else {
-                        container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</div>';
-                    }
+                    container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</div>';
                     deleteBtn.disabled = true;
                     deleteBtn.textContent = '🗑️ ลบรายการที่เลือก (0)';
                 } else {
@@ -598,40 +543,32 @@
                 let currentBatch = db.batch();
                 let operationCount = 0;
                 let deletedImagesCount = 0;
-                let deletedFilesCount = 0;
 
                 for (const chk of checkedBoxes) {
                     const item = scannedItemsMap.get(chk.value);
                     if (item) {
-                        if (item.type === 'storage') {
-                            try {
-                                await item.ref.delete();
-                                deletedFilesCount++;
-                            } catch (storageErr) {
-                                console.warn("ไม่สามารถลบไฟล์ Storage ได้:", storageErr);
-                            }
-                        } else {
-                            if (item.imageUris && item.imageUris.length > 0) {
-                                for (const imgUrl of item.imageUris) {
-                                    try {
-                                        const storageRef = storage.refFromURL(imgUrl);
-                                        await storageRef.delete();
-                                        deletedImagesCount++;
-                                    } catch (storageErr) {
-                                        console.warn("ไม่สามารถลบไฟล์ภาพจาก Storage ได้:", storageErr);
-                                    }
+                        // ลบรูปภาพทั้งหมดที่ผูกกับเอกสารนั้นๆ ใน Storage
+                        if (item.imageUris && item.imageUris.length > 0) {
+                            for (const imgUrl of item.imageUris) {
+                                try {
+                                    const storageRef = storage.refFromURL(imgUrl);
+                                    await storageRef.delete();
+                                    deletedImagesCount++;
+                                } catch (storageErr) {
+                                    console.warn("ไม่สามารถลบไฟล์ภาพจาก Storage ได้:", storageErr);
                                 }
                             }
+                        }
 
-                            const docRef = db.collection(item.collection).doc(item.id);
-                            currentBatch.delete(docRef);
-                            operationCount++;
+                        // ลบเอกสารออกจาก Firestore
+                        const docRef = db.collection(item.collection).doc(item.id);
+                        currentBatch.delete(docRef);
+                        operationCount++;
 
-                            if (operationCount >= 400) {
-                                batches.push(currentBatch.commit());
-                                currentBatch = db.batch();
-                                operationCount = 0;
-                            }
+                        if (operationCount >= 400) {
+                            batches.push(currentBatch.commit());
+                            currentBatch = db.batch();
+                            operationCount = 0;
                         }
                     }
                 }
@@ -641,7 +578,7 @@
 
                 await Promise.all(batches);
 
-                alert(`🎉 ลบสำเร็จ! รายการเอกสาร ${checkedBoxes.length - deletedFilesCount} รายการ, ไฟล์ใน Storage ${deletedFilesCount + deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
+                alert(`🎉 ลบข้อมูลสำเร็จ ${checkedBoxes.length} รายการ และลบรูปภาพที่เกี่ยวข้องในระบบ Storage จำนวน ${deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
                 
                 checkedBoxes.forEach(chk => {
                     scannedItemsMap.delete(chk.value);
