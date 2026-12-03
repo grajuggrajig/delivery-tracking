@@ -12,161 +12,184 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f0fdf4; }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, #eafaf1 0%, #fff1f6 100%); 
+        }
     </style>
 </head>
 <body class="min-h-screen text-slate-800 p-4 md:p-8 flex flex-col justify-between">
 
     <div class="max-w-4xl mx-auto w-full space-y-6">
-        <!-- ส่วนหัว -->
-        <div class="bg-white p-6 rounded-3xl shadow-sm border border-emerald-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <!-- ส่วนหัว (ปรับให้ลอยอยู่ด้านบนเสมอ โทนมิ้นต์-ชมพูพาสเทล) -->
+        <div class="sticky top-4 z-40 bg-white/95 backdrop-blur-md p-5 md:p-6 rounded-3xl shadow-md border border-teal-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-all">
             <div>
-                <div class="flex items-center gap-2 text-emerald-600 font-extrabold text-lg">
+                <div class="flex items-center gap-2 text-teal-700 font-extrabold text-lg">
                     <span>🧹</span>
                     <span>Firebase Development Data Cleanup & Image Purge</span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1">เครื่องมือล้างข้อมูลขยะ ลบรูปภาพ และเลือกติ๊กเฉพาะรายการที่ต้องการลบพร้อมระบบยืนยันรหัสผ่าน</p>
+                <p class="text-xs text-slate-400 mt-1">เครื่องมือล้างข้อมูลขยะ ลบรูปภาพลูกค้า/ผู้ติดต่อ และเลือกติ๊กเฉพาะรายการที่ต้องการลบพร้อมระบบยืนยันรหัสผ่าน</p>
             </div>
-			<div class="relative">
-                        <button onclick="toggleQuickMenu()" id="btn-quick-menu" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-white/70 hover:bg-white border border-teal-200/70 rounded-xl sm:rounded-2xl transition-all shadow-2xs">
-                            <span class="w-5 h-5 rounded-lg bg-teal-600 text-white flex items-center justify-center text-[10px] sm:text-xs shrink-0">
-                                <i class="fa-solid fa-compass"></i>
-                            </span>
-                            <span class="hidden md:inline">เมนูระบบ</span>
-                            <span class="md:hidden">เมนู</span>
-                            <i class="fa-solid fa-chevron-down text-[10px] text-teal-600"></i>
-                        </button>
+            
+            <div class="flex items-center gap-2 self-end md:self-auto">
+                <div class="relative">
+                    <button onclick="toggleQuickMenu()" id="btn-quick-menu" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50/70 hover:bg-teal-100 border border-teal-200/70 rounded-xl sm:rounded-2xl transition-all shadow-2xs">
+                        <span class="w-5 h-5 rounded-lg bg-teal-500 text-white flex items-center justify-center text-[10px] sm:text-xs shrink-0">
+                            <i class="fa-solid fa-compass"></i>
+                        </span>
+                        <span class="hidden md:inline">เมนูระบบ</span>
+                        <span class="md:hidden">เมนู</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-teal-600"></i>
+                    </button>
 
-                        <div id="quick-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 py-2 z-50 modal-animate">
-                            <div class="px-4 py-1.5 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                                ทางลัดระบบงาน
-                            </div>
-                            <div class="py-1 space-y-0.5 max-h-[70vh] overflow-y-auto">
-                                <a href="customer.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-users"></i>
-                                    </div>
-                                    <span>รายชื่อผู้ติดต่อ (Customer)</span>
-                                </a>
-                                <a href="stock management" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-truck-fast"></i>
-                                    </div>
-                                    <span>ฐานข้อมูลสินค้า (StockManagement)</span>
-                                </a>
-                                <a href="add a new product.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-square-plus"></i>
-                                    </div>
-                                    <span>เพิ่มสินค้าใหม่ (Add Product)</span>
-                                </a>
-                                <a href="employee.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-id-badge"></i>
-                                    </div>
-                                    <span>จัดการพนักงาน (Employee)</span>
-                                </a>
-                                <a href="purchase order.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-file-invoice-dollar"></i>
-                                    </div>
-                                    <span>ใบสั่งซื้อ (Purchase Order)</span>
-                                </a>
-                                <a href="quotation.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-file-contract"></i>
-                                    </div>
-                                    <span>ใบเสนอราคา (Quotation)</span>
-                                </a>
-<a href="temporary-bill.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
-    <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-receipt"></i>
-    </div>
-    <span>บิลชั่วคราว (Temporary Bill)</span>
-</a>
-								<a href="temporary_delivery.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
-    <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-file-invoice"></i>
-    </div>
-    <span>ใบส่งของชั่วคราว (temporary_delivery)</span>
-</a>
-                                <a href="pdf_manager_ready.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-file-pdf"></i>
-                                    </div>
-                                    <span>จัดการเอกสาร PDF</span>
-                                </a>
-                                <a href="REM.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors border-t border-slate-100 mt-1 pt-2">
-                                    <div class="w-7 h-7 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-bell"></i>
-                                    </div>
-                                    <span>ระบบแจ้งเตือน / REM</span>
-                                </a>
-<a href="user management.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
-    <div class="w-7 h-7 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-user-shield"></i>
-    </div>
-    <span>ระบบตรวจสอบสิทธิ์ Admin</span>
-</a>
-                            </div>
+                    <div id="quick-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border border-teal-100 py-2 z-50 modal-animate">
+                        <div class="px-4 py-1.5 border-b border-slate-100 text-[11px] font-bold text-teal-600 uppercase tracking-wider">
+                            ทางลัดระบบงาน
+                        </div>
+                        <div class="py-1 space-y-0.5 max-h-[70vh] overflow-y-auto">
+                            <a href="customer.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                                <span>รายชื่อผู้ติดต่อ (Customer)</span>
+                            </a>
+                            <a href="stock management" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-truck-fast"></i>
+                                </div>
+                                <span>ฐานข้อมูลสินค้า (StockManagement)</span>
+                            </a>
+                            <a href="add a new product.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-square-plus"></i>
+                                </div>
+                                <span>เพิ่มสินค้าใหม่ (Add Product)</span>
+                            </a>
+                            <a href="employee.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-id-badge"></i>
+                                </div>
+                                <span>จัดการพนักงาน (Employee)</span>
+                            </a>
+                            <a href="purchase order.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                                </div>
+                                <span>ใบสั่งซื้อ (Purchase Order)</span>
+                            </a>
+                            <a href="quotation.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-contract"></i>
+                                </div>
+                                <span>ใบเสนอราคา (Quotation)</span>
+                            </a>
+                            <a href="temporary-bill.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                                <div class="w-7 h-7 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-receipt"></i>
+                                </div>
+                                <span>บิลชั่วคราว (Temporary Bill)</span>
+                            </a>
+                            <a href="temporary_delivery.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                                <div class="w-7 h-7 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-invoice"></i>
+                                </div>
+                                <span>ใบส่งของชั่วคราว (temporary_delivery)</span>
+                            </a>
+                            <a href="pdf_manager_ready.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </div>
+                                <span>จัดการเอกสาร PDF</span>
+                            </a>
+                            <a href="REM.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors border-t border-slate-100 mt-1 pt-2">
+                                <div class="w-7 h-7 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-bell"></i>
+                                </div>
+                                <span>ระบบแจ้งเตือน / REM</span>
+                            </a>
+                            <a href="user management.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                                <div class="w-7 h-7 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-user-shield"></i>
+                                </div>
+                                <span>ระบบตรวจสอบสิทธิ์ Admin</span>
+                            </a>
                         </div>
                     </div>
-            <button onclick="window.location.href='index.html'" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl transition">
-                หน้าหลัก
-            </button>
+                </div>
+
+                <button onclick="window.location.href='index.html'" class="px-4 py-2 bg-pink-100 hover:bg-pink-200 text-pink-700 text-xs font-bold rounded-xl transition shrink-0 border border-pink-200/60 shadow-2xs">
+                    🏠 หน้าหลัก
+                </button>
+            </div>
         </div>
 
         <!-- สถานะการเชื่อมต่อ -->
-        <div id="auth-status-card" class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-xs text-emerald-900 flex items-center justify-between">
+        <div id="auth-status-card" class="bg-teal-50/80 border border-teal-200 p-4 rounded-2xl text-xs text-teal-900 flex items-center justify-between shadow-xs">
             <span id="auth-status-text">🔄 กำลังตรวจสอบการเชื่อมต่อ Firebase...</span>
-            <button id="quick-login-btn" onclick="triggerLogin()" class="hidden px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold transition">เข้าสู่ระบบ Admin</button>
+            <button id="quick-login-btn" onclick="triggerLogin()" class="hidden px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold transition">เข้าสู่ระบบ Admin</button>
         </div>
 
         <!-- แผงควบคุมการสแกนและลบ -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <!-- การ์ดเลือก Collection และเงื่อนไข -->
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-emerald-100 space-y-4 md:col-span-1">
-                <h3 class="text-sm font-bold text-slate-700">📂 เลือกหมวดหมู่ข้อมูล</h3>
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-teal-100 space-y-4 md:col-span-1">
+                <h3 class="text-sm font-bold text-teal-800">📂 เลือกหมวดหมู่ข้อมูล</h3>
                 <div class="space-y-2 text-xs font-semibold">
-                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-emerald-50/50 transition">
-                        <input type="checkbox" name="target-col" value="deliveries" checked class="accent-emerald-600">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-teal-50/50 transition">
+                        <input type="checkbox" name="target-col" value="customers" checked class="accent-teal-600">
+                        <span>👥 รายชื่อลูกค้า (customers)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-teal-50/50 transition">
+                        <input type="checkbox" name="target-col" value="contacts" checked class="accent-teal-600">
+                        <span>📇 ผู้ติดต่อ (contacts)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-teal-50/50 transition">
+                        <input type="checkbox" name="target-col" value="deliveries" checked class="accent-teal-600">
                         <span>📦 รายการจัดส่ง (deliveries)</span>
                     </label>
-                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-emerald-50/50 transition">
-                        <input type="checkbox" name="target-col" value="companyProducts" checked class="accent-emerald-600">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-teal-50/50 transition">
+                        <input type="checkbox" name="target-col" value="companyProducts" checked class="accent-teal-600">
                         <span>🏷️ ราคาสินค้าบริษัท (companyProducts)</span>
                     </label>
-                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-emerald-50/50 transition">
-                        <input type="checkbox" name="target-col" value="products" checked class="accent-emerald-600">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-teal-50/50 transition">
+                        <input type="checkbox" name="target-col" value="products" checked class="accent-teal-600">
                         <span>📋 สต็อกสินค้ากลาง (products)</span>
                     </label>
-                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-emerald-50/50 transition">
-                        <input type="checkbox" name="target-col" value="reminders" checked class="accent-emerald-600">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-teal-50/50 transition">
+                        <input type="checkbox" name="target-col" value="reminders" checked class="accent-teal-600">
                         <span>🔔 การแจ้งเตือน (reminders)</span>
+                    </label>
+                </div>
+
+                <!-- เพิ่มตัวเลือกสแกนไฟล์ทั้งหมดใน Storage Bucket -->
+                <div class="pt-2 border-t border-slate-100">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-pink-50/70 border border-pink-200 cursor-pointer hover:bg-pink-100/70 transition text-xs font-semibold">
+                        <input type="checkbox" id="scan-storage-bucket" checked class="accent-pink-500">
+                        <span class="text-pink-900">🖼️ ลบไฟล์รูปภาพทั้งหมดใน Storage (ทุกโฟลเดอร์)</span>
                     </label>
                 </div>
 
                 <!-- เงื่อนไขการค้นหาพิเศษเพิ่มเติม -->
                 <div class="space-y-2 pt-2 border-t border-slate-100">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">⚙️ เงื่อนไขพิเศษ (Advanced Filters)</label>
+                    <label class="block text-xs font-bold text-teal-800 mb-1">⚙️ เงื่อนไขพิเศษ (Advanced Filters)</label>
                     
-                    <label class="flex items-center gap-2 p-2 rounded-xl bg-emerald-50/40 border border-emerald-100 cursor-pointer hover:bg-emerald-50 text-xs">
-                        <input type="checkbox" id="filter-no-products" class="accent-emerald-600">
-                        <span class="text-emerald-900 font-semibold">🔍 เฉพาะบริษัทที่ "ไม่มีสินค้า" ผูกอยู่</span>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-teal-50/40 border border-teal-100 cursor-pointer hover:bg-teal-50 text-xs">
+                        <input type="checkbox" id="filter-no-products" class="accent-teal-600">
+                        <span class="text-teal-900 font-semibold">🔍 เฉพาะบริษัทที่ "ไม่มีสินค้า" ผูกอยู่</span>
                     </label>
 
-                    <label class="flex items-center gap-2 p-2 rounded-xl bg-purple-50/50 border border-purple-100 cursor-pointer hover:bg-purple-50 text-xs">
-                        <input type="checkbox" id="filter-unbound-products" class="accent-purple-600">
-                        <span class="text-purple-900 font-semibold">🏷️ สินค้ากลางที่ไม่มีบริษัทผูกอยู่เลย</span>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-pink-50/60 border border-pink-100 cursor-pointer hover:bg-pink-100/50 text-xs">
+                        <input type="checkbox" id="filter-unbound-products" class="accent-pink-500">
+                        <span class="text-pink-900 font-semibold">🏷️ สินค้ากลางที่ไม่มีบริษัทผูกอยู่เลย</span>
                     </label>
 
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-rose-50/40 border border-rose-100 cursor-pointer hover:bg-rose-50 text-xs">
-                        <input type="checkbox" id="filter-invalid-deliveries" class="accent-rose-600">
+                        <input type="checkbox" id="filter-invalid-deliveries" class="accent-rose-500">
                         <span class="text-rose-900 font-semibold">📦 รายการจัดส่งที่ไม่มีชื่อบริษัท</span>
                     </label>
 
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-amber-50/40 border border-amber-100 cursor-pointer hover:bg-amber-50 text-xs">
-                        <input type="checkbox" id="filter-invalid-name" class="accent-amber-600">
+                        <input type="checkbox" id="filter-invalid-name" class="accent-amber-500">
                         <span class="text-amber-900 font-semibold">⚠️ ชื่อบริษัทผิดปกติ (Test, ทดสอบ)</span>
                     </label>
 
@@ -177,37 +200,37 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">🔍 ค้นหาเฉพาะคำ (Keyword Filter)</label>
-                    <input type="text" id="filter-keyword" placeholder="เช่น demo, abc (เว้นว่างได้)" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-400">
+                    <label class="block text-xs font-bold text-teal-800 mb-1">🔍 ค้นหาเฉพาะคำ (Keyword Filter)</label>
+                    <input type="text" id="filter-keyword" placeholder="เช่น demo, abc (เว้นว่างได้)" class="w-full px-3 py-2 text-xs border border-teal-200 rounded-xl outline-none focus:ring-2 focus:ring-teal-400">
                 </div>
 
-                <button onclick="scanDatabase()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                <button onclick="scanDatabase()" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
                     🔍 สแกนหาข้อมูลตามเงื่อนไข
                 </button>
             </div>
 
             <!-- ผลการสแกนและรายการที่จะลบ -->
-            <div class="bg-white p-5 rounded-3xl shadow-sm border border-emerald-100 flex flex-col justify-between md:col-span-2">
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-teal-100 flex flex-col justify-between md:col-span-2">
                 <div>
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
-                        <h3 class="text-sm font-bold text-slate-700">📋 รายการที่พบจากการสแกน</h3>
+                        <h3 class="text-sm font-bold text-teal-800">📋 รายการที่พบจากการสแกน</h3>
                         <div class="flex items-center gap-2">
-                            <button onclick="toggleSelectAll(true)" class="text-[11px] text-emerald-600 hover:underline font-bold">เลือกทั้งหมด</button>
+                            <button onclick="toggleSelectAll(true)" class="text-[11px] text-teal-600 hover:underline font-bold">เลือกทั้งหมด</button>
                             <span class="text-slate-300">|</span>
                             <button onclick="toggleSelectAll(false)" class="text-[11px] text-slate-500 hover:underline font-bold">ยกเลิกเลือกทั้งหมด</button>
-                            <span id="scan-count-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold ml-2">0 รายการ</span>
+                            <span id="scan-count-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 font-bold ml-2">0 รายการ</span>
                         </div>
                     </div>
-                    <div id="scan-results-container" class="space-y-2 max-h-[320px] overflow-y-auto pr-1 text-xs border border-slate-100 rounded-2xl p-3 bg-slate-50/50">
+                    <div id="scan-results-container" class="space-y-2 max-h-[320px] overflow-y-auto pr-1 text-xs border border-teal-50 rounded-2xl p-3 bg-teal-50/20">
                         <div class="text-center py-12 text-slate-400">ยังไม่ได้สแกนข้อมูล กรุณากดปุ่ม "สแกนหาข้อมูลตามเงื่อนไข"</div>
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 mt-4 flex items-center justify-between gap-3">
                     <div class="text-[11px] text-slate-500">
-                        ⚠️ <span class="font-bold text-rose-600">คำเตือน:</span> จะลบข้อมูลรวมถึงรูปภาพที่เกี่ยวข้องในรายการที่เลือก
+                        ⚠️ <span class="font-bold text-rose-500">คำเตือน:</span> จะลบข้อมูลรวมถึงรูปภาพที่เกี่ยวข้องในรายการที่เลือก
                     </div>
-                    <button id="delete-btn" onclick="openPasswordModal()" disabled class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+                    <button id="delete-btn" onclick="openPasswordModal()" disabled class="px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
                         🗑️ ลบรายการที่เลือก (0)
                     </button>
                 </div>
@@ -217,23 +240,23 @@
 
     <!-- MODAL ยืนยันรหัสผ่าน -->
     <div id="password-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-pink-100 space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-800">🔐 ยืนยันรหัสผ่านเพื่อความปลอดภัย</h3>
+                <h3 class="text-sm font-bold text-teal-800">🔐 ยืนยันรหัสผ่านเพื่อความปลอดภัย</h3>
                 <button onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <p class="text-xs text-slate-500">กรุณากรอกรหัสผ่านบัญชีปัจจุบันของคุณ (<span id="current-user-email-label" class="font-semibold text-slate-700"></span>) เพื่อยืนยันการลบข้อมูลและรูปภาพ</p>
             
-            <div id="modal-error-box" class="hidden p-3 rounded-xl bg-rose-50 text-rose-700 text-xs"></div>
+            <div id="modal-error-box" class="hidden p-3 rounded-xl bg-pink-50 text-pink-700 text-xs"></div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
-                <input type="password" id="confirm-password-input" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-teal-500">
+                <label class="block text-xs font-semibold text-teal-800 mb-1">รหัสผ่าน (Password)</label>
+                <input type="password" id="confirm-password-input" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-teal-200 rounded-xl text-sm outline-none focus:border-teal-500">
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-2">
                 <button onclick="closePasswordModal()" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-200 transition">ยกเลิก</button>
-                <button onclick="verifyAndExecuteDelete()" id="btn-confirm-delete" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow-sm">ยืนยันรหัสผ่านและลบข้อมูล</button>
+                <button onclick="verifyAndExecuteDelete()" id="btn-confirm-delete" class="px-5 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition shadow-sm">ยืนยันรหัสผ่านและลบข้อมูล</button>
             </div>
         </div>
     </div>
@@ -284,6 +307,7 @@
 
         async function scanDatabase() {
             const selectedCols = Array.from(document.querySelectorAll('input[name="target-col"]:checked')).map(el => el.value);
+            const scanStorageBucket = document.getElementById('scan-storage-bucket').checked;
             const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
             const filterNoProducts = document.getElementById('filter-no-products').checked;
             const filterUnboundProducts = document.getElementById('filter-unbound-products').checked;
@@ -295,19 +319,61 @@
             const badge = document.getElementById('scan-count-badge');
             const deleteBtn = document.getElementById('delete-btn');
 
-            if (!selectedCols.length) {
-                alert('กรุณาเลือกหมวดหมู่อย่างน้อย 1 หมวด');
+            if (!selectedCols.length && !scanStorageBucket) {
+                alert('กรุณาเลือกหมวดหมู่ข้อมูลหรือเลือกสแกนไฟล์ใน Storage อย่างน้อย 1 รายการ');
                 return;
             }
 
-            container.innerHTML = '<div class="text-center py-12 text-slate-400 animate-pulse">กำลังสแกนวิเคราะห์ข้อมูลและตรวจสอบความสัมพันธ์ใน Firebase...</div>';
+            container.innerHTML = '<div class="text-center py-12 text-teal-600 animate-pulse">กำลังสแกนวิเคราะห์ข้อมูลและดึงรายการไฟล์จาก Firebase Storage...</div>';
             scannedItemsMap.clear();
             let totalFound = 0;
 
             try {
+                // 1. สแกนไฟล์ทั้งหมดใน Firebase Storage Bucket โดยตรง (ถ้าติ๊กเลือก)
+                if (scanStorageBucket) {
+                    async function listAllFiles(ref) {
+                        let files = [];
+                        const res = await ref.listAll();
+                        for (const itemRef of res.items) {
+                            files.push(itemRef);
+                        }
+                        for (const folderRef of res.prefixes) {
+                            const subFiles = await listAllFiles(folderRef);
+                            files.push(...subFiles);
+                        }
+                        return files;
+                    }
+
+                    const allStorageFiles = await listAllFiles(storage.ref());
+                    for (const fileRef of allStorageFiles) {
+                        totalFound++;
+                        const uniqueKey = `storage_${fileRef.fullPath}`;
+                        const url = await fileRef.getDownloadURL().catch(() => '');
+                        
+                        scannedItemsMap.set(uniqueKey, { type: 'storage', ref: fileRef, title: fileRef.name, fullPath: fileRef.fullPath });
+
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'flex items-center justify-between p-2.5 bg-white rounded-xl border border-teal-100 hover:border-teal-300 transition shadow-2xs';
+                        itemDiv.innerHTML = `
+                            <div class="flex items-center gap-3 min-w-0 pr-2">
+                                <input type="checkbox" id="chk_${uniqueKey}" value="${uniqueKey}" onchange="updateSelectedCount()" class="item-checkbox accent-teal-600 w-4 h-4 cursor-pointer" checked>
+                                <div class="min-w-0 flex items-center gap-2">
+                                    ${url ? `<img src="${url}" class="w-8 h-8 object-cover rounded-lg shrink-0 border border-slate-100">` : `<div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-xs shrink-0">📁</div>`}
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-800 truncate">[Storage] ${escapeHTML(fileRef.fullPath)}</div>
+                                        <div class="text-[10px] text-slate-400 truncate">ไฟล์ในระบบจัดเก็บรูปภาพ Storage</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] bg-pink-50 text-pink-600 px-2 py-1 rounded-lg font-bold shrink-0 border border-pink-100">🖼️ รูปภาพใน Storage</span>
+                        `;
+                        container.appendChild(itemDiv);
+                    }
+                }
+
                 // รวบรวมข้อมูลอ้างอิงสำหรับตรวจสอบสินค้าไร้บริษัท หรือบิลไร้บริษัท
-                const companyProductsSnapshot = await db.collection('companyProducts').get();
-                const deliveriesSnapshot = await db.collection('deliveries').get();
+                const companyProductsSnapshot = await db.collection('companyProducts').get().catch(() => ({ forEach: () => {} }));
+                const deliveriesSnapshot = await db.collection('deliveries').get().catch(() => ({ forEach: () => {} }));
 
                 const companyNamesSet = new Set();
                 const linkedProductNamesOrIds = new Set();
@@ -334,16 +400,16 @@
                     });
                 });
 
+                // 2. สแกน Firestore Collections (รวมถึง customers, contacts และอื่นๆ)
                 for (const colName of selectedCols) {
-                    const snapshot = await db.collection(colName).get();
+                    const snapshot = await db.collection(colName).get().catch(() => ({ forEach: () => {} }));
                     snapshot.forEach(doc => {
                         const data = doc.data();
-                        const title = data.companyName || data.name || data.customerName || data.title || `ID: ${doc.id}`;
+                        const title = data.companyName || data.name || data.customerName || data.contactName || data.title || `ID: ${doc.id}`;
                         const titleLower = String(title).toLowerCase();
                         const stringified = JSON.stringify(data).toLowerCase();
 
-                        // ตรวจสอบรูปภาพ
-                        const imageKeys = ['image', 'imageUrl', 'img', 'photo', 'picture', 'slip', 'receiptUrl', 'url'];
+                        // ตรวจสอบรูปภาพภายในเอกสาร
                         let hasImages = false;
                         let extractedImageUrls = [];
 
@@ -374,7 +440,6 @@
                             }
                         }
 
-                        // เงื่อนไข: สินค้ากลาง (products) ที่ไม่มีบริษัทผูกอยู่เลย และไม่ได้ถูกใช้ในบิลใด
                         let isUnboundProduct = false;
                         if (filterUnboundProducts && colName === 'products') {
                             const prodId = doc.id;
@@ -384,7 +449,6 @@
                             }
                         }
 
-                        // เงื่อนไข: รายการจัดส่ง (deliveries) ที่ไม่มีบริษัท หรือไม่มีอยู่ในบริษัททั้งหมด
                         let isInvalidDelivery = false;
                         if (filterInvalidDeliveries && colName === 'deliveries') {
                             const compName = (data.companyName || '').trim().toLowerCase();
@@ -403,7 +467,6 @@
                             }
                         }
 
-                        // ประเมินเงื่อนไขการกรอง
                         if (filterNoProducts || filterUnboundProducts || filterInvalidDeliveries || filterInvalidName || filterHasImages) {
                             if (filterNoProducts && isCompanyWithoutProduct) { matchReasons.push('🚫 ไม่มีสินค้าผูกอยู่'); isMatch = true; }
                             if (filterUnboundProducts && isUnboundProduct) { matchReasons.push('🏷️ สินค้ากลางไร้บริษัท/ไร้บิลอ้างอิง'); isMatch = true; }
@@ -418,21 +481,21 @@
                         if (isMatch) {
                             totalFound++;
                             const uniqueKey = `${colName}_${doc.id}`;
-                            const subText = data.itemInput || data.price ? `ราคา: ${data.price || '-'} | มีรูปภาพ: ${hasImages ? 'มี' : 'ไม่มี'}` : JSON.stringify(data).substring(0, 50);
+                            const subText = data.itemInput || data.price || data.phone || data.email ? `ข้อมูล: ${data.phone || data.email || data.price || '-'} | มีรูปภาพ: ${hasImages ? 'มี' : 'ไม่มี'}` : JSON.stringify(data).substring(0, 50);
 
-                            scannedItemsMap.set(uniqueKey, { collection: colName, id: doc.id, title, imageUris: extractedImageUrls });
+                            scannedItemsMap.set(uniqueKey, { type: 'firestore', collection: colName, id: doc.id, title, imageUris: extractedImageUrls });
 
                             const itemDiv = document.createElement('div');
-                            itemDiv.className = 'flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200 hover:border-emerald-300 transition';
+                            itemDiv.className = 'flex items-center justify-between p-2.5 bg-white rounded-xl border border-teal-100 hover:border-teal-300 transition shadow-2xs';
                             itemDiv.innerHTML = `
                                 <div class="flex items-center gap-3 min-w-0 pr-2">
-                                    <input type="checkbox" id="chk_${uniqueKey}" value="${uniqueKey}" onchange="updateSelectedCount()" class="item-checkbox accent-emerald-600 w-4 h-4 cursor-pointer" checked>
+                                    <input type="checkbox" id="chk_${uniqueKey}" value="${uniqueKey}" onchange="updateSelectedCount()" class="item-checkbox accent-teal-600 w-4 h-4 cursor-pointer" checked>
                                     <div class="min-w-0">
                                         <div class="font-bold text-slate-800 truncate">[${colName}] ${escapeHTML(title)}</div>
                                         <div class="text-[10px] text-slate-400 truncate">${escapeHTML(subText)}</div>
                                     </div>
                                 </div>
-                                <span class="text-[10px] bg-rose-50 text-rose-600 px-2 py-1 rounded-lg font-bold shrink-0">${matchReasons.join(', ')}</span>
+                                <span class="text-[10px] bg-pink-50 text-pink-600 px-2 py-1 rounded-lg font-bold shrink-0 border border-pink-100">${matchReasons.join(', ')}</span>
                             `;
                             container.appendChild(itemDiv);
                         }
@@ -441,7 +504,11 @@
 
                 badge.textContent = `${totalFound} รายการ`;
                 if (totalFound === 0) {
-                    container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</div>';
+                    if (scanStorageBucket && container.children.length === 0) {
+                        container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบไฟล์ใน Storage และไม่พบข้อมูลที่ตรงกับเงื่อนไข</div>';
+                    } else {
+                        container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</div>';
+                    }
                     deleteBtn.disabled = true;
                     deleteBtn.textContent = '🗑️ ลบรายการที่เลือก (0)';
                 } else {
@@ -449,7 +516,7 @@
                 }
             } catch (err) {
                 console.error("Scan error:", err);
-                container.innerHTML = `<div class="text-center py-12 text-rose-600 font-bold">เกิดข้อผิดพลาดในการสแกน: ${err.message}</div>`;
+                container.innerHTML = `<div class="text-center py-12 text-rose-500 font-bold">เกิดข้อผิดพลาดในการสแกน: ${err.message}</div>`;
             }
         }
 
@@ -531,30 +598,40 @@
                 let currentBatch = db.batch();
                 let operationCount = 0;
                 let deletedImagesCount = 0;
+                let deletedFilesCount = 0;
 
                 for (const chk of checkedBoxes) {
                     const item = scannedItemsMap.get(chk.value);
                     if (item) {
-                        if (item.imageUris && item.imageUris.length > 0) {
-                            for (const imgUrl of item.imageUris) {
-                                try {
-                                    const storageRef = storage.refFromURL(imgUrl);
-                                    await storageRef.delete();
-                                    deletedImagesCount++;
-                                } catch (storageErr) {
-                                    console.warn("ไม่สามารถลบไฟล์ภาพจาก Storage ได้:", storageErr);
+                        if (item.type === 'storage') {
+                            try {
+                                await item.ref.delete();
+                                deletedFilesCount++;
+                            } catch (storageErr) {
+                                console.warn("ไม่สามารถลบไฟล์ Storage ได้:", storageErr);
+                            }
+                        } else {
+                            if (item.imageUris && item.imageUris.length > 0) {
+                                for (const imgUrl of item.imageUris) {
+                                    try {
+                                        const storageRef = storage.refFromURL(imgUrl);
+                                        await storageRef.delete();
+                                        deletedImagesCount++;
+                                    } catch (storageErr) {
+                                        console.warn("ไม่สามารถลบไฟล์ภาพจาก Storage ได้:", storageErr);
+                                    }
                                 }
                             }
-                        }
 
-                        const docRef = db.collection(item.collection).doc(item.id);
-                        currentBatch.delete(docRef);
-                        operationCount++;
+                            const docRef = db.collection(item.collection).doc(item.id);
+                            currentBatch.delete(docRef);
+                            operationCount++;
 
-                        if (operationCount >= 400) {
-                            batches.push(currentBatch.commit());
-                            currentBatch = db.batch();
-                            operationCount = 0;
+                            if (operationCount >= 400) {
+                                batches.push(currentBatch.commit());
+                                currentBatch = db.batch();
+                                operationCount = 0;
+                            }
                         }
                     }
                 }
@@ -564,7 +641,7 @@
 
                 await Promise.all(batches);
 
-                alert(`🎉 ลบข้อมูลสำเร็จ ${checkedBoxes.length} รายการ และลบรูปภาพที่เกี่ยวข้องในระบบ Storage จำนวน ${deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
+                alert(`🎉 ลบสำเร็จ! รายการเอกสาร ${checkedBoxes.length - deletedFilesCount} รายการ, ไฟล์ใน Storage ${deletedFilesCount + deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
                 
                 checkedBoxes.forEach(chk => {
                     scannedItemsMap.delete(chk.value);
