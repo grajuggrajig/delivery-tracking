@@ -41,6 +41,188 @@
             print-color-adjust: exact;
         }
 
+        /* Auth Gate Overlay (บังคับ Login ก่อนเข้าใช้งานระบบ) */
+        #auth-gate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 20000;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(79, 70, 229, 0.2) 0%, transparent 50%),
+                linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 50%, #ecfdf5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #auth-gate-overlay.hidden-gate {
+            display: none !important;
+        }
+        .auth-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 420px;
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            animation: authFadeIn 0.25s ease-out;
+        }
+        @keyframes authFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .auth-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0d9488, #10b981);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px auto;
+            box-shadow: 0 10px 20px -5px rgba(13, 148, 136, 0.4);
+        }
+        .auth-title {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+        .auth-subtitle {
+            text-align: center;
+            font-size: 12.5px;
+            color: #64748b;
+            margin: 0 0 20px 0;
+        }
+        .auth-error-box {
+            display: none;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .auth-error-box.success {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+        .auth-error-box.show {
+            display: block;
+        }
+        .auth-field {
+            margin-bottom: 14px;
+        }
+        .auth-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .auth-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .auth-forgot-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0d9488;
+            cursor: pointer;
+        }
+        .auth-forgot-btn:hover {
+            text-decoration: underline;
+        }
+        .auth-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 10px 38px 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .auth-input:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+        .auth-eye-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-eye-btn:hover {
+            color: #0f172a;
+        }
+        .auth-submit-btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0d9488, #0f766e);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 8px 18px -4px rgba(13, 148, 136, 0.35);
+            transition: all 0.2s;
+        }
+        .auth-submit-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .auth-submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .auth-footer-links {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .auth-footer-links a {
+            color: #0d9488;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-footer-links a:hover {
+            text-decoration: underline;
+        }
+
         /* Cloud Loading Overlay */
         #cloud-loading-overlay {
             position: fixed;
@@ -84,7 +266,7 @@
             position: fixed;
             top: 20px;
             right: 20px;
-            z-index: 9999;
+            z-index: 25000;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -572,7 +754,7 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
-            .toolbar, .no-print, #toast-container {
+            .toolbar, .no-print, #toast-container, #auth-gate-overlay {
                 display: none !important;
             }
             .page-sheet {
@@ -678,6 +860,60 @@
 </head>
 <body>
 
+<!-- หน้าจอ Login บังคับยืนยันตัวตนก่อนเข้าใช้งานระบบใบเสนอราคา -->
+<div id="auth-gate-overlay" class="no-print">
+    <div class="auth-card">
+        <div class="auth-icon-box">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+        </div>
+        <h2 class="auth-title">เข้าสู่ระบบใบเสนอราคา (Quotation)</h2>
+        <p class="auth-subtitle">ใช้บัญชีเดียวกับระบบติดตามงานจัดส่ง (Delivery Tracking)</p>
+
+        <div id="quot-login-error-box" class="auth-error-box">
+            <span id="quot-login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
+        </div>
+
+        <form id="quot-login-form">
+            <div class="auth-field">
+                <div class="auth-label-row">
+                    <label class="auth-label" for="quot-login-username">ชื่อผู้ใช้งาน (Username หรือ Email)</label>
+                </div>
+                <div class="auth-input-wrap">
+                    <input type="text" id="quot-login-username" class="auth-input" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน หรืออีเมล">
+                </div>
+            </div>
+
+            <div class="auth-field">
+                <div class="auth-label-row">
+                    <label class="auth-label" for="quot-login-password">รหัสผ่าน (Password)</label>
+                    <button type="button" id="quot-forgot-password" class="auth-forgot-btn">ลืมรหัสผ่าน?</button>
+                </div>
+                <div class="auth-input-wrap">
+                    <input type="password" id="quot-login-password" class="auth-input" required autocomplete="current-password" placeholder="••••••••">
+                    <button type="button" id="quot-toggle-password" class="auth-eye-btn" title="แสดง/ซ่อนรหัสผ่าน">
+                        <svg id="quot-eye-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:18px;height:18px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <svg id="quot-eye-closed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:18px;height:18px;display:none;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="btn-quot-login-submit" class="auth-submit-btn">เข้าสู่ระบบ</button>
+        </form>
+
+        <div class="auth-footer-links">
+            <span>ต้องการกลับหน้าหลัก?</span>
+            <a href="index.html">ไปที่หน้าหลัก (index.html) ↗</a>
+        </div>
+    </div>
+</div>
+
 <div id="toast-container"></div>
 <div id="cloud-loading-overlay" class="no-print">
     <div class="cloud-loading-card">
@@ -709,6 +945,19 @@
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+
+  .user-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
   }
 
   .icon-btn {
@@ -836,6 +1085,15 @@
   }
   .btn-print:hover {
     background: rgba(67, 160, 71, 0.98);
+  }
+
+  .btn-logout {
+    background: rgba(220, 38, 38, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(248, 113, 113, 0.4);
+  }
+  .btn-logout:hover {
+    background: rgba(185, 28, 28, 0.98);
   }
 
   .view-modal-overlay {
@@ -969,6 +1227,7 @@
   }
 </style>
 
+<div id="main-app-wrapper" style="display: none;">
 <div class="modern-toolbar no-print">
   <div class="toolbar-group">
     <a href="index.html" class="icon-btn btn-home" data-tooltip="หน้าแรก">
@@ -976,6 +1235,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
       </svg>
     </a>
+    <span id="logged-in-user-badge" class="user-badge-pill">👤 ผู้ใช้งาน</span>
   </div>
   
   <div class="toolbar-group">
@@ -1020,6 +1280,12 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
       </svg>
     </button>
+
+    <button class="icon-btn btn-logout" onclick="logoutQuotationSystem()" data-tooltip="ออกจากระบบ (Logout)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+      </svg>
+    </button>
   </div>
 </div>
 
@@ -1041,6 +1307,7 @@
 
 <!-- พื้นที่แสดงหน้าเอกสารทั้งหมด -->
 <div id="print-pages-container"></div>
+</div>
 
 <!-- Firebase SDK: ใช้โปรเจกต์และบัญชีเดียวกับหน้า Login -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -1064,7 +1331,7 @@
         }, 3000);
     }
 
-    // Firebase Authentication / Firestore: บัญชีเดียวกับหน้า Login
+    // Firebase Authentication / Firestore: บัญชีและ Domain Suffix เดียวกับหน้า login.html
     const quotationFirebaseConfig = {
         apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
         authDomain: "delivery-tracking-2313a.firebaseapp.com",
@@ -1074,36 +1341,233 @@
         appId: "1:631670801383:web:e720570af97bad7011f342",
         measurementId: "G-BB2D5DJH3F"
     };
+    const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
+
     if (!firebase.apps.length) firebase.initializeApp(quotationFirebaseConfig);
     const quotationAuth = firebase.auth();
     const quotationDb = firebase.firestore();
     let quotationCurrentUser = null;
     let quotationAuthResolved = false;
+    let isLoadedExistingBill = false; // ติดตามว่ากำลังแก้ไขบิลที่บันทึกไว้แล้วหรือไม่
+
+    function friendlyAuthError(code) {
+        const map = {
+            'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง',
+            'auth/user-not-found': 'ไม่พบผู้ใช้งานนี้ในระบบ',
+            'auth/wrong-password': 'รหัสผ่านไม่ถูกต้อง',
+            'auth/invalid-credential': 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+            'auth/too-many-requests': 'มีการลองหลายครั้งเกินไป กรุณารอสักครู่',
+            'auth/user-disabled': 'บัญชีนี้ถูกปิดการใช้งาน',
+            'auth/network-request-failed': 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้',
+            'auth/requires-recent-login': 'กรุณาเข้าสู่ระบบใหม่อีกครั้งเพื่อยืนยันตัวตน'
+        };
+        return map[code] || 'รหัสผ่านไม่ถูกต้อง หรือไม่สามารถยืนยันตัวตนได้';
+    }
+
+    function showAuthGateMessage(text, type = 'error') {
+        const box = document.getElementById('quot-login-error-box');
+        const label = document.getElementById('quot-login-error-text');
+        if (!box || !label) return;
+        label.textContent = text;
+        box.className = `auth-error-box show ${type === 'success' ? 'success' : ''}`;
+    }
+
+    function updateAuthUIState(user) {
+        const gateOverlay = document.getElementById('auth-gate-overlay');
+        const mainWrapper = document.getElementById('main-app-wrapper');
+        const userBadge = document.getElementById('logged-in-user-badge');
+
+        if (user) {
+            if (gateOverlay) gateOverlay.classList.add('hidden-gate');
+            if (mainWrapper) mainWrapper.style.display = 'block';
+            if (userBadge) {
+                const email = user.email || '';
+                const shortName = email.endsWith(AUTH_DOMAIN_SUFFIX)
+                    ? email.replace(AUTH_DOMAIN_SUFFIX, '')
+                    : email;
+                userBadge.textContent = `👤 ${shortName || 'ผู้ใช้งาน'}`;
+                userBadge.title = email;
+            }
+            requestAnimationFrame(() => {
+                if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
+                if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
+            });
+        } else {
+            if (gateOverlay) gateOverlay.classList.remove('hidden-gate');
+            if (mainWrapper) mainWrapper.style.display = 'none';
+        }
+    }
+
+    // ตั้งค่า Event สำหรับฟอร์ม Login ใน quotation.html (รูปแบบเดียวกับ login.html)
+    (function initQuotationAuthGate() {
+        const loginForm = document.getElementById('quot-login-form');
+        const usernameInput = document.getElementById('quot-login-username');
+        const passwordInput = document.getElementById('quot-login-password');
+        const loginBtn = document.getElementById('btn-quot-login-submit');
+        const toggleBtn = document.getElementById('quot-toggle-password');
+        const eyeOpen = document.getElementById('quot-eye-open');
+        const eyeClosed = document.getElementById('quot-eye-closed');
+        const forgotBtn = document.getElementById('quot-forgot-password');
+
+        if (toggleBtn && passwordInput) {
+            toggleBtn.addEventListener('click', function() {
+                const isPass = passwordInput.type === 'password';
+                passwordInput.type = isPass ? 'text' : 'password';
+                if (eyeOpen) eyeOpen.style.display = isPass ? 'none' : 'block';
+                if (eyeClosed) eyeClosed.style.display = isPass ? 'block' : 'none';
+            });
+        }
+
+        if (forgotBtn && usernameInput) {
+            forgotBtn.addEventListener('click', async function() {
+                const rawUser = usernameInput.value.trim();
+                if (!rawUser) {
+                    showAuthGateMessage('กรุณากรอกชื่อผู้ใช้งานหรืออีเมลก่อนกด "ลืมรหัสผ่าน"');
+                    usernameInput.focus();
+                    return;
+                }
+                const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
+                try {
+                    await quotationAuth.sendPasswordResetEmail(email);
+                    showAuthGateMessage('ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว', 'success');
+                } catch (error) {
+                    showAuthGateMessage(friendlyAuthError(error.code));
+                }
+            });
+        }
+
+        if (loginForm) {
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const rawUser = usernameInput.value.trim();
+                const pass = passwordInput.value;
+                if (!rawUser || !pass) return;
+
+                const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
+
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+                const errBox = document.getElementById('quot-login-error-box');
+                if (errBox) errBox.classList.remove('show');
+
+                try {
+                    await quotationAuth.signInWithEmailAndPassword(email, pass);
+                    passwordInput.value = '';
+                    showToast('เข้าสู่ระบบสำเร็จ');
+                } catch (error) {
+                    console.error("Login error:", error);
+                    showAuthGateMessage(friendlyAuthError(error.code));
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'เข้าสู่ระบบ';
+                }
+            });
+        }
+    })();
+
     window.quotationAuthReady = new Promise(resolve => {
         quotationAuth.onAuthStateChanged(user => {
             quotationCurrentUser = user || null;
             quotationAuthResolved = true;
+            updateAuthUIState(quotationCurrentUser);
             resolve(user || null);
             if (user) {
                 getMachineIdFromCloud().catch(() => {});
-            } else {
-                showToast("กรุณาเข้าสู่ระบบด้วยบัญชีเดียวกับระบบ Delivery Tracking ก่อนใช้งานใบเสนอราคา", true);
+                const urlParams = new URLSearchParams(window.location.search);
+                const billNoParam = urlParams.get('billNo');
+                const bookNoParam = urlParams.get('bookNo');
+                if (billNoParam && !isLoadedExistingBill) {
+                    const cleanBillNo = billNoParam.replace(/^:/, '').trim();
+                    const cleanBookNo = bookNoParam ? bookNoParam.replace(/^:/, '').trim() : '';
+                    autoLoadBillDataOnStartup(cleanBillNo, cleanBookNo);
+                }
             }
         }, error => {
             console.error("ตรวจสอบสถานะ Login ไม่สำเร็จ:", error);
             quotationAuthResolved = true;
+            updateAuthUIState(null);
             resolve(null);
-            showToast("ไม่สามารถตรวจสอบบัญชีผู้ใช้ได้ กรุณาเข้าสู่ระบบใหม่", true);
+            showAuthGateMessage("ไม่สามารถตรวจสอบบัญชีผู้ใช้ได้ กรุณาเข้าสู่ระบบใหม่");
         });
     });
 
     async function requireQuotationUser() {
         if (!quotationAuthResolved) await window.quotationAuthReady;
         if (!quotationCurrentUser) {
+            updateAuthUIState(null);
             showToast("กรุณาเข้าสู่ระบบก่อนใช้งานข้อมูลใบเสนอราคา", true);
             return null;
         }
         return quotationCurrentUser;
+    }
+
+    // ฟังก์ชันยืนยันรหัสผ่านที่ใช้ Login เสมอ ก่อนทำการแก้ไขหรือลบบิล
+    async function verifyCurrentUserPassword(actionTitle = 'ยืนยันรหัสผ่าน', actionDescription = 'กรุณากรอกรหัสผ่านที่ใช้เข้าสู่ระบบเพื่อดำเนินการต่อ') {
+        const user = await requireQuotationUser();
+        if (!user) return false;
+
+        if (!user.email) {
+            showToast("ไม่พบข้อมูลอีเมลของผู้ใช้งานปัจจุบัน", true);
+            return false;
+        }
+
+        const result = await Swal.fire({
+            title: actionTitle,
+            html: `<div style="font-size:13px;color:#475569;margin-bottom:8px;">${actionDescription}</div>
+                   <div style="font-size:12px;color:#0f766e;font-weight:600;">บัญชี: ${user.email}</div>`,
+            input: 'password',
+            inputPlaceholder: 'กรอกรหัสผ่านที่ใช้ Login...',
+            inputAttributes: {
+                autocomplete: 'current-password',
+                autocapitalize: 'off',
+                autocorrect: 'off'
+            },
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันรหัสผ่าน',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#4f46e5',
+            cancelButtonColor: '#64748b',
+            preConfirm: async (password) => {
+                if (!password) {
+                    Swal.showValidationMessage('กรุณากรอกรหัสผ่าน');
+                    return false;
+                }
+                try {
+                    const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
+                    await user.reauthenticateWithCredential(credential);
+                    return true;
+                } catch (err) {
+                    console.error("ยืนยันรหัสผ่านไม่สำเร็จ:", err);
+                    Swal.showValidationMessage(friendlyAuthError(err.code));
+                    return false;
+                }
+            }
+        });
+
+        return Boolean(result.isConfirmed && result.value === true);
+    }
+
+    async function logoutQuotationSystem() {
+        const confirmLogout = await Swal.fire({
+            title: 'ออกจากระบบ?',
+            text: 'ต้องการออกจากระบบใบเสนอราคาใช่หรือไม่?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'ออกจากระบบ',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#dc2626'
+        });
+        if (!confirmLogout.isConfirmed) return;
+
+        try {
+            await quotationAuth.signOut();
+            isLoadedExistingBill = false;
+            showToast('ออกจากระบบเรียบร้อยแล้ว');
+        } catch (err) {
+            console.error("Logout error:", err);
+            showToast('ออกจากระบบไม่สำเร็จ', true);
+        }
     }
 
     function quotationDocumentId(uid, billNo) {
@@ -1195,12 +1659,10 @@ async function getCloudQuotationList() {
     }
 
     // ฟังก์ชันสร้างเลขที่ใบเสนอราคาแบบมืออาชีพผ่าน Firestore Transaction: QT + ปีพ.ศ.(2 หลัก) + เดือน(2 หลัก) + รหัสเครื่อง(2 หลัก) + เลขรัน(3 หลัก)
-    // 💡 ตัวแปรป้องกันการยิงซ้ำถี่เกินไป (Cache ระยะสั้น)
     let lastCounterFetchTime = 0;
     let cachedCounterValue = null;
 
-
-// 💡 ฟังก์ชันสร้างเลขที่บิลอัตโนมัติ บันทึก Counter ไว้ใน quotation_settings ที่มีสิทธิ์เขียนแน่นอน
+    // 💡 ฟังก์ชันสร้างเลขที่บิลอัตโนมัติ บันทึก Counter ไว้ใน quotation_settings ที่มีสิทธิ์เขียนแน่นอน
     async function generateFormattedQuotationNo(increment = true) {
         const user = await requireQuotationUser();
         if (!user) {
@@ -1843,6 +2305,8 @@ async function getCloudQuotationList() {
                 itemsData = foundBill.itemsData;
             }
 
+            isLoadedExistingBill = true;
+
             if (typeof renderDocument === 'function') {
                 renderDocument();
             }
@@ -1887,8 +2351,6 @@ async function getCloudQuotationList() {
             if(!dateField || !dateField.value) docMeta.billDate = currentDateStr;
             if(!sigSalesDate || !sigSalesDate.value) docMeta.sigSalesDate = currentDateStr;
         }
-
-
         
         renderDocument();
     };
@@ -1979,7 +2441,7 @@ async function getCloudQuotationList() {
             let searchInput = document.getElementById('searchOldBillNo');
             if (searchInput) searchInput.value = cleanBillNo;
 
-            if (typeof autoLoadBillDataOnStartup === 'function') {
+            if (typeof autoLoadBillDataOnStartup === 'function' && quotationCurrentUser) {
                 autoLoadBillDataOnStartup(cleanBillNo, cleanBookNo);
             }
         }
@@ -1996,11 +2458,12 @@ async function getCloudQuotationList() {
 
         if (autoPrint === 'true') {
             setTimeout(() => {
-                window.print();
+                if (quotationCurrentUser) {
+                    window.print();
+                }
             }, 1200);
         }
 
-        // รับข้อมูลผ่าน URL Query Parameter แทน localStorage
         // รับข้อมูลผ่าน URL Query Parameter
 if (urlParams.get('source') === 'company-purchase-history') {
     if (window.history && window.history.replaceState) {
@@ -2054,15 +2517,6 @@ if (urlParams.get('source') === 'company-purchase-history') {
 }
     });
 
-// ❌ โค้ดเดิม (ทำให้เด้งไป index.html หลังพิมพ์หรือยกเลิก)
-/*
-window.matchMedia('print').addEventListener('change', function(mql) {
-    if (!mql.matches) {
-        window.location.href = 'index.html';
-    }
-});
-*/
- 
     function adjustTextareaHeight(ta) {
         if (!ta) return;
         ta.style.height = '22px';
@@ -2148,9 +2602,34 @@ window.matchMedia('print').addEventListener('change', function(mql) {
             return;
         }
 
+        let targetBillNo = (docMeta.billNo || '').trim();
+        const docRefPreview = targetBillNo
+            ? quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, targetBillNo))
+            : null;
+        let isUpdatingExistingBill = false;
+
+        if (!isSaveAs && docRefPreview) {
+            try {
+                const checkSnap = await docRefPreview.get();
+                if (checkSnap.exists && checkSnap.data().ownerUid === user.uid) {
+                    isUpdatingExistingBill = true;
+                }
+            } catch (e) {
+                if (isLoadedExistingBill) isUpdatingExistingBill = true;
+            }
+        }
+
+        // หากเป็นการบันทึกแก้ไขบิลเดิมที่มีอยู่แล้วในระบบ บังคับยืนยันรหัสผ่านที่ใช้ Login เสมอ
+        if (isUpdatingExistingBill) {
+            const verified = await verifyCurrentUserPassword(
+                `ยืนยันรหัสผ่านเพื่อแก้ไขบิล ${targetBillNo}`,
+                `กำลังบันทึกการแก้ไขใบเสนอราคาเลขที่ <b>${targetBillNo}</b> กรุณาใส่รหัสผ่านที่ใช้เข้าสู่ระบบ`
+            );
+            if (!verified) return;
+        }
+
         showCloudLoading("กำลังออกเลขที่บิลและบันทึกลง Firebase...");
         try {
-            let targetBillNo = (docMeta.billNo || '').trim();
             if (!targetBillNo) {
                 targetBillNo = await generateNextQuotationNo(true);
                 docMeta.billNo = targetBillNo;
@@ -2183,6 +2662,8 @@ window.matchMedia('print').addEventListener('change', function(mql) {
                 ...record,
                 createdAt: existing.exists && existing.data().createdAt ? existing.data().createdAt : now
             }, { merge: true });
+
+            isLoadedExistingBill = true;
 
             let savedList = [];
             try { savedList = JSON.parse(localStorage.getItem(quotationCacheKey(user.uid)) || '[]'); }
@@ -2324,7 +2805,7 @@ window.matchMedia('print').addEventListener('change', function(mql) {
         `;
 
         savedList.forEach(item => {
-            const safeBillNo = String(item.billNo || '').replace(/'/g, "\\'");
+            const safeBillNo = String(item.billNo || '').replace(/'/g, "\'");
             const total = Number(item.grandTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             html += `
                 <tr>
@@ -2345,14 +2826,32 @@ window.matchMedia('print').addEventListener('change', function(mql) {
     }
 
     async function editSavedQuotation(billNo) {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        // บังคับใส่รหัสผ่านที่ใช้ Login เสมอก่อนเปิดแก้ไขบิล
+        const verified = await verifyCurrentUserPassword(
+            `ยืนยันรหัสผ่านเพื่อแก้ไขบิล ${billNo}`,
+            `กรุณาใส่รหัสผ่านที่ใช้เข้าสู่ระบบเพื่อดึงข้อมูลใบเสนอราคาเลขที่ <b>${billNo}</b> มาแก้ไข`
+        );
+        if (!verified) return;
+
         closeViewDataModal();
         await loadDataByBillNo(billNo, false);
     }
 
     async function deleteSavedQuotation(billNo) {
-        if (!confirm(`ต้องการลบใบเสนอราคาเลขที่ ${billNo} ใช่หรือไม่?`)) return;
         const user = await requireQuotationUser();
         if (!user) return;
+
+        // บังคับใส่รหัสผ่านที่ใช้ Login เสมอก่อนลบบิล
+        const verified = await verifyCurrentUserPassword(
+            `ยืนยันรหัสผ่านเพื่อลบบิล ${billNo}`,
+            `คุณกำลังจะลบใบเสนอราคาเลขที่ <b>${billNo}</b> ออกจากระบบอย่างถาวร กรุณาใส่รหัสผ่านที่ใช้เข้าสู่ระบบเพื่อยืนยัน`
+        );
+        if (!verified) return;
+
+        showCloudLoading(`กำลังลบใบเสนอราคา ${billNo}...`);
         try {
             const docRef = quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, billNo));
             const snapshot = await docRef.get();
@@ -2364,11 +2863,18 @@ window.matchMedia('print').addEventListener('change', function(mql) {
             savedList = savedList.filter(b => String(b.billNo || '').trim() !== String(billNo).trim());
             localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(savedList));
             localStorage.setItem('saved_quotations', JSON.stringify(savedList));
+
+            if (String(docMeta.billNo || '').trim() === String(billNo).trim()) {
+                isLoadedExistingBill = false;
+            }
+
             await renderSavedQuotationsList();
             showToast(`ลบใบเสนอราคาเลขที่ ${billNo} จาก Firebase แล้ว`);
         } catch (err) {
             console.error("ลบใบเสนอราคาจาก Firebase ไม่สำเร็จ:", err);
             showToast(`ลบข้อมูลไม่สำเร็จ: ${err.message || err.code || 'โปรดตรวจสอบ Firestore Rules'}`, true);
+        } finally {
+            hideCloudLoading();
         }
     }
 
@@ -2384,6 +2890,7 @@ window.matchMedia('print').addEventListener('change', function(mql) {
         });
         if (!confirmResult.isConfirmed) return;
 
+        isLoadedExistingBill = false;
         docMeta = {
             custName: "",
             custAddress: "",
