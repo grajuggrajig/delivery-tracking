@@ -2180,14 +2180,11 @@ window.matchMedia('print').addEventListener('change', function(mql) {
             return;
         }
 
-        // 💡 กำหนดค่าเริ่มต้นเป็นเลขที่บิลสำรองชั่วคราว (ไม่เรียก Firestore ตอนเปิดป๊อปอัป ป้องกัน Error 429)
-        const defaultSuggestedNo = "QT" + (new Date().getFullYear() + 543).toString().slice(-2) + String(new Date().getMonth() + 1).padStart(2, '0') + "01001";
-
         const result = await Swal.fire({
             title: 'บันทึกเป็นฉบับใหม่ (Save As)',
             text: 'ตรวจสอบหรือระบุเลขที่ใบเสนอราคาใหม่',
             input: 'text',
-            inputValue: defaultSuggestedNo,
+            inputValue: await generateNextQuotationNo(false).catch(() => 'QT01'),
             showCancelButton: true,
             confirmButtonText: 'บันทึกฉบับใหม่',
             cancelButtonText: 'ยกเลิก',
@@ -2204,11 +2201,16 @@ window.matchMedia('print').addEventListener('change', function(mql) {
 
         showCloudLoading("กำลังจองเลขที่บิลและบันทึกข้อมูล...");
         try {
-            // กำหนดเลขที่บิลตามที่ผู้ใช้ตรวจสอบหรือแก้ไขในช่องกรอก
-            docMeta.billNo = trimmedNo;
+            // ตรวจสอบเลขซ้ำหรือจองเลขจริงผ่าน Transaction
+            const suggestedNo = await generateNextQuotationNo(false);
+            if (trimmedNo === suggestedNo) {
+                docMeta.billNo = await generateNextQuotationNo(true);
+            } else {
+                docMeta.billNo = trimmedNo;
+            }
         } catch (err) {
             hideCloudLoading();
-            showToast(`กำหนดเลขที่บิลไม่สำเร็จ: ${err.message || err.code}`, true);
+            showToast(`จองเลขที่บิลไม่สำเร็จ: ${err.message || err.code}`, true);
             return;
         }
 
