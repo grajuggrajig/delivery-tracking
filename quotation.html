@@ -1212,7 +1212,13 @@ async function generateFormattedQuotationNo(increment = true) {
         const month = String(now.getMonth() + 1).padStart(2, '0');
         const prefixDate = `${thaiYear}${month}`; // เช่น 6912
 
-        // ดึงรายการบิลทั้งหมดที่มีอยู่ปัจจุบันมาตรวจสอบเลขรันสูงสุด เพื่อป้องกันเลขซ้ำหรือวนกลับไปทับของเดิม
+        const prefixPattern = `QT${prefixDate}${machineId}`;
+        const maxCounterStorageKey = `quot_max_run_${user.uid}_${prefixDate}_m${machineId}`;
+
+        // 1. ดึงเลขรันสูงสุดตลอดกาลที่เคยบันทึกไว้ในเครื่อง (หรือเช็คจากบิลปัจจุบันประกอบกัน)
+        let maxRun = parseInt(localStorage.getItem(maxCounterStorageKey) || '0', 10);
+
+        // เช็คเผื่อกรณีเปิดเครื่องใหม่หรือล้างแคช ให้สแกนจากบิลที่มีอยู่จริงมารอบนึงก่อน
         let existingList = [];
         try {
             existingList = await getCloudQuotationList();
@@ -1220,9 +1226,6 @@ async function generateFormattedQuotationNo(increment = true) {
             existingList = JSON.parse(localStorage.getItem(quotationCacheKey(user.uid)) || '[]');
         }
 
-        let maxRun = 0;
-        const prefixPattern = `QT${prefixDate}${machineId}`;
-        
         existingList.forEach(item => {
             const bNo = String(item.billNo || '').trim();
             if (bNo.startsWith(prefixPattern)) {
@@ -1233,10 +1236,15 @@ async function generateFormattedQuotationNo(increment = true) {
             }
         });
 
-        // หากต้องการออกเลขใหม่ ให้บวกเพิ่มจากเลขรันสูงสุดที่เคยมีอยู่จริง
+        // 2. คำนวณเลขถัดไป
         let nextCount = maxRun + 1;
         if (!increment && maxRun > 0) {
-            nextCount = maxRun; // ถ้าไม่ได้สั่ง increment ให้ใช้เลขปัจจุบัน
+            nextCount = maxRun;
+        }
+
+        // 3. บันทึกเลขรันสูงสุดตัวใหม่เก็บไว้ทันที ป้องกันการวนซ้ำแม้จะลบบิลทิ้งไปแล้ว
+        if (increment) {
+            localStorage.setItem(maxCounterStorageKey, nextCount.toString());
         }
 
         const runningStr = String(nextCount).padStart(3, '0');
