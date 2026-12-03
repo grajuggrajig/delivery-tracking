@@ -1199,8 +1199,9 @@ async function getCloudQuotationList() {
     let lastCounterFetchTime = 0;
     let cachedCounterValue = null;
 
-    // 💡 ฟังก์ชันสร้างเลขที่บิลอัตโนมัติแบบปลอดภัย (100% Local Counter ไม่ติด Error 429)
-async function generateFormattedQuotationNo(increment = true) {
+
+// 💡 ฟังก์ชันสร้างเลขที่บิลอัตโนมัติ บันทึก Counter ไว้ใน quotation_settings ที่มีสิทธิ์เขียนแน่นอน
+    async function generateFormattedQuotationNo(increment = true) {
         const user = await requireQuotationUser();
         if (!user) {
             throw new Error("กรุณาเข้าสู่ระบบก่อนสร้างเลขที่ใบเสนอราคา");
@@ -1213,29 +1214,29 @@ async function generateFormattedQuotationNo(increment = true) {
         const prefixDate = `${thaiYear}${month}`; // เช่น 6912
 
         const prefixPattern = `QT${prefixDate}${machineId}`;
-        const counterDocId = `${user.uid}_${prefixDate}_${machineId}`;
-        const counterRef = quotationDb.collection("quotation_counters").doc(counterDocId);
+        const settingRef = quotationDb.collection("quotation_settings").doc(user.uid);
 
         let nextCount = 1;
 
         try {
-            await quotationDb.runTransaction(async (transaction) => {
-                const counterDoc = await transaction.get(counterRef);
-                let currentMaxRun = 0;
+            // ดึงข้อมูล Settings ปัจจุบันของผู้ใช้
+            const docSnap = await settingRef.get();
+            let counters = {};
+            if (docSnap.exists && docSnap.data().counters) {
+                counters = docSnap.data().counters;
+            }
 
-                if (counterDoc.exists) {
-                    currentMaxRun = counterDoc.data().maxRun || 0;
-                }
+            const counterKey = `${prefixDate}_${machineId}`;
+            let currentMaxRun = counters[counterKey] || 0;
 
-                // 🔍 ดึงรายการบิลทั้งหมดที่มีอยู่จริงใน Firestore มาตรวจสอบซ้ำอีกรอบแบบ Real-time
+            if (currentMaxRun === 0) {
+                // หากยังไม่เคยบันทึกค่าใน settings ให้สแกนหาค่าสูงสุดจากบิลที่มีอยู่เดิมเฉพาะครั้งแรก
                 const snapshot = await quotationDb.collection("quotations")
                     .where("ownerUid", "==", user.uid)
                     .get();
                 
-                let existingBillNumbers = new Set();
                 snapshot.forEach(doc => {
                     const bNo = String(doc.data().billNo || '').trim();
-                    if (bNo) existingBillNumbers.add(bNo);
                     if (bNo.startsWith(prefixPattern)) {
                         const runPart = parseInt(bNo.replace(prefixPattern, ''), 10);
                         if (!isNaN(runPart) && runPart > currentMaxRun) {
@@ -1243,38 +1244,28 @@ async function generateFormattedQuotationNo(increment = true) {
                         }
                     }
                 });
+            }
 
-                // คำนวณเลขถัดไปเริ่มต้น
-                nextCount = currentMaxRun + 1;
-                if (!increment && currentMaxRun > 0) {
-                    nextCount = currentMaxRun;
-                }
+            // คำนวณเลขถัดไป
+            nextCount = currentMaxRun + 1;
+            if (!increment && currentMaxRun > 0) {
+                nextCount = currentMaxRun;
+            }
 
-                // 🛡️ ป้องกันขั้นเด็ดขาด: ถ้าเลขที่จะออกดันไปตรงกับบิลที่มีอยู่แล้วในระบบ ให้บวกเพิ่มวนไปเรื่อยๆ จนกว่าจะไม่ซ้ำ
-                let candidateNo = `${prefixPattern}${String(nextCount).padStart(3, '0')}`;
-                while (existingBillNumbers.has(candidateNo)) {
-                    nextCount++;
-                    candidateNo = `${prefixPattern}${String(nextCount).padStart(3, '0')}`;
-                }
+            // บันทึกค่า maxRun สูงสุดใหม่เก็บไว้ใน quotation_settings บน Firebase ทันที (ค่านี้จะไม่มีวันลดลงแม้จะลบบิลทิ้ง)
+            if (increment) {
+                counters[counterKey] = nextCount;
+                await settingRef.set({
+                    counters: counters,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            }
 
-                // บันทึกเลขรันสูงสุดตัวใหม่ขึ้น Firebase ทันที
-                if (increment) {
-                    transaction.set(counterRef, {
-                        ownerUid: user.uid,
-                        prefixDate: prefixDate,
-                        machineId: machineId,
-                        maxRun: nextCount,
-                        updatedAt: new Date().toISOString()
-                    }, { merge: true });
-                }
-            });
         } catch (err) {
-            console.warn("⚠️ ไม่สามารถบันทึก Counter ลง Firebase Transaction ได้:", err);
+            console.warn("⚠️ ไม่สามารถบันทึก Counter ลง Firebase ได้:", err);
             // Fallback กรณีออฟไลน์
             let existingList = await getCloudQuotationList();
             let maxRun = 0;
-            let existingSet = new Set(existingList.map(i => String(i.billNo || '').trim()));
-            
             existingList.forEach(item => {
                 const bNo = String(item.billNo || '').trim();
                 if (bNo.startsWith(prefixPattern)) {
@@ -1283,11 +1274,6 @@ async function generateFormattedQuotationNo(increment = true) {
                 }
             });
             nextCount = increment ? maxRun + 1 : (maxRun > 0 ? maxRun : 1);
-            let candidateNo = `${prefixPattern}${String(nextCount).padStart(3, '0')}`;
-            while (existingSet.has(candidateNo)) {
-                nextCount++;
-                candidateNo = `${prefixPattern}${String(nextCount).padStart(3, '0')}`;
-            }
         }
 
         const runningStr = String(nextCount).padStart(3, '0');
