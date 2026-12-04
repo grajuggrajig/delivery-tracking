@@ -912,10 +912,10 @@
                 auth = firebase.auth();
                 db = firebase.firestore();
 
-                db.settings({
-                    experimentalForceLongPolling: true,
-                    useFetchStreams: false
-                });
+// db.settings({
+//     experimentalForceLongPolling: true,
+//     useFetchStreams: false
+// });
 
                 auth.onAuthStateChanged(async (user) => {
                     if (user) {
