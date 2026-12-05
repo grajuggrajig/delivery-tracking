@@ -2053,15 +2053,30 @@
         // =========================================================================
         // Delivery Bill Modal & Product Selection Handlers
         // =========================================================================
+        // =========================================================================
+        // Delivery Bill Modal & Product Selection Handlers (พร้อมตัวเลขลำดับการเลือก)
+        // =========================================================================
+        function reorderSelectedSpecialProducts() {
+            const entries = Object.entries(selectedSpecialProducts);
+            // เรียงตามลำดับที่กดเลือกก่อนหน้า แล้วอัปเดตเลขลำดับใหม่ให้ต่อเนื่อง (1, 2, 3...)
+            entries.sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+            entries.forEach(([key, item], index) => {
+                item.order = index + 1;
+            });
+        }
+
         function toggleSpecialProductSelection(productId, productName, price, unit, sku = '') {
             if (selectedSpecialProducts[productId]) {
                 delete selectedSpecialProducts[productId];
+                reorderSelectedSpecialProducts();
             } else {
+                const nextOrder = Object.keys(selectedSpecialProducts).length + 1;
                 selectedSpecialProducts[productId] = {
                     name: productName,
                     price: price,
                     unit: unit || 'ชิ้น',
-                    sku: sku || ''
+                    sku: sku || '',
+                    order: nextOrder
                 };
             }
             updateSelectedBadgeCount();
@@ -2072,12 +2087,16 @@
             if (!currentOpenCompany || !currentOpenCompany.specialProducts) return;
             currentOpenCompany.specialProducts.forEach(sp => {
                 const id = sp.id || sp.sku || sp.productName;
-                selectedSpecialProducts[id] = {
-                    name: sp.productName,
-                    price: sp.specialPrice,
-                    unit: sp.unit || 'ชิ้น',
-                    sku: sp.sku || ''
-                };
+                if (!selectedSpecialProducts[id]) {
+                    const nextOrder = Object.keys(selectedSpecialProducts).length + 1;
+                    selectedSpecialProducts[id] = {
+                        name: sp.productName,
+                        price: sp.specialPrice,
+                        unit: sp.unit || 'ชิ้น',
+                        sku: sp.sku || '',
+                        order: nextOrder
+                    };
+                }
             });
             updateSelectedBadgeCount();
             renderDetailSpecialPrices();
@@ -2116,7 +2135,10 @@
         function sendSpecialPricesToQuotation() {
             if (!currentOpenCompany) return;
 
-            const selectedEntries = Object.values(selectedSpecialProducts);
+            // เรียงรายการตามลำดับตัวเลขที่ผู้ใช้กดเลือก
+            const selectedEntries = Object.values(selectedSpecialProducts)
+                .sort((a, b) => (a.order || 0) - (b.order || 0));
+
             if (selectedEntries.length === 0) {
                 showToast('กรุณาคลิกเลือกรายการสินค้าในหัวข้อ "ราคาสินค้าเฉพาะบริษัท" อย่างน้อย 1 รายการก่อนครับ', 'error');
                 return;
@@ -2153,7 +2175,10 @@
             const itemsContainer = document.getElementById('bill-items-list');
             itemsContainer.innerHTML = '';
 
-            const selectedEntries = Object.values(selectedSpecialProducts);
+            // เรียงรายการตามลำดับตัวเลขที่ผู้ใช้กดเลือก
+            const selectedEntries = Object.values(selectedSpecialProducts)
+                .sort((a, b) => (a.order || 0) - (b.order || 0));
+
             if (selectedEntries.length > 0) {
                 selectedEntries.forEach(item => {
                     addBillItemRow({
@@ -2554,7 +2579,7 @@
             document.getElementById('detail-modal').classList.remove('hidden');
         }
 
-        function renderDetailSpecialPrices() {
+function renderDetailSpecialPrices() {
             if (!currentOpenCompany) return;
             const spSection = document.getElementById('detail-special-prices-section');
             const spList = document.getElementById('detail-special-prices-list');
@@ -2596,16 +2621,19 @@
 
             spList.innerHTML = filtered.map(sp => {
                 const productId = sp.id || sp.sku || sp.productName;
-                const isSelected = !!selectedSpecialProducts[productId];
+                const selectedItem = selectedSpecialProducts[productId];
+                const isSelected = !!selectedItem;
+                const orderNum = isSelected ? selectedItem.order : '';
                 const escapedName = escapeHtml(sp.productName).replace(/'/g, "\\'");
                 const escapedUnit = escapeHtml(sp.unit || 'ชิ้น').replace(/'/g, "\\'");
+                const escapedSku = escapeHtml(sp.sku || '').replace(/'/g, "\\'");
 
                 return `
-                <div onclick="toggleSpecialProductSelection('${productId}', '${escapedName}', ${sp.specialPrice}, '${escapedUnit}')" 
+                <div onclick="toggleSpecialProductSelection('${productId}', '${escapedName}', ${sp.specialPrice}, '${escapedUnit}', '${escapedSku}')" 
                     class="p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 shadow-2xs ${isSelected ? 'bg-amber-100/90 border-amber-500 ring-2 ring-amber-400/50' : 'bg-amber-50/70 border-amber-200/90 hover:bg-amber-100/50'}">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border ${isSelected ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-slate-300 text-transparent'}">
-                            <i class="fa-solid fa-check text-[10px]"></i>
+                        <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border text-xs font-bold transition-colors ${isSelected ? 'bg-amber-600 border-amber-600 text-white shadow-2xs' : 'bg-white border-slate-300 text-transparent'}">
+                            ${orderNum}
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-bold text-slate-900 whitespace-normal break-words leading-relaxed">${escapeHtml(sp.productName)}</p>
