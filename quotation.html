@@ -2917,6 +2917,21 @@
         const user = await requireQuotationUser();
         if (!user) return;
 
+        // 🌟 ตรวจสอบว่ากรอกชื่อผู้เสนอราคาแล้วหรือยัง
+        const salesNameInput = document.querySelector('.meta-field[data-field="sigSalesName"]');
+        const currentSalesName = (salesNameInput ? salesNameInput.value : docMeta.sigSalesName || '').trim();
+        if (!currentSalesName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้กรอกชื่อผู้เสนอราคา',
+                text: 'กรุณากรอกชื่อผู้เสนอราคาก่อนทำการบันทึกใบเสนอราคา',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+        docMeta.sigSalesName = currentSalesName;
+
         const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
         if (cleanItems.length === 0) {
             Swal.fire({
@@ -3015,6 +3030,21 @@
     async function saveAsQuotationData() {
         const user = await requireQuotationUser();
         if (!user) return;
+
+        // 🌟 ตรวจสอบว่ากรอกชื่อผู้เสนอราคาแล้วหรือยัง (เช็คก่อนขึ้น Popup ถามยืนยัน Save As)
+        const salesNameInput = document.querySelector('.meta-field[data-field="sigSalesName"]');
+        const currentSalesName = (salesNameInput ? salesNameInput.value : docMeta.sigSalesName || '').trim();
+        if (!currentSalesName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้กรอกชื่อผู้เสนอราคา',
+                text: 'กรุณากรอกชื่อผู้เสนอราคาก่อนทำการบันทึกใบเสนอราคา',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+        docMeta.sigSalesName = currentSalesName;
 
         const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
         if (cleanItems.length === 0) {
