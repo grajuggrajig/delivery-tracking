@@ -2749,7 +2749,7 @@
     await autoFillSalesNameForCustomer(custNameValue);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+   window.addEventListener('DOMContentLoaded', async () => {
         const urlParams = new URLSearchParams(window.location.search);
         const billNoParam = urlParams.get('billNo');
         const bookNoParam = urlParams.get('bookNo');
