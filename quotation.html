@@ -675,6 +675,26 @@
             transform: scale(1.05);
         }
 
+        .btn-add-catalog {
+            background-color: #e0f2fe;
+            color: #0284c7;
+            border: none;
+            padding: 4px 7px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 3px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-add-catalog:hover {
+            background-color: #0284c7;
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
         /* Footer & Summary Table */
         .footer-table {
             width: 100%;
@@ -879,8 +899,151 @@
                 -webkit-text-fill-color: transparent !important;
             }
         }
+		@media print {
+    @page {
+        size: A4;
+        margin: 8mm; /* ลดระยะขอบกระดาษเล็กน้อยเพื่อกันล้นหน้า */
+    }
+    body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .toolbar, .no-print, #toast-container, #auth-gate-overlay {
+        display: none !important;
+    }
+    .page-sheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding: 10px 15px !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: always;
+        page-break-inside: avoid;
+    }
+    /* ป้องกันไม่ให้หน้าสุดท้ายสร้างหน้าเปล่าเพิ่ม */
+    .page-sheet:last-child {
+        page-break-after: avoid !important;
+    }
+}
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style id="quotation-print-layout-fix">
+/* แก้ปัญหาหน้ากระดาษเปล่าเกินตอนสั่งพิมพ์ และจัดระยะให้พอดี 1 หน้า A4 */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 6mm;
+    }
+
+    html, body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+
+    /* ซ่อนทุกองค์ประกอบที่ไม่เกี่ยวกับการพิมพ์ไม่ให้กินพื้นที่ล้นหน้า */
+    .toolbar, .modern-toolbar, .no-print,
+    #toast-container, #auth-gate-overlay,
+    #cloud-loading-overlay, .view-modal-overlay,
+    .swal2-container {
+        display: none !important;
+    }
+
+    #main-app-wrapper {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #print-pages-container {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #print-pages-container > .page-sheet {
+        display: block !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 2mm 3mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    /* ตัดหน้าเฉพาะเมื่อมีหลายหน้าจริง ๆ และหน้าสุดท้ายห้ามขึ้นหน้าใหม่เด็ดขาด */
+    #print-pages-container > .page-sheet:not(:last-child) {
+        page-break-after: always !important;
+        break-after: page !important;
+    }
+
+    #print-pages-container > .page-sheet:last-child {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }
+
+    /* กระชับระยะห่างแนวตั้งเล็กน้อยเพื่อกันล้นขอบล่างของ A4 */
+    .header-section {
+        padding-bottom: 4px !important;
+        margin-bottom: 4px !important;
+    }
+    .top-info {
+        margin-bottom: 4px !important;
+    }
+    .top-info td {
+        padding: 2px !important;
+    }
+    .customer-info-box, .no-date-box {
+        padding: 5px 8px !important;
+    }
+    .info-row {
+        margin-bottom: 2px !important;
+    }
+    .table-responsive-wrapper {
+        overflow: visible !important;
+        margin-bottom: 5px !important;
+    }
+    .data-table th, .data-table td {
+        padding: 2px 5px !important;
+        line-height: 1.25 !important;
+    }
+    .item-desc {
+        min-height: 18px !important;
+        line-height: 1.25 !important;
+    }
+    .footer-table {
+        margin-bottom: 5px !important;
+    }
+    .footer-table td {
+        padding: 2px 6px !important;
+    }
+    .signature-section {
+        margin-top: 6px !important;
+        gap: 12px !important;
+    }
+    .sig-box {
+        padding: 5px 8px !important;
+    }
+    .sig-line {
+        margin: 20px 10px 4px 10px !important;
+    }
+}
+</style>
+
 </head>
 <body>
 
@@ -1848,6 +2011,9 @@
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+		{ desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+		{ desc: "", model: "", qty: 1, unit: "", price: 0.00 },
+		{ desc: "", model: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", model: "", qty: 1, unit: "", price: 0.00 }
     ];
 
@@ -1955,13 +2121,13 @@
                         <thead>
                             <tr>
                                 <th style="width: 6%;">ลำดับ</th>
-                                <th style="width: 34%;">รายการสินค้า / รายละเอียด (Description)</th>
+                                <th style="width: 32%;">รายการสินค้า / รายละเอียด (Description)</th>
                                 <th style="width: 10%;">แบบรุ่น (Model)</th>
                                 <th style="width: 8%;">จำนวน (Qty)</th>
                                 <th style="width: 8%;">หน่วย (Unit)</th>
                                 <th style="width: 12%;">ราคา/หน่วย (Unit Price)</th>
                                 <th style="width: 13%;">จำนวนเงิน (Amount)</th>
-                                <th class="no-print" style="width: 9%;">แทรก / ลบ</th>
+                                <th class="no-print" style="width: 11%;">แทรก / ลบ / เพิ่มฐานข้อมูล</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1988,6 +2154,7 @@
                             <td class="no-print" style="text-align: center; white-space: nowrap;">
                                 <button class="btn-insert" onclick="insertRowAfter(${actualIndex})" title="แทรกแถวใหม่ถัดจากรายการนี้">＋ แทรก</button>
                                 <button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button>
+                                <button class="btn-add-catalog" onclick="saveItemToCompanyCatalog(${actualIndex})" title="เพิ่มสินค้านี้ลงในรายการสินค้าของบริษัทที่กำลังเสนอราคา (add a new product)">+</button>
                             </td>
                         </tr>
                     `;
@@ -2117,6 +2284,122 @@
     function removeRow(index) {
         itemsData.splice(index, 1);
         renderDocument();
+    }
+
+    // เพิ่มรายการสินค้าจากแถวปัจจุบันเข้าไปยังฐานข้อมูลสินค้าของบริษัทที่กำลังเสนอราคาอยู่ (ซิงค์ตรงกับ add a new product.html)
+    async function saveItemToCompanyCatalog(index) {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        const item = itemsData[index];
+        if (!item) return;
+
+        const rawCustName = (docMeta.custName || '').split('\n')[0]
+            .replace(/[\u200B-\u200D\uFEFF]/g, '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .replace(/[.]+$/, '');
+
+        if (!rawCustName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้ระบุชื่อบริษัทลูกค้า',
+                text: 'กรุณากรอกหรือเลือกชื่อบริษัทในช่อง "นามลูกค้า (Attention)" ก่อนเพิ่มสินค้าเข้าฐานข้อมูลบริษัท',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#0284c7'
+            });
+            return;
+        }
+
+        const productName = String(item.desc || item.name || '').trim();
+        if (!productName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้ระบุรายการสินค้า',
+                text: 'กรุณากรอกชื่อสินค้าหรือรายละเอียดในแถวนี้ก่อนกดปุ่ม +',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#0284c7'
+            });
+            return;
+        }
+
+        const productPrice = parseFloat(String(item.price || 0).replace(/,/g, '')) || 0;
+        const productUnit = String(item.unit || '').trim();
+
+        showCloudLoading(`กำลังตรวจสอบรายการสินค้าของ "${rawCustName}"...`);
+        try {
+            const targetStrictKey = rawCustName.toLowerCase().replace(/\s+/g, '');
+            const existingSnap = await quotationDb.collection('companyProducts').get();
+
+            let duplicateItem = null;
+            existingSnap.forEach(doc => {
+                const d = doc.data();
+                const dComp = String(d.companyName || d.company || '')
+                    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                    .trim()
+                    .replace(/\s+/g, ' ')
+                    .replace(/[.]+$/, '')
+                    .toLowerCase()
+                    .replace(/\s+/g, '');
+                const dName = String(d.name || '').trim().toLowerCase();
+                if (dComp === targetStrictKey && dName === productName.toLowerCase()) {
+                    duplicateItem = { id: doc.id, ...d };
+                }
+            });
+
+            hideCloudLoading();
+
+            if (duplicateItem) {
+                const confirmDup = await Swal.fire({
+                    title: 'พบสินค้าชื่อนี้ในบริษัทแล้ว',
+                    html: `<div style="font-size:13px;color:#334155;line-height:1.6;">
+                            บริษัท <b>${rawCustName}</b> มีสินค้านี้อยู่ในฐานข้อมูลแล้ว:<br>
+                            • <b>${duplicateItem.name}</b> (ราคาขาย: ${Number(duplicateItem.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท / ${duplicateItem.unit || '-'})<br><br>
+                            ต้องการบันทึกเพิ่มเป็นรายการใหม่ หรืออัปเดตราคา/หน่วยของรายการเดิม?
+                           </div>`,
+                    icon: 'question',
+                    showDenyButton: true,
+                    showCancelButton: true,
+                    confirmButtonText: 'อัปเดตราคา/หน่วยเดิม',
+                    denyButtonText: 'เพิ่มเป็นรายการใหม่',
+                    cancelButtonText: 'ยกเลิก',
+                    confirmButtonColor: '#0284c7',
+                    denyButtonColor: '#059669'
+                });
+
+                if (confirmDup.isConfirmed) {
+                    showCloudLoading('กำลังอัปเดตข้อมูลสินค้าในฐานข้อมูลบริษัท...');
+                    await quotationDb.collection('companyProducts').doc(duplicateItem.id).update({
+                        price: productPrice,
+                        unit: productUnit || duplicateItem.unit || '',
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    hideCloudLoading();
+                    showToast(`อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`);
+                    return;
+                } else if (!confirmDup.isDenied) {
+                    return;
+                }
+            }
+
+            showCloudLoading(`กำลังเพิ่มสินค้าเข้า "${rawCustName}"...`);
+            await quotationDb.collection('companyProducts').add({
+                companyName: rawCustName,
+                company: rawCustName,
+                name: productName,
+                cost: 0,
+                price: productPrice,
+                unit: productUnit,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            hideCloudLoading();
+
+            showToast(`เพิ่ม "${productName}" ลงในบริษัท ${rawCustName} เรียบร้อยแล้ว`);
+        } catch (err) {
+            hideCloudLoading();
+            console.error('เพิ่มสินค้าลงฐานข้อมูลบริษัทไม่สำเร็จ:', err);
+            showToast(`เพิ่มสินค้าไม่สำเร็จ: ${err.message || err.code || 'กรุณาลองใหม่อีกครั้ง'}`, true);
+        }
     }
 
     function calculateTotals() {
