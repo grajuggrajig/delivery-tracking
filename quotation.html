@@ -3288,6 +3288,40 @@
         }
     });
 }
+
+async function getCompaniesBySalesperson(salesName) {
+    const user = quotationAuth.currentUser;
+    if (!user) {
+        console.warn("ยังไม่ได้เข้าสู่ระบบ");
+        return [];
+    }
+
+    try {
+        // ค้นหาเอกสารใบเสนอราคาใน Firestore ที่ตรงกับผู้ใช้งานและชื่อผู้เสนอราคา
+        const snapshot = await quotationDb.collection("quotations")
+            .where("ownerUid", "==", user.uid)
+            .where("sigSalesName", "==", salesName)
+            .get();
+
+        const companySet = new Set();
+
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            const custName = (data.custName || "").trim();
+            if (custName) {
+                companySet.add(custName); // ใช้ Set เพื่อกรองชื่อบริษัทที่ไม่ให้ซ้ำกัน
+            }
+        });
+
+        const uniqueCompanies = Array.from(companySet);
+        console.log(`บริษัทที่ "${salesName}" เคยเสนอราคาให้:`, uniqueCompanies);
+        return uniqueCompanies;
+
+    } catch (error) {
+        console.error("เกิดข้อผิดพลาดในการดึงข้อมูล:", error);
+        return [];
+    }
+}
 </script>
 
 </body>
