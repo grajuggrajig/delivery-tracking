@@ -2569,87 +2569,94 @@
     }
 
     async function loadDataByBillNo(targetBillNo, isAuto = false) {
-        const bNo = (typeof targetBillNo === 'string' ? targetBillNo : null) || document.getElementById("searchOldBillNo")?.value || "";
-        const trimmedBNo = bNo.trim();
+    const bNo = (typeof targetBillNo === 'string' ? targetBillNo : null) || document.getElementById("searchOldBillNo")?.value || "";
+    const trimmedBNo = bNo.trim();
 
-        if (!trimmedBNo) {
-            showToast("กรุณากรอกเลขที่บิลที่ต้องการค้นหา", true);
-            return;
+    if (!trimmedBNo) {
+        showToast("กรุณากรอกเลขที่บิลที่ต้องการค้นหา", true);
+        return;
+    }
+
+    let foundBill = null;
+
+    try {
+        const user = await requireQuotationUser();
+        if (!user) return;
+        const docRef = await quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, trimmedBNo)).get();
+        if (docRef.exists && docRef.data().ownerUid === user.uid) foundBill = docRef.data();
+    } catch (error) {
+        console.error("⚠️ ไม่สามารถดึงข้อมูลจาก Firebase ได้:", error);
+        showToast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore", true);
+    }
+
+    if (!foundBill) {
+        let savedBills = [];
+        const source1 = localStorage.getItem('saved_quotations');
+        const source2 = localStorage.getItem('saved_quot_purchases');
+
+        if (source1) {
+            try { savedBills = savedBills.concat(JSON.parse(source1)); } catch(e){}
+        }
+        if (source2) {
+            try { savedBills = savedBills.concat(JSON.parse(source2)); } catch(e){}
         }
 
-        let foundBill = null;
+        foundBill = savedBills.find(b => {
+            let currentBillNo = (b.billNo || b.quotationNo || '').toString().trim();
+            return currentBillNo === trimmedBNo;
+        });
+    }
 
-        try {
-            const user = await requireQuotationUser();
-            if (!user) return;
-            const docRef = await quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, trimmedBNo)).get();
-            if (docRef.exists && docRef.data().ownerUid === user.uid) foundBill = docRef.data();
-        } catch (error) {
-            console.error("⚠️ ไม่สามารถดึงข้อมูลจาก Firebase ได้:", error);
-            showToast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore", true);
+    if (foundBill) {
+        docMeta.custName = foundBill.custName || foundBill.customerName || "";
+        docMeta.custAddress = foundBill.custAddress || foundBill.address || "";
+        docMeta.custTaxNo = foundBill.custTaxNo || foundBill.customerTaxNo || foundBill.taxNo || foundBill.tax || "";
+        docMeta.quotSubject = foundBill.quotSubject || foundBill.subject || "";
+        docMeta.quotEnclose = foundBill.quotEnclose || foundBill.enclose || "-";
+        docMeta.bookNo = foundBill.bookNo || "-";
+        docMeta.billNo = foundBill.billNo || foundBill.quotationNo || autoBillNo;
+        docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
+        docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
+        docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
+        
+        // กำหนดชื่อผู้เสนอราคา (ถ้าบิลเดิมมีให้ใช้ก่อน ถ้าไม่มีให้ใช้ session หรือค่าว่าง)
+        docMeta.sigSalesName = foundBill.sigSalesName || foundBill.salesName || sessionStorage.getItem('temp_sales_name') || "";
+        docMeta.sigSalesDate = foundBill.sigSalesDate || foundBill.salesDate || foundBill.billDate || currentDateFormatted;
+        
+        if (foundBill.items && Array.isArray(foundBill.items)) {
+            itemsData = foundBill.items;
+        } else if (foundBill.itemsData && Array.isArray(foundBill.itemsData)) {
+            itemsData = foundBill.itemsData;
         }
 
-        if (!foundBill) {
-            let savedBills = [];
-            const source1 = localStorage.getItem('saved_quotations');
-            const source2 = localStorage.getItem('saved_quot_purchases');
+        isLoadedExistingBill = true;
 
-            if (source1) {
-                try { savedBills = savedBills.concat(JSON.parse(source1)); } catch(e){}
-            }
-            if (source2) {
-                try { savedBills = savedBills.concat(JSON.parse(source2)); } catch(e){}
-            }
-
-            foundBill = savedBills.find(b => {
-                let currentBillNo = (b.billNo || b.quotationNo || '').toString().trim();
-                return currentBillNo === trimmedBNo;
-            });
+        if (typeof renderDocument === 'function') {
+            renderDocument();
+        }
+        
+        let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
+        if (dateInput) {
+            dateInput.value = docMeta.billDate;
         }
 
-        if (foundBill) {
-            docMeta.custName = foundBill.custName || foundBill.customerName || "";
-            docMeta.custAddress = foundBill.custAddress || foundBill.address || "";
-            docMeta.custTaxNo = foundBill.custTaxNo || foundBill.customerTaxNo || foundBill.taxNo || foundBill.tax || "";
-            docMeta.quotSubject = foundBill.quotSubject || foundBill.subject || "";
-            docMeta.quotEnclose = foundBill.quotEnclose || foundBill.enclose || "-";
-            docMeta.bookNo = foundBill.bookNo || "-";
-            docMeta.billNo = foundBill.billNo || foundBill.quotationNo || autoBillNo;
-            docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
-            docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
-            docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
-            docMeta.sigSalesName = foundBill.sigSalesName || foundBill.salesName || sessionStorage.getItem('temp_sales_name') || "";
-            docMeta.sigSalesDate = foundBill.sigSalesDate || foundBill.salesDate || foundBill.billDate || currentDateFormatted;
-            
-            if (foundBill.items && Array.isArray(foundBill.items)) {
-                itemsData = foundBill.items;
-            } else if (foundBill.itemsData && Array.isArray(foundBill.itemsData)) {
-                itemsData = foundBill.itemsData;
-            }
+        let salesDateInput = document.querySelector('.meta-field[data-field="sigSalesDate"]') || document.getElementById('sigSalesDate');
+        if (salesDateInput) {
+            salesDateInput.value = docMeta.sigSalesDate;
+        }
 
-            isLoadedExistingBill = true;
+        // 🌟 เพิ่มระบบตรวจสอบ: ถ้าบิลเดิมไม่มีชื่อผู้เสนอราคา ให้ค้นหาจากประวัติบิลเก่าของบริษัทนี้อัตโนมัติ
+        if (!foundBill.sigSalesName && !foundBill.salesName && docMeta.custName) {
+            await autoFillSalesNameForCustomer(docMeta.custName);
+        }
 
-            if (typeof renderDocument === 'function') {
-                renderDocument();
-            }
-            
-            let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
-            if (dateInput) {
-                dateInput.value = docMeta.billDate;
-            }
-
-            let salesDateInput = document.querySelector('.meta-field[data-field="sigSalesDate"]') || document.getElementById('sigSalesDate');
-            if (salesDateInput) {
-                salesDateInput.value = docMeta.sigSalesDate;
-            }
-
-            showToast(`ดึงข้อมูลใบเสนอราคาเลขที่ ${trimmedBNo} สำเร็จ!`);
-        } else {
-            if (!isAuto) {
-                showToast("ไม่พบข้อมูลเลขที่ใบเสนอราคานี้ในระบบ", true);
-            }
+        showToast(`ดึงข้อมูลใบเสนอราคาเลขที่ ${trimmedBNo} สำเร็จ!`);
+    } else {
+        if (!isAuto) {
+            showToast("ไม่พบข้อมูลเลขที่ใบเสนอราคานี้ในระบบ", true);
         }
     }
+}
 
     window.onload = function() {
         calculateTotals();
@@ -2702,7 +2709,7 @@
         sigDateInput.value = formatToInputDate(docMeta.sigSalesDate);
     }	
 	
-    function selectCustomer(selectElement) {
+	async function selectCustomer(selectElement) {
         const selectedName = selectElement.value;
         
         let foundCustomer = null;
@@ -2738,6 +2745,8 @@
         }
 
         renderDocument();
+		// 🌟 เพิ่มบรรทัดนี้: ค้นหาและดึงชื่อผู้เสนอราคาจากประวัติบริษัทนี้อัตโนมัติ
+    await autoFillSalesNameForCustomer(custNameValue);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -3320,6 +3329,40 @@ async function getCompaniesBySalesperson(salesName) {
     } catch (error) {
         console.error("เกิดข้อผิดพลาดในการดึงข้อมูล:", error);
         return [];
+    }
+}
+
+// ฟังก์ชันค้นหาชื่อผู้เสนอราคาจากประวัติบิลเก่าของบริษัทนั้นๆ
+async function autoFillSalesNameForCustomer(companyName) {
+    if (!companyName) return;
+    try {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        // ดึงรายการบิลทั้งหมดจาก Cloud / Cache
+        let savedList = await getCloudQuotationList();
+        
+        // ค้นหาบิลล่าสุดของบริษัทนี้ที่มีการระบุชื่อผู้เสนอราคาไว้
+        const cleanTargetComp = String(companyName).trim().toLowerCase();
+        const matched = savedList.find(b => {
+            const bComp = String(b.custName || b.customerName || '').trim().toLowerCase();
+            const bSales = String(b.sigSalesName || b.salesName || '').trim();
+            return bComp === cleanTargetComp && bSales !== '';
+        });
+
+        if (matched && (matched.sigSalesName || matched.salesName)) {
+            const salesName = matched.sigSalesName || matched.salesName;
+            docMeta.sigSalesName = salesName;
+            
+            // อัปเดตช่องกรอกชื่อผู้เสนอราคาบนหน้าจอทุกหน้า
+            document.querySelectorAll('.meta-field[data-field="sigSalesName"]').forEach(el => {
+                el.value = salesName;
+            });
+            
+            showToast(`ดึงชื่อผู้เสนอราคา "${salesName}" ของบริษัทนี้โดยอัตโนมัติ`);
+        }
+    } catch (err) {
+        console.warn("ไม่สามารถดึงประวัติชื่อผู้เสนอราคาได้:", err);
     }
 }
 </script>
