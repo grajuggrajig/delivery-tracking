@@ -2833,6 +2833,9 @@
                     document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress); 
                     document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
                     document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
+					
+					// 🌟 เพิ่มบรรทัดนี้ เพื่อดึงชื่อผู้เสนอราคาจากประวัติบริษัทอัตโนมัติ
+                    await autoFillSalesNameForCustomer(docMeta.custName);
 
                     if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
                     if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
