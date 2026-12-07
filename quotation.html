@@ -746,15 +746,15 @@
             width: 100%;
             border: 1px dashed var(--border-color);
             border-radius: 6px;
-            padding: 4px 8px;
+            padding: 6px 8px; /* เพิ่ม padding บน-ล่างเล็กน้อยเพื่อให้มีพื้นที่ */
             font-family: inherit;
-            font-size: 11.5px;
-            line-height: 1.45;
+            font-size: 11px; /* ปรับขนาดฟอนต์ให้กระชับลงพอดี */
+            line-height: 1.4; /* ปรับระยะห่างบรรทัดให้อ่านง่ายและไม่ซ้อนทับกัน */
             color: #334155;
             background: #ffffff;
             resize: none;
             outline: none;
-            min-height: 54px;
+            min-height: 62px; /* ขยายความสูงขั้นต่ำขึ้นเล็กน้อยเพื่อให้แสดงครบ 3-4 บรรทัด */
             overflow-y: hidden;
         }
         .bank-info-textarea:focus {
@@ -777,8 +777,8 @@
                 background: transparent !important;
                 padding: 0 !important;
                 font-size: 10.5px !important;
-                line-height: 1.3 !important;
-                min-height: 38px !important;
+                line-height: 1.35 !important;
+                min-height: 44px !important; /* ป้องกันข้อความแถวสุดท้ายถูกตัดตอนสั่งพิมพ์ */
             }
             .payment-term-select {
                 appearance: none !important;
@@ -1116,10 +1116,14 @@
         padding: 3px 6px !important;
         margin-bottom: 3px !important;
     }
+    /* ปรับแก้ตรงนี้: ขยายความสูงขั้นต่ำและปรับระยะบรรทัดให้แสดงครบทุกบรรทัด */
     .bank-info-textarea {
-        min-height: 32px !important;
-        line-height: 1.2 !important;
-        font-size: 10px !important;
+        min-height: 52px !important; 
+        line-height: 1.35 !important;
+        font-size: 9.5px !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
     }
     .remark-row-print {
         margin-bottom: 3px !important;
@@ -1137,6 +1141,33 @@
     }
     .sig-text, .sig-date {
         font-size: 10.5px !important;
+    }
+
+    /* จำกัดความกว้างกล่องข้อมูลบัญชีธนาคารเฉพาะเวลาพิมพ์ */
+    #print-pages-container .payment-bank-box {
+        display: block !important;
+        width: 75% !important;
+        max-width: 150mm !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        margin-left: 0 !important;
+        margin-right: auto !important;
+    }
+
+    #print-pages-container .payment-bank-box > .payment-col {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: none !important;
+        box-sizing: border-box !important;
+    }
+
+    #print-pages-container .payment-bank-box .bank-info-textarea {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
     }
 }
 </style>
