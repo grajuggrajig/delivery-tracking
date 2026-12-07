@@ -1327,20 +1327,21 @@
                 });
             });
 
+            // 3. ประมวลผลราคาสินค้าเฉพาะบริษัทจาก Collection companyProducts
             rawCompanyProducts.forEach(cp => {
                 const cName = cp.companyName || cp.company || '';
                 if (!cName) return;
-                const key = normalizeKey(cName);
-                if (companyMap.has(key)) {
-                    const entry = companyMap.get(key);
-                    entry.specialProducts.push({
-                        id: cp.id,
-                        productName: cp.productName || cp.name || 'สินค้า',
-                        specialPrice: Number(cp.price || cp.specialPrice || 0),
-                        unit: cp.unit || 'ชิ้น',
-                        sku: cp.sku || cp.code || ''
-                    });
-                }
+                
+                // ปรับปรุงใหม่: หากพบบริษัทใน stock แต่ยังไม่มีในระบบ ให้สร้างขึ้นมาให้อัตโนมัติเพื่อให้รายชื่อครบถ้วน
+                const entry = ensureCompanyEntry(cName);
+                
+                entry.specialProducts.push({
+                    id: cp.id,
+                    productName: cp.productName || cp.name || 'สินค้า',
+                    specialPrice: Number(cp.price || cp.specialPrice || 0),
+                    unit: cp.unit || 'ชิ้น',
+                    sku: cp.sku || cp.code || ''
+                });
             });
 
             directoryData = Array.from(companyMap.values()).map(entry => {
