@@ -813,26 +813,114 @@ document.getElementById('bulkDeleteBtn').addEventListener('click', () => {
 document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
 document.getElementById('confirmDeleteBtn').addEventListener('click', executeDeletePendingRows);
 
-async function loadData(){
-  if(!currentUser || !profile) return;
-  if(unsubscribe) unsubscribe();
-  setStatus('กำลังโหลดข้อมูล...','');
-  const isAdmin=profile.role==='admin';
-  const uid=currentUser.uid;
-  let ref=db.collection('deliveries');
-  if(!isAdmin) ref=ref.where('ownerUid','==',uid);
+let rawDeliveries = [];
+let rawCompanies = [];
 
-  unsubscribe=ref.onSnapshot(snapshot=>{
-    rawRows=buildRows(snapshot.docs);
-    fillCompanies();
-    applyView();
-    setStatus('ONLINE · Synced','online');
-  },err=>{
-    console.error(err);
-    rawRows=[];visibleRows=[];render();
-    setStatus('เชื่อมต่อไม่ได้','error');
-    alert('ไม่สามารถโหลดข้อมูลจาก Firestore ได้\n'+(err.message||'กรุณาตรวจสอบสิทธิ์ Firebase'));
+async function loadData() {
+  if (!currentUser || !profile) return;
+  setStatus('กำลังโหลดข้อมูล...', '');
+  const isAdmin = profile.role === 'admin';
+  const uid = currentUser.uid;
+
+  let deliveriesRef = db.collection('deliveries');
+  let companiesRef = db.collection('companies');
+  if (!isAdmin) {
+    deliveriesRef = deliveriesRef.where('ownerUid', '==', uid);
+    companiesRef = companiesRef.where('ownerUid', '==', uid);
+  }
+
+  // โหลดข้อมูลแบบ Realtime หรือทางเลือกแบบ Promise ทั้งสองฝั่ง
+  deliveriesRef.onSnapshot(delSnap => {
+    rawDeliveries = [];
+    delSnap.forEach(doc => rawDeliveries.push({ id: doc.id, ...doc.data() }));
+    processAndRenderDirectory();
   });
+
+  companiesRef.onSnapshot(compSnap => {
+    rawCompanies = [];
+    compSnap.forEach(doc => rawCompanies.push({ id: doc.id, ...doc.data() }));
+    processAndRenderDirectory();
+  });
+}
+
+// ฟังก์ชันสำหรับประมวลผลและรวมข้อมูลจากทั้ง deliveries และ companies
+function processAndRenderDirectory() {
+  const map = new Map();
+
+  // 1. ประมวลผลข้อมูลจาก Collection deliveries
+  rawDeliveries.forEach(d => {
+    const data = d;
+    if (data.companyDetached === true) return; // ข้ามรายการที่ถูกปลดเชื่อมโยง
+
+    const key = uniqueKey(data);
+    const row = {
+      key: key,
+      docIds: d.id ? [d.id] : [],
+      companyName: String(data.companyName||'ไม่ระบุบริษัท').trim() || 'ไม่ระบุบริษัท',
+      customerName: String(data.customerName||'ไม่ระบุชื่อผู้ติดต่อ').trim() || 'ไม่ระบุชื่อผู้ติดต่อ',
+      phone: String(data.phone||'').trim(),
+      lineIds: lineIds(data),
+      email: emailValue(data)
+    };
+    if(!map.has(key)){
+      map.set(key, row);
+    } else {
+      const old = map.get(key);
+      if(d.id && !old.docIds.includes(d.id)) old.docIds.push(d.id);
+      old.lineIds = [...new Set([...old.lineIds, ...row.lineIds])];
+      if(!old.phone) old.phone = row.phone;
+      if(!old.email) old.email = row.email;
+    }
+  });
+
+  // 2. ประมวลผลข้อมูลจาก Collection companies (เพิ่มเข้ามาเพื่อให้ดึงข้อมูลจากหน้า index.html ได้ครบถ้วน)
+  rawCompanies.forEach(comp => {
+    const compName = String(comp.companyName || comp.name || 'ไม่ระบุบริษัท').trim();
+    if (!compName) return;
+
+    if (Array.isArray(comp.contacts) && comp.contacts.length > 0) {
+      comp.contacts.forEach(c => {
+        const key = [
+          normalize(compName),
+          normalize(c.name || 'ไม่ระบุชื่อผู้ติดต่อ'),
+          normalize(c.phone),
+          normalize(c.lineId),
+          normalize(c.email)
+        ].join('¦');
+
+        const row = {
+          key: key,
+          docIds: comp.id ? [comp.id] : [],
+          companyName: compName,
+          customerName: String(c.name || 'ไม่ระบุชื่อผู้ติดต่อ').trim(),
+          phone: String(c.phone || '').trim(),
+          lineIds: lineIds(c),
+          email: String(c.email || '').trim()
+        };
+        if(!map.has(key)){
+          map.set(key, row);
+        }
+      });
+    } else {
+      const key = [normalize(compName), 'ไม่ระบุชื่อผู้ติดต่อ', '', '', ''].join('¦');
+      if(!map.has(key)){
+        map.set(key, {
+          key: key,
+          docIds: comp.id ? [comp.id] : [],
+          companyName: compName,
+          customerName: 'ไม่ระบุชื่อผู้ติดต่อ',
+          phone: '',
+          lineIds: [],
+          email: ''
+        });
+      }
+    }
+  });
+
+  rawRows = [...map.values()];
+  fillCompanies();
+  applyView();
+  setStatus('ONLINE · Synced', 'online');
 }
 
 function showApp(){
