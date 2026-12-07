@@ -717,6 +717,80 @@
             color: #475569;
         }
 
+
+        /* Payment Terms & Bank Details Box */
+        .payment-bank-box {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 12px;
+        }
+        .payment-col {
+            flex: 1;
+        }
+        .payment-col-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .bank-info-textarea {
+            width: 100%;
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: inherit;
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: #334155;
+            background: #ffffff;
+            resize: none;
+            outline: none;
+            min-height: 54px;
+            overflow-y: hidden;
+        }
+        .bank-info-textarea:focus {
+            border-color: var(--primary-color);
+        }
+        @media print {
+            .payment-bank-box {
+                padding: 5px 8px !important;
+                margin-bottom: 6px !important;
+                border-radius: 6px !important;
+                font-size: 10.5px !important;
+                gap: 10px !important;
+            }
+            .payment-col-title {
+                font-size: 11px !important;
+                margin-bottom: 2px !important;
+            }
+            .bank-info-textarea {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                font-size: 10.5px !important;
+                line-height: 1.3 !important;
+                min-height: 38px !important;
+            }
+            .payment-term-select {
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                color: #1e293b !important;
+            }
+        }
+
         /* Signature Section */
         .signature-section {
             display: flex;
@@ -931,11 +1005,10 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <style id="quotation-print-layout-fix">
-/* แก้ปัญหาหน้ากระดาษเปล่าเกินตอนสั่งพิมพ์ และจัดระยะให้พอดี 1 หน้า A4 */
 @media print {
     @page {
         size: A4 portrait;
-        margin: 6mm;
+        margin: 5mm;
     }
 
     html, body {
@@ -947,7 +1020,6 @@
         background: #ffffff !important;
     }
 
-    /* ซ่อนทุกองค์ประกอบที่ไม่เกี่ยวกับการพิมพ์ไม่ให้กินพื้นที่ล้นหน้า */
     .toolbar, .modern-toolbar, .no-print,
     #toast-container, #auth-gate-overlay,
     #cloud-loading-overlay, .view-modal-overlay,
@@ -955,13 +1027,7 @@
         display: none !important;
     }
 
-    #main-app-wrapper {
-        display: block !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
+    #main-app-wrapper,
     #print-pages-container {
         display: block !important;
         width: 100% !important;
@@ -977,7 +1043,7 @@
         min-height: 0 !important;
         height: auto !important;
         margin: 0 !important;
-        padding: 2mm 3mm !important;
+        padding: 1mm 2mm !important;
         border: none !important;
         border-radius: 0 !important;
         box-shadow: none !important;
@@ -985,7 +1051,6 @@
         break-inside: avoid !important;
     }
 
-    /* ตัดหน้าเฉพาะเมื่อมีหลายหน้าจริง ๆ และหน้าสุดท้ายห้ามขึ้นหน้าใหม่เด็ดขาด */
     #print-pages-container > .page-sheet:not(:last-child) {
         page-break-after: always !important;
         break-after: page !important;
@@ -996,50 +1061,82 @@
         break-after: avoid !important;
     }
 
-    /* กระชับระยะห่างแนวตั้งเล็กน้อยเพื่อกันล้นขอบล่างของ A4 */
+    /* กระชับความสูงส่วนหัวและข้อมูลลูกค้า */
     .header-section {
-        padding-bottom: 4px !important;
-        margin-bottom: 4px !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 3px !important;
+    }
+    .logo-container img {
+        width: 48px !important;
     }
     .top-info {
-        margin-bottom: 4px !important;
+        margin-bottom: 3px !important;
     }
     .top-info td {
-        padding: 2px !important;
+        padding: 1px !important;
     }
     .customer-info-box, .no-date-box {
-        padding: 5px 8px !important;
+        padding: 4px 6px !important;
     }
     .info-row {
-        margin-bottom: 2px !important;
+        margin-bottom: 1px !important;
     }
+    .inline-textarea[data-field="custName"] {
+        min-height: 20px !important;
+    }
+    .inline-textarea[data-field="custAddress"] {
+        min-height: 28px !important;
+    }
+
+    /* กระชับตารางรายการ 15 แถวให้พอดีหน้า */
     .table-responsive-wrapper {
         overflow: visible !important;
-        margin-bottom: 5px !important;
+        margin-bottom: 3px !important;
     }
     .data-table th, .data-table td {
-        padding: 2px 5px !important;
-        line-height: 1.25 !important;
+        padding: 1.5px 4px !important;
+        line-height: 1.2 !important;
+        font-size: 10.5px !important;
     }
     .item-desc {
-        min-height: 18px !important;
-        line-height: 1.25 !important;
+        min-height: 16px !important;
+        line-height: 1.2 !important;
     }
+
+    /* กระชับส่วนท้าย (ตารางสรุปยอด + ธนาคาร + หมายเหตุ + ลายเซ็น) */
     .footer-table {
-        margin-bottom: 5px !important;
+        margin-bottom: 3px !important;
     }
     .footer-table td {
-        padding: 2px 6px !important;
+        padding: 1.5px 5px !important;
+        font-size: 10.5px !important;
+        line-height: 1.2 !important;
+    }
+    .payment-bank-box {
+        padding: 3px 6px !important;
+        margin-bottom: 3px !important;
+    }
+    .bank-info-textarea {
+        min-height: 32px !important;
+        line-height: 1.2 !important;
+        font-size: 10px !important;
+    }
+    .remark-row-print {
+        margin-bottom: 3px !important;
+        font-size: 10.5px !important;
     }
     .signature-section {
-        margin-top: 6px !important;
-        gap: 12px !important;
+        margin-top: 3px !important;
+        gap: 10px !important;
     }
     .sig-box {
-        padding: 5px 8px !important;
+        padding: 4px 6px !important;
     }
     .sig-line {
-        margin: 20px 10px 4px 10px !important;
+        margin: 16px 10px 3px 10px !important;
+    }
+    .sig-text, .sig-date {
+        font-size: 10.5px !important;
     }
 }
 </style>
@@ -1991,6 +2088,8 @@
         bookNo: paramBookNo || "-",
         billNo: autoBillNo,          
         billDate: paramBillDate ? decodeURIComponent(paramBillDate) : currentDateFormatted,
+        paymentTerm: "",
+        bankDetails: "ธนาคารไทยพาณิชย์ (SCB) สาขาสำโรง\nชื่อบัญชี: บริษัท เค แอล สเตชั่นเนอรี จำกัด\nเลขที่บัญชี: 304-2-59602-3 (กระแสรายวัน)",
         remarkText: "",
         discountRate: 0,
         sigCustomerName: "",
@@ -2019,7 +2118,7 @@
 
     const ITEMS_PER_PAGE = 15; 
 
-    function renderDocument() {
+function renderDocument() {
         const container = document.getElementById("print-pages-container");
         container.innerHTML = "";
 
@@ -2111,6 +2210,24 @@
                                     <span class="info-label" style="min-width: 95px;">วันที่ (Date):</span>
                                     <input type="text" class="inline-input meta-field" data-field="billDate" style="flex:1;" value="${docMeta.billDate}">
                                 </div>
+                                <div class="info-row" style="margin-top: 6px; align-items: center;">
+                                    <span class="info-label" style="min-width: 95px;">เงื่อนไขชำระเงิน:</span>
+                                    <select class="inline-input payment-term-select meta-field" data-field="paymentTerm" style="flex: 1; font-weight: 600; color: #1e293b; cursor: pointer;" onchange="selectPaymentTermPreset(this)">
+                                        <option value="" ${docMeta.paymentTerm === '' ? 'selected' : ''}></option>
+                                        <option value="เงินสด / โอนชำระก่อนส่งสินค้า" ${docMeta.paymentTerm === 'เงินสด / โอนชำระก่อนส่งสินค้า' ? 'selected' : ''}>เงินสด / โอนชำระก่อนส่งสินค้า</option>
+                                        <option value="โอนชำระเมื่อได้รับสินค้า (COD)" ${docMeta.paymentTerm === 'โอนชำระเมื่อได้รับสินค้า (COD)' ? 'selected' : ''}>โอนชำระเมื่อได้รับสินค้า (COD)</option>
+                                        <option value="เครดิต 7 วัน" ${docMeta.paymentTerm === 'เครดิต 7 วัน' ? 'selected' : ''}>เครดิต 7 วัน</option>
+                                        <option value="เครดิต 15 วัน" ${docMeta.paymentTerm === 'เครดิต 15 วัน' ? 'selected' : ''}>เครดิต 15 วัน</option>
+                                        <option value="เครดิต 30 วัน" ${docMeta.paymentTerm === 'เครดิต 30 วัน' ? 'selected' : ''}>เครดิต 30 วัน</option>
+                                        <option value="เครดิต 45 วัน" ${docMeta.paymentTerm === 'เครดิต 45 วัน' ? 'selected' : ''}>เครดิต 45 วัน</option>
+                                        <option value="เครดิต 60 วัน" ${docMeta.paymentTerm === 'เครดิต 60 วัน' ? 'selected' : ''}>เครดิต 60 วัน</option>
+                                        <option value="แบ่งชำระ 50% / 50%" ${docMeta.paymentTerm === 'แบ่งชำระ 50% / 50%' ? 'selected' : ''}>แบ่งชำระ 50% / 50%</option>
+                                        <option value="แบ่งชำระ 30% / 70%" ${docMeta.paymentTerm === 'แบ่งชำระ 30% / 70%' ? 'selected' : ''}>แบ่งชำระ 30% / 70%</option>
+                                        <option value="แบ่งชำระ 2 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 2 งวด' ? 'selected' : ''}>แบ่งชำระ 2 งวด</option>
+                                        <option value="แบ่งชำระ 3 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 3 งวด' ? 'selected' : ''}>แบ่งชำระ 3 งวด</option>
+                                        ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${docMeta.paymentTerm}" selected>${docMeta.paymentTerm}</option>` : ''}
+                                    </select>
+                                </div>
                             </div>
                         </td>
                     </tr>
@@ -2167,7 +2284,7 @@
                 </div>
 
                 ${!isLastPage ? `
-                    <div style="text-align: right; font-size: 11px; color: var(--primary-color); font-style: italic; margin-bottom: 8px; font-weight: 600;">
+                    <div style="text-align: right; font-size: 10.5px; color: var(--primary-color); font-style: italic; margin-bottom: 3px; font-weight: 600;">
                         (มีรายการต่อในหน้าถัดไป ➔ หน้า ${pageIdx + 2})
                     </div>
                 ` : ''}
@@ -2203,7 +2320,17 @@
                     </tr>
                 </table>
 
-                <div style="margin-bottom: 15px; font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px;">
+                <div class="payment-bank-box">
+                    <div class="payment-col" style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; flex-wrap: wrap; gap: 6px;">
+                            <div class="payment-col-title" style="margin-bottom: 0;">🏦 ข้อมูลบัญชีธนาคารสำหรับโอนเงิน (Bank Details)</div>
+                            <span style="font-size: 11px; color: #64748b;">* ยืนยันราคาภายใน 15 วัน นับจากวันที่เสนอราคา</span>
+                        </div>
+                        <textarea class="bank-info-textarea meta-field" data-field="bankDetails" placeholder="ระบุชื่อธนาคาร, สาขา, ชื่อบัญชี และเลขที่บัญชี...">${docMeta.bankDetails}</textarea>
+                    </div>
+                </div>
+
+                <div class="remark-row-print" style="margin-bottom: 12px; font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px;">
                     <strong style="white-space: nowrap; padding-top: 4px;">หมายเหตุ :</strong> 
                     <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
                 </div>
@@ -2239,6 +2366,15 @@
         });
 
         calculateTotals();
+        adjustBankInfoHeight();
+    }
+
+    function selectPaymentTermPreset(selectEl) {
+        const val = selectEl.value;
+        docMeta.paymentTerm = val;
+        document.querySelectorAll('.meta-field[data-field="paymentTerm"]').forEach(el => {
+            el.value = val;
+        });
     }
 
     function updateMeta(field, value) {
@@ -2617,6 +2753,8 @@
         docMeta.billNo = foundBill.billNo || foundBill.quotationNo || autoBillNo;
         docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
         docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
+        docMeta.paymentTerm = foundBill.paymentTerm || "";
+        docMeta.bankDetails = foundBill.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)";
         docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
         
         // กำหนดชื่อผู้เสนอราคา (ถ้าบิลเดิมมีให้ใช้ก่อน ถ้าไม่มีให้ใช้ session หรือค่าว่าง)
@@ -2874,7 +3012,16 @@
             adjustTextareaHeight(ta);
         });
         adjustCustomerAddressHeight();
+        adjustBankInfoHeight();
     });
+
+    function adjustBankInfoHeight() {
+        document.querySelectorAll('textarea.bank-info-textarea').forEach(function(ta) {
+            ta.style.height = 'auto';
+            const contentHeight = Math.max(54, ta.scrollHeight);
+            ta.style.height = contentHeight + 'px';
+        });
+    }
 
     document.addEventListener('input', function(e) {
         if (!e.target) return;
@@ -2883,6 +3030,8 @@
             adjustTextareaHeight(e.target);
         } else if (e.target.matches('textarea[data-field="custAddress"]')) {
             adjustCustomerAddressHeight();
+        } else if (e.target.matches('textarea.bank-info-textarea')) {
+            adjustBankInfoHeight();
         } else if (e.target.matches('textarea.inline-textarea, textarea.meta-field')) {
             e.target.style.height = 'auto';
             e.target.style.height = Math.max(22, e.target.scrollHeight) + 'px';
@@ -3259,6 +3408,8 @@
             bookNo: "-",
             billNo: "",
             billDate: currentDateFormatted,
+            paymentTerm: "",
+            bankDetails: docMeta.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)",
             remarkText: "",
             discountRate: 0,
             sigCustomerName: "",
