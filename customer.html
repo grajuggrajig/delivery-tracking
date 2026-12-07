@@ -844,80 +844,85 @@ async function loadData() {
 }
 
 // ฟังก์ชันสำหรับประมวลผลและรวมข้อมูลจากทั้ง deliveries และ companies
+// ฟังก์ชันสำหรับประมวลผลและรวมข้อมูล โดยยึด companies เป็นหลักเพื่อป้องกันรายชื่อเก่าตกค้าง
 function processAndRenderDirectory() {
-  const map = new Map();
+  const companyMap = new Map();
 
-  // 1. ประมวลผลข้อมูลจาก Collection deliveries
-  rawDeliveries.forEach(d => {
-    const data = d;
-    if (data.companyDetached === true) return; // ข้ามรายการที่ถูกปลดเชื่อมโยง
-
-    const key = uniqueKey(data);
-    const row = {
-      key: key,
-      docIds: d.id ? [d.id] : [],
-      companyName: String(data.companyName||'ไม่ระบุบริษัท').trim() || 'ไม่ระบุบริษัท',
-      customerName: String(data.customerName||'ไม่ระบุชื่อผู้ติดต่อ').trim() || 'ไม่ระบุชื่อผู้ติดต่อ',
-      phone: String(data.phone||'').trim(),
-      lineIds: lineIds(data),
-      email: emailValue(data)
-    };
-    if(!map.has(key)){
-      map.set(key, row);
-    } else {
-      const old = map.get(key);
-      if(d.id && !old.docIds.includes(d.id)) old.docIds.push(d.id);
-      old.lineIds = [...new Set([...old.lineIds, ...row.lineIds])];
-      if(!old.phone) old.phone = row.phone;
-      if(!old.email) old.email = row.email;
-    }
-  });
-
-  // 2. ประมวลผลข้อมูลจาก Collection companies (เพิ่มเข้ามาเพื่อให้ดึงข้อมูลจากหน้า index.html ได้ครบถ้วน)
+  // 1. นำข้อมูลจาก Collection companies มาเป็นหลักก่อน (ถือเป็นข้อมูลปัจจุบันที่อัปเดตแล้ว)
   rawCompanies.forEach(comp => {
     const compName = String(comp.companyName || comp.name || 'ไม่ระบุบริษัท').trim();
     if (!compName) return;
+    const key = normalize(compName);
 
-    if (Array.isArray(comp.contacts) && comp.contacts.length > 0) {
-      comp.contacts.forEach(c => {
-        const key = [
-          normalize(compName),
-          normalize(c.name || 'ไม่ระบุชื่อผู้ติดต่อ'),
-          normalize(c.phone),
-          normalize(c.lineId),
-          normalize(c.email)
-        ].join('¦');
-
-        const row = {
-          key: key,
-          docIds: comp.id ? [comp.id] : [],
-          companyName: compName,
-          customerName: String(c.name || 'ไม่ระบุชื่อผู้ติดต่อ').trim(),
+    const contacts = Array.isArray(comp.contacts) && comp.contacts.length > 0 
+      ? comp.contacts.map(c => ({
+          name: String(c.name || 'ไม่ระบุชื่อผู้ติดต่อ').trim(),
           phone: String(c.phone || '').trim(),
           lineIds: lineIds(c),
           email: String(c.email || '').trim()
-        };
-        if(!map.has(key)){
-          map.set(key, row);
-        }
+        }))
+      : [{ name: 'ไม่ระบุชื่อผู้ติดต่อ', phone: '', lineIds: [], email: '' }];
+
+    companyMap.set(key, {
+      id: comp.id,
+      companyName: compName,
+      contacts: contacts,
+      docIds: comp.id ? [comp.id] : []
+    });
+  });
+
+  // 2. นำข้อมูลจาก Collection deliveries มาเติมเฉพาะบริษัทที่ยังไม่มีใน companies
+  rawDeliveries.forEach(d => {
+    const data = d;
+    if (data.companyDetached === true) return;
+
+    const compName = String(data.companyName || 'ไม่ระบุบริษัท').trim() || 'ไม่ระบุบริษัท';
+    const key = normalize(compName);
+
+    const cName = String(data.customerName || 'ไม่ระบุชื่อผู้ติดต่อ').trim();
+    const phone = String(data.phone || '').trim();
+    const lIds = lineIds(data);
+    const email = emailValue(data);
+
+    if (!companyMap.has(key)) {
+      // ถ้ายังไม่มีบริษัทนี้ใน companies ให้ดึงจาก deliveries มาแสดงชั่วคราว
+      companyMap.set(key, {
+        id: null,
+        companyName: compName,
+        contacts: [{
+          name: cName,
+          phone: phone,
+          lineIds: lIds,
+          email: email
+        }],
+        docIds: d.id ? [d.id] : []
       });
     } else {
-      const key = [normalize(compName), 'ไม่ระบุชื่อผู้ติดต่อ', '', '', ''].join('¦');
-      if(!map.has(key)){
-        map.set(key, {
-          key: key,
-          docIds: comp.id ? [comp.id] : [],
-          companyName: compName,
-          customerName: 'ไม่ระบุชื่อผู้ติดต่อ',
-          phone: '',
-          lineIds: [],
-          email: ''
-        });
+      // ถ้ามีบริษัทนี้แล้วใน companies ให้เก็บสะสม docId ไว้ใช้สำหรับการลบข้อมูลร่วมกัน
+      const entry = companyMap.get(key);
+      if (d.id && !entry.docIds.includes(d.id)) {
+        entry.docIds.push(d.id);
       }
     }
   });
 
-  rawRows = [...map.values()];
+  // 3. แปลงข้อมูลใน Map ให้แตกแถวตามรายชื่อผู้ติดต่อแต่ละคนสำหรับแสดงในตาราง
+  rawRows = [];
+  companyMap.forEach(comp => {
+    comp.contacts.forEach(c => {
+      const rowKey = `${comp.id || comp.companyName}_${c.name}_${c.phone}`;
+      rawRows.push({
+        key: rowKey,
+        docIds: comp.docIds,
+        companyName: comp.companyName,
+        customerName: c.name,
+        phone: c.phone,
+        lineIds: c.lineIds,
+        email: c.email
+      });
+    });
+  });
+
   fillCompanies();
   applyView();
   setStatus('ONLINE · Synced', 'online');
