@@ -1899,157 +1899,234 @@
         }
 
         async function saveCompanyData() {
-            if (!db || !currentUser) {
-                showToast('ยังไม่ได้เชื่อมต่อระบบหรือยังไม่เข้าสู่ระบบ', 'error');
-                return;
-            }
+    if (!db || !currentUser) {
+        showToast('ยังไม่ได้เชื่อมต่อระบบหรือยังไม่เข้าสู่ระบบ', 'error');
+        return;
+    }
 
-            const compName = document.getElementById('comp-name').value.trim();
-            if (!compName) {
-                showToast('กรุณาระบุชื่อบริษัทหรือร้านค้า', 'error');
-                return;
-            }
+    const compName = document.getElementById('comp-name').value.trim();
+    if (!compName) {
+        showToast('กรุณาระบุชื่อบริษัทหรือร้านค้า', 'error');
+        return;
+    }
 
-            let compId = document.getElementById('edit-company-id').value.trim();
-            const originalCompName = document.getElementById('edit-original-company-name').value.trim();
-            const compCode = document.getElementById('comp-code').value.trim();
-            const compDistrict = document.getElementById('comp-district').value.trim();
-            const compTax = document.getElementById('comp-tax').value.trim();
-            const compAddress = document.getElementById('comp-address').value.trim();
-            const compNotes = document.getElementById('comp-notes').value.trim();
+    let compId = document.getElementById('edit-company-id').value.trim();
+    const originalCompName = document.getElementById('edit-original-company-name').value.trim();
+    const isEditing = Boolean(compId || originalCompName);
+    const oldName = originalCompName || compName;
 
-            const contactRows = document.querySelectorAll('#contacts-form-list > div');
-            const contacts = [];
-            contactRows.forEach(row => {
-                const name = row.querySelector('input[name="c_name"]')?.value.trim() || '';
-                const role = row.querySelector('input[name="c_role"]')?.value.trim() || '';
-                const phone = row.querySelector('input[name="c_phone"]')?.value.trim() || '';
-                const email = row.querySelector('input[name="c_email"]')?.value.trim() || '';
-                const lineId = row.querySelector('input[name="c_line"]')?.value.trim() || '';
-                if (name || phone || lineId || email) {
-                    contacts.push({ 
-                        name: name || 'ผู้ติดต่อ', 
-                        role, 
-                        phone, 
-                        email, 
-                        lineId,
-                        customerName: name || 'ผู้ติดต่อ' 
-                    });
-                }
+    const compCode = document.getElementById('comp-code').value.trim();
+    const compDistrict = document.getElementById('comp-district').value.trim();
+    const compTax = document.getElementById('comp-tax').value.trim();
+    const compAddress = document.getElementById('comp-address').value.trim();
+    const compNotes = document.getElementById('comp-notes').value.trim();
+
+    const contactRows = document.querySelectorAll('#contacts-form-list > div');
+    const contacts = [];
+    contactRows.forEach(row => {
+        const name = row.querySelector('input[name="c_name"]')?.value.trim() || '';
+        const role = row.querySelector('input[name="c_role"]')?.value.trim() || '';
+        const phone = row.querySelector('input[name="c_phone"]')?.value.trim() || '';
+        const email = row.querySelector('input[name="c_email"]')?.value.trim() || '';
+        const lineId = row.querySelector('input[name="c_line"]')?.value.trim() || '';
+        if (name || phone || lineId || email) {
+            contacts.push({
+                name: name || 'ผู้ติดต่อ',
+                role,
+                phone,
+                email,
+                lineId,
+                customerName: name || 'ผู้ติดต่อ'
             });
+        }
+    });
 
-            const btn = document.getElementById('btn-save-company');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
+    const btn = document.getElementById('btn-save-company');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
 
-            try {
-                const key = normalizeKey(compName);
-                const originalKey = normalizeKey(originalCompName);
+    try {
+        const key = normalizeKey(compName);
+        const originalKey = normalizeKey(originalCompName);
 
-                const duplicate = rawCompanies.find(c =>
-                    normalizeKey(c.companyName || c.name) === key &&
-                    c.id !== compId
-                );
-                if (duplicate) {
-                    showToast('มีชื่อบริษัทนี้อยู่ในฐานข้อมูล Firebase แล้ว กรุณาเปิดรายการเดิมเพื่อแก้ไข', 'error');
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล';
-                    return;
-                }
+        const duplicate = rawCompanies.find(c =>
+            normalizeKey(c.companyName || c.name) === key &&
+            c.id !== compId
+        );
+        if (duplicate) {
+            showToast('มีชื่อบริษัทนี้อยู่ในฐานข้อมูล Firebase แล้ว กรุณาเปิดรายการเดิมเพื่อแก้ไข', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล';
+            return;
+        }
 
-                if (!compId && originalKey) {
-                    const original = rawCompanies.find(c =>
-                        normalizeKey(c.companyName || c.name) === originalKey
-                    );
-                    if (original?.id) compId = original.id;
-                }
+        if (!compId && originalKey) {
+            const original = rawCompanies.find(c =>
+                normalizeKey(c.companyName || c.name) === originalKey
+            );
+            if (original?.id) compId = original.id;
+        }
 
-                if (!compId) {
-                    const existing = rawCompanies.find(c =>
-                        normalizeKey(c.companyName || c.name) === key
-                    );
-                    if (existing?.id) compId = existing.id;
-                }
+        if (!compId) {
+            const existing = rawCompanies.find(c =>
+                normalizeKey(c.companyName || c.name) === key
+            );
+            if (existing?.id) compId = existing.id;
+        }
 
-                const payload = {
-                    companyCode: compCode,
-                    companyName: compName,
-                    companyDistrict: compDistrict,
-                    taxNo: compTax,
-                    address: compAddress,
-                    notes: compNotes,
-                    contacts: contacts,
-                    ownerUid: currentUser.uid,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                };
+        const newCompanyKey = compName
+            .normalize('NFKC')
+            .trim()
+            .toLocaleLowerCase('th-TH')
+            .replace(/^บริษัท\s*/u, '')
+            .replace(/\s+/g, ' ')
+            .trim();
 
-                if (compId) {
-                    await db.collection('companies').doc(compId).set(payload, { merge: true });
-                } else {
-                    payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-                    const docRef = await db.collection('companies').add(payload);
-                    compId = docRef.id;
-                }
+        const payload = {
+            companyCode: compCode,
+            companyName: compName,
+            companyKey: newCompanyKey,
+            companyDistrict: compDistrict,
+            taxNo: compTax,
+            address: compAddress,
+            notes: compNotes,
+            contacts: contacts,
+            ownerUid: currentUser.uid,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
 
-                try {
-                    let deliveryQueryRef = db.collection('deliveries').where('companyName', '==', originalCompName || compName);
-                    if (currentUserRole !== 'admin') {
-                        deliveryQueryRef = deliveryQueryRef.where('ownerUid', '==', currentUser.uid);
-                    }
-                    const existingDelSnap = await deliveryQueryRef.get();
+        if (compId) {
+            await db.collection('companies').doc(compId).set(payload, { merge: true });
+        } else {
+            payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+            const docRef = await db.collection('companies').add(payload);
+            compId = docRef.id;
+        }
 
-                    const deliveryPayload = {
-                        companyCode: compCode,
-                        companyName: compName,
-                        companyDistrict: compDistrict,
-                        taxNo: compTax,
-                        address: compAddress,
-                        ownerUid: currentUser.uid,
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    };
-
-                    if (contacts.length > 0) {
-                        deliveryPayload.customerName = contacts[0].name;
-                        deliveryPayload.phone = contacts[0].phone || '';
-                        deliveryPayload.email = contacts[0].email || '';
-                    }
-
-                    if (existingDelSnap.empty) {
-                        deliveryPayload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-                        deliveryPayload.status = 'บันทึกจากสมุดรายชื่อ';
-                        deliveryPayload.totalAmount = 0;
-                        await db.collection('deliveries').add(deliveryPayload);
-                    } else {
-                        const batch = db.batch();
-                        existingDelSnap.forEach(doc => {
-                            batch.update(doc.ref, deliveryPayload);
-                        });
-                        await batch.commit();
-                    }
-                } catch (syncErr) {
-                    console.warn("Sync to deliveries collection warning:", syncErr);
-                }
-
-                const localIndex = rawCompanies.findIndex(c => c.id === compId);
-                const localCompany = { id: compId, ...payload };
-                if (localIndex >= 0) {
-                    rawCompanies[localIndex] = { ...rawCompanies[localIndex], ...localCompany };
-                } else {
-                    rawCompanies.push(localCompany);
-                }
-
-                selectedCompanyName = compName;
-                closeCompanyModal();
-                rebuildDirectoryFromSources();
-                showToast('บันทึกข้อมูลบริษัทและซิงค์ไปยังระบบจัดส่งสำเร็จ');
-            } catch (err) {
-                console.error("Save error:", err);
-                showToast('เกิดข้อผิดพลาดในการบันทึก: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล';
+        // ลบเอกสาร companies เก่าที่ซ้ำชื่อเดิม (กรณีชื่อเปลี่ยนและมี doc แยก)
+        if (originalKey && originalKey !== key) {
+            const oldCompanyDocs = rawCompanies.filter(c =>
+                normalizeKey(c.companyName || c.name) === originalKey && c.id && c.id !== compId
+            );
+            for (const oldDoc of oldCompanyDocs) {
+                await db.collection('companies').doc(oldDoc.id).delete();
             }
         }
+
+        // ซิงค์ชื่อบริษัทไปยัง deliveries และ companyProducts
+        try {
+            const batch = db.batch();
+            let hasBatchUpdates = false;
+
+            const delQueries = [
+                db.collection('deliveries').where('companyName', '==', oldName).get(),
+                db.collection('deliveries').where('company', '==', oldName).get()
+            ];
+            const delSnaps = await Promise.all(delQueries);
+            const seenDelIds = new Set();
+
+            const deliveryPayload = {
+                companyCode: compCode,
+                companyName: compName,
+                company: compName,
+                companyKey: newCompanyKey,
+                companyDistrict: compDistrict,
+                taxNo: compTax,
+                address: compAddress,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            if (contacts.length > 0) {
+                deliveryPayload.customerName = contacts[0].name;
+                deliveryPayload.phone = contacts[0].phone || '';
+                deliveryPayload.email = contacts[0].email || '';
+            }
+
+            delSnaps.forEach(snap => {
+                snap.forEach(doc => {
+                    if (seenDelIds.has(doc.id)) return;
+                    const data = doc.data() || {};
+                    if (currentUserRole === 'admin' || data.ownerUid === currentUser.uid || !data.ownerUid) {
+                        seenDelIds.add(doc.id);
+                        batch.update(doc.ref, deliveryPayload);
+                        hasBatchUpdates = true;
+                    }
+                });
+            });
+
+            const prodQueries = [
+                db.collection('companyProducts').where('companyName', '==', oldName).get(),
+                db.collection('companyProducts').where('company', '==', oldName).get()
+            ];
+            const prodSnaps = await Promise.all(prodQueries);
+            const seenProdIds = new Set();
+
+            prodSnaps.forEach(snap => {
+                snap.forEach(doc => {
+                    if (seenProdIds.has(doc.id)) return;
+                    const data = doc.data() || {};
+                    if (currentUserRole === 'admin' || data.ownerUid === currentUser.uid || !data.ownerUid) {
+                        seenProdIds.add(doc.id);
+                        batch.update(doc.ref, {
+                            companyName: compName,
+                            company: compName,
+                            companyKey: newCompanyKey,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        hasBatchUpdates = true;
+                    }
+                });
+            });
+
+            if (hasBatchUpdates) {
+                await batch.commit();
+            } else if (!isEditing) {
+                await db.collection('deliveries').add({
+                    ...deliveryPayload,
+                    ownerUid: currentUser.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    status: 'บันทึกจากสมุดรายชื่อ',
+                    totalAmount: 0
+                });
+            }
+
+            const matchOldName = (val) => normalizeKey(val || '') === normalizeKey(oldName);
+            rawDeliveries = rawDeliveries.map(d =>
+                (matchOldName(d.companyName) || matchOldName(d.company))
+                    ? { ...d, companyName: compName, company: compName, companyKey: newCompanyKey }
+                    : d
+            );
+            rawCompanyProducts = rawCompanyProducts.map(p =>
+                (matchOldName(p.companyName) || matchOldName(p.company))
+                    ? { ...p, companyName: compName, company: compName, companyKey: newCompanyKey }
+                    : p
+            );
+        } catch (syncErr) {
+            console.warn("Sync to deliveries/companyProducts warning:", syncErr);
+        }
+
+        // ล้างรายการชื่อเก่าออกจาก rawCompanies แล้วอัปเดตตัวที่แก้ไข
+        rawCompanies = rawCompanies.filter(c => {
+            if (c.id === compId) return false;
+            if (originalKey && originalKey !== key && normalizeKey(c.companyName || c.name) === originalKey) {
+                return false;
+            }
+            return true;
+        });
+        rawCompanies.push({ id: compId, ...payload });
+
+        selectedCompanyName = compName;
+        closeCompanyModal();
+        rebuildDirectoryFromSources();
+        showToast('บันทึกข้อมูลบริษัทและซิงค์ไปยังระบบจัดส่งสำเร็จ');
+    } catch (err) {
+        console.error("Save error:", err);
+        showToast('เกิดข้อผิดพลาดในการบันทึก: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล';
+    }
+}
 
         // =========================================================================
         // Delivery Bill Modal & Product Selection Handlers
