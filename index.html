@@ -8,6 +8,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ลดเวลาเชื่อมต่อ font ภายนอก -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Google Fonts: Prompt & Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
@@ -870,6 +873,7 @@
         const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
         let db = null;
         let auth = null;
+        let firestorePersistenceReady = Promise.resolve();
         let currentUser = null;
         let currentUserRole = 'user';
         let currentUserData = null;
@@ -882,6 +886,9 @@
         let unsubDeliveries = null;
         let unsubCompanies = null;
         let unsubCompanyProducts = null;
+        // รวมการเปลี่ยนแปลงจาก Firestore listeners ให้ประมวลผลรอบเดียว
+        let directoryRebuildTimer = null;
+        let initialSourcesReady = { deliveries: false, companies: false, products: false };
         let currentOpenCompany = null;
         let selectedCompanyName = null;
 
@@ -912,10 +919,14 @@
                 auth = firebase.auth();
                 db = firebase.firestore();
 
-// db.settings({
-//     experimentalForceLongPolling: true,
-//     useFetchStreams: false
-// });
+                // ใช้ Firestore local persistence เพื่อให้การกลับเข้าหน้าเดิมอ่าน cache ได้ก่อน
+                if (typeof db.enablePersistence === 'function') {
+                    firestorePersistenceReady = db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+                        if (err && err.code !== 'failed-precondition' && err.code !== 'unimplemented') {
+                            console.warn('Firestore local cache unavailable:', err);
+                        }
+                    });
+                }
 
                 auth.onAuthStateChanged(async (user) => {
                     if (user) {
@@ -1019,6 +1030,8 @@
             document.getElementById('loading-state').classList.remove('hidden');
 
             try {
+                // รอการตั้งค่า persistence ให้เสร็จก่อนเรียก Firestore ครั้งแรก
+                await firestorePersistenceReady;
                 const userDoc = await db.collection('users').doc(user.uid).get();
                 if (userDoc.exists) {
                     currentUserData = userDoc.data();
@@ -1074,14 +1087,37 @@
         }
 
         function detachListeners() {
+            if (directoryRebuildTimer) {
+                clearTimeout(directoryRebuildTimer);
+                directoryRebuildTimer = null;
+            }
+            initialSourcesReady = { deliveries: false, companies: false, products: false };
             if (unsubDeliveries) { unsubDeliveries(); unsubDeliveries = null; }
             if (unsubCompanies) { unsubCompanies(); unsubCompanies = null; }
             if (unsubCompanyProducts) { unsubCompanyProducts(); unsubCompanyProducts = null; }
         }
 
+        function scheduleDirectoryRebuild(source, delay = 45) {
+            if (source) initialSourcesReady[source] = true;
+            if (!initialSourcesReady.deliveries ||
+                !initialSourcesReady.companies ||
+                !initialSourcesReady.products) return;
+
+            if (directoryRebuildTimer) clearTimeout(directoryRebuildTimer);
+            directoryRebuildTimer = setTimeout(() => {
+                directoryRebuildTimer = null;
+                rebuildDirectoryFromSources();
+            }, delay);
+        }
+
         function subscribeToFirestoreData() {
             detachListeners();
             if (!db || !currentUser) return;
+
+            initialSourcesReady = { deliveries: false, companies: false, products: false };
+            rawDeliveries = [];
+            rawCompanies = [];
+            rawCompanyProducts = [];
 
             const isAdmin = currentUserRole === 'admin';
 
@@ -1092,15 +1128,13 @@
 
             unsubDeliveries = deliveriesQuery.onSnapshot((snapshot) => {
                 rawDeliveries = [];
-                snapshot.forEach(doc => {
-                    rawDeliveries.push({ id: doc.id, ...doc.data() });
-                });
+                snapshot.forEach(doc => rawDeliveries.push({ id: doc.id, ...doc.data() }));
                 updateConnectionBadge('online', isAdmin ? 'ออนไลน์ (Admin)' : 'ออนไลน์ (ซิงค์แล้ว)');
-                rebuildDirectoryFromSources();
+                scheduleDirectoryRebuild('deliveries');
             }, (err) => {
                 console.error("Deliveries snapshot error:", err);
                 updateConnectionBadge('error', 'สิทธิ์เข้าถึงข้อมูลขัดข้อง');
-                document.getElementById('loading-state').classList.add('hidden');
+                scheduleDirectoryRebuild('deliveries');
             });
 
             let companiesQuery = db.collection('companies');
@@ -1110,27 +1144,24 @@
 
             unsubCompanies = companiesQuery.onSnapshot((snapshot) => {
                 rawCompanies = [];
-                snapshot.forEach(doc => {
-                    rawCompanies.push({ id: doc.id, ...doc.data() });
-                });
-                rebuildDirectoryFromSources();
+                snapshot.forEach(doc => rawCompanies.push({ id: doc.id, ...doc.data() }));
+                scheduleDirectoryRebuild('companies');
             }, (err) => {
                 console.warn("Companies collection snapshot warning:", err);
-                rebuildDirectoryFromSources();
+                scheduleDirectoryRebuild('companies');
             });
 
             unsubCompanyProducts = db.collection('companyProducts').onSnapshot((snapshot) => {
                 rawCompanyProducts = [];
-                snapshot.forEach(doc => {
-                    rawCompanyProducts.push({ id: doc.id, ...doc.data() });
-                });
-                rebuildDirectoryFromSources();
+                snapshot.forEach(doc => rawCompanyProducts.push({ id: doc.id, ...doc.data() }));
+                scheduleDirectoryRebuild('products');
             }, (err) => {
-                console.warn("companyProducts snapshot warning:", err);
+                console.warn("companyProducts collection snapshot warning:", err);
+                scheduleDirectoryRebuild('products');
             });
         }
 
-        function normalizeKey(str) {
+                function normalizeKey(str) {
             return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
         }
 
