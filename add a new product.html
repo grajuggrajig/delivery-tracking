@@ -87,8 +87,8 @@
             </div>
 
             <div class="flex items-center gap-2.5 flex-wrap justify-end w-full md:w-auto">
-                <!-- Badge แสดงจำนวนบริษัทที่ไม่ซ้ำกันในระบบ -->
-                <div class="flex items-center gap-1.5 bg-teal-50/90 border border-teal-200/90 rounded-2xl px-3 py-1.5 text-xs font-semibold text-teal-900 shadow-2xs" title="จำนวนบริษัทที่ไม่ซ้ำกันในระบบ">
+                <!-- Badge แสดงจำนวนบริษัทที่ไม่ซ้ำกันในระบบ (ตรงกับ index.html) -->
+                <div class="flex items-center gap-1.5 bg-teal-50/90 border border-teal-200/90 rounded-2xl px-3 py-1.5 text-xs font-semibold text-teal-900 shadow-2xs" title="จำนวนบริษัทในระบบ (ซิงค์ตรงกับหน้า index.html)">
                     <i class="fa-solid fa-building text-teal-600 text-[11px]"></i>
                     <span>บริษัทในระบบ:</span>
                     <span id="header-unique-company-count" class="font-bold text-teal-700">0</span>
@@ -324,7 +324,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-sm font-bold tracking-tight">📋 รายการสินค้าตามบริษัท</h3>
                     <span id="table-unique-company-badge" class="px-2.5 py-0.5 bg-white/20 border border-white/30 rounded-full text-[11px] font-bold text-white">
-                        จำนวนบริษัท: 0 แห่ง (ไม่ซ้ำ)
+                        จำนวนบริษัท: 0 แห่ง
                     </span>
                 </div>
                 <p class="text-[11px] text-white/85 mt-0.5">เลือกบริษัทหรือค้นหาสินค้าในระบบ (Real-time Firestore)</p>
@@ -639,8 +639,8 @@
     const auth = firebase.auth();
 
     let products = [];
-    let companiesMap = new Map(); // strictKey -> cleaned company name (unique without duplicates)
-    let companyGroupMap = new Map(); // strictKey -> groupName (Company Group Tagging)
+    let companiesMap = new Map(); // canonicalKey -> cleaned company name (unique without duplicates)
+    let companyGroupMap = new Map(); // canonicalKey -> groupName (Company Group Tagging)
     let isMultiSelectMode = false;
     let showOnlyDuplicatesFlag = false;
     let currentMergeSourceName = '';
@@ -736,14 +736,21 @@
     function cleanCompanyName(name) {
         if (!name) return '';
         return name.toString()
+            .normalize('NFKC')
             .replace(/[\u200B-\u200D\uFEFF]/g, '')
             .trim()
             .replace(/\s+/g, ' ')
             .replace(/[.]+$/, '');
     }
 
+    // ใช้คีย์มาตรฐานให้ตรงกับ index.html (ตัด "บริษัท " นำหน้าและรวมช่องว่าง)
     function getStrictCompanyKey(name) {
-        return cleanCompanyName(name).toLowerCase().replace(/\s+/g, '');
+        const cleaned = cleanCompanyName(name)
+            .toLocaleLowerCase('th-TH')
+            .replace(/^บริษัท\s*/u, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        return cleaned;
     }
 
     function getFuzzyCompanyKey(name) {
@@ -1350,6 +1357,7 @@
                     batch.set(newDocRef, {
                         companyName: targetName,
                         company: targetName,
+                        companyKey: targetStrictKey,
                         name: sp.name || '',
                         cost: Number(sp.cost || 0),
                         price: Number(sp.price || 0),
@@ -1480,6 +1488,7 @@
                             batch.update(doc.ref, {
                                 companyName: targetName,
                                 company: targetName,
+                                companyKey: targetStrictKey,
                                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                             });
                             targetProductNames.add(prodNameLower);
@@ -1781,6 +1790,7 @@
                         await db.collection('companies').add({
                             name: name,
                             companyName: name,
+                            companyKey: strictKey,
                             groupName: newGroupName,
                             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2196,28 +2206,44 @@
         pendingPrefillCompany = null;
     }
 
-    function rebuildCompaniesMapFromAllSources(companiesSnapshot, productsList) {
+    // รวมรายชื่อบริษัทให้ตรงกับ index.html (companies, deliveries ที่ไม่ detached และ companyProducts)
+    function rebuildCompaniesMapFromAllSources(companiesSnapshot, deliveriesList, productsList) {
         companiesMap.clear();
         companyGroupMap.clear();
+
         if (companiesSnapshot) {
             companiesSnapshot.forEach((doc) => {
                 const data = doc.data();
-                const rawName = data.name || data.companyName || data.company || data.title || data.customerName;
+                const rawName = data.companyName || data.name || data.company || data.title || data.customerName;
                 const groupName = data.groupName || '';
                 addCompany(rawName, groupName);
             });
         }
-        productsList.forEach((pData) => {
-            const rawName = pData.companyName || pData.company;
-            addCompany(rawName);
-        });
+
+        if (Array.isArray(deliveriesList)) {
+            deliveriesList.forEach((del) => {
+                if (del.companyDetached === true) return;
+                const compName = del.companyName || del.company || (del.customerName ? `คุณ ${del.customerName}` : '');
+                if (compName) addCompany(compName);
+            });
+        }
+
+        if (Array.isArray(productsList)) {
+            productsList.forEach((pData) => {
+                const rawName = pData.companyName || pData.company;
+                addCompany(rawName);
+            });
+        }
+
         updateUniqueCompanyCounts();
     }
 
     let latestCompaniesSnapshot = null;
+    let latestDeliveriesList = [];
     let listenersInitialized = false;
+    let currentUserRole = 'user';
 
-    function initDataListeners() {
+    function initDataListeners(user) {
         if (listenersInitialized) return;
         listenersInitialized = true;
 
@@ -2228,44 +2254,18 @@
         }
 
         let companiesLoaded = false;
+        let deliveriesLoaded = false;
         let productsLoaded = false;
 
         const onFirstReady = () => {
-            if (!isInitialDataReady && companiesLoaded && productsLoaded) {
+            if (!isInitialDataReady && companiesLoaded && deliveriesLoaded && productsLoaded) {
                 isInitialDataReady = true;
                 applyPrefillCompanyIfNeeded();
             }
         };
 
-        db.collection('companies').onSnapshot((snapshot) => {
-            latestCompaniesSnapshot = snapshot;
-            companiesLoaded = true;
-            rebuildCompaniesMapFromAllSources(latestCompaniesSnapshot, products);
-            updateFilterDropdown();
-            if (isMultiSelectMode) renderMultiCheckboxes(multiSearchInput.value);
-            if (!companyManagerModal.classList.contains('hidden')) {
-                renderManagerCompanyList(managerSearchInput.value);
-            }
-            if (!copyProductsModal.classList.contains('hidden')) {
-                renderCopySourceList(copySourceSearchInput.value);
-                renderCopyTargetList(copyTargetSearchInput.value);
-            }
-            updateSyncAffiliatedPreview();
-            onFirstReady();
-        }, (error) => {
-            console.error("Error fetching companies:", error);
-            companiesLoaded = true;
-            onFirstReady();
-        });
-
-        db.collection('companyProducts').onSnapshot((snapshot) => {
-            products = [];
-            snapshot.forEach((doc) => {
-                const pData = doc.data();
-                products.push({ id: doc.id, ...pData });
-            });
-            productsLoaded = true;
-            rebuildCompaniesMapFromAllSources(latestCompaniesSnapshot, products);
+        const refreshAllCompanyViews = () => {
+            rebuildCompaniesMapFromAllSources(latestCompaniesSnapshot, latestDeliveriesList, products);
             updateFilterDropdown();
             if (isMultiSelectMode) renderMultiCheckboxes(multiSearchInput.value);
             if (!companyManagerModal.classList.contains('hidden')) {
@@ -2276,9 +2276,54 @@
                 renderCopyTargetList(copyTargetSearchInput.value);
                 updateCopyModalSummary();
             }
+            updateSyncAffiliatedPreview();
+        };
+
+        const isAdmin = currentUserRole === 'admin';
+
+        const companiesQuery = (!isAdmin && user)
+            ? db.collection('companies').where('ownerUid', '==', user.uid)
+            : db.collection('companies');
+
+        companiesQuery.onSnapshot((snapshot) => {
+            latestCompaniesSnapshot = snapshot;
+            companiesLoaded = true;
+            refreshAllCompanyViews();
+            onFirstReady();
+        }, (error) => {
+            console.error("Error fetching companies:", error);
+            companiesLoaded = true;
+            onFirstReady();
+        });
+
+        const deliveriesQuery = (!isAdmin && user)
+            ? db.collection('deliveries').where('ownerUid', '==', user.uid)
+            : db.collection('deliveries');
+
+        deliveriesQuery.onSnapshot((snapshot) => {
+            latestDeliveriesList = [];
+            snapshot.forEach((doc) => {
+                latestDeliveriesList.push({ id: doc.id, ...doc.data() });
+            });
+            deliveriesLoaded = true;
+            refreshAllCompanyViews();
+            onFirstReady();
+        }, (error) => {
+            console.warn("Error fetching deliveries:", error);
+            deliveriesLoaded = true;
+            onFirstReady();
+        });
+
+        db.collection('companyProducts').onSnapshot((snapshot) => {
+            products = [];
+            snapshot.forEach((doc) => {
+                const pData = doc.data();
+                products.push({ id: doc.id, ...pData });
+            });
+            productsLoaded = true;
+            refreshAllCompanyViews();
             renderTable();
             checkDuplicateStatus();
-            updateSyncAffiliatedPreview();
             onFirstReady();
         }, (error) => {
             console.error("Error fetching products:", error);
@@ -2401,6 +2446,7 @@
                     alert('กรุณาเลือกชื่อบริษัท');
                     return;
                 }
+                const companyKey = getStrictCompanyKey(company);
 
                 if (syncAffiliatedCheckbox.checked) {
                     const currentProduct = products.find(item => item.id === editId);
@@ -2449,6 +2495,7 @@
                             if (item.id === editId) {
                                 updateData.companyName = company;
                                 updateData.company = company;
+                                updateData.companyKey = companyKey;
                             }
                             batch.update(db.collection('companyProducts').doc(item.id), updateData);
                             updatedCount++;
@@ -2463,6 +2510,7 @@
                     await db.collection('companyProducts').doc(editId).update({
                         companyName: company,
                         company: company,
+                        companyKey: companyKey,
                         name: name,
                         cost: cost,
                         price: price,
@@ -2486,10 +2534,12 @@
                     const batch = db.batch();
                     selectedCompanies.slice(i, i + 450).forEach(compName => {
                         const cleanedComp = cleanCompanyName(compName);
+                        const compKey = getStrictCompanyKey(cleanedComp);
                         const newDocRef = db.collection('companyProducts').doc();
                         batch.set(newDocRef, {
                             companyName: cleanedComp,
                             company: cleanedComp,
+                            companyKey: compKey,
                             name: name,
                             cost: cost,
                             price: price,
@@ -2514,10 +2564,12 @@
                     alert('กรุณาเลือกชื่อบริษัท');
                     return;
                 }
+                const companyKey = getStrictCompanyKey(company);
 
                 await db.collection('companyProducts').add({
                     companyName: company,
                     company: company,
+                    companyKey: companyKey,
                     name: name,
                     cost: cost,
                     price: price,
@@ -2613,21 +2665,24 @@
                 const userDoc = await db.collection('users').doc(user.uid).get();
                 if (userDoc.exists) {
                     const userData = userDoc.data();
+                    currentUserRole = (userData.role || 'user').toLowerCase();
                     document.getElementById('user-display-name').textContent = userData.username || userData.displayName || fallbackName;
                     if (userData.role) {
                         const badge = document.getElementById('user-role-badge');
                         badge.textContent = String(userData.role).toUpperCase();
-                        if (String(userData.role).toLowerCase() !== 'admin') {
+                        if (currentUserRole !== 'admin') {
                             badge.className = "px-2 py-0.5 bg-teal-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wide shadow-2xs";
                         }
                     }
                 } else {
+                    currentUserRole = 'user';
                     document.getElementById('user-display-name').textContent = fallbackName;
                 }
             } catch (e) {
+                currentUserRole = 'user';
                 document.getElementById('user-display-name').textContent = fallbackName;
             }
-            initDataListeners();
+            initDataListeners(user);
         } else {
             window.location.replace('login.html');
         }
