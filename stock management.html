@@ -365,6 +365,8 @@
                     สถานะ Firestore:
                 </span>
                 <span>companyProducts: <strong id="stat-cp-docs" class="text-white">0</strong> รายการ</span>
+                <span class="text-slate-600">|</span>
+                <span>บริษัททั้งหมดในระบบ: <strong id="stat-total-companies-dir" class="text-emerald-300">0</strong> บริษัท</span>
             </div>
             <div id="firestore-error-banner" class="hidden text-rose-300 font-medium"></div>
         </div>
@@ -590,36 +592,65 @@
             userProfile: null,
             rawCompanyProducts: [],
             rawCompanies: [],
+            rawDeliveries: [],
             enrichedItems: [],
             filteredItems: [],
-            companiesSummary: [],
-            selectedCompany: 'ALL',
+            companyMap: new Map(),      // canonicalKey -> { key, displayName, count }
+            companiesSummary: [],       // sorted array of { key, displayName, count }
+            selectedCompany: 'ALL',     // 'ALL' or canonicalKey
             sourceFilter: 'all',
             viewMode: 'table',
             currentPage: 1,
             itemsPerPage: 50,
             selectedModalItem: null,
-            selectedModalCompanies: new Set()
+            selectedModalCompanies: new Set() // stores canonicalKeys
         };
+
+        function cleanCompanyDisplay(str) {
+            if (!str) return '';
+            return String(str)
+                .normalize('NFKC')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function normalizeCompanyKey(str) {
+            const cleaned = cleanCompanyDisplay(str);
+            if (!cleaned) return '';
+            return cleaned.toLocaleLowerCase('th-TH');
+        }
+
+        function buildShortCompanyKey(str) {
+            return cleanCompanyDisplay(str)
+                .toLocaleLowerCase('th-TH')
+                .replace(/^บริษัท\s*/u, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
 
         function normalizeText(str) {
             if (!str) return '';
             return String(str)
                 .normalize('NFKC')
                 .replace(/["“”″]/g, 'นิ้ว')
-                .replace(/[(),._\-/]/g, ' ') 
+                .replace(/[(),._\-/]/g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim()
                 .toLowerCase();
         }
 
-        function escapeHtmlAttr(str) {
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;')
                 .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeHtmlAttr(str) {
+            return escapeHtml(str);
         }
 
         function formatCurrency(num) {
@@ -657,7 +688,7 @@
                 info: 'bg-slate-800 text-white'
             };
             toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium ${styles[type] || styles.info}`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 3500);
         }
@@ -665,7 +696,7 @@
         function updateConnectionBadge(status, text) {
             const badge = document.getElementById('db-status-badge');
             badge.className = `hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${status === 'connected' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`;
-            badge.innerHTML = `<span class="w-2 h-2 rounded-full ${status === 'connected' ? 'bg-emerald-500' : 'bg-rose-500'}"></span><span>${text}</span>`;
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full ${status === 'connected' ? 'bg-emerald-500' : 'bg-rose-500'}"></span><span>${escapeHtml(text)}</span>`;
         }
 
         auth.onAuthStateChanged(async (user) => {
@@ -674,6 +705,9 @@
             if (user) {
                 document.getElementById('auth-notice-banner').classList.add('hidden');
                 await fetchCurrentUserProfile(user);
+            } else {
+                state.userProfile = null;
+                document.getElementById('auth-notice-banner').classList.remove('hidden');
             }
             await loadAllCollections();
         });
@@ -735,32 +769,75 @@
 
         async function loadAllCollections() {
             document.getElementById('loading-state').classList.remove('hidden');
+            const errorBanner = document.getElementById('firestore-error-banner');
+            errorBanner.classList.add('hidden');
+            errorBanner.textContent = '';
+
             try {
-                const [cpSnap, compSnap] = await Promise.all([
+                const isAdmin = (state.userProfile?.role || '').toLowerCase() === 'admin';
+                const uid = state.currentUser?.uid || null;
+
+                let companiesQuery = db.collection('companies');
+                let deliveriesQuery = db.collection('deliveries');
+
+                if (uid && !isAdmin) {
+                    companiesQuery = companiesQuery.where('ownerUid', '==', uid);
+                    deliveriesQuery = deliveriesQuery.where('ownerUid', '==', uid);
+                }
+
+                const [cpRes, compRes, delRes] = await Promise.allSettled([
                     db.collection('companyProducts').get(),
-                    db.collection('companies').get()
+                    uid ? companiesQuery.get() : db.collection('companies').get(),
+                    uid ? deliveriesQuery.get() : db.collection('deliveries').get()
                 ]);
 
-                state.rawCompanyProducts = cpSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-                state.rawCompanies = compSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (cpRes.status === 'fulfilled') {
+                    state.rawCompanyProducts = cpRes.value.docs.map(d => ({ id: d.id, ...d.data() }));
+                } else {
+                    console.warn("companyProducts load warning:", cpRes.reason);
+                    state.rawCompanyProducts = [];
+                }
+
+                if (compRes.status === 'fulfilled') {
+                    state.rawCompanies = compRes.value.docs.map(d => ({ id: d.id, ...d.data() }));
+                } else {
+                    console.warn("companies load warning:", compRes.reason);
+                    state.rawCompanies = [];
+                }
+
+                if (delRes.status === 'fulfilled') {
+                    state.rawDeliveries = delRes.value.docs.map(d => ({ id: d.id, ...d.data() }));
+                } else {
+                    console.warn("deliveries load warning:", delRes.reason);
+                    state.rawDeliveries = [];
+                }
+
+                if (cpRes.status === 'rejected' && compRes.status === 'rejected' && delRes.status === 'rejected') {
+                    throw cpRes.reason || new Error('ไม่สามารถโหลดข้อมูลจาก Firestore ได้');
+                }
 
                 document.getElementById('stat-cp-docs').textContent = formatNumber(state.rawCompanyProducts.length);
                 document.getElementById('loading-state').classList.add('hidden');
-                updateConnectionBadge('connected', 'เชื่อมต่อ Firestore แล้ว');
+                updateConnectionBadge('connected', isAdmin ? 'เชื่อมต่อ Firestore แล้ว (Admin)' : 'เชื่อมต่อ Firestore แล้ว');
                 rebuildAndRenderAll();
             } catch (err) {
                 console.error("Firestore loading error:", err);
                 document.getElementById('loading-state').classList.add('hidden');
                 updateConnectionBadge('error', 'ข้อผิดพลาดการเชื่อมต่อ');
+                errorBanner.textContent = err.message || 'ไม่สามารถโหลดข้อมูลได้';
+                errorBanner.classList.remove('hidden');
                 showToast('ไม่สามารถโหลดข้อมูลจาก Firestore ได้', 'error');
             }
         }
 
         window.refreshAllData = async () => {
+            const refreshIcon = document.getElementById('refresh-icon');
+            if (refreshIcon) refreshIcon.classList.add('fa-spin');
             state.selectedCompany = 'ALL';
             document.getElementById('selected-company-label').textContent = 'ทุกบริษัท / ร้านค้า (ทั้งหมด)';
             state.currentPage = 1;
             await loadAllCollections();
+            if (refreshIcon) refreshIcon.classList.remove('fa-spin');
             showToast('รีเฟรชข้อมูลเรียบร้อย', 'success');
         };
 
@@ -773,8 +850,9 @@
 
         function processAndEnrichData() {
             const combined = state.rawCompanyProducts.map(item => {
-                const plainName = (item.name || item.productName || '(ไม่มีชื่อ)').trim();
-                const companyName = (item.companyName || item.customerName || 'ไม่ระบุบริษัท').trim();
+                const plainName = cleanCompanyDisplay(item.name || item.productName || '(ไม่มีชื่อ)') || '(ไม่มีชื่อ)';
+                const rawCompName = cleanCompanyDisplay(item.companyName || item.company || item.customerName || 'ไม่ระบุบริษัท') || 'ไม่ระบุบริษัท';
+                const companyKey = normalizeCompanyKey(rawCompName);
                 const cost = parseFloat(item.cost || 0);
                 const price = parseFloat(item.price || item.sellingPrice || 0);
                 const profit = price - cost;
@@ -782,19 +860,20 @@
                 const updatedDate = parseTimestamp(item.updatedAt || item.createdAt) || new Date(0);
 
                 const globalSearchIndex = normalizeText(`
-                    ${plainName} 
-                    ${companyName} 
-                    ${item.unit || ''} 
-                    ${cost} 
-                    ${price} 
-                    ${item.sku || ''} 
+                    ${plainName}
+                    ${rawCompName}
+                    ${item.unit || ''}
+                    ${cost}
+                    ${price}
+                    ${item.sku || ''}
                     ${item.code || ''}
                 `);
 
                 return {
                     ...item,
                     _plainName: plainName,
-                    _companyName: companyName,
+                    _companyName: rawCompName,
+                    _companyKey: companyKey,
                     _unit: item.unit || 'ชิ้น',
                     _cost: cost,
                     _price: price,
@@ -818,7 +897,7 @@
             state.viewMode = mode;
             const btnTable = document.getElementById('btn-view-table');
             const btnGrouped = document.getElementById('btn-view-grouped');
-            
+
             if (mode === 'table') {
                 btnTable.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-teal-600 text-white shadow-sm';
                 btnGrouped.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
@@ -830,42 +909,117 @@
         };
 
         function buildCompanyFilterOptions() {
-            const countMap = new Map();
-            state.enrichedItems.forEach(i => countMap.set(i._companyName, (countMap.get(i._companyName) || 0) + 1));
-            
-            if (state.rawCompanies) {
+            const unifiedMap = new Map(); // canonicalKey -> { key, displayName, count }
+
+            function registerCompany(rawName) {
+                const displayName = cleanCompanyDisplay(rawName);
+                if (!displayName) return null;
+                const key = normalizeCompanyKey(displayName);
+                if (!key) return null;
+                if (!unifiedMap.has(key)) {
+                    unifiedMap.set(key, { key, displayName, count: 0 });
+                }
+                return unifiedMap.get(key);
+            }
+
+            // 1. ดึงรายชื่อบริษัทหลักจาก collection: companies (ให้ชื่อหลักจากทะเบียนบริษัทเป็นชื่อแสดงผลก่อน)
+            if (Array.isArray(state.rawCompanies)) {
                 state.rawCompanies.forEach(comp => {
-                    const compName = (comp.companyName || comp.name || '').trim();
-                    if (compName && !countMap.has(compName)) {
-                        countMap.set(compName, 0);
-                    }
+                    registerCompany(comp.companyName || comp.name);
                 });
             }
 
-            state.companiesSummary = Array.from(countMap.entries()).sort((a, b) => a[0].localeCompare(b[0], 'th'));
-            renderCompanyDropdownList('');
+            // 2. ดึงรายชื่อบริษัทจาก collection: deliveries (เหมือน index.html เพื่อให้จำนวนบริษัทตรงกัน)
+            if (Array.isArray(state.rawDeliveries)) {
+                state.rawDeliveries.forEach(del => {
+                    if (del.companyDetached === true) return;
+                    const delCompName = del.companyName || del.company || (del.customerName ? `คุณ ${del.customerName}` : 'ลูกค้าทั่วไป');
+                    registerCompany(delCompName);
+                });
+            }
+
+            // 3. นับจำนวนรายการสินค้าจาก companyProducts และรวมชื่อบริษัทให้ใช้ displayName เดียวกันทั้งหมด
+            state.enrichedItems.forEach(item => {
+                const entry = registerCompany(item._companyName);
+                if (entry) {
+                    entry.count += 1;
+                    item._companyName = entry.displayName;
+                    item._companyKey = entry.key;
+                }
+            });
+
+            state.companyMap = unifiedMap;
+            state.companiesSummary = Array.from(unifiedMap.values())
+                .sort((a, b) => a.displayName.localeCompare(b.displayName, 'th'));
+
+            const dirCountEl = document.getElementById('stat-total-companies-dir');
+            if (dirCountEl) {
+                dirCountEl.textContent = formatNumber(state.companiesSummary.length);
+            }
+
+            // หากบริษัทที่เลือกอยู่เดิมถูกรวม key ให้อัปเดต label ให้เป็นปัจจุบัน
+            if (state.selectedCompany !== 'ALL') {
+                const currentEntry = state.companyMap.get(state.selectedCompany);
+                if (currentEntry) {
+                    document.getElementById('selected-company-label').textContent = currentEntry.displayName;
+                } else {
+                    state.selectedCompany = 'ALL';
+                    document.getElementById('selected-company-label').textContent = 'ทุกบริษัท / ร้านค้า (ทั้งหมด)';
+                }
+            }
+
+            renderCompanyDropdownList(document.getElementById('company-search-filter')?.value || '');
         }
 
         function renderCompanyDropdownList(keyword) {
             const listEl = document.getElementById('company-options-list');
             const kw = normalizeText(keyword);
-            let html = `<button type="button" onclick="selectCompany('ALL')" class="w-full px-3 py-2 text-left text-xs rounded-xl text-slate-700 hover:bg-slate-50 font-bold">ทุกบริษัท (${state.enrichedItems.length})</button>`;
-            
-            state.companiesSummary.filter(([name]) => normalizeText(name).includes(kw)).forEach(([name, count]) => {
-                html += `<button type="button" onclick="selectCompany('${name.replace(/'/g, "\\'")}')" class="w-full px-3 py-2 text-left text-xs rounded-xl text-slate-700 hover:bg-slate-50 flex justify-between"><span>${name}</span><span class="bg-slate-100 px-2 py-0.5 rounded text-[10px]">${count}</span></button>`;
-            });
+            const isAllSelected = state.selectedCompany === 'ALL';
+
+            let html = `<button type="button" onclick="selectCompany('ALL')" class="w-full px-3 py-2 text-left text-xs rounded-xl flex justify-between items-center ${isAllSelected ? 'bg-teal-50 text-teal-800 font-bold' : 'text-slate-700 hover:bg-slate-50 font-bold'}">
+                <span>ทุกบริษัท (${formatNumber(state.enrichedItems.length)} รายการ)</span>
+                <span class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded text-[10px]">${formatNumber(state.companiesSummary.length)} บริษัท</span>
+            </button>`;
+
+            const filteredCompanies = state.companiesSummary.filter(c => normalizeText(c.displayName).includes(kw));
+
+            if (filteredCompanies.length === 0) {
+                html += `<div class="px-3 py-3 text-center text-xs text-slate-400">ไม่พบชื่อบริษัทที่ค้นหา</div>`;
+            } else {
+                filteredCompanies.forEach(comp => {
+                    const isSelected = state.selectedCompany === comp.key;
+                    const encodedKey = encodeURIComponent(comp.key);
+                    html += `<button type="button" onclick="selectCompany('${encodedKey}')" class="w-full px-3 py-2 text-left text-xs rounded-xl flex justify-between items-center gap-2 ${isSelected ? 'bg-teal-50 text-teal-800 font-semibold' : 'text-slate-700 hover:bg-slate-50'}">
+                        <span class="truncate">${escapeHtml(comp.displayName)}</span>
+                        <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] shrink-0">${formatNumber(comp.count)}</span>
+                    </button>`;
+                });
+            }
             listEl.innerHTML = html;
         }
 
         window.toggleCompanyDropdown = () => {
-            document.getElementById('company-dropdown-menu').classList.toggle('hidden');
+            const menu = document.getElementById('company-dropdown-menu');
+            menu.classList.toggle('hidden');
+            if (!menu.classList.contains('hidden')) {
+                const searchInput = document.getElementById('company-search-filter');
+                if (searchInput) searchInput.focus();
+            }
         };
 
-        window.selectCompany = (companyName) => {
-            state.selectedCompany = companyName;
-            document.getElementById('selected-company-label').textContent = companyName === 'ALL' ? 'ทุกบริษัท / ร้านค้า (ทั้งหมด)' : companyName;
+        window.selectCompany = (encodedKey) => {
+            if (encodedKey === 'ALL') {
+                state.selectedCompany = 'ALL';
+                document.getElementById('selected-company-label').textContent = 'ทุกบริษัท / ร้านค้า (ทั้งหมด)';
+            } else {
+                const key = decodeURIComponent(encodedKey);
+                const entry = state.companyMap.get(key);
+                state.selectedCompany = key;
+                document.getElementById('selected-company-label').textContent = entry ? entry.displayName : key;
+            }
             document.getElementById('company-dropdown-menu').classList.add('hidden');
             state.currentPage = 1;
+            renderCompanyDropdownList(document.getElementById('company-search-filter')?.value || '');
             applyFiltersAndRender();
         };
 
@@ -875,7 +1029,7 @@
             applyFiltersAndRender();
         };
 
-		        function toggleQuickMenu() {
+        function toggleQuickMenu() {
             const menu = document.getElementById('quick-menu-dropdown');
             menu.classList.toggle('hidden');
         }
@@ -894,11 +1048,11 @@
             const sortBy = document.getElementById('sort-by').value;
 
             let results = state.enrichedItems.filter(item => {
-                if (state.selectedCompany !== 'ALL' && item._companyName !== state.selectedCompany) return false;
+                if (state.selectedCompany !== 'ALL' && item._companyKey !== state.selectedCompany) return false;
                 if (profitFilter === 'profit_positive' && item._profit <= 0) return false;
                 if (profitFilter === 'profit_high' && item._marginPct < 20) return false;
                 if (profitFilter === 'profit_zero_or_loss' && item._profit > 0) return false;
-                
+
                 if (keywords.length > 0) {
                     const matchAll = keywords.every(kw => item._globalSearchIndex.includes(kw));
                     if (!matchAll) return false;
@@ -926,13 +1080,21 @@
 
         function updateKPIs(items) {
             const total = items.length;
-            const companies = new Set(items.map(i => i._companyName)).size;
+            const hasActiveFilter =
+                state.selectedCompany !== 'ALL' ||
+                document.getElementById('search-input').value.trim() !== '' ||
+                document.getElementById('filter-profit').value !== 'all';
+
+            const activeCompaniesCount = hasActiveFilter
+                ? new Set(items.map(i => i._companyKey)).size
+                : state.companiesSummary.length;
+
             let sumPrice = 0, sumProfit = 0, sumMargin = 0;
             items.forEach(i => { sumPrice += i._price; sumProfit += i._profit; sumMargin += i._marginPct; });
 
             document.getElementById('kpi-total-items').textContent = formatNumber(total);
-            document.getElementById('kpi-total-companies').textContent = formatNumber(companies);
-            document.getElementById('kpi-avg-per-company').textContent = companies > 0 ? (total / companies).toFixed(1) : '0';
+            document.getElementById('kpi-total-companies').textContent = formatNumber(activeCompaniesCount);
+            document.getElementById('kpi-avg-per-company').textContent = activeCompaniesCount > 0 ? (total / activeCompaniesCount).toFixed(1) : '0';
             document.getElementById('kpi-avg-price').textContent = `฿${formatCurrency(total ? sumPrice / total : 0)}`;
             document.getElementById('kpi-sum-price').textContent = `฿${formatCurrency(sumPrice)}`;
             document.getElementById('kpi-avg-profit').textContent = `฿${formatCurrency(total ? sumProfit / total : 0)}`;
@@ -972,16 +1134,16 @@
 
             const tbody = document.getElementById('products-table-body');
             tbody.innerHTML = pageItems.map((item, idx) => `
-                <tr class="hover:bg-teal-50/60 transition-colors cursor-pointer border-b border-teal-50" onclick="openDetailModal('${item.id}')">
+                <tr class="hover:bg-teal-50/60 transition-colors cursor-pointer border-b border-teal-50" onclick="openDetailModal('${escapeHtmlAttr(item.id)}')">
                     <td class="py-3 px-4 text-center text-xs text-slate-400 font-mono">${startIdx + idx + 1}</td>
                     <td class="py-3 px-4">
-                        <div class="font-semibold text-slate-900 leading-snug">${item._plainName}</div>
+                        <div class="font-semibold text-slate-900 leading-snug">${escapeHtml(item._plainName)}</div>
                         <div class="text-xs text-teal-700 font-medium flex items-center gap-1 mt-0.5">
                             <i class="fa-solid fa-building text-[10px] text-slate-400"></i>
-                            <span>${item._companyName}</span>
+                            <span>${escapeHtml(item._companyName)}</span>
                         </div>
                     </td>
-                    <td class="py-3 px-4 text-center text-xs text-slate-600 font-medium">${item._unit}</td>
+                    <td class="py-3 px-4 text-center text-xs text-slate-600 font-medium">${escapeHtml(item._unit)}</td>
                     <td class="py-3 px-4 text-right font-mono text-xs text-slate-500">฿${formatCurrency(item._cost)}</td>
                     <td class="py-3 px-4 text-right font-mono text-sm font-bold text-slate-800">฿${formatCurrency(item._price)}</td>
                     <td class="py-3 px-4 text-right font-mono text-xs">
@@ -990,7 +1152,7 @@
                     </td>
                     <td class="py-3 px-4 text-right text-xs text-slate-500">${formatThaiDate(item._updatedDate)}</td>
                     <td class="py-3 px-4 text-center">
-                        <button onclick="event.stopPropagation(); openDetailModal('${item.id}')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-xl text-xs font-semibold transition-colors">
+                        <button onclick="event.stopPropagation(); openDetailModal('${escapeHtmlAttr(item.id)}')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-xl text-xs font-semibold transition-colors">
                             ดู
                         </button>
                     </td>
@@ -1004,7 +1166,7 @@
             let btnHtml = `
                 <button onclick="changePage(${state.currentPage - 1})" ${state.currentPage === 1 ? 'disabled class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-300 bg-slate-50 cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 font-medium"'}>ก่อนหน้า</button>
             `;
-            
+
             for (let p = Math.max(1, state.currentPage - 2); p <= Math.min(totalPages, state.currentPage + 2); p++) {
                 btnHtml += `<button onclick="changePage(${p})" class="px-3 py-1.5 rounded-xl border ${p === state.currentPage ? 'bg-teal-600 text-white border-teal-600 font-bold' : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50'}">${p}</button>`;
             }
@@ -1031,26 +1193,33 @@
 
         function renderGroupedView() {
             const container = document.getElementById('view-grouped-container');
-            const map = new Map();
-            state.filteredItems.forEach(i => {
-                if (!map.has(i._companyName)) map.set(i._companyName, []);
-                map.get(i._companyName).push(i);
+            const groupedMap = new Map(); // canonicalKey -> { displayName, items }
+
+            state.filteredItems.forEach(item => {
+                const key = item._companyKey || normalizeCompanyKey(item._companyName);
+                if (!groupedMap.has(key)) {
+                    groupedMap.set(key, {
+                        displayName: item._companyName,
+                        items: []
+                    });
+                }
+                groupedMap.get(key).items.push(item);
             });
 
             let html = '';
-            map.forEach((items, company) => {
+            groupedMap.forEach(({ displayName, items }) => {
                 html += `
                     <div class="glass-card rounded-3xl overflow-hidden shadow-sm">
                         <div class="px-5 py-3.5 bg-white/70 border-b border-teal-100 font-bold text-slate-800 flex justify-between items-center sticky top-0 z-10 backdrop-blur-md">
-                            <span class="flex items-center gap-2"><i class="fa-solid fa-building text-teal-600"></i> ${company}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs bg-teal-50 text-teal-700 font-semibold">${items.length} รายการ</span>
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-building text-teal-600"></i> ${escapeHtml(displayName)}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs bg-teal-50 text-teal-700 font-semibold">${formatNumber(items.length)} รายการ</span>
                         </div>
                         <div class="p-3 divide-y divide-teal-50 max-h-[350px] overflow-y-auto">
                             ${items.map(i => `
-                                <div class="py-2.5 px-3 flex items-center justify-between hover:bg-teal-50/60 rounded-xl cursor-pointer" onclick="openDetailModal('${i.id}')">
+                                <div class="py-2.5 px-3 flex items-center justify-between hover:bg-teal-50/60 rounded-xl cursor-pointer" onclick="openDetailModal('${escapeHtmlAttr(i.id)}')">
                                     <div>
-                                        <div class="font-semibold text-slate-900 text-sm">${i._plainName}</div>
-                                        <div class="text-xs text-slate-500">หน่วย: ${i._unit} | อัปเดต: ${formatThaiDate(i._updatedDate)}</div>
+                                        <div class="font-semibold text-slate-900 text-sm">${escapeHtml(i._plainName)}</div>
+                                        <div class="text-xs text-slate-500">หน่วย: ${escapeHtml(i._unit)} | อัปเดต: ${formatThaiDate(i._updatedDate)}</div>
                                     </div>
                                     <div class="text-right font-mono">
                                         <div class="text-sm font-bold text-slate-900">฿${formatCurrency(i._price)}</div>
@@ -1079,7 +1248,7 @@
         };
 
         window.closeDetailModal = () => document.getElementById('detail-modal').classList.add('hidden');
-        
+
         window.openAddEditModal = () => {
             document.getElementById('edit-doc-id').value = '';
             document.getElementById('edit-product-name').value = '';
@@ -1088,9 +1257,12 @@
             document.getElementById('edit-unit').value = 'ชิ้น';
             document.getElementById('modal-company-search').value = '';
             document.getElementById('btn-clear-modal-search').classList.add('hidden');
-            
+
             state.selectedModalCompanies.clear();
-            
+            if (state.selectedCompany !== 'ALL' && state.companyMap.has(state.selectedCompany)) {
+                state.selectedModalCompanies.add(state.selectedCompany);
+            }
+
             renderModalCompanyCheckboxes('');
             updateSelectedCompanyUI();
             document.getElementById('edit-product-modal').classList.remove('hidden');
@@ -1108,7 +1280,7 @@
         function renderModalCompanyCheckboxes(filterKeyword = '') {
             const container = document.getElementById('modal-company-checkboxes');
             const clearBtn = document.getElementById('btn-clear-modal-search');
-            
+
             if (filterKeyword.trim().length > 0) {
                 clearBtn.classList.remove('hidden');
             } else {
@@ -1116,45 +1288,43 @@
             }
 
             const kw = normalizeText(filterKeyword);
-            const allCompanies = state.companiesSummary.map(c => c[0]);
-            
-            if (allCompanies.length === 0) {
+            if (state.companiesSummary.length === 0) {
                 container.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">ยังไม่มีรายชื่อบริษัทในระบบ</div>`;
                 return;
             }
 
-            const filtered = allCompanies.filter(c => normalizeText(c).includes(kw));
-            
+            const filtered = state.companiesSummary.filter(c => normalizeText(c.displayName).includes(kw));
+
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">ไม่พบชื่อบริษัทที่ค้นหา</div>`;
                 return;
             }
 
             container.innerHTML = filtered.map(comp => {
-                const isChecked = state.selectedModalCompanies.has(comp);
-                const safeValue = escapeHtmlAttr(comp);
+                const isChecked = state.selectedModalCompanies.has(comp.key);
+                const safeKey = escapeHtmlAttr(comp.key);
                 return `
                     <label class="flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors ${isChecked ? 'bg-teal-50/90 border border-teal-200/70' : 'hover:bg-white border border-transparent'}">
-                        <input type="checkbox" name="modal-company-cb" value="${safeValue}" ${isChecked ? 'checked' : ''} 
-                            onchange="handleModalCompanyCheckboxChange(this)" 
+                        <input type="checkbox" name="modal-company-cb" value="${safeKey}" ${isChecked ? 'checked' : ''}
+                            onchange="handleModalCompanyCheckboxChange(this)"
                             class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
-                        <span class="text-xs font-medium ${isChecked ? 'text-teal-900 font-semibold' : 'text-slate-800'}">${comp}</span>
+                        <span class="text-xs font-medium ${isChecked ? 'text-teal-900 font-semibold' : 'text-slate-800'}">${escapeHtml(comp.displayName)}</span>
                     </label>
                 `;
             }).join('');
         }
 
         window.handleModalCompanyCheckboxChange = (checkbox) => {
-            const companyName = checkbox.value;
+            const companyKey = checkbox.value;
             const label = checkbox.closest('label');
             const span = label.querySelector('span');
 
             if (checkbox.checked) {
-                state.selectedModalCompanies.add(companyName);
+                state.selectedModalCompanies.add(companyKey);
                 label.className = 'flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors bg-teal-50/90 border border-teal-200/70';
                 span.className = 'text-xs font-semibold text-teal-900';
             } else {
-                state.selectedModalCompanies.delete(companyName);
+                state.selectedModalCompanies.delete(companyKey);
                 label.className = 'flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors hover:bg-white border border-transparent';
                 span.className = 'text-xs font-medium text-slate-800';
             }
@@ -1175,9 +1345,9 @@
             updateSelectedCompanyUI();
         };
 
-        window.removeSelectedModalCompany = (encodedName) => {
-            const companyName = decodeURIComponent(encodedName);
-            state.selectedModalCompanies.delete(companyName);
+        window.removeSelectedModalCompany = (encodedKey) => {
+            const companyKey = decodeURIComponent(encodedKey);
+            state.selectedModalCompanies.delete(companyKey);
             const currentSearch = document.getElementById('modal-company-search').value;
             renderModalCompanyCheckboxes(currentSearch);
             updateSelectedCompanyUI();
@@ -1193,11 +1363,13 @@
                 return;
             }
 
-            badgesContainer.innerHTML = Array.from(state.selectedModalCompanies).map(comp => {
-                const encoded = encodeURIComponent(comp);
+            badgesContainer.innerHTML = Array.from(state.selectedModalCompanies).map(key => {
+                const entry = state.companyMap.get(key);
+                const displayName = entry ? entry.displayName : key;
+                const encoded = encodeURIComponent(key);
                 return `
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-teal-100 text-teal-800 border border-teal-200">
-                        <span class="truncate max-w-[180px]">${comp}</span>
+                        <span class="truncate max-w-[180px]">${escapeHtml(displayName)}</span>
                         <button type="button" onclick="removeSelectedModalCompany('${encoded}')" class="text-teal-600 hover:text-rose-600 ml-0.5 focus:outline-none" title="นำออก">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
@@ -1208,7 +1380,7 @@
 
         window.handleSaveCompanyProduct = async (e) => {
             e.preventDefault();
-            
+
             if (state.selectedModalCompanies.size === 0) {
                 showToast('กรุณาเลือกอย่างน้อย 1 บริษัท', 'warning');
                 return;
@@ -1224,14 +1396,18 @@
             saveBtn.textContent = 'กำลังบันทึก...';
 
             try {
-                const selectedArray = Array.from(state.selectedModalCompanies);
-                const batchPromises = selectedArray.map(companyName => {
+                const selectedKeys = Array.from(state.selectedModalCompanies);
+                const batchPromises = selectedKeys.map(key => {
+                    const entry = state.companyMap.get(key);
+                    const companyName = entry ? entry.displayName : key;
                     return db.collection('companyProducts').add({
                         companyName,
+                        companyKey: buildShortCompanyKey(companyName),
                         name,
                         cost,
                         price,
                         unit,
+                        ownerUid: state.currentUser?.uid || '',
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                         createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
@@ -1239,7 +1415,7 @@
 
                 await Promise.all(batchPromises);
                 closeAddEditModal();
-                showToast(`บันทึกสินค้าให้ ${selectedArray.length} บริษัทสำเร็จ`, 'success');
+                showToast(`บันทึกสินค้าให้ ${selectedKeys.length} บริษัทสำเร็จ`, 'success');
                 loadAllCollections();
             } catch (err) {
                 showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
@@ -1252,7 +1428,10 @@
         window.exportToCSV = () => {
             let csv = '\uFEFFชื่อบริษัท,ชื่อสินค้า,หน่วย,ต้นทุน,ราคาขาย,กำไร\n';
             state.filteredItems.forEach(i => {
-                csv += `"${i._companyName}","${i._plainName}","${i._unit}",${i._cost},${i._price},${i._profit}\n`;
+                const comp = String(i._companyName || '').replace(/"/g, '""');
+                const prod = String(i._plainName || '').replace(/"/g, '""');
+                const unit = String(i._unit || '').replace(/"/g, '""');
+                csv += `"${comp}","${prod}","${unit}",${i._cost},${i._price},${i._profit}\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
@@ -1262,19 +1441,20 @@
         };
 
         window.printReport = () => window.print();
-		
-		    window.toggleMenuDropdown = function() {
-        const menu = document.getElementById('system-menu-dropdown');
-        menu.classList.toggle('hidden');
-    };
 
-    document.addEventListener('click', (e) => {
-        const menu = document.getElementById('system-menu-dropdown');
-        const btn = document.querySelector('button[onclick="toggleMenuDropdown()"]');
-        if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
-            menu.classList.add('hidden');
-        }
-    });
+        document.addEventListener('click', (e) => {
+            const quickMenu = document.getElementById('quick-menu-dropdown');
+            const quickBtn = document.getElementById('btn-quick-menu');
+            if (quickMenu && quickBtn && !quickMenu.contains(e.target) && !quickBtn.contains(e.target)) {
+                quickMenu.classList.add('hidden');
+            }
+
+            const compMenu = document.getElementById('company-dropdown-menu');
+            const compContainer = document.getElementById('company-dropdown-container');
+            if (compMenu && compContainer && !compContainer.contains(e.target)) {
+                compMenu.classList.add('hidden');
+            }
+        });
     </script>
 </body>
 </html>
