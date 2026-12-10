@@ -2201,6 +2201,17 @@
             updateSelectedBadgeCount();
             renderDetailSpecialPrices();
         }
+			
+		function handleSpecialProductCardClick(el) {
+			if (!el) return;
+			const productId = el.getAttribute('data-product-id') || '';
+			const productName = el.getAttribute('data-product-name') || 'สินค้า';
+			const price = Number(el.getAttribute('data-product-price') || 0);
+			const unit = el.getAttribute('data-product-unit') || 'ชิ้น';
+			const sku = el.getAttribute('data-product-sku') || '';
+
+			toggleSpecialProductSelection(productId, productName, price, unit, sku);
+			}
 
         function selectAllSpecialPrices() {
             if (!currentOpenCompany || !currentOpenCompany.specialProducts) return;
@@ -2742,34 +2753,38 @@ function renderDetailSpecialPrices() {
                 return;
             }
 
-            spList.innerHTML = filtered.map(sp => {
-                const productId = sp.id || sp.sku || sp.productName;
-                const selectedItem = selectedSpecialProducts[productId];
-                const isSelected = !!selectedItem;
-                const orderNum = isSelected ? selectedItem.order : '';
-                const escapedName = escapeHtml(sp.productName).replace(/'/g, "\\'");
-                const escapedUnit = escapeHtml(sp.unit || 'ชิ้น').replace(/'/g, "\\'");
-                const escapedSku = escapeHtml(sp.sku || '').replace(/'/g, "\\'");
+            spList.innerHTML = filtered.map((sp, idx) => {
+    const productId = sp.id || sp.sku || `${sp.productName}__${idx}`;
+    const selectedItem = selectedSpecialProducts[productId];
+    const isSelected = !!selectedItem;
+    const orderNum = isSelected ? selectedItem.order : '';
+    const unitText = sp.unit || 'ชิ้น';
+    const priceNum = Number(sp.specialPrice) || 0;
 
-                return `
-                <div onclick="toggleSpecialProductSelection('${productId}', '${escapedName}', ${sp.specialPrice}, '${escapedUnit}', '${escapedSku}')" 
-                    class="p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 shadow-2xs ${isSelected ? 'bg-amber-100/90 border-amber-500 ring-2 ring-amber-400/50' : 'bg-amber-50/70 border-amber-200/90 hover:bg-amber-100/50'}">
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border text-xs font-bold transition-colors ${isSelected ? 'bg-amber-600 border-amber-600 text-white shadow-2xs' : 'bg-white border-slate-300 text-transparent'}">
-                            ${orderNum}
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs font-bold text-slate-900 whitespace-normal break-words leading-relaxed">${escapeHtml(sp.productName)}</p>
-                            ${sp.sku ? `<p class="text-[10px] text-slate-500 mt-0.5">รหัส: ${escapeHtml(sp.sku)}</p>` : ''}
-                        </div>
-                    </div>
-                    <div class="text-right shrink-0 pl-2.5 border-l border-amber-200/70">
-                        <span class="text-sm font-bold text-amber-700">฿${sp.specialPrice.toLocaleString()}</span>
-                        <span class="text-[10px] text-slate-500 block">/${escapeHtml(sp.unit)}</span>
-                    </div>
-                </div>
-                `;
-            }).join('');
+    return `
+    <div onclick="handleSpecialProductCardClick(this)"
+        data-product-id="${escapeHtml(productId)}"
+        data-product-name="${escapeHtml(sp.productName)}"
+        data-product-price="${priceNum}"
+        data-product-unit="${escapeHtml(unitText)}"
+        data-product-sku="${escapeHtml(sp.sku || '')}"
+        class="p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 shadow-2xs ${isSelected ? 'bg-amber-100/90 border-amber-500 ring-2 ring-amber-400/50' : 'bg-amber-50/70 border-amber-200/90 hover:bg-amber-100/50'}">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border text-xs font-bold transition-colors ${isSelected ? 'bg-amber-600 border-amber-600 text-white shadow-2xs' : 'bg-white border-slate-300 text-transparent'}">
+                ${orderNum}
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-slate-900 whitespace-normal break-words leading-relaxed">${escapeHtml(sp.productName)}</p>
+                ${sp.sku ? `<p class="text-[10px] text-slate-500 mt-0.5">รหัส: ${escapeHtml(sp.sku)}</p>` : ''}
+            </div>
+        </div>
+        <div class="text-right shrink-0 pl-2.5 border-l border-amber-200/70">
+            <span class="text-sm font-bold text-amber-700">฿${priceNum.toLocaleString()}</span>
+            <span class="text-[10px] text-slate-500 block">/${escapeHtml(unitText)}</span>
+        </div>
+    </div>
+    `;
+}).join('');
         }
 
 		function printCompanySpecialPrices() {
