@@ -1174,8 +1174,13 @@
             const companyMap = new Map();
 
             function ensureCompanyEntry(rawName, district = '', address = '', companyCode = '', taxNo = '') {
-                const cleanName = (rawName || '').trim() || 'ลูกค้าทั่วไป / ไม่ระบุบริษัท';
-                const key = normalizeKey(cleanName);
+                // ใช้หลักเกณฑ์เดียวกับ Stock Management: NFKC + ตัดช่องว่างซ้ำ
+                // เพื่อรวมชื่อบริษัทที่ต่างกันเฉพาะรูปแบบ Unicode/ช่องว่างให้เป็นบริษัทเดียวกัน
+                const cleanName = String(rawName || 'ลูกค้าทั่วไป / ไม่ระบุบริษัท')
+                    .normalize('NFKC')
+                    .replace(/\\s+/g, ' ')
+                    .trim();
+                const key = cleanName.toLocaleLowerCase('th-TH');
 
                 if (!companyMap.has(key)) {
                     companyMap.set(key, {
@@ -1205,6 +1210,7 @@
 
             rawCompanies.forEach(comp => {
                 const entry = ensureCompanyEntry(comp.companyName || comp.name, comp.companyDistrict || comp.district, comp.address, comp.companyCode || comp.code, comp.taxNo || comp.taxId);
+                if (!entry) return;
                 entry.id = comp.id;
                 if (comp.companyCode || comp.code) entry.companyCode = (comp.companyCode || comp.code).trim();
                 if (comp.notes) entry.notes = comp.notes;
@@ -1246,6 +1252,7 @@
                 const compCode = del.companyCode || del.code || '';
                 const taxNo = del.taxNo || del.taxId || '';
                 const entry = ensureCompanyEntry(compName, district, address, compCode, taxNo);
+                if (!entry) return;
                 entry.deliveryDocIds.push(del.id);
 
                 let orderDateStr = del.deliveryDate || del.date || '';
@@ -1365,8 +1372,9 @@
 
             // 3. ประมวลผลราคาสินค้าเฉพาะบริษัทจาก Collection companyProducts
             rawCompanyProducts.forEach(cp => {
-                const cName = cp.companyName || cp.company || '';
-                if (!cName) return;
+                // ให้ fallback ตรงกับ Stock Management ทุกลำดับ:
+                // companyName -> company -> customerName -> ไม่ระบุบริษัท
+                const cName = cp.companyName || cp.company || cp.customerName || 'ไม่ระบุบริษัท';
                 
                 // ปรับปรุงใหม่: หากพบบริษัทใน stock แต่ยังไม่มีในระบบ ให้สร้างขึ้นมาให้อัตโนมัติเพื่อให้รายชื่อครบถ้วน
                 const entry = ensureCompanyEntry(cName);
