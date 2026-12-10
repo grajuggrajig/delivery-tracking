@@ -283,15 +283,21 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">💰 ต้นทุน (บาท) <span class="text-[10px] text-slate-400 font-normal">(ไม่บังคับ)</span></label>
-                        <input id="product-cost" type="number" step="0.01" min="0"
-                            placeholder="0.00"
-                            class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-xs sm:text-sm pointer-events-none">฿</span>
+                            <input id="product-cost" type="number" step="0.01" min="0"
+                                placeholder="0.00"
+                                class="w-full pl-8 pr-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">💵 ราคาขาย (บาท)</label>
-                        <input id="product-price" type="number" step="0.01" min="0" required
-                            placeholder="0.00"
-                            class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-700 font-bold text-xs sm:text-sm pointer-events-none">฿</span>
+                            <input id="product-price" type="number" step="0.01" min="0" required
+                                placeholder="0.00"
+                                class="w-full pl-8 pr-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                        </div>
                     </div>
                 </div>
 
@@ -345,16 +351,16 @@
             </div>
         </div>
 
-        <div id="product-table-container" class="p-5 min-h-[420px] max-h-[600px] overflow-y-auto overflow-x-auto">
+        <div id="product-table-container" class="px-5 pb-5 pt-0 min-h-[420px] max-h-[600px] overflow-y-auto overflow-x-auto scroll-smooth">
             <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="border-b border-teal-100 text-[11px] uppercase tracking-wider text-teal-800 font-bold sticky top-0 bg-white/95 backdrop-blur-md z-10">
-                        <th class="pb-3 px-3">บริษัท / ลูกค้า</th>
-                        <th class="pb-3 px-3">รายการสินค้า</th>
-                        <th class="pb-3 px-3 text-right">ต้นทุน</th>
-                        <th class="pb-3 px-3 text-right">ราคาขาย</th>
-                        <th class="pb-3 px-3 text-center">หน่วย</th>
-                        <th class="pb-3 px-3 text-center">จัดการ</th>
+                <thead class="sticky top-0 z-10 bg-white/95 backdrop-blur-md shadow-2xs">
+                    <tr class="border-b border-teal-100 text-[11px] uppercase tracking-wider text-teal-800 font-bold">
+                        <th class="pt-4 pb-3 px-3">บริษัท / ลูกค้า</th>
+                        <th class="pt-4 pb-3 px-3">รายการสินค้า</th>
+                        <th class="pt-4 pb-3 px-3 text-right">ต้นทุน</th>
+                        <th class="pt-4 pb-3 px-3 text-right">ราคาขาย</th>
+                        <th class="pt-4 pb-3 px-3 text-center">หน่วย</th>
+                        <th class="pt-4 pb-3 px-3 text-center">จัดการ</th>
                     </tr>
                 </thead>
                 <tbody id="product-table-body" class="divide-y divide-teal-50 text-xs">
@@ -365,7 +371,7 @@
             </div>
         </div>
 
-        <!-- แถบควบคุมการแบ่งหน้า (Pagination Controls) และสรุปยอด -->
+        <!-- แถบสรุปยอด -->
         <div class="px-6 py-3.5 bg-white/40 border-t border-white/60 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
             <div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
                 <span id="total-items-count" class="text-teal-900 font-bold flex items-center gap-1.5">
@@ -377,17 +383,11 @@
                     <i class="fa-solid fa-building text-[11px] text-emerald-600"></i>
                     <span>บริษัทไม่ซ้ำ: 0 แห่ง</span>
                 </span>
-            </div>
-
-            <!-- ปุ่มเปลี่ยนหน้า Pagination -->
-            <div id="pagination-controls" class="flex items-center gap-1.5">
-                <button type="button" id="prev-page-btn" onclick="changePage(-1)" class="px-3 py-1.5 bg-white/80 hover:bg-white border border-teal-200 text-teal-800 rounded-xl font-semibold disabled:opacity-40 disabled:pointer-events-none transition shadow-2xs">
-                    ◀ ก่อนหน้า
-                </button>
-                <span id="page-info" class="px-3 py-1 text-slate-700 font-medium">หน้า 1 / 1</span>
-                <button type="button" id="next-page-btn" onclick="changePage(1)" class="px-3 py-1.5 bg-white/80 hover:bg-white border border-teal-200 text-teal-800 rounded-xl font-semibold disabled:opacity-40 disabled:pointer-events-none transition shadow-2xs">
-                    ถัดไป ▶
-                </button>
+                <span id="pagination-controls" class="hidden">
+                    <button type="button" id="prev-page-btn" disabled></button>
+                    <span id="page-info"></span>
+                    <button type="button" id="next-page-btn" disabled></button>
+                </span>
             </div>
 
             <button type="button" id="clear-all-btn" class="text-rose-600 hover:underline font-medium text-[11px]">ล้างข้อมูลทั้งหมด (Firestore)</button>
@@ -2120,7 +2120,7 @@
     });
 
     // ==========================================
-    // ฟังก์ชันจัดการตารางและการแบ่งหน้า (Pagination)
+    // ฟังก์ชันจัดการตารางรายการสินค้า (เลื่อนดูรายการได้ทั้งหมด)
     // ==========================================
     function renderTable() {
         const selectedFilter = filterCompany.value;
@@ -2137,29 +2137,22 @@
             return matchCompany && matchProduct;
         });
 
-        const totalPages = Math.ceil(filteredProducts.length / itemsPerPage) || 1;
-        if (currentPage > totalPages) currentPage = totalPages;
-        if (currentPage < 1) currentPage = 1;
-
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        const paginatedItems = filteredProducts.slice(startIndex, startIndex + itemsPerPage);
-
         if (filteredProducts.length === 0) {
             emptyState.classList.remove('hidden');
-            document.getElementById('pagination-controls').classList.add('hidden');
         } else {
             emptyState.classList.add('hidden');
-            document.getElementById('pagination-controls').classList.remove('hidden');
 
-            paginatedItems.forEach((p) => {
+            filteredProducts.forEach((p) => {
                 const compName = p.companyName || p.company || '-';
+                const formattedCost = Number(p.cost || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const formattedPrice = Number(p.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-teal-50/60 transition';
                 tr.innerHTML = `
                     <td class="py-3 px-3 text-teal-900 font-medium truncate max-w-[180px]" title="${escapeHtml(compName)}">${escapeHtml(compName)}</td>
                     <td class="py-3 px-3 text-slate-800 font-semibold">${escapeHtml(p.name || '')}</td>
-                    <td class="py-3 px-3 text-right text-slate-500">${Number(p.cost || 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-                    <td class="py-3 px-3 text-right font-bold text-teal-700">${Number(p.price || 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+                    <td class="py-3 px-3 text-right text-slate-600 tabular-nums whitespace-nowrap">฿${formattedCost}</td>
+                    <td class="py-3 px-3 text-right font-bold text-teal-700 tabular-nums whitespace-nowrap">฿${formattedPrice}</td>
                     <td class="py-3 px-3 text-center text-slate-500">${escapeHtml(p.unit || '-')}</td>
                     <td class="py-3 px-3 text-center flex items-center justify-center gap-1.5">
                         <button type="button" onclick="editProduct('${escapeHtml(p.id)}')" class="w-7 h-7 bg-amber-50 hover:bg-amber-100 text-amber-600 rounded-lg inline-flex items-center justify-center transition text-xs" title="แก้ไขรายการ">✏️</button>
@@ -2174,9 +2167,6 @@
             <span class="w-2 h-2 rounded-full bg-teal-600 inline-block"></span>
             <span>รวมทั้งหมด: ${filteredProducts.length.toLocaleString('th-TH')} รายการ</span>
         `;
-        document.getElementById('page-info').textContent = `หน้า ${currentPage} / ${totalPages}`;
-        document.getElementById('prev-page-btn').disabled = currentPage === 1;
-        document.getElementById('next-page-btn').disabled = currentPage === totalPages || totalPages === 0;
     }
 
     window.changePage = function(direction) {
