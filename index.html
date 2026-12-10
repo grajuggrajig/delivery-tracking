@@ -515,6 +515,17 @@
             </div>
 
             <div class="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 flex-1">
+			                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-users text-teal-600"></i>
+                            <span>รายชื่อผู้ติดต่อ (<span id="detail-contact-count">0</span> คน)</span>
+                        </h3>
+                    </div>
+                    <div id="detail-contacts-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
+                </div>
+
+			
                 <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
                     <div>
                         <span class="text-[11px] font-semibold text-slate-400 uppercase block mb-1">ที่อยู่จัดส่ง</span>
@@ -532,6 +543,7 @@
                         </p>
                     </div>
                 </div>
+
 
                 <div id="detail-special-prices-section" class="hidden space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -576,16 +588,6 @@
                         </div>
                     </div>
                     <div id="detail-special-prices-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3"></div>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-2.5">
-                        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-users text-teal-600"></i>
-                            <span>รายชื่อผู้ติดต่อ (<span id="detail-contact-count">0</span> คน)</span>
-                        </h3>
-                    </div>
-                    <div id="detail-contacts-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
                 </div>
 
                 <div>
