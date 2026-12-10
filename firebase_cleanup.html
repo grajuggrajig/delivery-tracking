@@ -744,11 +744,16 @@ async function executeMergeCompaniesProcess(checkedBoxes) {
         }
 
         function toggleSelectAll(select) {
-            document.querySelectorAll('.item-checkbox').forEach(chk => {
-                chk.checked = select;
-            });
-            updateSelectedCount();
+    const checkboxes = document.querySelectorAll('#scan-results-container .item-checkbox');
+    if (!checkboxes.length) return;
+    checkboxes.forEach(chk => {
+        if (chk.checked !== Boolean(select)) {
+            chk.checked = Boolean(select);
+            chk.dispatchEvent(new Event('change', { bubbles: true }));
         }
+    });
+    updateSelectedCount();
+}
 
         function isMergeModeActive() {
     return Array.from(scannedItemsMap.values()).some(item => item && item.isMergeGroup);
