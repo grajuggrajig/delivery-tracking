@@ -18,7 +18,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen text-slate-800 p-4 md:p-8 flex flex-col justify-between">
+<body class="min-h-screen pb-24 text-slate-800 p-4 md:p-8 flex flex-col justify-between">
 
     <div class="max-w-4xl mx-auto w-full space-y-6">
         <!-- ส่วนหัว (ปรับให้ลอยอยู่ด้านบนเสมอ โทนมิ้นต์-ชมพูพาสเทล) -->
@@ -199,10 +199,11 @@
                     <label class="block text-xs font-bold text-teal-800 mb-1">🔍 ค้นหาเฉพาะคำ (Keyword Filter)</label>
                     <input type="text" id="filter-keyword" placeholder="เช่น demo, abc (เว้นว่างได้)" class="w-full px-3 py-2 text-xs border border-teal-200 rounded-xl outline-none focus:ring-2 focus:ring-teal-400">
                 </div>
-
-                <button onclick="scanDatabase()" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
-                    🔍 สแกนหาข้อมูลตามเงื่อนไข
-                </button>
+<div class="sticky bottom-4 z-20 pt-2 bg-white/95 backdrop-blur-md rounded-2xl">
+    <button onclick="scanDatabase()" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-md transition">
+        🔍 สแกนหาข้อมูลตามเงื่อนไข
+    </button>
+</div>
             </div>
 
             <!-- ผลการสแกนและรายการที่จะลบ -->
@@ -222,14 +223,15 @@
                     </div>
                 </div>
 
-                <div class="pt-4 border-t border-slate-100 mt-4 flex items-center justify-between gap-3">
-                    <div class="text-[11px] text-slate-500">
-                        ⚠️ <span class="font-bold text-rose-500">คำเตือน:</span> จะลบข้อมูลรวมถึงรูปภาพที่เกี่ยวข้องในรายการที่เลือก
-                    </div>
-                    <button id="delete-btn" onclick="openPasswordModal()" disabled class="px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
-                        🗑️ ลบรายการที่เลือก (0)
-                    </button>
-                </div>
+<!-- กล่องลอยมุมขวาล่าง: คำเตือน + ปุ่มลบอยู่คู่กันและลอยตามหน้าจอ -->
+<div class="fixed bottom-4 right-4 md:right-8 z-30 max-w-[calc(100vw-2rem)] sm:max-w-lg bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-xl border border-rose-100 flex items-center justify-between gap-3">
+    <div class="text-[11px] text-slate-500 leading-snug">
+        ⚠️ <span class="font-bold text-rose-500">คำเตือน:</span> จะลบข้อมูลรวมถึงรูปภาพที่เกี่ยวข้องในรายการที่เลือก
+    </div>
+    <button id="delete-btn" onclick="openPasswordModal()" disabled class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+        🗑️ ลบรายการที่เลือก (0)
+    </button>
+</div>
             </div>
         </div>
     </div>
@@ -743,17 +745,25 @@ async function executeMergeCompaniesProcess(checkedBoxes) {
             }
         }
 
-        function toggleSelectAll(select) {
-    const checkboxes = document.querySelectorAll('#scan-results-container .item-checkbox');
-    if (!checkboxes.length) return;
+function toggleSelectAll(select) {
+    const checkboxes = document.querySelectorAll('.item-checkbox');
     checkboxes.forEach(chk => {
-        if (chk.checked !== Boolean(select)) {
-            chk.checked = Boolean(select);
-            chk.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        chk.checked = Boolean(select);
     });
     updateSelectedCount();
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    const btns = document.querySelectorAll('button[onclick*="toggleSelectAll"]');
+    btns.forEach(btn => {
+        const attr = btn.getAttribute('onclick') || '';
+        const targetVal = attr.includes('false') ? false : true;
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            toggleSelectAll(targetVal);
+        });
+    });
+});
 
         function isMergeModeActive() {
     return Array.from(scannedItemsMap.values()).some(item => item && item.isMergeGroup);
