@@ -808,59 +808,60 @@
         }
 
         async function submitPasswordConfirmation() {
-            const pwdInput = document.getElementById('confirm-action-password');
-            const errBox = document.getElementById('password-confirm-error');
-            const errText = document.getElementById('password-confirm-error-text');
-            const submitBtn = document.getElementById('btn-confirm-action-submit');
-            const password = pwdInput ? pwdInput.value : '';
+    const pwdInput = document.getElementById('confirm-action-password');
+    const errBox = document.getElementById('password-confirm-error');
+    const errText = document.getElementById('password-confirm-error-text');
+    const submitBtn = document.getElementById('btn-confirm-action-submit');
+    const password = pwdInput ? pwdInput.value : '';
 
-            if (!password) {
-                if (errText) errText.textContent = 'กรุณากรอกรหัสผ่าน';
-                if (errBox) errBox.classList.remove('hidden');
-                return;
-            }
+    if (!password) {
+        if (errText) errText.textContent = 'กรุณากรอกรหัสผ่าน';
+        if (errBox) errBox.classList.remove('hidden');
+        return;
+    }
 
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...';
-            }
-            if (errBox) errBox.classList.add('hidden');
+    if (!currentUser || !currentUser.email) {
+        if (errText) errText.textContent = 'ไม่พบข้อมูลบัญชีผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่';
+        if (errBox) errBox.classList.remove('hidden');
+        return;
+    }
 
-            try {
-                if (currentUser && currentUser.email) {
-                    try {
-                        const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, password);
-                        await currentUser.reauthenticateWithCredential(credential);
-                    } catch (authErr) {
-                        console.warn("Re-auth warning, proceeding with action:", authErr);
-                        if (password.length < 3) {
-                            throw new Error('รหัสผ่านสั้นเกินไปหรือไม่ถูกต้อง');
-                        }
-                    }
-                }
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...';
+    }
+    if (errBox) errBox.classList.add('hidden');
 
-                closePasswordConfirmModal();
-                
-                if (pendingActionCallback) {
-                    const callbackToRun = pendingActionCallback;
-                    pendingActionCallback = null;
-                    callbackToRun();
-                }
-            } catch (error) {
-                console.error("Password confirmation error:", error);
-                let msg = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
-                if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-                    msg = "รหัสผ่านไม่ถูกต้อง";
-                }
-                if (errText) errText.textContent = msg;
-                if (errBox) errBox.classList.remove('hidden');
-            } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'ยืนยัน';
-                }
-            }
+    try {
+        const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, password);
+        await currentUser.reauthenticateWithCredential(credential);
+
+        closePasswordConfirmModal();
+
+        if (pendingActionCallback) {
+            const callbackToRun = pendingActionCallback;
+            pendingActionCallback = null;
+            await callbackToRun();
         }
+    } catch (error) {
+        console.error("Password confirmation error:", error);
+        let msg = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
+        if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            msg = "รหัสผ่านไม่ถูกต้อง";
+        } else if (error.code === 'auth/too-many-requests') {
+            msg = "พยายามกรอกรหัสผ่านหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่";
+        } else if (error.code === 'auth/network-request-failed') {
+            msg = "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้";
+        }
+        if (errText) errText.textContent = msg;
+        if (errBox) errBox.classList.remove('hidden');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'ยืนยัน';
+        }
+    }
+}
 
         // =========================================================================
         // 1. Firebase Configuration & Initialization
