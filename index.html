@@ -608,14 +608,14 @@
                 </div>
             </div>
 
-            <div class="px-4 sm:px-6 py-3 bg-slate-50/95 backdrop-blur-md border-t border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+<div class="px-4 sm:px-6 py-3 bg-slate-50/95 backdrop-blur-md border-t border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
                 <span class="text-[11px] sm:text-xs text-slate-500 truncate">
                     จัดการรายการสินค้าเฉพาะบริษัทนี้
                 </span>
-                <a id="btn-goto-add-product" href="add a new product.html" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition-all active:scale-95 shrink-0">
+                <button type="button" id="btn-goto-add-product" onclick="goToAddProductPage()" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer">
                     <i class="fa-solid fa-square-plus"></i>
                     <span>เพิ่มสินค้าใหม่</span>
-                </a>
+                </button>
             </div>
         </div>
     </div>
@@ -1073,6 +1073,16 @@
                 subscribeToFirestoreData();
             }
         }
+
+		function goToAddProductPage() {
+            const btn = document.getElementById('btn-goto-add-product');
+            const compName = btn?.dataset.companyName || currentOpenCompany?.companyName || '';
+            const targetUrl = compName
+                ? `add a new product.html?company=${encodeURIComponent(compName)}`
+                : 'add a new product.html';
+            window.location.href = targetUrl;
+        }
+
 
         function updateConnectionBadge(status, text) {
             const badges = [
@@ -2604,7 +2614,7 @@
 
             const addProductBtn = document.getElementById('btn-goto-add-product');
             if (addProductBtn) {
-                addProductBtn.href = `add a new product.html?company=${encodeURIComponent(comp.companyName)}`;
+                addProductBtn.dataset.companyName = comp.companyName || '';
             }
 
             document.getElementById('detail-comp-name').textContent = comp.companyName;
