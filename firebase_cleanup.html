@@ -135,6 +135,10 @@
             <div class="bg-white p-5 rounded-3xl shadow-sm border border-teal-100 space-y-4 md:col-span-1">
                 <h3 class="text-sm font-bold text-teal-800">📂 เลือกหมวดหมู่ข้อมูล</h3>
                 <div class="space-y-2 text-xs font-semibold">
+					<label class="flex items-center gap-2 p-2 rounded-xl bg-indigo-50/60 border border-indigo-100 cursor-pointer hover:bg-indigo-100/50 text-xs">
+    <input type="checkbox" id="filter-duplicate-companies" class="accent-indigo-600">
+    <span class="text-indigo-900 font-semibold">🔗 รวมชื่อบริษัทที่สะกดต่างกัน/ช่องว่างซ้ำ</span>
+</label>
                     <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-teal-50/50 transition">
                         <input type="checkbox" name="target-col" value="customers" checked class="accent-teal-600">
                         <span>👥 รายชื่อลูกค้า (customers)</span>
@@ -297,7 +301,281 @@
             window.location.href = 'login.html';
         }
 
+function cleanCompanyName(raw) {
+    if (!raw) return '';
+    return String(raw)
+        .normalize('NFKC')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function buildCompanyMergeKey(raw) {
+    const cleaned = cleanCompanyName(raw);
+    if (!cleaned) return '';
+    return cleaned
+        .toLocaleLowerCase('th-TH')
+        .replace(/^บริษัท\s+/u, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function pickCanonicalCompanyName(names) {
+    // เลือกชื่อที่ขึ้นต้นด้วย "บริษัท " และยาว/สมบูรณ์ที่สุดเป็นชื่อหลัก
+    const cleanedList = names.map(cleanCompanyName).filter(Boolean);
+    if (!cleanedList.length) return '';
+    return cleanedList.sort((a, b) => {
+        const aHasPrefix = /^บริษัท\s+/u.test(a) ? 1 : 0;
+        const bHasPrefix = /^บริษัท\s+/u.test(b) ? 1 : 0;
+        if (bHasPrefix !== aHasPrefix) return bHasPrefix - aHasPrefix;
+        return b.length - a.length;
+    })[0];
+}
+
+async function scanDuplicateCompanyVariants() {
+    const container = document.getElementById('scan-results-container');
+    const badge = document.getElementById('scan-count-badge');
+    const deleteBtn = document.getElementById('delete-btn');
+    const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
+
+    container.innerHTML = '<div class="text-center py-12 text-indigo-600 animate-pulse">กำลังตรวจสอบชื่อบริษัทที่สะกดต่างกันเล็กน้อยหรือมีช่องว่างซ้ำ...</div>';
+    scannedItemsMap.clear();
+
+    const groupsByKey = new Map();
+
+    function addVariant(colName, docId, data, rawName) {
+        const cleanName = cleanCompanyName(rawName);
+        const key = buildCompanyMergeKey(cleanName);
+        if (!cleanName || !key) return;
+
+        if (!groupsByKey.has(key)) {
+            groupsByKey.set(key, {
+                key,
+                names: new Set(),
+                docs: []
+            });
+        }
+        const grp = groupsByKey.get(key);
+        grp.names.add(cleanName);
+        grp.docs.push({ collection: colName, id: docId, data, rawName: cleanName });
+    }
+
+    const [compSnap, delSnap, prodSnap] = await Promise.all([
+        db.collection('companies').get().catch(() => ({ forEach: () => {} })),
+        db.collection('deliveries').get().catch(() => ({ forEach: () => {} })),
+        db.collection('companyProducts').get().catch(() => ({ forEach: () => {} }))
+    ]);
+
+    compSnap.forEach(doc => {
+        const d = doc.data() || {};
+        addVariant('companies', doc.id, d, d.companyName || d.name || '');
+    });
+    delSnap.forEach(doc => {
+        const d = doc.data() || {};
+        addVariant('deliveries', doc.id, d, d.companyName || d.company || '');
+    });
+    prodSnap.forEach(doc => {
+        const d = doc.data() || {};
+        addVariant('companyProducts', doc.id, d, d.companyName || d.company || '');
+    });
+
+    container.innerHTML = '';
+    let groupCount = 0;
+
+    groupsByKey.forEach((grp, key) => {
+        const distinctNames = Array.from(grp.names);
+        // เลือกเฉพาะกลุ่มที่มีชื่อต่างกันเกิน 1 แบบ หรือมีช่องว่างซ้ำ/ช่องว่างหัวท้ายในชื่อเดิม
+        const hasSpacingOrVariantIssue =
+            distinctNames.length > 1 ||
+            grp.docs.some(item => {
+                const orig = String(item.data.companyName || item.data.name || item.data.company || '');
+                return orig !== cleanCompanyName(orig);
+            });
+
+        if (!hasSpacingOrVariantIssue) return;
+
+        const groupTextLower = `${key} ${distinctNames.join(' ')}`.toLowerCase();
+        if (keyword && !groupTextLower.includes(keyword)) return;
+
+        groupCount++;
+        const canonicalName = pickCanonicalCompanyName(distinctNames);
+        const uniqueKey = `merge_group_${key}`;
+
+        scannedItemsMap.set(uniqueKey, {
+            isMergeGroup: true,
+            mergeKey: key,
+            canonicalName,
+            variants: distinctNames,
+            docs: grp.docs,
+            title: canonicalName,
+            imageUris: []
+        });
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'flex items-center justify-between p-2.5 bg-white rounded-xl border border-indigo-100 hover:border-indigo-300 transition shadow-2xs';
+        itemDiv.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0 pr-2">
+                <input type="checkbox" id="chk_${uniqueKey}" value="${uniqueKey}" onchange="updateSelectedCount()" class="item-checkbox accent-indigo-600 w-4 h-4 cursor-pointer" checked>
+                <div class="min-w-0">
+                    <div class="font-bold text-slate-800 truncate">รวมเป็น: ${escapeHTML(canonicalName)}</div>
+                    <div class="text-[10px] text-slate-500 truncate">ชื่อที่พบ (${grp.docs.length} เอกสาร): ${escapeHTML(distinctNames.join(' | '))}</div>
+                </div>
+            </div>
+            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg font-bold shrink-0 border border-indigo-100">🔗 รวมชื่อซ้ำ</span>
+        `;
+        container.appendChild(itemDiv);
+    });
+
+    badge.textContent = `${groupCount} กลุ่ม`;
+    if (groupCount === 0) {
+        container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบชื่อบริษัทที่สะกดต่างกันหรือมีช่องว่างซ้ำ</div>';
+        deleteBtn.disabled = true;
+        deleteBtn.textContent = '🔗 รวมบริษัทที่เลือก (0)';
+    } else {
+        deleteBtn.textContent = `🔗 รวมบริษัทที่เลือก (${groupCount})`;
+        updateSelectedCount();
+    }
+}
+
+async function executeMergeCompaniesProcess(checkedBoxes) {
+    const deleteBtn = document.getElementById('delete-btn');
+    const confirmDeleteBtn = document.getElementById('btn-confirm-delete');
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = 'กำลังรวมชื่อบริษัทและซิงค์ข้อมูล...';
+
+    try {
+        let mergedGroups = 0;
+        const batches = [];
+        let currentBatch = db.batch();
+        let opCount = 0;
+
+        function queueWrite(fn) {
+            fn(currentBatch);
+            opCount++;
+            if (opCount >= 400) {
+                batches.push(currentBatch.commit());
+                currentBatch = db.batch();
+                opCount = 0;
+            }
+        }
+
+        for (const chk of checkedBoxes) {
+            const item = scannedItemsMap.get(chk.value);
+            if (!item || !item.isMergeGroup) continue;
+
+            const targetName = item.canonicalName;
+            const targetKey = item.mergeKey;
+            const companyDocs = item.docs.filter(d => d.collection === 'companies');
+
+            const mergedContacts = [];
+            const contactSeen = new Set();
+            let bestCompanyData = {};
+
+            companyDocs.forEach(cDoc => {
+                const d = cDoc.data || {};
+                bestCompanyData = {
+                    companyCode: bestCompanyData.companyCode || d.companyCode || d.code || '',
+                    companyDistrict: bestCompanyData.companyDistrict || d.companyDistrict || d.district || '',
+                    taxNo: bestCompanyData.taxNo || d.taxNo || d.taxId || '',
+                    address: bestCompanyData.address || d.address || '',
+                    notes: bestCompanyData.notes || d.notes || '',
+                    ownerUid: bestCompanyData.ownerUid || d.ownerUid || (auth.currentUser ? auth.currentUser.uid : '')
+                };
+
+                if (Array.isArray(d.contacts)) {
+                    d.contacts.forEach(c => {
+                        const phoneKey = (c.phone || '').replace(/[^0-9]/g, '');
+                        const cKey = phoneKey || buildCompanyMergeKey(c.name || c.customerName || c.lineId || '');
+                        if (cKey && !contactSeen.has(cKey)) {
+                            contactSeen.add(cKey);
+                            mergedContacts.push(c);
+                        }
+                    });
+                }
+            });
+
+            if (companyDocs.length > 0) {
+                const primaryRef = db.collection('companies').doc(companyDocs[0].id);
+                queueWrite(b => b.set(primaryRef, {
+                    ...bestCompanyData,
+                    companyName: targetName,
+                    companyKey: targetKey,
+                    contacts: mergedContacts,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }));
+
+                for (let i = 1; i < companyDocs.length; i++) {
+                    const dupRef = db.collection('companies').doc(companyDocs[i].id);
+                    queueWrite(b => b.delete(dupRef));
+                }
+            }
+
+            item.docs.forEach(docItem => {
+                if (docItem.collection === 'deliveries') {
+                    const delRef = db.collection('deliveries').doc(docItem.id);
+                    const updateObj = {
+                        companyName: targetName,
+                        companyKey: targetKey
+                    };
+                    if (Object.prototype.hasOwnProperty.call(docItem.data || {}, 'company')) {
+                        updateObj.company = targetName;
+                    }
+                    queueWrite(b => b.update(delRef, updateObj));
+                } else if (docItem.collection === 'companyProducts') {
+                    const prodRef = db.collection('companyProducts').doc(docItem.id);
+                    const updateObj = {
+                        companyName: targetName,
+                        companyKey: targetKey
+                    };
+                    if (Object.prototype.hasOwnProperty.call(docItem.data || {}, 'company')) {
+                        updateObj.company = targetName;
+                    }
+                    queueWrite(b => b.update(prodRef, updateObj));
+                }
+            });
+
+            mergedGroups++;
+        }
+
+        if (opCount > 0) {
+            batches.push(currentBatch.commit());
+        }
+
+        await Promise.all(batches);
+
+        alert(`🎉 รวมชื่อบริษัทที่สะกดต่างกัน/ช่องว่างซ้ำสำเร็จ ${mergedGroups} กลุ่มเรียบร้อยแล้ว!`);
+
+        checkedBoxes.forEach(chk => {
+            scannedItemsMap.delete(chk.value);
+            chk.closest('.flex')?.remove();
+        });
+
+        document.getElementById('scan-count-badge').textContent = `${scannedItemsMap.size} กลุ่ม`;
+        if (confirmDeleteBtn) {
+            confirmDeleteBtn.disabled = false;
+            confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและรวมข้อมูล';
+        }
+        updateSelectedCount();
+
+        if (scannedItemsMap.size === 0) {
+            document.getElementById('scan-results-container').innerHTML = '<div class="text-center py-12 text-slate-400">รวมรายการที่เลือกเรียบร้อยแล้ว</div>';
+        }
+    } catch (err) {
+        console.error("Merge error:", err);
+        alert(`เกิดข้อผิดพลาดในการรวมชื่อบริษัท: ${err.message}`);
+        if (confirmDeleteBtn) {
+            confirmDeleteBtn.disabled = false;
+            confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและรวมข้อมูล';
+        }
+        deleteBtn.disabled = false;
+        updateSelectedCount();
+    }
+}
+
         async function scanDatabase() {
+			const filterDuplicateCompanies = document.getElementById('filter-duplicate-companies')?.checked;
+    if (filterDuplicateCompanies) {
+        return await scanDuplicateCompanyVariants();
+    }
             const selectedCols = Array.from(document.querySelectorAll('input[name="target-col"]:checked')).map(el => el.value);
             const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
             const filterNoProducts = document.getElementById('filter-no-products').checked;
@@ -472,12 +750,30 @@
             updateSelectedCount();
         }
 
-        function updateSelectedCount() {
-            const checkedBoxes = document.querySelectorAll('.item-checkbox:checked');
-            const deleteBtn = document.getElementById('delete-btn');
-            deleteBtn.textContent = `🗑️ ลบรายการที่เลือก (${checkedBoxes.length})`;
-            deleteBtn.disabled = checkedBoxes.length === 0;
+        function isMergeModeActive() {
+    return Array.from(scannedItemsMap.values()).some(item => item && item.isMergeGroup);
+}
+
+function updateSelectedCount() {
+    const checkedBoxes = document.querySelectorAll('.item-checkbox:checked');
+    const deleteBtn = document.getElementById('delete-btn');
+    const confirmDeleteBtn = document.getElementById('btn-confirm-delete');
+    const mergeMode = isMergeModeActive();
+
+    if (mergeMode) {
+        deleteBtn.textContent = `🔗 รวมบริษัทที่เลือก (${checkedBoxes.length})`;
+        if (confirmDeleteBtn && !confirmDeleteBtn.disabled) {
+            confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและรวมข้อมูล';
         }
+    } else {
+        deleteBtn.textContent = `🗑️ ลบรายการที่เลือก (${checkedBoxes.length})`;
+        if (confirmDeleteBtn && !confirmDeleteBtn.disabled) {
+            confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและลบข้อมูล';
+        }
+    }
+
+    deleteBtn.disabled = checkedBoxes.length === 0;
+}
 
         function openPasswordModal() {
             const checkedBoxes = document.querySelectorAll('.item-checkbox:checked');
@@ -533,71 +829,81 @@
         }
 
         async function executeDeleteProcess() {
-            const checkedBoxes = document.querySelectorAll('.item-checkbox:checked');
-            const deleteBtn = document.getElementById('delete-btn');
-            deleteBtn.disabled = true;
-            deleteBtn.textContent = 'กำลังลบข้อมูลและรูปภาพ...';
+    const checkedBoxes = Array.from(document.querySelectorAll('.item-checkbox:checked'));
+    if (!checkedBoxes.length) return;
 
-            try {
-                const batches = [];
-                let currentBatch = db.batch();
-                let operationCount = 0;
-                let deletedImagesCount = 0;
+    const hasMergeItems = checkedBoxes.some(chk => {
+        const item = scannedItemsMap.get(chk.value);
+        return item && item.isMergeGroup;
+    });
 
-                for (const chk of checkedBoxes) {
-                    const item = scannedItemsMap.get(chk.value);
-                    if (item) {
-                        // ลบรูปภาพทั้งหมดที่ผูกกับเอกสารนั้นๆ ใน Storage
-                        if (item.imageUris && item.imageUris.length > 0) {
-                            for (const imgUrl of item.imageUris) {
-                                try {
-                                    const storageRef = storage.refFromURL(imgUrl);
-                                    await storageRef.delete();
-                                    deletedImagesCount++;
-                                } catch (storageErr) {
-                                    console.warn("ไม่สามารถลบไฟล์ภาพจาก Storage ได้:", storageErr);
-                                }
-                            }
-                        }
+    if (hasMergeItems) {
+        await executeMergeCompaniesProcess(checkedBoxes);
+        return;
+    }
 
-                        // ลบเอกสารออกจาก Firestore
-                        const docRef = db.collection(item.collection).doc(item.id);
-                        currentBatch.delete(docRef);
-                        operationCount++;
+    const deleteBtn = document.getElementById('delete-btn');
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = 'กำลังลบข้อมูลและรูปภาพ...';
 
-                        if (operationCount >= 400) {
-                            batches.push(currentBatch.commit());
-                            currentBatch = db.batch();
-                            operationCount = 0;
+    try {
+        const batches = [];
+        let currentBatch = db.batch();
+        let operationCount = 0;
+        let deletedImagesCount = 0;
+
+        for (const chk of checkedBoxes) {
+            const item = scannedItemsMap.get(chk.value);
+            if (item) {
+                if (item.imageUris && item.imageUris.length > 0) {
+                    for (const imgUrl of item.imageUris) {
+                        try {
+                            const storageRef = storage.refFromURL(imgUrl);
+                            await storageRef.delete();
+                            deletedImagesCount++;
+                        } catch (storageErr) {
+                            console.warn("ไม่สามารถลบไฟล์ภาพจาก Storage ได้:", storageErr);
                         }
                     }
                 }
-                if (operationCount > 0) {
+
+                const docRef = db.collection(item.collection).doc(item.id);
+                currentBatch.delete(docRef);
+                operationCount++;
+
+                if (operationCount >= 400) {
                     batches.push(currentBatch.commit());
+                    currentBatch = db.batch();
+                    operationCount = 0;
                 }
-
-                await Promise.all(batches);
-
-                alert(`🎉 ลบข้อมูลสำเร็จ ${checkedBoxes.length} รายการ และลบรูปภาพที่เกี่ยวข้องในระบบ Storage จำนวน ${deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
-                
-                checkedBoxes.forEach(chk => {
-                    scannedItemsMap.delete(chk.value);
-                    chk.closest('.flex').remove();
-                });
-
-                document.getElementById('scan-count-badge').textContent = `${scannedItemsMap.size} รายการ`;
-                updateSelectedCount();
-
-                if (scannedItemsMap.size === 0) {
-                    document.getElementById('scan-results-container').innerHTML = '<div class="text-center py-12 text-slate-400">รายการทั้งหมดถูกลบเรียบร้อยแล้ว</div>';
-                }
-            } catch (err) {
-                console.error("Delete error:", err);
-                alert(`เกิดข้อผิดพลาดในการลบ: ${err.message}`);
-                deleteBtn.disabled = false;
-                updateSelectedCount();
             }
         }
+        if (operationCount > 0) {
+            batches.push(currentBatch.commit());
+        }
+
+        await Promise.all(batches);
+
+        alert(`🎉 ลบข้อมูลสำเร็จ ${checkedBoxes.length} รายการ และลบรูปภาพที่เกี่ยวข้องในระบบ Storage จำนวน ${deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
+
+        checkedBoxes.forEach(chk => {
+            scannedItemsMap.delete(chk.value);
+            chk.closest('.flex')?.remove();
+        });
+
+        document.getElementById('scan-count-badge').textContent = `${scannedItemsMap.size} รายการ`;
+        updateSelectedCount();
+
+        if (scannedItemsMap.size === 0) {
+            document.getElementById('scan-results-container').innerHTML = '<div class="text-center py-12 text-slate-400">รายการทั้งหมดถูกลบเรียบร้อยแล้ว</div>';
+        }
+    } catch (err) {
+        console.error("Delete error:", err);
+        alert(`เกิดข้อผิดพลาดในการลบ: ${err.message}`);
+        deleteBtn.disabled = false;
+        updateSelectedCount();
+    }
+}
 
         function escapeHTML(str) {
             return String(str).replace(/[&<>'"]/g, 
