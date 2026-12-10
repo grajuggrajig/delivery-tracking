@@ -1167,16 +1167,31 @@
             });
         }
 
-                function normalizeKey(str) {
-            return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        function cleanCompanyText(str) {
+            if (!str) return '';
+            return String(str)
+                .normalize('NFKC')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function normalizeKey(str) {
+            const cleaned = cleanCompanyText(str);
+            if (!cleaned) return '';
+            return cleaned
+                .toLocaleLowerCase('th-TH')
+                .replace(/^บริษัท\s+/u, '')
+                .replace(/\s+/g, ' ')
+                .trim();
         }
 
         function rebuildDirectoryFromSources() {
             const companyMap = new Map();
 
             function ensureCompanyEntry(rawName, district = '', address = '', companyCode = '', taxNo = '') {
-                const cleanName = (rawName || '').trim() || 'ลูกค้าทั่วไป / ไม่ระบุบริษัท';
+                const cleanName = cleanCompanyText(rawName);
                 const key = normalizeKey(cleanName);
+                if (!cleanName || !key) return null;
 
                 if (!companyMap.has(key)) {
                     companyMap.set(key, {
@@ -1197,16 +1212,28 @@
                 }
 
                 const entry = companyMap.get(key);
-                if (!entry.companyCode && companyCode) entry.companyCode = companyCode.trim();
+                // ให้ชื่อจากทะเบียนบริษัท (companies) มีลำดับความสำคัญสูงกว่าชื่อจากบิล
+                if (!entry.id && companyCode) entry.companyCode = companyCode.trim();
                 if (!entry.companyDistrict && district) entry.companyDistrict = district.trim();
                 if (!entry.address && address) entry.address = address.trim();
                 if (!entry.taxNo && taxNo) entry.taxNo = taxNo.trim();
                 return entry;
             }
 
+            // 1. โหลดทะเบียนบริษัทหลักจาก companies ก่อน
             rawCompanies.forEach(comp => {
-                const entry = ensureCompanyEntry(comp.companyName || comp.name, comp.companyDistrict || comp.district, comp.address, comp.companyCode || comp.code, comp.taxNo || comp.taxId);
+                const rawCompName = comp.companyName || comp.name || '';
+                const entry = ensureCompanyEntry(
+                    rawCompName,
+                    comp.companyDistrict || comp.district,
+                    comp.address,
+                    comp.companyCode || comp.code,
+                    comp.taxNo || comp.taxId
+                );
+                if (!entry) return;
+
                 entry.id = comp.id;
+                entry.companyName = cleanCompanyText(rawCompName);
                 if (comp.companyCode || comp.code) entry.companyCode = (comp.companyCode || comp.code).trim();
                 if (comp.notes) entry.notes = comp.notes;
                 if (comp.address) entry.address = comp.address;
@@ -1239,14 +1266,21 @@
                 }
             });
 
+            // 2. รวมข้อมูลจาก deliveries เฉพาะรายการที่มีชื่อบริษัทหรือชื่อลูกค้าจริง
             rawDeliveries.forEach(del => {
                 if (del.companyDetached === true) return;
-                const compName = del.companyName || del.company || (del.customerName ? `คุณ ${del.customerName}` : 'ลูกค้าทั่วไป');
+                const compName = cleanCompanyText(del.companyName || del.company || '');
+                const custName = cleanCompanyText(del.customerName || del.contactName || '');
+                const effectiveName = compName || (custName ? `คุณ ${custName}` : '');
+                if (!effectiveName) return;
+
                 const district = del.companyDistrict || del.district || '';
                 const address = del.address || del.deliveryAddress || '';
                 const compCode = del.companyCode || del.code || '';
                 const taxNo = del.taxNo || del.taxId || '';
-                const entry = ensureCompanyEntry(compName, district, address, compCode, taxNo);
+                const entry = ensureCompanyEntry(effectiveName, district, address, compCode, taxNo);
+                if (!entry) return;
+
                 entry.deliveryDocIds.push(del.id);
 
                 let orderDateStr = del.deliveryDate || del.date || '';
@@ -1259,9 +1293,7 @@
                 }
                 if (ts > entry.lastActivityTs) entry.lastActivityTs = ts;
 
-                const custName = (del.customerName || del.contactName || '').trim();
                 const phone = (del.phone || del.customerPhone || '').trim();
-                
                 let lineIdStr = '';
                 if (Array.isArray(del.lineIds) && del.lineIds.length > 0) {
                     lineIdStr = del.lineIds.filter(Boolean).join(', ');
@@ -1364,14 +1396,14 @@
                 });
             });
 
-            // 3. ประมวลผลราคาสินค้าเฉพาะบริษัทจาก Collection companyProducts
+            // 3. ประมวลผลราคาสินค้าเฉพาะบริษัทจาก companyProducts
             rawCompanyProducts.forEach(cp => {
-                const cName = cp.companyName || cp.company || '';
+                const cName = cleanCompanyText(cp.companyName || cp.company || '');
                 if (!cName) return;
-                
-                // ปรับปรุงใหม่: หากพบบริษัทใน stock แต่ยังไม่มีในระบบ ให้สร้างขึ้นมาให้อัตโนมัติเพื่อให้รายชื่อครบถ้วน
+
                 const entry = ensureCompanyEntry(cName);
-                
+                if (!entry) return;
+
                 entry.specialProducts.push({
                     id: cp.id,
                     productName: cp.productName || cp.name || 'สินค้า',
@@ -1383,10 +1415,9 @@
 
             directoryData = Array.from(companyMap.values()).map(entry => {
                 entry.purchaseHistory.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-				// เพิ่มบรรทัดนี้: เรียงลำดับชื่อสินค้าเฉพาะบริษัทตามตัวอักษร (ก-ฮ, A-Z และตัวเลข)
-    entry.specialProducts.sort((a, b) => 
-        (a.productName || '').localeCompare(b.productName || '', 'th', { numeric: true, sensitivity: 'base' })
-    );
+                entry.specialProducts.sort((a, b) =>
+                    (a.productName || '').localeCompare(b.productName || '', 'th', { numeric: true, sensitivity: 'base' })
+                );
                 return {
                     ...entry,
                     contacts: Array.from(entry.contactsMap.values())
