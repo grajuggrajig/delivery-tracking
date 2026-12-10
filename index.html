@@ -481,9 +481,9 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Company Details, Purchase History & Special Prices -->
+   <!-- MODAL 2: Company Details, Purchase History & Special Prices -->
     <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white/95 backdrop-blur-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white w-full max-w-4xl overflow-hidden modal-animate sm:my-8 relative max-h-[92vh] flex flex-col">
+        <div class="bg-white/95 backdrop-blur-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white w-full max-w-4xl overflow-hidden modal-animate sm:my-8 max-h-[92vh] flex flex-col">
             <div class="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 text-white flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
                     <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shrink-0">
@@ -500,21 +500,21 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-    <!-- ปุ่มพิมพ์รายการราคาสินค้า -->
-    <button type="button" onclick="printCompanySpecialPrices()" class="px-3 py-1.5 sm:py-2 text-xs font-medium bg-white/20 hover:bg-white/30 text-white rounded-xl transition-colors flex items-center gap-1.5" title="พิมพ์รายการราคาสินค้า">
-        <i class="fa-solid fa-print"></i> <span class="hidden sm:inline">พิมพ์</span>
-    </button>
+                    <!-- ปุ่มพิมพ์รายการราคาสินค้า -->
+                    <button type="button" onclick="printCompanySpecialPrices()" class="px-3 py-1.5 sm:py-2 text-xs font-medium bg-white/20 hover:bg-white/30 text-white rounded-xl transition-colors flex items-center gap-1.5" title="พิมพ์รายการราคาสินค้า">
+                        <i class="fa-solid fa-print"></i> <span class="hidden sm:inline">พิมพ์</span>
+                    </button>
 
-    <button id="detail-edit-btn" class="px-3 py-1.5 sm:py-2 text-xs font-medium bg-white/20 hover:bg-white/30 text-white rounded-xl transition-colors flex items-center gap-1.5">
-        <i class="fa-solid fa-pen"></i> <span class="hidden sm:inline">แก้ไข</span>
-    </button>
-    <button onclick="closeDetailModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors">
-        <i class="fa-solid fa-xmark text-sm"></i>
-    </button>
-</div>
+                    <button id="detail-edit-btn" class="px-3 py-1.5 sm:py-2 text-xs font-medium bg-white/20 hover:bg-white/30 text-white rounded-xl transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen"></i> <span class="hidden sm:inline">แก้ไข</span>
+                    </button>
+                    <button onclick="closeDetailModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 pb-20 flex-1">
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 flex-1">
                 <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
                     <div>
                         <span class="text-[11px] font-semibold text-slate-400 uppercase block mb-1">ที่อยู่จัดส่ง</span>
@@ -565,14 +565,14 @@
                             </button>
 
                             <!-- ช่องค้นหาขนาดเท่าเดิม แต่เด่นขึ้นด้วยสีและขอบ -->
-<div class="relative flex-1 sm:w-40 min-w-[130px]">
-    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-600 text-[10px] pointer-events-none"></i>
-    <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..." 
-        class="w-full pl-7 pr-7 py-1 bg-white border border-amber-400 rounded-lg text-[11px] font-medium text-slate-800 placeholder:text-slate-400 shadow-xs hover:border-amber-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-    <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 text-[11px]">
-        <i class="fa-solid fa-circle-xmark"></i>
-    </button>
-</div>
+                            <div class="relative flex-1 sm:w-40 min-w-[130px]">
+                                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-600 text-[10px] pointer-events-none"></i>
+                                <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..." 
+                                    class="w-full pl-7 pr-7 py-1 bg-white border border-amber-400 rounded-lg text-[11px] font-medium text-slate-800 placeholder:text-slate-400 shadow-xs hover:border-amber-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
+                                <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 text-[11px]">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div id="detail-special-prices-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3"></div>
@@ -608,9 +608,12 @@
                 </div>
             </div>
 
-            <div class="absolute bottom-4 right-4 sm:right-6 z-20">
-                <a id="btn-goto-add-product" href="add a new product.html" class="inline-flex items-center gap-2 px-4 py-2.5 sm:py-3 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-amber-500/30 transition-all active:scale-95">
-                    <i class="fa-solid fa-square-plus text-sm sm:text-base"></i>
+            <div class="px-4 sm:px-6 py-3 bg-slate-50/95 backdrop-blur-md border-t border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+                <span class="text-[11px] sm:text-xs text-slate-500 truncate">
+                    จัดการรายการสินค้าเฉพาะบริษัทนี้
+                </span>
+                <a id="btn-goto-add-product" href="add a new product.html" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition-all active:scale-95 shrink-0">
+                    <i class="fa-solid fa-square-plus"></i>
                     <span>เพิ่มสินค้าใหม่</span>
                 </a>
             </div>
