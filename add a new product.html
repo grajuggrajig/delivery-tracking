@@ -37,24 +37,24 @@
             background: rgba(13, 148, 136, 0.6);
         }
         .glass-card {
-            background: rgba(255, 255, 255, 0.48);
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.78);
-            box-shadow: 0 8px 32px -8px rgba(13, 148, 136, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 28px -8px rgba(13, 148, 136, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .glass-card:hover {
-            background: rgba(255, 255, 255, 0.65);
+            background: rgba(255, 255, 255, 0.84);
             border-color: rgba(45, 212, 191, 0.75);
-            box-shadow: 0 16px 36px -10px rgba(13, 148, 136, 0.2);
+            box-shadow: 0 14px 32px -10px rgba(13, 148, 136, 0.18);
         }
         @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.97); }
+            from { opacity: 0; transform: scale(0.98); }
             to { opacity: 1; transform: scale(1); }
         }
         .modal-animate {
-            animation: fadeIn 0.2s ease-out forwards;
+            animation: fadeIn 0.16s ease-out forwards;
         }
     </style>
 </head>
@@ -62,9 +62,9 @@
 
     <!-- Ambient Background Shapes -->
     <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-teal-300/35 blur-3xl"></div>
-        <div class="absolute top-1/3 -right-20 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-cyan-300/35 blur-3xl"></div>
-        <div class="absolute -bottom-24 left-1/4 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-emerald-300/30 blur-3xl"></div>
+        <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-teal-300/30 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-20 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-cyan-300/30 blur-3xl"></div>
+        <div class="absolute -bottom-24 left-1/4 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-emerald-300/25 blur-3xl"></div>
     </div>
 
     <!-- Top Header Bar -->
@@ -95,7 +95,7 @@
                     <span>แห่ง</span>
                 </div>
 
-                <div class="flex items-center gap-2 bg-white/70 border border-white rounded-2xl px-3 py-1.5 shadow-2xs">
+                <div class="flex items-center gap-2 bg-white/80 border border-white rounded-2xl px-3 py-1.5 shadow-2xs">
                     <div class="w-7 h-7 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs">
                         <i class="fa-solid fa-user text-[11px]"></i>
                     </div>
@@ -106,7 +106,7 @@
                 </div>
 
                 <div class="relative">
-                    <button type="button" onclick="toggleQuickMenu()" id="btn-quick-menu" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-white/70 hover:bg-white border border-teal-200/70 rounded-xl sm:rounded-2xl transition-all shadow-2xs">
+                    <button type="button" onclick="toggleQuickMenu()" id="btn-quick-menu" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-white/80 hover:bg-white border border-teal-200/70 rounded-xl sm:rounded-2xl transition-colors shadow-2xs">
                         <span class="w-5 h-5 rounded-lg bg-teal-600 text-white flex items-center justify-center text-[10px] sm:text-xs shrink-0">
                             <i class="fa-solid fa-compass"></i>
                         </span>
@@ -115,7 +115,7 @@
                         <i class="fa-solid fa-chevron-down text-[10px] text-teal-600"></i>
                     </button>
 
-                    <div id="quick-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 py-2 z-50 modal-animate">
+                    <div id="quick-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 py-2 z-50 modal-animate">
                         <div class="px-4 py-1.5 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                             ทางลัดระบบงาน
                         </div>
@@ -196,7 +196,7 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="handleLogout()" class="w-9 h-9 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 flex items-center justify-center transition shadow-2xs" title="ออกจากระบบ">
+                <button type="button" onclick="handleLogout()" class="w-9 h-9 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 flex items-center justify-center transition-colors shadow-2xs" title="ออกจากระบบ">
                     <i class="fa-solid fa-right-from-bracket text-xs"></i>
                 </button>
             </div>
@@ -217,7 +217,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5">
-                <button type="button" onclick="openCompanyManager()" class="px-2.5 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-semibold transition border border-white/20" title="จัดการบริษัทและกลุ่มเครือ">
+                <button type="button" onclick="openCompanyManager()" class="px-2.5 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-semibold transition-colors border border-white/20" title="จัดการบริษัทและกลุ่มเครือ">
                     🏢 จัดการบริษัท
                 </button>
             </div>
@@ -237,16 +237,16 @@
 
                     <div id="single-company-wrapper" class="relative">
                         <input type="text" id="company-search-input" placeholder="🔍 พิมพ์เพื่อค้นหาหรือเลือกบริษัท..." autocomplete="off"
-                            class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                            class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/85 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors text-xs sm:text-sm">
                         <input type="hidden" id="company-select">
-                        <div id="company-dropdown-list" class="hidden absolute left-0 right-0 mt-1 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto z-50 divide-y divide-slate-100 text-xs sm:text-sm">
+                        <div id="company-dropdown-list" class="hidden absolute left-0 right-0 mt-1 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto z-50 divide-y divide-slate-100 text-xs sm:text-sm">
                         </div>
                     </div>
 
                     <div id="multi-company-wrapper" class="hidden space-y-2">
                         <input type="text" id="multi-search-input" placeholder="🔍 ค้นหาบริษัทในเครือ..." autocomplete="off"
-                            class="w-full px-3.5 py-2 border border-teal-200/80 bg-white/70 rounded-xl outline-none text-xs">
-                        <div id="multi-checkbox-list" class="border border-teal-200/80 bg-white/50 rounded-xl p-2.5 max-h-40 overflow-y-auto space-y-1.5 text-xs">
+                            class="w-full px-3.5 py-2 border border-teal-200/80 bg-white/85 rounded-xl outline-none text-xs">
+                        <div id="multi-checkbox-list" class="border border-teal-200/80 bg-white/70 rounded-xl p-2.5 max-h-40 overflow-y-auto space-y-1.5 text-xs">
                         </div>
                         <div class="flex justify-between text-[11px] text-slate-500 px-1">
                             <span id="selected-count-label">เลือกแล้ว: 0 บริษัท</span>
@@ -259,11 +259,11 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">🏷️ ชื่อสินค้า / รายการ</label>
                     <input id="product-name" type="text" required
                         placeholder="เช่น Uni Paint Marker, A4 Paper"
-                        class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                        class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/85 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors text-xs sm:text-sm">
                 </div>
 
                 <!-- ตัวเลือกสำหรับการซิงค์ข้อมูลบริษัทในกลุ่มเครือเดียวกันเฉพาะตอนแก้ไขสินค้า พร้อม Real-time Preview -->
-                <div id="sync-affiliated-group-container" class="hidden p-3 bg-teal-50/80 border border-teal-200 rounded-xl space-y-1.5">
+                <div id="sync-affiliated-group-container" class="hidden p-3 bg-teal-50/90 border border-teal-200 rounded-xl space-y-1.5">
                     <label class="flex items-start gap-2 cursor-pointer">
                         <input type="checkbox" id="sync-affiliated-checkbox" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4">
                         <span class="text-[11px] text-teal-900 leading-snug font-medium">
@@ -273,7 +273,7 @@
                     <div id="sync-affiliated-preview" class="hidden text-[11px] font-semibold text-teal-800 pl-6"></div>
                 </div>
 
-                <div id="duplicate-warning" class="hidden rounded-xl p-3 bg-amber-50/90 border border-amber-200 text-amber-800 text-xs space-y-1">
+                <div id="duplicate-warning" class="hidden rounded-xl p-3 bg-amber-50/95 border border-amber-200 text-amber-800 text-xs space-y-1">
                     <div class="font-bold flex items-center gap-1">
                         <span>⚠️</span> <span id="duplicate-warning-title">พบสินค้าที่อาจจะซ้ำหรือคล้ายกันในระบบ:</span>
                     </div>
@@ -287,7 +287,7 @@
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-xs sm:text-sm pointer-events-none">฿</span>
                             <input id="product-cost" type="number" step="0.01" min="0"
                                 placeholder="0.00"
-                                class="w-full pl-8 pr-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                                class="w-full pl-8 pr-3.5 py-2.5 border border-teal-200/80 bg-white/85 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors text-xs sm:text-sm">
                         </div>
                     </div>
                     <div>
@@ -296,7 +296,7 @@
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-700 font-bold text-xs sm:text-sm pointer-events-none">฿</span>
                             <input id="product-price" type="number" step="0.01" min="0" required
                                 placeholder="0.00"
-                                class="w-full pl-8 pr-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                                class="w-full pl-8 pr-3.5 py-2.5 border border-teal-200/80 bg-white/85 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors text-xs sm:text-sm">
                         </div>
                     </div>
                 </div>
@@ -305,7 +305,7 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">📦 หน่วยสินค้า</label>
                     <input id="product-unit" type="text"
                         placeholder="เช่น ชิ้น, แพ็ค, รีม, กล่อง"
-                        class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/70 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition text-xs sm:text-sm">
+                        class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/85 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors text-xs sm:text-sm">
                 </div>
 
                 <div id="form-message" class="hidden rounded-xl px-3 py-2 text-xs"></div>
@@ -313,10 +313,10 @@
 
             <div class="pt-2 border-t border-white/60 space-y-2">
                 <button id="submit-product-btn" type="submit"
-                    class="w-full py-3 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-bold shadow-md shadow-teal-600/20 transition active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2">
+                    class="w-full py-3 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-bold shadow-md shadow-teal-600/20 transition-transform active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2">
                     <span>💾 บันทึกสินค้าเข้าสู่ระบบ</span>
                 </button>
-                <button id="cancel-edit-btn" type="button" class="hidden w-full py-2 bg-slate-200/80 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition text-xs">
+                <button id="cancel-edit-btn" type="button" class="hidden w-full py-2 bg-slate-200/80 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition-colors text-xs">
                     ❌ ยกเลิกการแก้ไข
                 </button>
             </div>
@@ -339,7 +339,7 @@
                 <div class="relative flex-1 sm:w-52">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-white/75 text-xs pointer-events-none"></i>
                     <input type="text" id="search-product-input" placeholder="ค้นหาชื่อสินค้า..." autocomplete="off"
-                        class="w-full pl-8 pr-7 py-2 bg-white/20 hover:bg-white/25 focus:bg-white/30 border border-white/30 rounded-xl text-xs text-white placeholder-white/75 outline-none focus:ring-2 focus:ring-teal-300 transition">
+                        class="w-full pl-8 pr-7 py-2 bg-white/20 hover:bg-white/25 focus:bg-white/30 border border-white/30 rounded-xl text-xs text-white placeholder-white/75 outline-none focus:ring-2 focus:ring-teal-300 transition-colors">
                     <button type="button" id="clear-search-product-btn" class="hidden absolute right-2.5 top-2 text-white/80 hover:text-white text-xs" title="ล้างคำค้นหา">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -353,7 +353,7 @@
 
         <div id="product-table-container" class="px-5 pb-5 pt-0 min-h-[420px] max-h-[600px] overflow-y-auto overflow-x-auto scroll-smooth">
             <table class="w-full text-left border-collapse">
-                <thead class="sticky top-0 z-10 bg-white/95 backdrop-blur-md shadow-2xs">
+                <thead class="sticky top-0 z-10 bg-white/95 backdrop-blur-sm shadow-2xs">
                     <tr class="border-b border-teal-100 text-[11px] uppercase tracking-wider text-teal-800 font-bold">
                         <th class="pt-4 pb-3 px-3">บริษัท / ลูกค้า</th>
                         <th class="pt-4 pb-3 px-3">รายการสินค้า</th>
@@ -372,7 +372,7 @@
         </div>
 
         <!-- แถบสรุปยอด -->
-        <div class="px-6 py-3.5 bg-white/40 border-t border-white/60 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
+        <div class="px-6 py-3.5 bg-white/60 border-t border-white/70 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
             <div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
                 <span id="total-items-count" class="text-teal-900 font-bold flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-teal-600 inline-block"></span>
@@ -397,8 +397,8 @@
 </div>
 
 <!-- Modal ยืนยันรหัสผ่านก่อนลบข้อมูล -->
-<div id="password-confirm-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white w-full max-w-md overflow-hidden flex flex-col modal-animate">
+<div id="password-confirm-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white/95 rounded-3xl shadow-2xl border border-white w-full max-w-md overflow-hidden flex flex-col modal-animate">
         <div class="bg-gradient-to-r from-rose-600 to-red-600 px-6 py-4 text-white flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-sm">
@@ -409,7 +409,7 @@
                     <p class="text-[11px] text-white/85">มาตรการความปลอดภัยก่อนลบข้อมูล</p>
                 </div>
             </div>
-            <button type="button" onclick="closePasswordModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition">✕</button>
+            <button type="button" onclick="closePasswordModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition-colors">✕</button>
         </div>
 
         <form id="password-confirm-form" class="p-5 space-y-4 text-xs">
@@ -427,7 +427,7 @@
                 <div class="relative">
                     <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-xs"></i>
                     <input type="password" id="confirm-login-password" required autocomplete="current-password" placeholder="••••••••"
-                        class="w-full pl-9 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition">
+                        class="w-full pl-9 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition-colors">
                     <button type="button" id="toggle-confirm-password" class="absolute right-3.5 top-2.5 text-slate-400 hover:text-slate-600 focus:outline-none">
                         <i class="fa-solid fa-eye text-xs" id="toggle-confirm-password-icon"></i>
                     </button>
@@ -435,8 +435,8 @@
             </div>
 
             <div class="pt-2 flex justify-end gap-2">
-                <button type="button" onclick="closePasswordModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold text-xs transition">ยกเลิก</button>
-                <button type="submit" id="btn-verify-password-submit" class="px-4 py-2 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white rounded-xl font-bold text-xs shadow-md transition flex items-center gap-1.5">
+                <button type="button" onclick="closePasswordModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold text-xs transition-colors">ยกเลิก</button>
+                <button type="submit" id="btn-verify-password-submit" class="px-4 py-2 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white rounded-xl font-bold text-xs shadow-md transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-check"></i> ยืนยันรหัสผ่านและดำเนินการ
                 </button>
             </div>
@@ -445,14 +445,14 @@
 </div>
 
 <!-- Modal จัดการบริษัท คัดลอก รวมสินค้า และกำหนดกลุ่มเครือบริษัท (Company Group Tagging) -->
-<div id="company-manager-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white w-full max-w-4xl overflow-hidden flex flex-col max-h-[88vh] modal-animate">
+<div id="company-manager-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white/95 rounded-3xl shadow-2xl border border-white w-full max-w-4xl overflow-hidden flex flex-col max-h-[88vh] modal-animate">
         <div class="bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-4 text-white flex items-center justify-between">
             <div>
                 <h4 class="text-sm font-bold">🏢 จัดการบริษัทและกำหนดกลุ่มเครือบริษัท (Company Group Tagging)</h4>
                 <p class="text-[11px] text-white/85">กำหนด groupName เพื่อผูกบริษัทในเครือเดียวกัน, จัดการชื่อบริษัท, คัดลอก หรือรวมข้อมูลสินค้า</p>
             </div>
-            <button type="button" onclick="closeCompanyManager()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition">✕</button>
+            <button type="button" onclick="closeCompanyManager()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition-colors">✕</button>
         </div>
 
         <div id="duplicate-companies-banner" class="hidden px-5 py-3 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
@@ -460,7 +460,7 @@
                 <span class="text-base">💡</span>
                 <span id="duplicate-companies-text">พบรายชื่อบริษัทที่อาจซ้ำกันในระบบ สามารถใช้ฟีเจอร์กลุ่มเครือหรือกด <b>"รวมเข้าบริษัทอื่น"</b> ได้ทันที</span>
             </div>
-            <button type="button" onclick="filterOnlyDuplicates()" id="btn-show-duplicates" class="px-2.5 py-1 bg-amber-200/80 hover:bg-amber-300 text-amber-900 rounded-lg font-bold text-[11px] shrink-0 transition">
+            <button type="button" onclick="filterOnlyDuplicates()" id="btn-show-duplicates" class="px-2.5 py-1 bg-amber-200/80 hover:bg-amber-300 text-amber-900 rounded-lg font-bold text-[11px] shrink-0 transition-colors">
                 กรองเฉพาะชื่อซ้ำ
             </button>
         </div>
@@ -469,7 +469,7 @@
             <div class="flex gap-2">
                 <input type="text" id="manager-search-input" placeholder="🔍 ค้นหาชื่อบริษัทหรือกลุ่มเครือที่ต้องการจัดการ..." autocomplete="off"
                     class="flex-1 px-3.5 py-2 border border-teal-200 bg-white rounded-xl outline-none focus:ring-2 focus:ring-teal-500 text-xs sm:text-sm">
-                <button type="button" id="btn-reset-manager-search" onclick="resetManagerFilter()" class="hidden px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold transition">
+                <button type="button" id="btn-reset-manager-search" onclick="resetManagerFilter()" class="hidden px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold transition-colors">
                     แสดงทั้งหมด
                 </button>
             </div>
@@ -486,7 +486,7 @@
                     </button>
                 </div>
                 <button type="button" id="manager-bulk-copy-btn" onclick="openBulkCopyModal()" disabled
-                    class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white rounded-xl font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                    class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5">
                     <span>📋</span>
                     <span id="manager-bulk-copy-label">คัดลอกสินค้าเข้าหลายบริษัท</span>
                 </button>
@@ -498,20 +498,20 @@
 
         <div class="px-6 py-3 bg-slate-50 border-t border-slate-200/70 flex justify-between items-center text-[11px] text-slate-500">
             <span id="manager-total-companies">ทั้งหมด (ไม่ซ้ำ): 0 บริษัท</span>
-            <button type="button" onclick="closeCompanyManager()" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition">ปิดหน้าต่าง</button>
+            <button type="button" onclick="closeCompanyManager()" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition-colors">ปิดหน้าต่าง</button>
         </div>
     </div>
 </div>
 
 <!-- Modal คัดลอกสินค้า (รองรับหลายบริษัทแม่ และหลายบริษัทลูก พร้อมค้นหา) -->
-<div id="copy-products-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh] modal-animate">
+<div id="copy-products-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white/95 rounded-3xl shadow-2xl border border-white w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh] modal-animate">
         <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-4 text-white flex items-center justify-between shrink-0">
             <div>
                 <h4 class="text-sm font-bold">📦 คัดลอกรายการและราคาจากบริษัทแม่</h4>
                 <p class="text-[11px] text-white/85 mt-0.5">เลือกบริษัทแม่และบริษัทลูกได้พร้อมกันหลายบริษัท (รองรับการค้นหา)</p>
             </div>
-            <button type="button" onclick="closeCopyModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition">✕</button>
+            <button type="button" onclick="closeCopyModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition-colors">✕</button>
         </div>
 
         <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
@@ -572,8 +572,8 @@
         </div>
 
         <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200/70 flex justify-end gap-2 shrink-0">
-            <button type="button" onclick="closeCopyModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold text-xs transition">ยกเลิก</button>
-            <button type="button" id="confirm-copy-btn" onclick="executeCopyProducts()" class="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-cyan-700 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white rounded-xl font-bold text-xs shadow-md transition">
+            <button type="button" onclick="closeCopyModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold text-xs transition-colors">ยกเลิก</button>
+            <button type="button" id="confirm-copy-btn" onclick="executeCopyProducts()" class="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-cyan-700 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white rounded-xl font-bold text-xs shadow-md transition-colors">
                 ✅ เริ่มคัดลอกรายการสินค้า
             </button>
         </div>
@@ -581,8 +581,8 @@
 </div>
 
 <!-- Modal รวมบริษัท -->
-<div id="merge-company-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white w-full max-w-md overflow-hidden flex flex-col modal-animate">
+<div id="merge-company-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white/95 rounded-3xl shadow-2xl border border-white w-full max-w-md overflow-hidden flex flex-col modal-animate">
         <div class="bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-4 text-white">
             <h4 class="text-sm font-bold">🔀 ย้ายและรวมรายการสินค้าเข้าบริษัทหลัก</h4>
             <p class="text-[11px] text-white/80 mt-0.5">ย้ายสินค้าทั้งหมดไปที่บริษัทปลายทาง และลบบริษัทต้นทางทิ้งอัตโนมัติ</p>
@@ -610,8 +610,8 @@
             </label>
         </div>
         <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200/70 flex justify-end gap-2">
-            <button type="button" onclick="closeMergeModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold text-xs transition">ยกเลิก</button>
-            <button type="button" id="confirm-merge-btn" onclick="executeMergeCompany()" class="px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-bold text-xs shadow-md transition">
+            <button type="button" onclick="closeMergeModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold text-xs transition-colors">ยกเลิก</button>
+            <button type="button" id="confirm-merge-btn" onclick="executeMergeCompany()" class="px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-bold text-xs shadow-md transition-colors">
                 ✅ ยืนยันการรวมและลบบริษัทซ้ำ
             </button>
         </div>
@@ -638,9 +638,16 @@
     const db = firebase.firestore();
     const auth = firebase.auth();
 
+    // ==========================================
+    // โครงสร้างข้อมูลและ Index ความเร็วสูง O(1)
+    // ==========================================
     let products = [];
-    let companiesMap = new Map(); // canonicalKey -> cleaned company name (unique without duplicates)
-    let companyGroupMap = new Map(); // canonicalKey -> groupName (Company Group Tagging)
+    let productsById = new Map();             // productId -> product object (O(1) lookup)
+    let productsByCompanyKey = new Map();     // strictCompanyKey -> Array<product> (O(1) lookup)
+    let sortedCompaniesCache = [];            // รายชื่อบริษัทที่เรียงลำดับแล้ว (อัปเดตเฉพาะเมื่อ companiesMap เปลี่ยน)
+
+    let companiesMap = new Map();             // canonicalKey -> cleaned company name (unique without duplicates)
+    let companyGroupMap = new Map();          // canonicalKey -> groupName (Company Group Tagging)
     let isMultiSelectMode = false;
     let showOnlyDuplicatesFlag = false;
     let currentMergeSourceName = '';
@@ -651,7 +658,7 @@
     let selectedCopyTargetCompanies = new Set();
     let persistentCheckedCompanies = new Set();
 
-    // ตัวแปรสำหรับระบบ Pagination (แบ่งหน้า)
+    // ตัวแปรสำหรับระบบ Pagination / State
     let currentPage = 1;
     const itemsPerPage = 10;
 
@@ -722,6 +729,20 @@
     const syncAffiliatedCheckbox = document.getElementById('sync-affiliated-checkbox');
 
     // ==========================================
+    // Utility: Debounce ลดการทำงานซ้ำซ้อนขณะพิมพ์เร็วๆ
+    // ==========================================
+    function debounce(fn, delay = 140) {
+        let timer = null;
+        return function(...args) {
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => {
+                timer = null;
+                fn.apply(this, args);
+            }, delay);
+        };
+    }
+
+    // ==========================================
     // Helper ป้องกัน XSS และจัดรูปแบบข้อความ
     // ==========================================
     function escapeHtml(value) {
@@ -745,12 +766,12 @@
 
     // ใช้คีย์มาตรฐานให้ตรงกับ index.html (ตัด "บริษัท " นำหน้าและรวมช่องว่าง)
     function getStrictCompanyKey(name) {
-        const cleaned = cleanCompanyName(name)
+        if (!name) return '';
+        return cleanCompanyName(name)
             .toLocaleLowerCase('th-TH')
             .replace(/^บริษัท\s*/u, '')
             .replace(/\s+/g, ' ')
             .trim();
-        return cleaned;
     }
 
     function getFuzzyCompanyKey(name) {
@@ -786,6 +807,45 @@
         return name.toLowerCase()
             .replace(/กระดาษถ่ายเอกสาร|กระดาษโน้ต|กระดาษ/g, '')
             .replace(/[^ก-ฮa-z0-9]/g, '');
+    }
+
+    // ==========================================
+    // สร้าง Index ของสินค้าตามบริษัทแบบ O(1) ครั้งเดียวต่อรอบอัปเดต
+    // ==========================================
+    function rebuildProductIndexes() {
+        productsById.clear();
+        productsByCompanyKey.clear();
+
+        for (let i = 0; i < products.length; i++) {
+            const p = products[i];
+            if (p.id) {
+                productsById.set(p.id, p);
+            }
+            const strictKey = getStrictCompanyKey(p.companyName || p.company);
+            p._strictCompanyKey = strictKey;
+            p._normalizedKeyword = normalizeProductKeyword(p.name);
+            p._lowerName = String(p.name || '').toLowerCase();
+            p._lowerUnit = String(p.unit || '').toLowerCase();
+
+            if (strictKey) {
+                let list = productsByCompanyKey.get(strictKey);
+                if (!list) {
+                    list = [];
+                    productsByCompanyKey.set(strictKey, list);
+                }
+                list.push(p);
+            }
+        }
+    }
+
+    function getProductsForCompany(companyNameOrKey, isAlreadyStrictKey = false) {
+        const strictKey = isAlreadyStrictKey ? companyNameOrKey : getStrictCompanyKey(companyNameOrKey);
+        if (!strictKey) return [];
+        return productsByCompanyKey.get(strictKey) || [];
+    }
+
+    function getProductCountForCompany(companyNameOrKey, isAlreadyStrictKey = false) {
+        return getProductsForCompany(companyNameOrKey, isAlreadyStrictKey).length;
     }
 
     // ==========================================
@@ -969,7 +1029,7 @@
         }
 
         const editId = editingProductId.value;
-        const currentProduct = products.find(item => item.id === editId);
+        const currentProduct = productsById.get(editId);
         const currentCompany = cleanCompanyName(
             currentProduct ? (currentProduct.companyName || currentProduct.company) :
             (companySelectHidden.value || companySearchInput.value.trim())
@@ -1006,7 +1066,7 @@
     syncAffiliatedCheckbox.addEventListener('change', updateSyncAffiliatedPreview);
 
     // ==========================================
-    // ระบบคัดลอกรายการสินค้า
+    // ระบบคัดลอกรายการสินค้า (ใช้ Index O(1) และอัปเดตเฉพาะจุดที่เปลี่ยน)
     // ==========================================
     function updateManagerSelectionUI() {
         const count = managerSelectedTargetCompanies.size;
@@ -1017,8 +1077,7 @@
 
         if (countEl) countEl.textContent = count;
         if (clearBtn) {
-            if (count > 0) clearBtn.classList.remove('hidden');
-            else clearBtn.classList.add('hidden');
+            clearBtn.classList.toggle('hidden', count === 0);
         }
         if (bulkBtn && bulkLabel) {
             bulkBtn.disabled = count === 0;
@@ -1032,10 +1091,13 @@
         const checkboxes = managerCompanyList.querySelectorAll('.manager-company-checkbox');
         checkboxes.forEach(cb => {
             cb.checked = isChecked;
+            const row = cb.closest('[data-manager-row]');
             if (isChecked) {
                 managerSelectedTargetCompanies.add(cb.value);
+                if (row) row.classList.add('bg-emerald-50/90');
             } else {
                 managerSelectedTargetCompanies.delete(cb.value);
+                if (row) row.classList.remove('bg-emerald-50/90');
             }
         });
         updateManagerSelectionUI();
@@ -1059,32 +1121,34 @@
             Array.from(selectedCopyTargetCompanies).map(t => getStrictCompanyKey(t))
         );
 
-        const sourceCandidates = Array.from(companiesMap.values()).filter(comp => {
+        const sourceCandidates = sortedCompaniesCache.filter(comp => {
             const cStrict = getStrictCompanyKey(comp);
             if (targetStrictKeys.has(cStrict) && !selectedCopySourceCompanies.has(comp)) return false;
-            const cCount = products.filter(p => getStrictCompanyKey(p.companyName || p.company) === cStrict).length;
-            return cCount > 0;
+            return getProductCountForCompany(cStrict, true) > 0;
         }).sort((a, b) => {
             const aSel = selectedCopySourceCompanies.has(a) ? 0 : 1;
             const bSel = selectedCopySourceCompanies.has(b) ? 0 : 1;
             if (aSel !== bSel) return aSel - bSel;
-            return a.localeCompare(b, 'th');
+            return 0; // คงลำดับที่เรียงไว้แล้วใน sortedCompaniesCache
         });
 
         const keyword = filterText.trim().toLowerCase();
-        const filtered = sourceCandidates.filter(c => c.toLowerCase().includes(keyword));
+        const filtered = keyword ? sourceCandidates.filter(c => c.toLowerCase().includes(keyword)) : sourceCandidates;
 
-        copySourceListEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
         if (filtered.length === 0) {
-            copySourceListEl.innerHTML = '<div class="p-3 text-center text-slate-400 text-xs">ไม่พบบริษัทแม่ที่มีสินค้าตามคำค้นหา</div>';
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'p-3 text-center text-slate-400 text-xs';
+            emptyDiv.textContent = 'ไม่พบบริษัทแม่ที่มีสินค้าตามคำค้นหา';
+            frag.appendChild(emptyDiv);
         } else {
             filtered.forEach(comp => {
                 const cStrict = getStrictCompanyKey(comp);
-                const cCount = products.filter(p => getStrictCompanyKey(p.companyName || p.company) === cStrict).length;
+                const cCount = getProductCountForCompany(cStrict, true);
                 const isChecked = selectedCopySourceCompanies.has(comp);
 
                 const label = document.createElement('label');
-                label.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition ${
+                label.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${
                     isChecked ? 'bg-amber-100/80 text-amber-950 font-semibold' : 'hover:bg-amber-50/70 text-slate-700'
                 }`;
 
@@ -1099,10 +1163,11 @@
                     if (cb.checked) {
                         selectedCopySourceCompanies.add(comp);
                         selectedCopyTargetCompanies.delete(comp);
+                        label.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors bg-amber-100/80 text-amber-950 font-semibold';
                     } else {
                         selectedCopySourceCompanies.delete(comp);
+                        label.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors hover:bg-amber-50/70 text-slate-700';
                     }
-                    renderCopySourceList(copySourceSearchInput.value);
                     renderCopyTargetList(copyTargetSearchInput.value);
                     updateCopyModalSummary();
                 });
@@ -1121,9 +1186,11 @@
 
                 label.appendChild(leftWrap);
                 label.appendChild(badge);
-                copySourceListEl.appendChild(label);
+                frag.appendChild(label);
             });
         }
+        copySourceListEl.innerHTML = '';
+        copySourceListEl.appendChild(frag);
     }
 
     function renderCopyTargetList(filterText = '') {
@@ -1131,7 +1198,7 @@
             Array.from(selectedCopySourceCompanies).map(s => getStrictCompanyKey(s))
         );
 
-        const targetCandidates = Array.from(companiesMap.values()).filter(comp => {
+        const targetCandidates = sortedCompaniesCache.filter(comp => {
             const cStrict = getStrictCompanyKey(comp);
             if (sourceStrictKeys.has(cStrict) && !selectedCopyTargetCompanies.has(comp)) return false;
             return true;
@@ -1139,23 +1206,26 @@
             const aSel = selectedCopyTargetCompanies.has(a) ? 0 : 1;
             const bSel = selectedCopyTargetCompanies.has(b) ? 0 : 1;
             if (aSel !== bSel) return aSel - bSel;
-            return a.localeCompare(b, 'th');
+            return 0; // คงลำดับที่เรียงไว้แล้วใน sortedCompaniesCache
         });
 
         const keyword = filterText.trim().toLowerCase();
-        const filtered = targetCandidates.filter(c => c.toLowerCase().includes(keyword));
+        const filtered = keyword ? targetCandidates.filter(c => c.toLowerCase().includes(keyword)) : targetCandidates;
 
-        copyTargetListEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
         if (filtered.length === 0) {
-            copyTargetListEl.innerHTML = '<div class="p-3 text-center text-slate-400 text-xs">ไม่พบบริษัทเป้าหมายตามคำค้นหา</div>';
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'p-3 text-center text-slate-400 text-xs';
+            emptyDiv.textContent = 'ไม่พบบริษัทเป้าหมายตามคำค้นหา';
+            frag.appendChild(emptyDiv);
         } else {
             filtered.forEach(comp => {
                 const cStrict = getStrictCompanyKey(comp);
-                const cCount = products.filter(p => getStrictCompanyKey(p.companyName || p.company) === cStrict).length;
+                const cCount = getProductCountForCompany(cStrict, true);
                 const isChecked = selectedCopyTargetCompanies.has(comp);
 
                 const label = document.createElement('label');
-                label.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition ${
+                label.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${
                     isChecked ? 'bg-teal-100/80 text-teal-950 font-semibold' : 'hover:bg-teal-50/70 text-slate-700'
                 }`;
 
@@ -1170,11 +1240,12 @@
                     if (cb.checked) {
                         selectedCopyTargetCompanies.add(comp);
                         selectedCopySourceCompanies.delete(comp);
+                        label.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors bg-teal-100/80 text-teal-950 font-semibold';
                     } else {
                         selectedCopyTargetCompanies.delete(comp);
+                        label.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors hover:bg-teal-50/70 text-slate-700';
                     }
                     renderCopySourceList(copySourceSearchInput.value);
-                    renderCopyTargetList(copyTargetSearchInput.value);
                     updateCopyModalSummary();
                 });
 
@@ -1194,9 +1265,11 @@
 
                 label.appendChild(leftWrap);
                 label.appendChild(badge);
-                copyTargetListEl.appendChild(label);
+                frag.appendChild(label);
             });
         }
+        copyTargetListEl.innerHTML = '';
+        copyTargetListEl.appendChild(frag);
     }
 
     function updateCopyModalSummary() {
@@ -1206,12 +1279,10 @@
         copySourceSelectedBadge.textContent = `เลือกแล้ว ${sourceCount} บริษัท`;
         copyTargetSelectedBadge.textContent = `เลือกแล้ว ${targetCount} บริษัท`;
 
-        const sourceStrictKeys = new Set(
-            Array.from(selectedCopySourceCompanies).map(s => getStrictCompanyKey(s))
-        );
-        const totalSourceItems = products.filter(p =>
-            sourceStrictKeys.has(getStrictCompanyKey(p.companyName || p.company))
-        ).length;
+        let totalSourceItems = 0;
+        selectedCopySourceCompanies.forEach(s => {
+            totalSourceItems += getProductCountForCompany(s);
+        });
 
         if (sourceCount === 0) {
             copySourceSummaryEl.textContent = 'กรุณาติ๊กเลือกบริษัทแม่ที่ต้องการดึงรายการสินค้า (เลือกได้มากกว่า 1 บริษัท)';
@@ -1223,8 +1294,7 @@
             copyTargetCurrentCountEl.textContent = 'กรุณาติ๊กเลือกบริษัทเป้าหมายอย่างน้อย 1 บริษัท';
         } else if (targetCount === 1) {
             const singleTarget = Array.from(selectedCopyTargetCompanies)[0];
-            const tStrict = getStrictCompanyKey(singleTarget);
-            const existingCount = products.filter(p => getStrictCompanyKey(p.companyName || p.company) === tStrict).length;
+            const existingCount = getProductCountForCompany(singleTarget);
             copyTargetCurrentCountEl.textContent = `เป้าหมาย: "${singleTarget}" (ปัจจุบันมีสินค้าอยู่แล้ว ${existingCount} รายการ)`;
         } else {
             copyTargetCurrentCountEl.textContent = `เลือกบริษัทเป้าหมายพร้อมกัน ${targetCount} บริษัท`;
@@ -1250,16 +1320,17 @@
         copyTargetSearchInput.focus();
     };
 
+    const debouncedRenderCopySource = debounce((val) => renderCopySourceList(val), 120);
+    const debouncedRenderCopyTarget = debounce((val) => renderCopyTargetList(val), 120);
+
     copySourceSearchInput.addEventListener('input', (e) => {
-        if (e.target.value.trim() !== '') clearCopySourceSearchBtn.classList.remove('hidden');
-        else clearCopySourceSearchBtn.classList.add('hidden');
-        renderCopySourceList(e.target.value);
+        clearCopySourceSearchBtn.classList.toggle('hidden', e.target.value.trim() === '');
+        debouncedRenderCopySource(e.target.value);
     });
 
     copyTargetSearchInput.addEventListener('input', (e) => {
-        if (e.target.value.trim() !== '') clearCopyTargetSearchBtn.classList.remove('hidden');
-        else clearCopyTargetSearchBtn.classList.add('hidden');
-        renderCopyTargetList(e.target.value);
+        clearCopyTargetSearchBtn.classList.toggle('hidden', e.target.value.trim() === '');
+        debouncedRenderCopyTarget(e.target.value);
     });
 
     window.openCopyModal = function(targetCompanyInput) {
@@ -1306,10 +1377,7 @@
 
             const rawSourceProducts = [];
             sourceNames.forEach(sName => {
-                const sStrict = getStrictCompanyKey(sName);
-                const items = products.filter(p =>
-                    getStrictCompanyKey(p.companyName || p.company) === sStrict
-                );
+                const items = getProductsForCompany(sName);
                 rawSourceProducts.push(...items);
             });
 
@@ -1341,8 +1409,7 @@
             for (const targetName of targetNames) {
                 const targetStrictKey = getStrictCompanyKey(targetName);
                 const existingTargetProductNames = new Set(
-                    products
-                        .filter(p => getStrictCompanyKey(p.companyName || p.company) === targetStrictKey)
+                    getProductsForCompany(targetStrictKey, true)
                         .map(p => (p.name || '').trim().toLowerCase())
                 );
 
@@ -1378,8 +1445,6 @@
             }
 
             closeCopyModal();
-            renderTable();
-            renderManagerCompanyList(managerSearchInput.value);
 
             const sourceSummaryLabel = sourceNames.length === 1 ? `"${sourceNames[0]}"` : `${sourceNames.length} บริษัทแม่`;
             const targetSummaryLabel = targetNames.length === 1 ? `"${targetNames[0]}"` : `${targetNames.length} บริษัทเป้าหมาย`;
@@ -1404,33 +1469,33 @@
         const sourceStrictKey = getStrictCompanyKey(sourceName);
         const sourceFuzzyKey = getFuzzyCompanyKey(sourceName);
 
-        const relatedProducts = products.filter(p => 
-            getStrictCompanyKey(p.companyName || p.company) === sourceStrictKey
-        );
+        const relatedCount = getProductCountForCompany(sourceStrictKey, true);
 
         mergeSourceNameEl.textContent = sourceName;
-        mergeSourceCountEl.textContent = `มีรายการสินค้าที่จะถูกย้าย: ${relatedProducts.length} รายการ`;
+        mergeSourceCountEl.textContent = `มีรายการสินค้าที่จะถูกย้าย: ${relatedCount} รายการ`;
 
-        const allCompanies = Array.from(companiesMap.values())
+        const allCompanies = sortedCompaniesCache
             .filter(c => getStrictCompanyKey(c) !== sourceStrictKey)
             .sort((a, b) => {
                 const aSimilar = getFuzzyCompanyKey(a) === sourceFuzzyKey ? 0 : 1;
                 const bSimilar = getFuzzyCompanyKey(b) === sourceFuzzyKey ? 0 : 1;
                 if (aSimilar !== bSimilar) return aSimilar - bSimilar;
-                return a.localeCompare(b, 'th');
+                return 0;
             });
 
-        mergeTargetSelect.innerHTML = '';
+        const frag = document.createDocumentFragment();
         allCompanies.forEach(comp => {
             const cStrictKey = getStrictCompanyKey(comp);
-            const cCount = products.filter(p => getStrictCompanyKey(p.companyName || p.company) === cStrictKey).length;
+            const cCount = getProductCountForCompany(cStrictKey, true);
             const isRecommended = getFuzzyCompanyKey(comp) === sourceFuzzyKey;
 
             const opt = document.createElement('option');
             opt.value = comp;
             opt.textContent = `${isRecommended ? '⭐ [แนะนำ] ' : ''}${comp} (${cCount} รายการ)`;
-            mergeTargetSelect.appendChild(opt);
+            frag.appendChild(opt);
         });
+        mergeTargetSelect.innerHTML = '';
+        mergeTargetSelect.appendChild(frag);
 
         mergeCompanyModal.classList.remove('hidden');
     };
@@ -1458,8 +1523,7 @@
                 confirmMergeBtn.textContent = 'กำลังย้ายและรวมข้อมูล...';
 
                 const targetProductNames = new Set(
-                    products
-                        .filter(p => getStrictCompanyKey(p.companyName || p.company) === targetStrictKey)
+                    getProductsForCompany(targetStrictKey, true)
                         .map(p => (p.name || '').trim().toLowerCase())
                 );
 
@@ -1476,39 +1540,48 @@
                     }
                 };
 
-                const productsSnap = await db.collection('companyProducts').get();
-                for (const doc of productsSnap.docs) {
-                    const data = doc.data();
-                    const rawComp = data.companyName || data.company;
-                    if (getStrictCompanyKey(rawComp) === sourceStrictKey) {
-                        const prodNameLower = (data.name || '').trim().toLowerCase();
-                        if (skipDuplicateProducts && targetProductNames.has(prodNameLower)) {
-                            batch.delete(doc.ref);
-                            skippedCount++;
-                        } else {
-                            batch.update(doc.ref, {
-                                companyName: targetName,
-                                company: targetName,
-                                companyKey: targetStrictKey,
-                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                            });
-                            targetProductNames.add(prodNameLower);
-                            movedCount++;
-                        }
-                        opCount++;
-                        await commitBatchIfNeeded();
+                // ใช้ข้อมูลสินค้าใน memory ที่ sync อยู่แล้ว + เช็ก fallback ถ้าจำเป็น
+                const sourceProducts = getProductsForCompany(sourceStrictKey, true);
+                const handledProductIds = new Set();
+
+                for (const item of sourceProducts) {
+                    handledProductIds.add(item.id);
+                    const docRef = db.collection('companyProducts').doc(item.id);
+                    const prodNameLower = (item.name || '').trim().toLowerCase();
+                    if (skipDuplicateProducts && targetProductNames.has(prodNameLower)) {
+                        batch.delete(docRef);
+                        skippedCount++;
+                    } else {
+                        batch.update(docRef, {
+                            companyName: targetName,
+                            company: targetName,
+                            companyKey: targetStrictKey,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        targetProductNames.add(prodNameLower);
+                        movedCount++;
                     }
+                    opCount++;
+                    await commitBatchIfNeeded();
                 }
 
-                const companiesSnap = await db.collection('companies').get();
-                for (const doc of companiesSnap.docs) {
-                    const data = doc.data();
-                    const rawName = data.name || data.companyName || data.company || data.title || data.customerName;
-                    if (getStrictCompanyKey(rawName) === sourceStrictKey) {
-                        batch.delete(doc.ref);
-                        opCount++;
-                        await commitBatchIfNeeded();
-                    }
+                // ค้นหาเอกสารบริษัทจาก latestCompaniesSnapshot ที่โหลดไว้แล้วก่อน เพื่อไม่ต้องดึงซ้ำทั้งคอลเลกชัน
+                let matchingCompanyDocs = [];
+                if (latestCompaniesSnapshot) {
+                    matchingCompanyDocs = latestCompaniesSnapshot.docs.filter(doc => {
+                        const data = doc.data();
+                        const rawName = data.name || data.companyName || data.company || data.title || data.customerName;
+                        return getStrictCompanyKey(rawName) === sourceStrictKey;
+                    });
+                } else {
+                    const companiesSnap = await db.collection('companies').where('companyKey', '==', sourceStrictKey).get();
+                    matchingCompanyDocs = companiesSnap.docs;
+                }
+
+                for (const doc of matchingCompanyDocs) {
+                    batch.delete(doc.ref);
+                    opCount++;
+                    await commitBatchIfNeeded();
                 }
 
                 if (opCount > 0) {
@@ -1518,6 +1591,7 @@
                 companiesMap.delete(sourceStrictKey);
                 companyGroupMap.delete(sourceStrictKey);
                 managerSelectedTargetCompanies.delete(sourceName);
+                rebuildSortedCompaniesCache();
 
                 if (getStrictCompanyKey(filterCompany.value) === sourceStrictKey) {
                     filterCompany.value = targetName;
@@ -1556,11 +1630,7 @@
 
         const cleanedTarget = cleanCompanyName(companyNameTarget);
         const targetStrictKey = getStrictCompanyKey(cleanedTarget);
-
-        const relatedProducts = products.filter(p => {
-            const pComp = cleanCompanyName(p.companyName || p.company);
-            return getStrictCompanyKey(pComp) === targetStrictKey;
-        });
+        const relatedProducts = getProductsForCompany(targetStrictKey, true);
 
         let confirmMsg = `คุณต้องการลบชื่อบริษัท "${companyNameTarget}" ออกจากฐานข้อมูล Firebase ใช่หรือไม่?`;
         if (relatedProducts.length > 0) {
@@ -1569,32 +1639,52 @@
 
         requestPasswordVerification(confirmMsg, async () => {
             try {
-                const batch = db.batch();
+                let batch = db.batch();
+                let opCount = 0;
 
-                const companiesSnap = await db.collection('companies').get();
-                companiesSnap.forEach(doc => {
-                    const data = doc.data();
-                    const rawName = data.name || data.companyName || data.company || data.title || data.customerName;
-                    if (getStrictCompanyKey(rawName) === targetStrictKey) {
-                        batch.delete(doc.ref);
+                const commitBatchIfNeeded = async () => {
+                    if (opCount >= 450) {
+                        await batch.commit();
+                        batch = db.batch();
+                        opCount = 0;
                     }
-                });
+                };
 
-                const productsSnap = await db.collection('companyProducts').get();
-                productsSnap.forEach(doc => {
-                    const data = doc.data();
-                    const rawName = data.companyName || data.company;
-                    if (getStrictCompanyKey(rawName) === targetStrictKey) {
-                        batch.delete(doc.ref);
-                    }
-                });
+                // ลบเอกสารบริษัทจาก latestCompaniesSnapshot ที่มีอยู่แล้ว (เร็วกว่า .get() ทั้งคอลเลกชัน)
+                let matchingCompanyDocs = [];
+                if (latestCompaniesSnapshot) {
+                    matchingCompanyDocs = latestCompaniesSnapshot.docs.filter(doc => {
+                        const data = doc.data();
+                        const rawName = data.name || data.companyName || data.company || data.title || data.customerName;
+                        return getStrictCompanyKey(rawName) === targetStrictKey;
+                    });
+                } else {
+                    const companiesSnap = await db.collection('companies').where('companyKey', '==', targetStrictKey).get();
+                    matchingCompanyDocs = companiesSnap.docs;
+                }
 
-                await batch.commit();
+                for (const doc of matchingCompanyDocs) {
+                    batch.delete(doc.ref);
+                    opCount++;
+                    await commitBatchIfNeeded();
+                }
+
+                // ลบสินค้าที่เกี่ยวข้องจาก Index โดยตรง
+                for (const prod of relatedProducts) {
+                    batch.delete(db.collection('companyProducts').doc(prod.id));
+                    opCount++;
+                    await commitBatchIfNeeded();
+                }
+
+                if (opCount > 0) {
+                    await batch.commit();
+                }
 
                 companiesMap.delete(targetStrictKey);
                 companyGroupMap.delete(targetStrictKey);
                 persistentCheckedCompanies.delete(companyNameTarget);
                 managerSelectedTargetCompanies.delete(companyNameTarget);
+                rebuildSortedCompaniesCache();
 
                 if (getStrictCompanyKey(companySelectHidden.value) === targetStrictKey) {
                     companySelectHidden.value = '';
@@ -1654,13 +1744,17 @@
         renderManagerCompanyList('');
     };
 
+    const debouncedRenderManagerList = debounce((val) => {
+        renderManagerCompanyList(val);
+    }, 140);
+
     managerSearchInput.addEventListener('input', (e) => {
         if (e.target.value.trim() !== '') {
             btnResetManagerSearch.classList.remove('hidden');
         } else if (!showOnlyDuplicatesFlag) {
             btnResetManagerSearch.classList.add('hidden');
         }
-        renderManagerCompanyList(e.target.value);
+        debouncedRenderManagerList(e.target.value);
     });
 
     function getDuplicateFuzzyKeysSet() {
@@ -1679,19 +1773,16 @@
     }
 
     function renderManagerCompanyList(filterText = '') {
-        const sortedCompanies = Array.from(companiesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
+        const sortedCompanies = sortedCompaniesCache;
         const duplicateFuzzyKeys = getDuplicateFuzzyKeysSet();
 
-        if (duplicateFuzzyKeys.size > 0) {
-            duplicateCompaniesBanner.classList.remove('hidden');
-        } else {
-            duplicateCompaniesBanner.classList.add('hidden');
-        }
+        duplicateCompaniesBanner.classList.toggle('hidden', duplicateFuzzyKeys.size === 0);
 
+        const query = filterText.trim().toLowerCase();
         let filtered = sortedCompanies.filter(c => {
+            if (!query) return true;
             const strictKey = getStrictCompanyKey(c);
             const groupName = companyGroupMap.get(strictKey) || '';
-            const query = filterText.toLowerCase();
             return c.toLowerCase().includes(query) || groupName.toLowerCase().includes(query);
         });
 
@@ -1700,7 +1791,6 @@
         }
 
         managerTotalCompanies.textContent = `แสดง ${filtered.length.toLocaleString('th-TH')} จากทั้งหมด ${sortedCompanies.length.toLocaleString('th-TH')} บริษัท (ไม่ซ้ำ)`;
-        managerCompanyList.innerHTML = '';
 
         const selectAllCb = document.getElementById('manager-select-all-visible');
         if (selectAllCb) {
@@ -1713,16 +1803,19 @@
             return;
         }
 
+        const frag = document.createDocumentFragment();
+
         filtered.forEach(name => {
             const strictKey = getStrictCompanyKey(name);
             const fuzzyKey = getFuzzyCompanyKey(name);
             const isSuspectedDuplicate = duplicateFuzzyKeys.has(fuzzyKey);
-            const itemCount = products.filter(p => getStrictCompanyKey(p.companyName || p.company) === strictKey).length;
+            const itemCount = getProductCountForCompany(strictKey, true);
             const isSelected = managerSelectedTargetCompanies.has(name);
             const currentGroup = companyGroupMap.get(strictKey) || '';
 
             const row = document.createElement('div');
-            row.className = `py-3 px-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl transition ${
+            row.setAttribute('data-manager-row', '1');
+            row.className = `py-3 px-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl transition-colors ${
                 isSelected
                     ? 'bg-emerald-50/90 hover:bg-emerald-100/70'
                     : (isSuspectedDuplicate ? 'bg-amber-50/70 hover:bg-amber-100/60' : 'hover:bg-teal-50/50')
@@ -1739,8 +1832,12 @@
             checkbox.addEventListener('change', () => {
                 if (checkbox.checked) {
                     managerSelectedTargetCompanies.add(name);
+                    row.className = 'py-3 px-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl transition-colors bg-emerald-50/90 hover:bg-emerald-100/70';
                 } else {
                     managerSelectedTargetCompanies.delete(name);
+                    row.className = `py-3 px-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl transition-colors ${
+                        isSuspectedDuplicate ? 'bg-amber-50/70 hover:bg-amber-100/60' : 'hover:bg-teal-50/50'
+                    }`;
                 }
                 if (selectAllCb) {
                     selectAllCb.checked = filtered.every(c => managerSelectedTargetCompanies.has(c));
@@ -1780,12 +1877,18 @@
                 groupInputEl.disabled = true;
 
                 try {
-                    const querySnapshot = await db.collection('companies').get();
-                    const matchingDocs = querySnapshot.docs.filter(doc => {
-                        const data = doc.data();
-                        const rawName = data.name || data.companyName || data.company || data.title || data.customerName;
-                        return getStrictCompanyKey(rawName) === strictKey;
-                    });
+                    // ใช้ latestCompaniesSnapshot ที่มีอยู่แล้วก่อนเพื่อหลีกเลี่ยงการดึงทั้งคอลเลกชัน
+                    let matchingDocs = [];
+                    if (latestCompaniesSnapshot) {
+                        matchingDocs = latestCompaniesSnapshot.docs.filter(doc => {
+                            const data = doc.data();
+                            const rawName = data.name || data.companyName || data.company || data.title || data.customerName;
+                            return getStrictCompanyKey(rawName) === strictKey;
+                        });
+                    } else {
+                        const querySnapshot = await db.collection('companies').where('companyKey', '==', strictKey).get();
+                        matchingDocs = querySnapshot.docs;
+                    }
 
                     if (matchingDocs.length === 0) {
                         await db.collection('companies').add({
@@ -1793,6 +1896,7 @@
                             companyName: name,
                             companyKey: strictKey,
                             groupName: newGroupName,
+                            ownerUid: (auth.currentUser && auth.currentUser.uid) || '',
                             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                         });
@@ -1827,21 +1931,21 @@
 
             const copyBtn = document.createElement('button');
             copyBtn.type = 'button';
-            copyBtn.className = 'px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-600 hover:text-white border border-emerald-200 hover:border-emerald-600 rounded-xl text-xs font-semibold transition flex items-center gap-1';
+            copyBtn.className = 'px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-600 hover:text-white border border-emerald-200 hover:border-emerald-600 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1';
             copyBtn.title = 'คัดลอกรายการและราคาสินค้าจากบริษัทแม่/บริษัทอื่นมาใส่บริษัทนี้';
             copyBtn.innerHTML = '<span>📋</span><span>คัดลอก</span>';
             copyBtn.onclick = () => openCopyModal(name);
 
             const mergeBtn = document.createElement('button');
             mergeBtn.type = 'button';
-            mergeBtn.className = 'px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 hover:border-indigo-600 rounded-xl text-xs font-semibold transition flex items-center gap-1';
+            mergeBtn.className = 'px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 hover:border-indigo-600 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1';
             mergeBtn.title = 'ย้ายสินค้าทั้งหมดของชื่อนี้ไปรวมกับบริษัทหลัก แล้วลบชื่อนี้ทิ้ง';
             mergeBtn.innerHTML = '<span>🔀</span><span>รวม</span>';
             mergeBtn.onclick = () => openMergeModal(name);
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'px-2.5 py-1.5 bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-500 rounded-xl text-xs font-semibold transition flex items-center gap-1';
+            delBtn.className = 'px-2.5 py-1.5 bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-500 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1';
             delBtn.innerHTML = '<span>🗑️</span><span>ลบ</span>';
             delBtn.onclick = (e) => deleteCompanyFromFirebase(name, e);
 
@@ -1852,12 +1956,17 @@
             row.appendChild(leftGroup);
             row.appendChild(groupSection);
             row.appendChild(actionsDiv);
-            managerCompanyList.appendChild(row);
+            frag.appendChild(row);
         });
 
+        managerCompanyList.innerHTML = '';
+        managerCompanyList.appendChild(frag);
         updateManagerSelectionUI();
     }
 
+    // ==========================================
+    // ตรวจสอบสินค้าซ้ำแบบรวดเร็วโดยใช้ Index O(1) + Debounce
+    // ==========================================
     function checkDuplicateStatus() {
         const typedVal = productNameInput.value.trim();
         const currentCompany = companySelectHidden.value || companySearchInput.value.trim();
@@ -1871,11 +1980,9 @@
         if (typedVal.length >= 2 && normalizedTyped) {
             if (isMultiSelectMode) {
                 persistentCheckedCompanies.forEach(compName => {
-                    const compStrict = getStrictCompanyKey(compName);
-                    const isSimilar = products.some(p => {
-                        const pStrict = getStrictCompanyKey(p.companyName || p.company);
-                        if (pStrict !== compStrict) return false;
-                        const pNorm = normalizeProductKeyword(p.name);
+                    const compProducts = getProductsForCompany(compName);
+                    const isSimilar = compProducts.some(p => {
+                        const pNorm = p._normalizedKeyword;
                         return pNorm && (normalizedTyped.includes(pNorm) || pNorm.includes(normalizedTyped));
                     });
 
@@ -1885,18 +1992,18 @@
                     }
                 });
             } else if (currentCompanyStrictKey && !editingProductId.value) {
-                products.forEach(p => {
-                    const pStrict = getStrictCompanyKey(p.companyName || p.company);
-                    if (pStrict !== currentCompanyStrictKey) return;
-                    if (!p.name) return;
-
-                    const pNorm = normalizeProductKeyword(p.name);
+                const compProducts = getProductsForCompany(currentCompanyStrictKey, true);
+                for (let i = 0; i < compProducts.length; i++) {
+                    const p = compProducts[i];
+                    if (!p.name) continue;
+                    const pNorm = p._normalizedKeyword;
                     if (pNorm && (normalizedTyped.includes(pNorm) || pNorm.includes(normalizedTyped))) {
                         hasConflict = true;
                         const displayComp = cleanCompanyName(p.companyName || p.company) || currentCompany;
                         conflictDetails.push(`${p.name} (${displayComp})`);
+                        if (conflictDetails.length >= 4) break;
                     }
-                });
+                }
             }
         }
 
@@ -1915,29 +2022,31 @@
             submitBtn.innerHTML = '<span>🚫 ไม่อนุญาตให้บันทึกรายการซ้ำ</span>';
         } else {
             submitBtn.disabled = false;
-            submitBtn.className = "w-full py-3 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-bold shadow-md shadow-teal-600/20 transition active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2";
+            submitBtn.className = "w-full py-3 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-bold shadow-md shadow-teal-600/20 transition-transform active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2";
             submitBtn.innerHTML = editingProductId.value ? '<span>💾 บันทึกการแก้ไข</span>' : '<span>💾 บันทึกสินค้าเข้าสู่ระบบ</span>';
 
             if (typedVal.length >= 2 && normalizedTyped) {
                 const generalMatches = [];
                 const seen = new Set();
-                products.forEach(p => {
-                    if (!p.name) return;
-                    const pNorm = normalizeProductKeyword(p.name);
-                    const comp = p.companyName || p.company || '';
+                for (let i = 0; i < products.length; i++) {
+                    const p = products[i];
+                    if (!p.name) continue;
+                    const pNorm = p._normalizedKeyword;
                     if (pNorm && (normalizedTyped.includes(pNorm) || pNorm.includes(normalizedTyped))) {
+                        const comp = p.companyName || p.company || '';
                         const text = `${p.name} (${comp})`;
                         if (!seen.has(text)) {
                             seen.add(text);
                             generalMatches.push(text);
+                            if (generalMatches.length >= 3) break;
                         }
                     }
-                });
+                }
 
                 if (generalMatches.length > 0) {
                     duplicateWarningTitle.textContent = "💡 ข้อสังเกต: พบสินค้าที่คล้ายกันในระบบภาพรวม:";
                     duplicateWarningList.innerHTML = '';
-                    generalMatches.slice(0, 3).forEach(item => {
+                    generalMatches.forEach(item => {
                         const li = document.createElement('li');
                         li.textContent = item;
                         duplicateWarningList.appendChild(li);
@@ -1952,7 +2061,8 @@
         }
     }
 
-    productNameInput.addEventListener('input', checkDuplicateStatus);
+    const debouncedCheckDuplicateStatus = debounce(checkDuplicateStatus, 140);
+    productNameInput.addEventListener('input', debouncedCheckDuplicateStatus);
 
     multiSelectToggleLabel.addEventListener('click', () => {
         if (editingProductId.value) {
@@ -1976,19 +2086,21 @@
     });
 
     function renderMultiCheckboxes(filterText = '') {
-        const sortedCompanies = Array.from(companiesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
-        const filtered = sortedCompanies.filter(c => c.toLowerCase().includes(filterText.toLowerCase()));
+        const keyword = filterText.trim().toLowerCase();
+        const filtered = keyword
+            ? sortedCompaniesCache.filter(c => c.toLowerCase().includes(keyword))
+            : sortedCompaniesCache;
 
-        multiCheckboxList.innerHTML = '';
         if (filtered.length === 0) {
             multiCheckboxList.innerHTML = '<div class="text-slate-400 text-center py-2">ไม่พบรายชื่อบริษัท</div>';
             updateSelectedCount();
             return;
         }
 
+        const frag = document.createDocumentFragment();
         filtered.forEach(name => {
             const label = document.createElement('label');
-            label.className = 'flex items-center gap-2 p-1.5 hover:bg-teal-50 rounded-lg cursor-pointer transition text-slate-700';
+            label.className = 'flex items-center gap-2 p-1.5 hover:bg-teal-50 rounded-lg cursor-pointer transition-colors text-slate-700';
             
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
@@ -2014,8 +2126,10 @@
 
             label.appendChild(checkbox);
             label.appendChild(span);
-            multiCheckboxList.appendChild(label);
+            frag.appendChild(label);
         });
+        multiCheckboxList.innerHTML = '';
+        multiCheckboxList.appendChild(frag);
         updateSelectedCount();
     }
 
@@ -2024,36 +2138,38 @@
         selectedCountLabel.textContent = `เลือกแล้ว: ${count} บริษัท`;
     }
 
+    const debouncedRenderMultiCheckboxes = debounce((val) => renderMultiCheckboxes(val), 120);
     multiSearchInput.addEventListener('input', (e) => {
-        renderMultiCheckboxes(e.target.value);
+        debouncedRenderMultiCheckboxes(e.target.value);
     });
 
     selectAllBtn.addEventListener('click', () => {
-        const sortedCompanies = Array.from(companiesMap.values());
-        const allSelected = sortedCompanies.length > 0 && sortedCompanies.every(c => persistentCheckedCompanies.has(c));
+        const allSelected = sortedCompaniesCache.length > 0 && sortedCompaniesCache.every(c => persistentCheckedCompanies.has(c));
         
         if (allSelected) {
             persistentCheckedCompanies.clear();
         } else {
-            sortedCompanies.forEach(c => persistentCheckedCompanies.add(c));
+            sortedCompaniesCache.forEach(c => persistentCheckedCompanies.add(c));
         }
         renderMultiCheckboxes(multiSearchInput.value);
         checkDuplicateStatus();
     });
 
     function renderCompanyDropdown(filterText = '') {
-        const sortedCompanies = Array.from(companiesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
-        const filtered = sortedCompanies.filter(c => c.toLowerCase().includes(filterText.toLowerCase()));
+        const keyword = filterText.trim().toLowerCase();
+        const filtered = keyword
+            ? sortedCompaniesCache.filter(c => c.toLowerCase().includes(keyword))
+            : sortedCompaniesCache;
 
-        companyDropdownList.innerHTML = '';
         if (filtered.length === 0) {
             companyDropdownList.innerHTML = '<div class="p-3 text-slate-400 text-center">ไม่พบรายชื่อบริษัท</div>';
             return;
         }
 
+        const frag = document.createDocumentFragment();
         filtered.forEach(name => {
             const row = document.createElement('div');
-            row.className = 'px-3.5 py-2.5 hover:bg-teal-50 cursor-pointer transition text-slate-700 font-medium truncate';
+            row.className = 'px-3.5 py-2.5 hover:bg-teal-50 cursor-pointer transition-colors text-slate-700 font-medium truncate';
             row.textContent = name;
 
             row.addEventListener('click', () => {
@@ -2070,21 +2186,31 @@
                 updateSyncAffiliatedPreview();
             });
 
-            companyDropdownList.appendChild(row);
+            frag.appendChild(row);
         });
+        companyDropdownList.innerHTML = '';
+        companyDropdownList.appendChild(frag);
     }
 
     function updateFilterDropdown() {
-        const sortedCompanies = Array.from(companiesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
         const currentSelectedFilter = filterCompany.value;
 
-        filterCompany.innerHTML = '<option value="all">แสดงทุกบริษัททั้งหมด</option>';
-        sortedCompanies.forEach(name => {
+        const frag = document.createDocumentFragment();
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = 'all';
+        defaultOpt.textContent = 'แสดงทุกบริษัททั้งหมด';
+        frag.appendChild(defaultOpt);
+
+        sortedCompaniesCache.forEach(name => {
             const opt = document.createElement('option');
             opt.value = name;
             opt.textContent = name;
-            filterCompany.appendChild(opt);
+            frag.appendChild(opt);
         });
+
+        filterCompany.innerHTML = '';
+        filterCompany.appendChild(frag);
+
         if (currentSelectedFilter && Array.from(filterCompany.options).some(o => o.value === currentSelectedFilter)) {
             filterCompany.value = currentSelectedFilter;
         } else {
@@ -2097,20 +2223,22 @@
         companyDropdownList.classList.remove('hidden');
     });
 
-    companySearchInput.addEventListener('input', (e) => {
-        const val = e.target.value.trim();
-        companySelectHidden.value = '';
-        
+    const debouncedCompanySearchInput = debounce((val) => {
         if (val === '') {
             filterCompany.value = 'all';
             currentPage = 1;
             renderTable();
         }
-
         renderCompanyDropdown(val);
         companyDropdownList.classList.remove('hidden');
         checkDuplicateStatus();
         updateSyncAffiliatedPreview();
+    }, 120);
+
+    companySearchInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        companySelectHidden.value = '';
+        debouncedCompanySearchInput(val);
     });
 
     document.addEventListener('click', (e) => {
@@ -2120,47 +2248,51 @@
     });
 
     // ==========================================
-    // ฟังก์ชันจัดการตารางรายการสินค้า (เลื่อนดูรายการได้ทั้งหมด)
+    // ฟังก์ชันจัดการตารางรายการสินค้า (ใช้ Index O(1) และสร้าง HTML ครั้งเดียว)
     // ==========================================
     function renderTable() {
         const selectedFilter = filterCompany.value;
         const selectedFilterStrictKey = selectedFilter === 'all' ? 'all' : getStrictCompanyKey(selectedFilter);
         const productKeyword = searchProductInput.value.trim().toLowerCase();
-        tableBody.innerHTML = '';
 
-        const filteredProducts = products.filter(p => {
-            const pCompStrict = getStrictCompanyKey(p.companyName || p.company);
-            const matchCompany = selectedFilterStrictKey === 'all' || pCompStrict === selectedFilterStrictKey;
-            const matchProduct = !productKeyword || 
-                (p.name || '').toLowerCase().includes(productKeyword) ||
-                (p.unit || '').toLowerCase().includes(productKeyword);
-            return matchCompany && matchProduct;
-        });
+        // ใช้ Index O(1) ทันทีเมื่อกรองเฉพาะบริษัทใดบริษัทหนึ่ง
+        const candidateProducts = selectedFilterStrictKey === 'all'
+            ? products
+            : getProductsForCompany(selectedFilterStrictKey, true);
+
+        const filteredProducts = productKeyword
+            ? candidateProducts.filter(p =>
+                (p._lowerName || '').includes(productKeyword) ||
+                (p._lowerUnit || '').includes(productKeyword)
+            )
+            : candidateProducts;
 
         if (filteredProducts.length === 0) {
+            tableBody.innerHTML = '';
             emptyState.classList.remove('hidden');
         } else {
             emptyState.classList.add('hidden');
 
-            filteredProducts.forEach((p) => {
+            const rowsHtml = new Array(filteredProducts.length);
+            for (let i = 0; i < filteredProducts.length; i++) {
+                const p = filteredProducts[i];
                 const compName = p.companyName || p.company || '-';
                 const formattedCost = Number(p.cost || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 const formattedPrice = Number(p.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-teal-50/60 transition';
-                tr.innerHTML = `
+                const safeId = escapeHtml(p.id);
+                rowsHtml[i] = `<tr class="hover:bg-teal-50/60 transition-colors">
                     <td class="py-3 px-3 text-teal-900 font-medium truncate max-w-[180px]" title="${escapeHtml(compName)}">${escapeHtml(compName)}</td>
                     <td class="py-3 px-3 text-slate-800 font-semibold">${escapeHtml(p.name || '')}</td>
                     <td class="py-3 px-3 text-right text-slate-600 tabular-nums whitespace-nowrap">฿${formattedCost}</td>
                     <td class="py-3 px-3 text-right font-bold text-teal-700 tabular-nums whitespace-nowrap">฿${formattedPrice}</td>
                     <td class="py-3 px-3 text-center text-slate-500">${escapeHtml(p.unit || '-')}</td>
                     <td class="py-3 px-3 text-center flex items-center justify-center gap-1.5">
-                        <button type="button" onclick="editProduct('${escapeHtml(p.id)}')" class="w-7 h-7 bg-amber-50 hover:bg-amber-100 text-amber-600 rounded-lg inline-flex items-center justify-center transition text-xs" title="แก้ไขรายการ">✏️</button>
-                        <button type="button" onclick="deleteProduct('${escapeHtml(p.id)}')" class="w-7 h-7 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg inline-flex items-center justify-center transition text-xs" title="ลบรายการ">🗑️</button>
+                        <button type="button" onclick="editProduct('${safeId}')" class="w-7 h-7 bg-amber-50 hover:bg-amber-100 text-amber-600 rounded-lg inline-flex items-center justify-center transition-colors text-xs" title="แก้ไขรายการ">✏️</button>
+                        <button type="button" onclick="deleteProduct('${safeId}')" class="w-7 h-7 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg inline-flex items-center justify-center transition-colors text-xs" title="ลบรายการ">🗑️</button>
                     </td>
-                `;
-                tableBody.appendChild(tr);
-            });
+                </tr>`;
+            }
+            tableBody.innerHTML = rowsHtml.join('');
         }
 
         totalCount.innerHTML = `
@@ -2197,6 +2329,10 @@
         pendingPrefillCompany = null;
     }
 
+    function rebuildSortedCompaniesCache() {
+        sortedCompaniesCache = Array.from(companiesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
+    }
+
     // รวมรายชื่อบริษัทให้ตรงกับ index.html (companies, deliveries ที่ไม่ detached และ companyProducts)
     function rebuildCompaniesMapFromAllSources(companiesSnapshot, deliveriesList, productsList) {
         companiesMap.clear();
@@ -2226,6 +2362,7 @@
             });
         }
 
+        rebuildSortedCompaniesCache();
         updateUniqueCompanyCounts();
     }
 
@@ -2255,19 +2392,26 @@
             }
         };
 
-        const refreshAllCompanyViews = () => {
-            rebuildCompaniesMapFromAllSources(latestCompaniesSnapshot, latestDeliveriesList, products);
-            updateFilterDropdown();
-            if (isMultiSelectMode) renderMultiCheckboxes(multiSearchInput.value);
-            if (!companyManagerModal.classList.contains('hidden')) {
-                renderManagerCompanyList(managerSearchInput.value);
-            }
-            if (!copyProductsModal.classList.contains('hidden')) {
-                renderCopySourceList(copySourceSearchInput.value);
-                renderCopyTargetList(copyTargetSearchInput.value);
-                updateCopyModalSummary();
-            }
-            updateSyncAffiliatedPreview();
+        // รวมการอัปเดต UI ใน animation frame เดียวเพื่อป้องกันการคำนวณซ้ำเมื่อ snapshot ยิงพร้อมกัน
+        let refreshScheduled = false;
+        const scheduleRefreshAllCompanyViews = () => {
+            if (refreshScheduled) return;
+            refreshScheduled = true;
+            requestAnimationFrame(() => {
+                refreshScheduled = false;
+                rebuildCompaniesMapFromAllSources(latestCompaniesSnapshot, latestDeliveriesList, products);
+                updateFilterDropdown();
+                if (isMultiSelectMode) renderMultiCheckboxes(multiSearchInput.value);
+                if (!companyManagerModal.classList.contains('hidden')) {
+                    renderManagerCompanyList(managerSearchInput.value);
+                }
+                if (!copyProductsModal.classList.contains('hidden')) {
+                    renderCopySourceList(copySourceSearchInput.value);
+                    renderCopyTargetList(copyTargetSearchInput.value);
+                    updateCopyModalSummary();
+                }
+                updateSyncAffiliatedPreview();
+            });
         };
 
         const isAdmin = currentUserRole === 'admin';
@@ -2279,7 +2423,7 @@
         companiesQuery.onSnapshot((snapshot) => {
             latestCompaniesSnapshot = snapshot;
             companiesLoaded = true;
-            refreshAllCompanyViews();
+            scheduleRefreshAllCompanyViews();
             onFirstReady();
         }, (error) => {
             console.error("Error fetching companies:", error);
@@ -2297,7 +2441,7 @@
                 latestDeliveriesList.push({ id: doc.id, ...doc.data() });
             });
             deliveriesLoaded = true;
-            refreshAllCompanyViews();
+            scheduleRefreshAllCompanyViews();
             onFirstReady();
         }, (error) => {
             console.warn("Error fetching deliveries:", error);
@@ -2311,8 +2455,9 @@
                 const pData = doc.data();
                 products.push({ id: doc.id, ...pData });
             });
+            rebuildProductIndexes();
             productsLoaded = true;
-            refreshAllCompanyViews();
+            scheduleRefreshAllCompanyViews();
             renderTable();
             checkDuplicateStatus();
             onFirstReady();
@@ -2330,14 +2475,14 @@
         renderTable();
     });
 
-    searchProductInput.addEventListener('input', () => {
-        if (searchProductInput.value.trim() !== '') {
-            clearSearchProductBtn.classList.remove('hidden');
-        } else {
-            clearSearchProductBtn.classList.add('hidden');
-        }
+    const debouncedSearchProductTable = debounce(() => {
         currentPage = 1;
         renderTable();
+    }, 120);
+
+    searchProductInput.addEventListener('input', () => {
+        clearSearchProductBtn.classList.toggle('hidden', searchProductInput.value.trim() === '');
+        debouncedSearchProductTable();
     });
 
     clearSearchProductBtn.addEventListener('click', () => {
@@ -2352,7 +2497,7 @@
         if (isMultiSelectMode) {
             multiSelectToggleLabel.click();
         }
-        const p = products.find(item => item.id === id);
+        const p = productsById.get(id);
         if (!p) return;
 
         editingProductId.value = p.id;
@@ -2440,7 +2585,7 @@
                 const companyKey = getStrictCompanyKey(company);
 
                 if (syncAffiliatedCheckbox.checked) {
-                    const currentProduct = products.find(item => item.id === editId);
+                    const currentProduct = productsById.get(editId);
                     const originalProductName = currentProduct ? (currentProduct.name || '').trim().toLocaleLowerCase('th-TH') : '';
                     const currentCompany = currentProduct
                         ? (currentProduct.companyName || currentProduct.company)
@@ -2456,8 +2601,7 @@
 
                     const targetProducts = products.filter(item => {
                         if (item.id === editId) return true;
-                        const itemCompany = item.companyName || item.company;
-                        const itemStrictKey = getStrictCompanyKey(itemCompany);
+                        const itemStrictKey = item._strictCompanyKey || getStrictCompanyKey(item.companyName || item.company);
                         const itemGroupName = companyGroupMap.get(itemStrictKey) || '';
                         const sameGroup = normalizeGroupName(itemGroupName) === normalizedCurrentGroup;
                         
@@ -2601,7 +2745,7 @@
     });
 
     window.deleteProduct = function(id) {
-        const targetProduct = products.find(item => item.id === id);
+        const targetProduct = productsById.get(id);
         const prodTitle = targetProduct ? `"${targetProduct.name}" (${targetProduct.companyName || targetProduct.company || '-'})` : 'รายการนี้';
         
         requestPasswordVerification(
