@@ -673,63 +673,6 @@
 </head>
 <body>
 
-<!-- หน้าต่าง Login Overlay -->
-<div id="auth-overlay">
-    <div class="login-card-container">
-        <div class="text-center mb-6">
-            <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #0d9488, #10b981); display: flex; align-items: center; justify-content: center; border-radius: 16px; margin: 0 auto 12px auto; color: #fff; font-size: 24px;">
-                <i class="fa-solid fa-building-user"></i>
-            </div>
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;">เข้าสู่ระบบฐานข้อมูลลูกค้าและบริษัท</h2>
-            <p style="font-size: 12px; color: #64748b; margin: 0;">กรุณาเข้าสู่ระบบก่อนใช้งานระบบใบสั่งซื้อ (Purchase Order)</p>
-        </div>
-
-        <div id="login-error-box" style="display: none;" class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
-            <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
-            <span id="login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
-        </div>
-
-        <form id="login-form" style="display: flex; flex-direction: column; gap: 14px;">
-            <div>
-                <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 6px;">ชื่อผู้ใช้งาน (Username หรือ Email)</label>
-                <div style="position: relative;">
-                    <i class="fa-solid fa-user" style="position: absolute; left: 14px; top: 12px; color: #94a3b8; font-size: 13px;"></i>
-                    <input type="text" id="login-username" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน หรืออีเมล"
-                        style="width: 100%; padding: 10px 14px 10px 38px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; outline: none; font-family: inherit;">
-                </div>
-            </div>
-
-            <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <label style="font-size: 12px; font-weight: 600; color: #334155;">รหัสผ่าน (Password)</label>
-                    <button type="button" id="forgot-password" style="background: none; border: none; font-size: 11px; font-weight: 600; color: #0d9488; cursor: pointer; padding: 0;">
-                        ลืมรหัสผ่าน?
-                    </button>
-                </div>
-                <div style="position: relative;">
-                    <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 12px; color: #94a3b8; font-size: 13px;"></i>
-                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
-                        style="width: 100%; padding: 10px 38px 10px 38px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; outline: none; font-family: inherit;">
-                    <button type="button" id="toggle-password" style="position: absolute; right: 14px; top: 12px; background: none; border: none; color: #94a3b8; cursor: pointer;">
-                        <i class="fa-solid fa-eye text-sm" id="toggle-password-icon"></i>
-                    </button>
-                </div>
-            </div>
-
-            <button type="submit" id="btn-login-submit" style="width: 100%; padding: 11px; background: #0d9488; color: #ffffff; font-weight: 600; border-radius: 10px; border: none; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px;">
-                <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
-            </button>
-        </form>
-
-        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #64748b;">
-            <span>ต้องการกลับหน้าหลัก?</span>
-            <a href="index.html" style="color: #0d9488; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
-                ไปที่หน้าหลัก <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
-            </a>
-        </div>
-    </div>
-</div>
-
 <!-- Modal ยืนยันรหัสผ่านก่อนแก้ไขหรือลบ -->
 <div id="password-confirm-modal" class="hidden">
     <div class="login-card-container">
@@ -780,7 +723,7 @@
 </div>
 
 <!-- แถบเครื่องมือด้านบน -->
-<div class="modern-toolbar no-print">
+<div class="modern-toolbar no-print" style="display: none;">
   <div class="toolbar-group">
     <a href="index.html" class="icon-btn btn-home" data-tooltip="หน้าแรก">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -816,7 +759,7 @@
 </div>
 
 <!-- พื้นที่แสดงหน้าเอกสาร -->
-<div id="print-pages-container"></div>
+<div id="print-pages-container" style="display: none;"></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
@@ -868,113 +811,77 @@
     if (!firebase.apps.length) firebase.initializeApp(poFirebaseConfig);
     const poAuth = firebase.auth();
     const poDb = firebase.firestore();
-    let poCurrentUser = null;
+let poCurrentUser = null;
     let poSaving = false;
     let poCurrentRecordId = null;
+    let isRedirectingToLogin = false;
+
+    function redirectToLoginPage() {
+        if (isRedirectingToLogin) return;
+        isRedirectingToLogin = true;
+
+        const toolbar = document.querySelector('.modern-toolbar');
+        const pagesContainer = document.getElementById('print-pages-container');
+        if (toolbar) toolbar.style.display = 'none';
+        if (pagesContainer) pagesContainer.style.display = 'none';
+
+        const fileName = window.location.pathname.split('/').pop() || 'purchase order.html';
+        const currentRelativeUrl = fileName + window.location.search;
+        const targetLoginUrl = currentRelativeUrl
+            ? `login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`
+            : 'login.html';
+
+        try {
+            window.location.replace(targetLoginUrl);
+        } catch (e) {
+            window.location.href = targetLoginUrl;
+        }
+    }
+
+    function updatePoAuthUI(user) {
+        const toolbar = document.querySelector('.modern-toolbar');
+        const pagesContainer = document.getElementById('print-pages-container');
+
+        if (user) {
+            if (toolbar) toolbar.style.display = 'flex';
+            if (pagesContainer) pagesContainer.style.display = 'flex';
+            requestAnimationFrame(() => {
+                if (typeof adjustAllTextareas === 'function') adjustAllTextareas();
+            });
+        } else {
+            if (toolbar) toolbar.style.display = 'none';
+            if (pagesContainer) pagesContainer.style.display = 'none';
+            redirectToLoginPage();
+        }
+    }
 
     poAuth.onAuthStateChanged(user => {
         poCurrentUser = user || null;
-        const overlay = document.getElementById('auth-overlay');
-        if (user) {
-            if (overlay) overlay.classList.add('hidden');
-        } else {
-            if (overlay) overlay.classList.remove('hidden');
-        }
+        updatePoAuthUI(poCurrentUser);
+    }, error => {
+        console.error('Auth state error:', error);
+        poCurrentUser = null;
+        updatePoAuthUI(null);
     });
-
-    const loginForm = document.getElementById('login-form');
-    const usernameInput = document.getElementById('login-username');
-    const passwordInput = document.getElementById('login-password');
-    const loginBtn = document.getElementById('btn-login-submit');
-    const loginErrorBox = document.getElementById('login-error-box');
-    const loginErrorText = document.getElementById('login-error-text');
-
-    function showLoginMessage(text, type = 'error') {
-        loginErrorText.textContent = text;
-        if (type === 'success') {
-            loginErrorBox.className = 'mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-start gap-2';
-        } else {
-            loginErrorBox.className = 'mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2';
-        }
-        loginErrorBox.style.display = 'flex';
-    }
-
     function friendlyAuthError(code) {
         const map = {
             'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง',
             'auth/user-not-found': 'ไม่พบผู้ใช้งานนี้ในระบบ',
             'auth/wrong-password': 'รหัสผ่านไม่ถูกต้อง',
             'auth/invalid-credential': 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
-            'auth/too-many-requests': 'มีการลองเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่',
+            'auth/too-many-requests': 'มีการลองหลายครั้งเกินไป กรุณารอสักครู่',
             'auth/user-disabled': 'บัญชีนี้ถูกปิดการใช้งาน',
-            'auth/network-request-failed': 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้'
+            'auth/network-request-failed': 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้',
+            'auth/requires-recent-login': 'กรุณาเข้าสู่ระบบใหม่อีกครั้งเพื่อยืนยันตัวตน'
         };
-        return map[code] || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
-    }
-
-    if (loginForm) {
-        loginForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const rawUser = usernameInput.value.trim();
-            const pass = passwordInput.value;
-            if (!rawUser || !pass) return;
-
-            const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
-
-            loginBtn.disabled = true;
-            loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังเข้าสู่ระบบ...';
-            loginErrorBox.style.display = 'none';
-
-            try {
-                await poAuth.signInWithEmailAndPassword(email, pass);
-                showLoginMessage('เข้าสู่ระบบสำเร็จ กำลังโหลดระบบ...', 'success');
-                setTimeout(() => {
-                    document.getElementById('auth-overlay').classList.add('hidden');
-                }, 300);
-            } catch (error) {
-                console.error("Login error:", error);
-                showLoginMessage(friendlyAuthError(error.code));
-                loginBtn.disabled = false;
-                loginBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ';
-            }
-        });
-    }
-
-    const togglePasswordBtn = document.getElementById('toggle-password');
-    const togglePasswordIcon = document.getElementById('toggle-password-icon');
-    if (togglePasswordBtn) {
-        togglePasswordBtn.addEventListener('click', function() {
-            const isPassword = passwordInput.type === 'password';
-            passwordInput.type = isPassword ? 'text' : 'password';
-            togglePasswordIcon.classList.toggle('fa-eye');
-            togglePasswordIcon.classList.toggle('fa-eye-slash');
-        });
-    }
-
-    const forgotPasswordBtn = document.getElementById('forgot-password');
-    if (forgotPasswordBtn) {
-        forgotPasswordBtn.addEventListener('click', async function() {
-            const rawUser = usernameInput.value.trim();
-            if (!rawUser) {
-                showLoginMessage('กรุณากรอกชื่อผู้ใช้งานหรืออีเมลก่อนกด "ลืมรหัสผ่าน"');
-                usernameInput.focus();
-                return;
-            }
-            const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
-            try {
-                await poAuth.sendPasswordResetEmail(email);
-                showLoginMessage('ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว', 'success');
-            } catch (error) {
-                showLoginMessage(friendlyAuthError(error.code));
-            }
-        });
+        return map[code] || 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
     }
 
     async function handleLogout() {
         if (!confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) return;
         try {
             await poAuth.signOut();
-            window.location.reload();
+            redirectToLoginPage();
         } catch (error) {
             showToast('ออกจากระบบไม่สำเร็จ', true);
         }
