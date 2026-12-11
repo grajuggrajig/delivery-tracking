@@ -1170,119 +1170,6 @@
         box-sizing: border-box !important;
     }
 }
-.item-desc {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    min-height: 20px;
-    height: 20px;
-    box-sizing: border-box;
-    border: none;
-    outline: none;
-    resize: none;
-    margin: 0;
-    padding: 0;
-    font-family: inherit;
-    font-size: inherit;
-    line-height: 1.3;
-    background: transparent;
-    overflow: hidden;
-    white-space: pre-wrap !important;
-    word-break: normal !important;
-    overflow-wrap: anywhere !important;
-}
-
-@media print {
-    @page {
-        size: A4 portrait;
-        margin: 4mm;
-    }
-
-    #print-pages-container > .page-sheet {
-        padding: 0.5mm 1.5mm !important;
-    }
-
-    .header-section {
-        padding-bottom: 2px !important;
-        margin-bottom: 2px !important;
-    }
-
-    .logo-container img {
-        width: 42px !important;
-    }
-
-    .top-info {
-        margin-bottom: 2px !important;
-    }
-
-    .customer-info-box, .no-date-box {
-        padding: 3px 5px !important;
-    }
-
-    .info-row {
-        margin-top: 2px !important;
-        margin-bottom: 1px !important;
-    }
-
-    .table-responsive-wrapper {
-        margin-bottom: 2px !important;
-    }
-
-    .data-table th, .data-table td {
-        padding: 1px 4px !important;
-        line-height: 1.15 !important;
-        font-size: 10px !important;
-    }
-
-    .item-desc {
-        min-height: 14px !important;
-        line-height: 1.15 !important;
-        font-size: 10px !important;
-    }
-
-    .footer-table {
-        margin-bottom: 2px !important;
-    }
-
-    .footer-table td {
-        padding: 1px 5px !important;
-        font-size: 10px !important;
-        line-height: 1.15 !important;
-    }
-
-    .payment-bank-box {
-        padding: 2px 5px !important;
-        margin-bottom: 2px !important;
-    }
-
-    .bank-info-textarea {
-        min-height: 40px !important;
-        line-height: 1.25 !important;
-        font-size: 9px !important;
-    }
-
-    .remark-row-print {
-        margin-bottom: 2px !important;
-        font-size: 10px !important;
-    }
-
-    .signature-section {
-        margin-top: 2px !important;
-        gap: 8px !important;
-    }
-
-    .sig-box {
-        padding: 3px 5px !important;
-    }
-
-    .sig-line {
-        margin: 12px 10px 2px 10px !important;
-    }
-
-    .sig-text, .sig-date {
-        font-size: 10px !important;
-    }
-}
 </style>
 
 </head>
@@ -2264,18 +2151,18 @@ function renderDocument() {
 
                 <div class="table-responsive-wrapper">
                     <table class="data-table">
-                       <thead>
-    <tr>
-        <th style="width: 5%;">ลำดับ</th>
-        <th style="width: 38%;">รายการสินค้า / รายละเอียด (Description)</th>
-        <th style="width: 9%;">แบบรุ่น (Model)</th>
-        <th style="width: 7%;">จำนวน (Qty)</th>
-        <th style="width: 7%;">หน่วย (Unit)</th>
-        <th style="width: 11%;">ราคา/หน่วย (Unit Price)</th>
-        <th style="width: 12%;">จำนวนเงิน (Amount)</th>
-        <th class="no-print" style="width: 9%;">จัดการ</th>
-    </tr>
-</thead>
+                        <thead>
+                            <tr>
+                                <th style="width: 6%;">ลำดับ</th>
+                                <th style="width: 32%;">รายการสินค้า / รายละเอียด (Description)</th>
+                                <th style="width: 10%;">แบบรุ่น (Model)</th>
+                                <th style="width: 8%;">จำนวน (Qty)</th>
+                                <th style="width: 8%;">หน่วย (Unit)</th>
+                                <th style="width: 12%;">ราคา/หน่วย (Unit Price)</th>
+                                <th style="width: 13%;">จำนวนเงิน (Amount)</th>
+                                <th class="no-print" style="width: 11%;">แทรก / ลบ / เพิ่มฐานข้อมูล</th>
+                            </tr>
+                        </thead>
                         <tbody>
             `;
 
@@ -3015,27 +2902,18 @@ function renderDocument() {
         }
     });
 
-function adjustTextareaHeight(ta) {
-    if (!ta) return;
-    const isPrinting = document.body.classList.contains('is-printing') || window.matchMedia('print').matches;
-    const baseHeight = isPrinting ? 14 : 20;
-
-    ta.style.height = 'auto';
-    const scrollH = ta.scrollHeight;
-
-    // หากความสูงเนื้อหาไม่เกิน 1 บรรทัด ให้คงความสูงพอดี 1 แถว
-    if (scrollH <= baseHeight + 4) {
-        ta.style.height = baseHeight + 'px';
-    } else {
-        ta.style.height = scrollH + 'px';
+    function adjustTextareaHeight(ta) {
+        if (!ta) return;
+        ta.style.height = '22px';
+        const contentHeight = Math.max(22, ta.scrollHeight);
+        ta.style.height = contentHeight + 'px';
     }
-}
 
-function adjustAllItemDescriptions() {
-    document.querySelectorAll('textarea.item-desc').forEach(function(ta) {
-        adjustTextareaHeight(ta);
-    });
-}
+    function adjustAllItemDescriptions() {
+        document.querySelectorAll('textarea.item-desc').forEach(function(ta) {
+            adjustTextareaHeight(ta);
+        });
+    }
 
     function adjustCustomerAddressHeight() {
         document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
