@@ -1175,60 +1175,6 @@
 </head>
 <body>
 
-<!-- หน้าจอ Login บังคับยืนยันตัวตนก่อนเข้าใช้งานระบบใบเสนอราคา -->
-<div id="auth-gate-overlay" class="no-print">
-    <div class="auth-card">
-        <div class="auth-icon-box">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-            </svg>
-        </div>
-        <h2 class="auth-title">เข้าสู่ระบบใบเสนอราคา (Quotation)</h2>
-        <p class="auth-subtitle">ใช้บัญชีเดียวกับระบบติดตามงานจัดส่ง (Delivery Tracking)</p>
-
-        <div id="quot-login-error-box" class="auth-error-box">
-            <span id="quot-login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
-        </div>
-
-        <form id="quot-login-form">
-            <div class="auth-field">
-                <div class="auth-label-row">
-                    <label class="auth-label" for="quot-login-username">ชื่อผู้ใช้งาน (Username หรือ Email)</label>
-                </div>
-                <div class="auth-input-wrap">
-                    <input type="text" id="quot-login-username" class="auth-input" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน หรืออีเมล">
-                </div>
-            </div>
-
-            <div class="auth-field">
-                <div class="auth-label-row">
-                    <label class="auth-label" for="quot-login-password">รหัสผ่าน (Password)</label>
-                    <button type="button" id="quot-forgot-password" class="auth-forgot-btn">ลืมรหัสผ่าน?</button>
-                </div>
-                <div class="auth-input-wrap">
-                    <input type="password" id="quot-login-password" class="auth-input" required autocomplete="current-password" placeholder="••••••••">
-                    <button type="button" id="quot-toggle-password" class="auth-eye-btn" title="แสดง/ซ่อนรหัสผ่าน">
-                        <svg id="quot-eye-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:18px;height:18px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <svg id="quot-eye-closed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:18px;height:18px;display:none;">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <button type="submit" id="btn-quot-login-submit" class="auth-submit-btn">เข้าสู่ระบบ</button>
-        </form>
-
-        <div class="auth-footer-links">
-            <span>ต้องการกลับหน้าหลัก?</span>
-            <a href="index.html">ไปที่หน้าหลัก (index.html) ↗</a>
-        </div>
-    </div>
-</div>
-
 <div id="toast-container"></div>
 <div id="cloud-loading-overlay" class="no-print">
     <div class="cloud-loading-card">
@@ -1648,6 +1594,7 @@
     }
 
     // Firebase Authentication / Firestore: บัญชีและ Domain Suffix เดียวกับหน้า login.html
+    // Firebase Authentication / Firestore: ใช้โปรเจกต์เดียวกับระบบหลัก
     const quotationFirebaseConfig = {
         apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
         authDomain: "delivery-tracking-2313a.firebaseapp.com",
@@ -1664,6 +1611,7 @@
     const quotationDb = firebase.firestore();
     let quotationCurrentUser = null;
     let quotationAuthResolved = false;
+    let isRedirectingToLogin = false;
     let isLoadedExistingBill = false; // ติดตามว่ากำลังแก้ไขบิลที่บันทึกไว้แล้วหรือไม่
 
     function friendlyAuthError(code) {
@@ -1680,21 +1628,26 @@
         return map[code] || 'รหัสผ่านไม่ถูกต้อง หรือไม่สามารถยืนยันตัวตนได้';
     }
 
-    function showAuthGateMessage(text, type = 'error') {
-        const box = document.getElementById('quot-login-error-box');
-        const label = document.getElementById('quot-login-error-text');
-        if (!box || !label) return;
-        label.textContent = text;
-        box.className = `auth-error-box show ${type === 'success' ? 'success' : ''}`;
+    function redirectToLoginPage() {
+        if (isRedirectingToLogin) return;
+        isRedirectingToLogin = true;
+
+        const mainWrapper = document.getElementById('main-app-wrapper');
+        if (mainWrapper) mainWrapper.style.display = 'none';
+
+        const currentRelativeUrl = window.location.pathname.split('/').pop() + window.location.search;
+        const targetLoginUrl = currentRelativeUrl
+            ? `login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`
+            : 'login.html';
+
+        window.location.replace(targetLoginUrl);
     }
 
     function updateAuthUIState(user) {
-        const gateOverlay = document.getElementById('auth-gate-overlay');
         const mainWrapper = document.getElementById('main-app-wrapper');
         const userBadge = document.getElementById('logged-in-user-badge');
 
         if (user) {
-            if (gateOverlay) gateOverlay.classList.add('hidden-gate');
             if (mainWrapper) mainWrapper.style.display = 'block';
             if (userBadge) {
                 const email = user.email || '';
@@ -1709,77 +1662,10 @@
                 if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
             });
         } else {
-            if (gateOverlay) gateOverlay.classList.remove('hidden-gate');
             if (mainWrapper) mainWrapper.style.display = 'none';
+            redirectToLoginPage();
         }
     }
-
-    // ตั้งค่า Event สำหรับฟอร์ม Login ใน quotation.html (รูปแบบเดียวกับ login.html)
-    (function initQuotationAuthGate() {
-        const loginForm = document.getElementById('quot-login-form');
-        const usernameInput = document.getElementById('quot-login-username');
-        const passwordInput = document.getElementById('quot-login-password');
-        const loginBtn = document.getElementById('btn-quot-login-submit');
-        const toggleBtn = document.getElementById('quot-toggle-password');
-        const eyeOpen = document.getElementById('quot-eye-open');
-        const eyeClosed = document.getElementById('quot-eye-closed');
-        const forgotBtn = document.getElementById('quot-forgot-password');
-
-        if (toggleBtn && passwordInput) {
-            toggleBtn.addEventListener('click', function() {
-                const isPass = passwordInput.type === 'password';
-                passwordInput.type = isPass ? 'text' : 'password';
-                if (eyeOpen) eyeOpen.style.display = isPass ? 'none' : 'block';
-                if (eyeClosed) eyeClosed.style.display = isPass ? 'block' : 'none';
-            });
-        }
-
-        if (forgotBtn && usernameInput) {
-            forgotBtn.addEventListener('click', async function() {
-                const rawUser = usernameInput.value.trim();
-                if (!rawUser) {
-                    showAuthGateMessage('กรุณากรอกชื่อผู้ใช้งานหรืออีเมลก่อนกด "ลืมรหัสผ่าน"');
-                    usernameInput.focus();
-                    return;
-                }
-                const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
-                try {
-                    await quotationAuth.sendPasswordResetEmail(email);
-                    showAuthGateMessage('ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว', 'success');
-                } catch (error) {
-                    showAuthGateMessage(friendlyAuthError(error.code));
-                }
-            });
-        }
-
-        if (loginForm) {
-            loginForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                const rawUser = usernameInput.value.trim();
-                const pass = passwordInput.value;
-                if (!rawUser || !pass) return;
-
-                const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
-
-                loginBtn.disabled = true;
-                loginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
-                const errBox = document.getElementById('quot-login-error-box');
-                if (errBox) errBox.classList.remove('show');
-
-                try {
-                    await quotationAuth.signInWithEmailAndPassword(email, pass);
-                    passwordInput.value = '';
-                    showToast('เข้าสู่ระบบสำเร็จ');
-                } catch (error) {
-                    console.error("Login error:", error);
-                    showAuthGateMessage(friendlyAuthError(error.code));
-                } finally {
-                    loginBtn.disabled = false;
-                    loginBtn.textContent = 'เข้าสู่ระบบ';
-                }
-            });
-        }
-    })();
 
     window.quotationAuthReady = new Promise(resolve => {
         quotationAuth.onAuthStateChanged(user => {
@@ -1787,6 +1673,7 @@
             quotationAuthResolved = true;
             updateAuthUIState(quotationCurrentUser);
             resolve(user || null);
+
             if (user) {
                 getMachineIdFromCloud().catch(() => {});
                 const urlParams = new URLSearchParams(window.location.search);
@@ -1803,15 +1690,13 @@
             quotationAuthResolved = true;
             updateAuthUIState(null);
             resolve(null);
-            showAuthGateMessage("ไม่สามารถตรวจสอบบัญชีผู้ใช้ได้ กรุณาเข้าสู่ระบบใหม่");
         });
     });
 
     async function requireQuotationUser() {
         if (!quotationAuthResolved) await window.quotationAuthReady;
         if (!quotationCurrentUser) {
-            updateAuthUIState(null);
-            showToast("กรุณาเข้าสู่ระบบก่อนใช้งานข้อมูลใบเสนอราคา", true);
+            redirectToLoginPage();
             return null;
         }
         return quotationCurrentUser;
