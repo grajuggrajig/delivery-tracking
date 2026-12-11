@@ -514,33 +514,56 @@
                 </div>
             </div>
 
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 flex-1">
-			                <div>
-                    <div class="flex items-center justify-between mb-2.5">
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 flex-1">
+                <!-- ปุ่มซ่อน/แสดง รายชื่อผู้ติดต่อ (ค่าเริ่มต้น: ซ่อน) -->
+                <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-hidden">
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2">
                         <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-users text-teal-600"></i>
                             <span>รายชื่อผู้ติดต่อ (<span id="detail-contact-count">0</span> คน)</span>
                         </h3>
+                        <button type="button" id="btn-toggle-detail-contacts" onclick="toggleDetailSection('contacts')"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-700 border border-slate-200/90 shadow-2xs transition-colors cursor-pointer">
+                            <i id="icon-toggle-detail-contacts" class="fa-solid fa-eye text-[10px] text-teal-600"></i>
+                            <span id="label-toggle-detail-contacts">แสดง</span>
+                        </button>
                     </div>
-                    <div id="detail-contacts-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
+                    <div id="detail-contacts-collapse-body" class="hidden px-4 pb-3.5 pt-1 border-t border-slate-200/60">
+                        <div id="detail-contacts-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-2"></div>
+                    </div>
                 </div>
 
-			
-                <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
-                    <div>
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase block mb-1">ที่อยู่จัดส่ง</span>
-                        <p id="detail-comp-address" class="text-slate-400 italic leading-relaxed break-words">ยังไม่ได้ระบุที่อยู่</p>
+                <!-- ปุ่มซ่อน/แสดง ที่อยู่จัดส่ง / เลขประจำตัวผู้เสียภาษี / หมายเหตุบริษัท (ค่าเริ่มต้น: ซ่อน) -->
+                <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-hidden">
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-building-circle-check text-teal-600"></i>
+                            <span>ที่อยู่จัดส่ง / เลขประจำตัวผู้เสียภาษี / หมายเหตุบริษัท</span>
+                        </h3>
+                        <button type="button" id="btn-toggle-detail-company-info" onclick="toggleDetailSection('companyInfo')"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-700 border border-slate-200/90 shadow-2xs transition-colors cursor-pointer">
+                            <i id="icon-toggle-detail-company-info" class="fa-solid fa-eye text-[10px] text-teal-600"></i>
+                            <span id="label-toggle-detail-company-info">แสดง</span>
+                        </button>
                     </div>
-                    <div>
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase block mb-1">เลขประจำตัวผู้เสียภาษี / หมายเหตุบริษัท</span>
-                        <p class="leading-relaxed break-words">
-                            <span class="text-slate-500">เลขผู้เสียภาษี: </span>
-                            <span id="detail-comp-tax" class="text-slate-400 italic">ไม่มีเลขประจำตัวผู้เสียภาษี</span>
-                        </p>
-                        <p class="leading-relaxed break-words mt-1">
-                            <span class="text-slate-500">หมายเหตุ: </span>
-                            <span id="detail-comp-notes" class="text-slate-400 italic">ไม่มีหมายเหตุเพิ่มเติม</span>
-                        </p>
+                    <div id="detail-company-info-collapse-body" class="hidden px-4 pb-4 pt-2 border-t border-slate-200/60">
+                        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+                            <div>
+                                <span class="text-[11px] font-semibold text-slate-400 uppercase block mb-1">ที่อยู่จัดส่ง</span>
+                                <p id="detail-comp-address" class="text-slate-400 italic leading-relaxed break-words">ยังไม่ได้ระบุที่อยู่</p>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-semibold text-slate-400 uppercase block mb-1">เลขประจำตัวผู้เสียภาษี / หมายเหตุบริษัท</span>
+                                <p class="leading-relaxed break-words">
+                                    <span class="text-slate-500">เลขผู้เสียภาษี: </span>
+                                    <span id="detail-comp-tax" class="text-slate-400 italic">ไม่มีเลขประจำตัวผู้เสียภาษี</span>
+                                </p>
+                                <p class="leading-relaxed break-words mt-1">
+                                    <span class="text-slate-500">หมายเหตุ: </span>
+                                    <span id="detail-comp-notes" class="text-slate-400 italic">ไม่มีหมายเหตุเพิ่มเติม</span>
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -2613,6 +2636,7 @@
             if (!comp) return;
 
             currentOpenCompany = comp;
+            resetDetailSectionsToHidden();
 
             const addProductBtn = document.getElementById('btn-goto-add-product');
             if (addProductBtn) {
@@ -3089,6 +3113,50 @@ function renderDetailSpecialPrices() {
         }
 
         window.addEventListener('DOMContentLoaded', initFirebase);
+		
+		const detailModalSectionState = {
+            contacts: false,
+            companyInfo: false
+        };
+
+        function applyDetailSectionVisibility(sectionKey) {
+            const isExpanded = Boolean(detailModalSectionState[sectionKey]);
+            const isContacts = sectionKey === 'contacts';
+
+            const bodyEl = document.getElementById(
+                isContacts ? 'detail-contacts-collapse-body' : 'detail-company-info-collapse-body'
+            );
+            const labelEl = document.getElementById(
+                isContacts ? 'label-toggle-detail-contacts' : 'label-toggle-detail-company-info'
+            );
+            const iconEl = document.getElementById(
+                isContacts ? 'icon-toggle-detail-contacts' : 'icon-toggle-detail-company-info'
+            );
+
+            if (bodyEl) {
+                bodyEl.classList.toggle('hidden', !isExpanded);
+            }
+            if (labelEl) {
+                labelEl.textContent = isExpanded ? 'ซ่อน' : 'แสดง';
+            }
+            if (iconEl) {
+                iconEl.className = isExpanded
+                    ? 'fa-solid fa-eye-slash text-[10px] text-rose-500'
+                    : 'fa-solid fa-eye text-[10px] text-teal-600';
+            }
+        }
+
+        function toggleDetailSection(sectionKey) {
+            detailModalSectionState[sectionKey] = !detailModalSectionState[sectionKey];
+            applyDetailSectionVisibility(sectionKey);
+        }
+
+        function resetDetailSectionsToHidden() {
+            detailModalSectionState.contacts = false;
+            detailModalSectionState.companyInfo = false;
+            applyDetailSectionVisibility('contacts');
+            applyDetailSectionVisibility('companyInfo');
+        }
     </script>
 </body>
 </html>
