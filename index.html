@@ -3272,6 +3272,176 @@ function renderDetailSpecialPrices() {
         }
     }
 }
+function normalizeGroupTag(val) {
+    return String(val || '')
+        .normalize('NFKC')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLocaleLowerCase('th-TH');
+}
+
+function getCompanyKeyStandard(name) {
+    return cleanCompanyText(name || '')
+        .toLocaleLowerCase('th-TH')
+        .replace(/^บริษัท\s*/u, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function getCompaniesInSameGroup(baseCompanyName) {
+    const baseClean = cleanCompanyText(baseCompanyName || '');
+    const baseKey = getCompanyKeyStandard(baseClean);
+    if (!baseClean || !baseKey) return [];
+
+    const sourceDoc = (rawCompanies || []).find((c) => {
+        const cName = cleanCompanyText(c.companyName || c.name || '');
+        const cKey = getCompanyKeyStandard(c.companyKey || cName);
+        return cKey === baseKey;
+    });
+
+    const rawGroup = sourceDoc?.groupName || sourceDoc?.priceGroup || sourceDoc?.priceGroupId || '';
+    const normGroup = normalizeGroupTag(rawGroup);
+
+    const linkedKeys = new Set(
+        [
+            ...(Array.isArray(sourceDoc?.linkedCompanyKeys) ? sourceDoc.linkedCompanyKeys : []),
+            ...(Array.isArray(sourceDoc?.linkedCompanies) ? sourceDoc.linkedCompanies : [])
+        ].map((x) => getCompanyKeyStandard(x)).filter(Boolean)
+    );
+
+    const resultMap = new Map();
+    resultMap.set(baseKey, {
+        companyName: baseClean,
+        companyKey: baseKey,
+        groupName: String(rawGroup || '').trim()
+    });
+
+    (rawCompanies || []).forEach((c) => {
+        const cName = cleanCompanyText(c.companyName || c.name || '');
+        const cKey = getCompanyKeyStandard(c.companyKey || cName);
+        if (!cName || !cKey) return;
+
+        const cGroup = c.groupName || c.priceGroup || c.priceGroupId || '';
+        const sameGroup = Boolean(normGroup && normalizeGroupTag(cGroup) === normGroup);
+        const isLinked =
+            linkedKeys.has(cKey) ||
+            (Array.isArray(c.linkedCompanyKeys) && c.linkedCompanyKeys.map(getCompanyKeyStandard).includes(baseKey)) ||
+            (Array.isArray(c.linkedCompanies) && c.linkedCompanies.map(getCompanyKeyStandard).includes(baseKey));
+
+        if (sameGroup || isLinked) {
+            resultMap.set(cKey, {
+                companyName: cName,
+                companyKey: cKey,
+                groupName: String(cGroup || rawGroup || '').trim()
+            });
+        }
+    });
+
+    return Array.from(resultMap.values());
+}
+
+async function quickAddSpecialProduct() {
+    if (!currentOpenCompany) {
+        showToast('กรุณาเลือกบริษัทก่อนเพิ่มสินค้า', 'error');
+        return;
+    }
+    if (!db || !currentUser) {
+        showToast('กรุณาเข้าสู่ระบบก่อนเพิ่มสินค้า', 'error');
+        return;
+    }
+
+    const nameInput = document.getElementById('quick-sp-name');
+    const skuInput = document.getElementById('quick-sp-sku');
+    const priceInput = document.getElementById('quick-sp-price');
+    const unitInput = document.getElementById('quick-sp-unit');
+    const submitBtn = document.getElementById('btn-quick-add-sp');
+
+    const productName = cleanCompanyText(nameInput?.value || '');
+    const sku = (skuInput?.value || '').trim();
+    const rawPrice = (priceInput?.value ?? '').trim();
+    const price = Number(rawPrice);
+    const unit = (unitInput?.value || 'ชิ้น').trim() || 'ชิ้น';
+
+    if (!productName) {
+        showToast('กรุณากรอกชื่อสินค้า', 'error');
+        nameInput?.focus();
+        return;
+    }
+    if (!rawPrice || Number.isNaN(price) || price < 0) {
+        showToast('กรุณากรอกราคาสินค้าให้ถูกต้อง', 'error');
+        priceInput?.focus();
+        return;
+    }
+
+    const compName = cleanCompanyText(currentOpenCompany.companyName || '');
+    const compKey = getCompanyKeyStandard(compName);
+    const groupTargets = getCompaniesInSameGroup(compName);
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    }
+
+    try {
+        const batch = db.batch();
+        let activeDocId = null;
+
+        groupTargets.forEach((target) => {
+            const docRef = db.collection('companyProducts').doc();
+            if (target.companyKey === compKey) {
+                activeDocId = docRef.id;
+            }
+            batch.set(docRef, {
+                companyName: target.companyName,
+                company: target.companyName,
+                companyKey: target.companyKey,
+                groupName: target.groupName || '',
+                productName: productName,
+                name: productName,
+                price: price,
+                specialPrice: price,
+                unit: unit,
+                sku: sku,
+                ownerUid: currentUser.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        });
+
+        await batch.commit();
+
+        if (activeDocId) {
+            const nextOrder = Object.keys(selectedSpecialProducts).length + 1;
+            selectedSpecialProducts[activeDocId] = {
+                name: productName,
+                price: price,
+                unit: unit,
+                sku: sku,
+                order: nextOrder
+            };
+            updateSelectedBadgeCount();
+        }
+
+        if (nameInput) nameInput.value = '';
+        if (skuInput) skuInput.value = '';
+        if (priceInput) priceInput.value = '';
+        if (unitInput) unitInput.value = 'ชิ้น';
+
+        if (groupTargets.length > 1) {
+            showToast(`เพิ่ม "${productName}" ให้กลุ่มเดียวกัน ${groupTargets.length} บริษัทเรียบร้อยแล้ว`);
+        } else {
+            showToast(`เพิ่ม "${productName}" ลงรายการราคาของบริษัทแล้ว`);
+        }
+    } catch (err) {
+        console.error('Quick add special product error:', err);
+        showToast('เพิ่มสินค้าไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-plus"></i> <span>เพิ่ม</span>';
+        }
+    }
+}
     </script>
 </body>
 </html>
