@@ -2067,246 +2067,293 @@ textarea.item-desc {
     ];
 
     const ITEMS_PER_PAGE = 15; 
+	
+	const MAX_LINE_UNITS_PER_PAGE = 15;
 
-function renderDocument() {
-        const container = document.getElementById("print-pages-container");
-        container.innerHTML = "";
+function estimateItemLineWeight(item) {
+    const rawText = String((item && (item.desc || item.name)) || '');
+    if (!rawText.trim()) return 1;
 
-        const totalPages = Math.ceil(itemsData.length / ITEMS_PER_PAGE) || 1;
+    const lines = rawText.split('\n');
+    let units = 0;
 
-        for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
-            const startIdx = pageIdx * ITEMS_PER_PAGE;
-            const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, itemsData.length);
-            const pageItems = itemsData.slice(startIdx, endIdx);
-            const isLastPage = (pageIdx === totalPages - 1);
+    lines.forEach(line => {
+        const cleanLine = line.trim();
+        // ประมาณ 48 ตัวอักษรต่อ 1 บรรทัดในคอลัมน์ Description (กว้าง ~42%)
+        const wrappedLines = Math.max(1, Math.ceil(cleanLine.length / 48));
+        units += wrappedLines;
+    });
 
-            const pageDiv = document.createElement("div");
-            pageDiv.className = "page-sheet";
-            pageDiv.setAttribute("data-page-index", pageIdx);
-            pageDiv.setAttribute("data-is-last", isLastPage ? "true" : "false");
+    return Math.max(1, units);
+}
 
-            let pageHTML = `
-                <div class="header-section">
-                    <div class="header-left">
-                        <div class="logo-container">
-                            <img src="logo.png" alt="KL Logo" onerror="this.style.display='none'">
-                        </div>
-                        <div class="shop-info-box">
-                            <div class="company-name">บริษัท เค แอล สเตชั่นเนอรี่ จำกัด (สำนักงานใหญ่)</div>
-                            <div class="address-text">873, 875 ถนนสุขุมวิท 105 แขวงบางนาใต้ เขตบางนา กรุงเทพมหานคร 10260</div>
-                            <div class="address-text">โทร. 0-2748-6788 | เลขประจำตัวผู้เสียภาษี: 0105544005337</div>
-                        </div>
-                    </div>
-                    <div class="title-box">
-                        <div class="title-main">ใบเสนอราคา</div>
-                        <div class="title-sub">QUOTATION</div>
-                        <div style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: 600;">หน้าที่ ${pageIdx + 1} / ${totalPages}</div>
-                    </div>
-                </div>
+function buildPaginatedItems(items) {
+    if (!Array.isArray(items) || items.length === 0) {
+        return [[]];
+    }
 
-                <table class="top-info">
-                    <tr>
-                        <td style="width: 58%;">
-                            <div class="customer-info-box">
-                                <div class="info-row no-print" style="margin-bottom: 10px;">
-                                    <span class="info-label" style="color: var(--primary-color);">🔍 เลือกลูกค้า:</span>
-                                    <select id="customerSelect" class="inline-input customerSelect" style="width: 180px; font-weight: 600;" onchange="selectCustomer(this)">
-                                        <option value="">-- เลือกลูกค้า --</option>
-                                    </select>
-                                </div>
-								
-                                <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
-									<span class="info-label">นามลูกค้า (Attention):</span>
-									<textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${docMeta.custName}</textarea>
-								</div>
-								
-								<div class="info-row" style="align-items: flex-start; margin-top: 6px;">
-									<span class="info-label">ที่อยู่ (Address):</span>
-									<textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่บริษัท/ลูกค้า..." style="min-height: 45px;">${docMeta.custAddress}</textarea>
-								</div>
-								
-								<div class="info-row" style="margin-top: 6px;">
-									<span class="info-label">เลขผู้เสียภาษี:</span>
-									<input type="text" class="inline-input meta-field" data-field="custTaxNo" style="flex:1;" value="${docMeta.custTaxNo}" placeholder="เลขประจำตัวผู้เสียภาษี...">
-								</div>
-								
-                                <div class="info-row" style="margin-top: 6px;">
-                                    <span class="info-label">เรื่อง (Subject):</span>
-                                    <input type="text" class="inline-input meta-field" data-field="quotSubject" style="flex:1;" value="${docMeta.quotSubject}" placeholder="หัวข้อเรื่อง...">
-                                </div>
-								
-                                <div class="info-row" style="margin-top: 6px;">
-                                    <span class="info-label">สิ่งที่ส่งมาด้วย:</span>
-                                    <input type="text" class="inline-input meta-field" data-field="quotEnclose" style="flex:1;" value="${docMeta.quotEnclose}">
-                                </div>
-                            </div>
-                        </td>
-                        <td style="width: 42%; padding-left: 10px;">
-                            <div class="no-date-box">
-                                <div class="info-row no-print" style="margin-bottom: 8px;">
-                                    <span class="info-label" style="color: var(--primary-color); min-width: 90px;">🔍 ค้นหาบิล:</span>
-                                    <input type="text" id="searchOldBillNo" class="inline-input" style="width: 90px;" placeholder="เลขที่บิล">
-                                    <button class="btn-action" style="padding: 2px 6px; font-size: 10px;" onclick="loadDataByBillNo()">ดึงรายการบิล</button>
-                                </div>
-                                <div class="info-row">
-                                    <span class="info-label" style="min-width: 95px;">เล่มที่ (Book No.):</span>
-                                    <input type="text" class="inline-input meta-field" data-field="bookNo" style="flex:1;" value="${docMeta.bookNo}">
-                                </div>
-                                <div class="info-row" style="margin-top: 6px;">
-                                    <span class="info-label" style="min-width: 95px;">เลขที่ (No.):</span>
-                                    <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" placeholder="(ออกเลขอัตโนมัติเมื่อบันทึก)" value="${docMeta.billNo}">
-                                </div>
-                                <div class="info-row" style="margin-top: 6px;">
-                                    <span class="info-label" style="min-width: 95px;">วันที่ (Date):</span>
-                                    <input type="text" class="inline-input meta-field" data-field="billDate" style="flex:1;" value="${docMeta.billDate}">
-                                </div>
-                                <div class="info-row" style="margin-top: 6px; align-items: center;">
-                                    <span class="info-label" style="min-width: 95px;">เงื่อนไขชำระเงิน:</span>
-                                    <select class="inline-input payment-term-select meta-field" data-field="paymentTerm" style="flex: 1; font-weight: 600; color: #1e293b; cursor: pointer;" onchange="selectPaymentTermPreset(this)">
-                                        <option value="" ${docMeta.paymentTerm === '' ? 'selected' : ''}></option>
-                                        <option value="เงินสด / โอนชำระก่อนส่งสินค้า" ${docMeta.paymentTerm === 'เงินสด / โอนชำระก่อนส่งสินค้า' ? 'selected' : ''}>เงินสด / โอนชำระก่อนส่งสินค้า</option>
-                                        <option value="โอนชำระเมื่อได้รับสินค้า (COD)" ${docMeta.paymentTerm === 'โอนชำระเมื่อได้รับสินค้า (COD)' ? 'selected' : ''}>โอนชำระเมื่อได้รับสินค้า (COD)</option>
-                                        <option value="เครดิต 7 วัน" ${docMeta.paymentTerm === 'เครดิต 7 วัน' ? 'selected' : ''}>เครดิต 7 วัน</option>
-                                        <option value="เครดิต 15 วัน" ${docMeta.paymentTerm === 'เครดิต 15 วัน' ? 'selected' : ''}>เครดิต 15 วัน</option>
-                                        <option value="เครดิต 30 วัน" ${docMeta.paymentTerm === 'เครดิต 30 วัน' ? 'selected' : ''}>เครดิต 30 วัน</option>
-                                        <option value="เครดิต 45 วัน" ${docMeta.paymentTerm === 'เครดิต 45 วัน' ? 'selected' : ''}>เครดิต 45 วัน</option>
-                                        <option value="เครดิต 60 วัน" ${docMeta.paymentTerm === 'เครดิต 60 วัน' ? 'selected' : ''}>เครดิต 60 วัน</option>
-                                        <option value="แบ่งชำระ 50% / 50%" ${docMeta.paymentTerm === 'แบ่งชำระ 50% / 50%' ? 'selected' : ''}>แบ่งชำระ 50% / 50%</option>
-                                        <option value="แบ่งชำระ 30% / 70%" ${docMeta.paymentTerm === 'แบ่งชำระ 30% / 70%' ? 'selected' : ''}>แบ่งชำระ 30% / 70%</option>
-                                        <option value="แบ่งชำระ 2 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 2 งวด' ? 'selected' : ''}>แบ่งชำระ 2 งวด</option>
-                                        <option value="แบ่งชำระ 3 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 3 งวด' ? 'selected' : ''}>แบ่งชำระ 3 งวด</option>
-                                        ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${docMeta.paymentTerm}" selected>${docMeta.paymentTerm}</option>` : ''}
-                                    </select>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
+    const pages = [];
+    let currentPage = [];
+    let currentUnits = 0;
 
-                <div class="table-responsive-wrapper">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 6%;">ลำดับ</th>
-                                <th style="width: 42%;">รายการสินค้า / รายละเอียด (Description)</th>
-                                <th style="width: 8%;">จำนวน (Qty)</th>
-                                <th style="width: 8%;">หน่วย (Unit)</th>
-                                <th style="width: 12%;">ราคา/หน่วย (Unit Price)</th>
-                                <th style="width: 13%;">จำนวนเงิน (Amount)</th>
-                                <th class="no-print" style="width: 11%;">แทรก / ลบ / เพิ่มฐานข้อมูล</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-            `;
+    items.forEach((item, idx) => {
+        const weight = estimateItemLineWeight(item);
+        const exceedsLimit = (currentUnits + weight) > MAX_LINE_UNITS_PER_PAGE;
 
-            if (pageItems.length === 0) {
-                pageHTML += `<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 20px;">ไม่มีรายการสินค้าในหน้านี้</td></tr>`;
-            } else {
-                pageItems.forEach((item, idx) => {
-                    const actualIndex = startIdx + idx;
-                    const itemPrice = Number(item.price || item.unitPrice || 0);
-                    const itemQty = Number(item.qty || 0);
-                    const itemAmount = itemQty * itemPrice;
-
-                    pageHTML += `
-                        <tr class="item-row">
-                            <td style="text-align: center; font-weight: 600;">${actualIndex + 1}</td>
-                            <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || item.name || ""}</textarea></td>
-                            <td><input type="text" class="qty" placeholder="1" value="${item.qty || 1}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
-                            <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
-                            <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toFixed(2)}" oninput="updateItemData(${actualIndex}, 'price', this.value)"></td>
-                            <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                            <td class="no-print" style="text-align: center; white-space: nowrap;">
-                                <button class="btn-insert" onclick="insertRowAfter(${actualIndex})" title="แทรกแถวใหม่ถัดจากรายการนี้">＋ แทรก</button>
-                                <button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button>
-                                <button class="btn-add-catalog" onclick="saveItemToCompanyCatalog(${actualIndex})" title="เพิ่มสินค้านี้ลงในรายการสินค้าของบริษัทที่กำลังเสนอราคา (add a new product)">+</button>
-                            </td>
-                        </tr>
-                    `;
-                });
-            }
-
-            pageHTML += `
-                        </tbody>
-                    </table>
-                </div>
-
-                ${!isLastPage ? `
-                    <div style="text-align: right; font-size: 10.5px; color: var(--primary-color); font-style: italic; margin-bottom: 3px; font-weight: 600;">
-                        (มีรายการต่อในหน้าถัดไป ➔ หน้า ${pageIdx + 2})
-                    </div>
-                ` : ''}
-
-                <table class="footer-table">
-                    <tr>
-                        <td rowspan="5" style="width: 50%; vertical-align: middle; text-align: center; background-color: var(--bg-light);">
-                            <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">(จำนวนเงินรวมตัวอักษร)</div>
-                            <div class="textAmount" style="font-size: 14px; color: var(--primary-color); font-weight: 700;">ศูนย์บาทถ้วน</div>
-                        </td>
-                        <td class="footer-total-label" style="text-align: center;">รวมเงิน (Sub Total)</td>
-                        <td class="subTotal" style="width: 25%; text-align: right; font-weight: 600;">0.00</td>
-                    </tr>
-                    <tr>
-                        <td class="footer-total-label" style="text-align: center; white-space: nowrap;">
-                            <div style="display: inline-flex; align-items: center; justify-content: center; gap: 2px;">
-                                ส่วนลด (<input type="text" class="discountRate" style="width: 35px; text-align: center; border: none; background: transparent; outline: none;" value="${docMeta.discountRate}" oninput="updateMeta('discountRate', this.value); calculateTotals()">%)
-                            </div>
-                        </td>
-                        <td style="text-align: right; padding-right: 12px;"><input type="text" class="discountAmount" style="width: 100%; text-align: right; font-weight: 700; color: var(--danger-color); border: none; background: transparent; outline: none;" value="0.00" readonly></td>
-                    </tr>
-                    <tr>
-                        <td class="footer-total-label" style="color: var(--primary-color); text-align: center;">รวมราคาสินค้าสุทธิ (Net Total)</td>
-                        <td class="netTotal" style="font-weight: 600; text-align: right;">0.00</td>
-                    </tr>
-                    <tr>
-                        <td class="footer-total-label" style="text-align: center;">ภาษีมูลค่าเพิ่ม VAT 7%</td>
-                        <td class="vatAmount" style="text-align: right;">0.00</td>
-                    </tr>
-                    <tr>
-                        <td class="footer-total-label" style="background-color: var(--primary-light); color: var(--primary-color); font-weight: 700; text-align: center;">จำนวนเงินรวมทั้งสิ้น (Grand Total)</td>
-                        <td class="grandTotal" style="background-color: #c7d2fe; color: var(--primary-dark); font-size: 15px; text-align: right; font-weight: 700;">0.00</td>
-                    </tr>
-                </table>
-
-
-
-                <div class="remark-row-print" style="margin-bottom: 12px; font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px;">
-                    <strong style="white-space: nowrap; padding-top: 4px;">หมายเหตุ :</strong> 
-                    <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
-                </div>
-
-                <div class="signature-section">
-                    <div class="sig-box">
-                        <div class="sig-line"></div>
-                        <input type="text" class="sig-name-input meta-field" data-field="sigCustomerName" placeholder="(พิมพ์ชื่อ-นามสกุล ลูกค้า)" value="${docMeta.sigCustomerName}">
-                        <div class="sig-text">ผู้อนุมัติสั่งซื้อ / ลูกค้า (Approved)</div>
-                        <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigCustomerDate" placeholder="วว/ดด/ปปปป" value="${docMeta.sigCustomerDate}"></div>
-                    </div>
-                    <div class="sig-box">
-                        <div class="sig-line"></div>
-                        <input type="text" class="sig-name-input meta-field" data-field="sigSalesName" placeholder="(ชื่อผู้เสนอราคา)" value="${docMeta.sigSalesName}">
-                        <div class="sig-text">ผู้เสนอราคา (Sales Department)</div>
-                        <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" style="flex:1;" value="${docMeta.sigSalesDate}"></div>
-                    </div>
-                </div>
-            `;
-
-            pageDiv.innerHTML = pageHTML;
-            container.appendChild(pageDiv);
+        if (currentPage.length > 0 && exceedsLimit) {
+            pages.push(currentPage);
+            currentPage = [];
+            currentUnits = 0;
         }
 
-        document.querySelectorAll('.meta-field').forEach(input => {
-            input.addEventListener('input', function() {
-                const field = this.getAttribute('data-field');
-                docMeta[field] = this.value;
-                document.querySelectorAll(`.meta-field[data-field="${field}"]`).forEach(el => {
-                    if (el !== this) el.value = this.value;
-                });
+        currentPage.push({ item, actualIndex: idx, weight });
+        currentUnits += weight;
+    });
+
+    if (currentPage.length > 0) {
+        pages.push(currentPage);
+    }
+
+    return pages;
+}
+
+function renderDocument() {
+    const container = document.getElementById("print-pages-container");
+    container.innerHTML = "";
+
+    const paginatedPages = buildPaginatedItems(itemsData);
+    const totalPages = paginatedPages.length;
+
+    for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+        const pageEntries = paginatedPages[pageIdx];
+        const isLastPage = (pageIdx === totalPages - 1);
+
+        const pageDiv = document.createElement("div");
+        pageDiv.className = "page-sheet";
+        pageDiv.setAttribute("data-page-index", pageIdx);
+        pageDiv.setAttribute("data-is-last", isLastPage ? "true" : "false");
+
+        let pageHTML = `
+            <div class="header-section">
+                <div class="header-left">
+                    <div class="logo-container">
+                        <img src="logo.png" alt="KL Logo" onerror="this.style.display='none'">
+                    </div>
+                    <div class="shop-info-box">
+                        <div class="company-name">บริษัท เค แอล สเตชั่นเนอรี่ จำกัด (สำนักงานใหญ่)</div>
+                        <div class="address-text">873, 875 ถนนสุขุมวิท 105 แขวงบางนาใต้ เขตบางนา กรุงเทพมหานคร 10260</div>
+                        <div class="address-text">โทร. 0-2748-6788 | เลขประจำตัวผู้เสียภาษี: 0105544005337</div>
+                    </div>
+                </div>
+                <div class="title-box">
+                    <div class="title-main">ใบเสนอราคา</div>
+                    <div class="title-sub">QUOTATION</div>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: 600;">หน้าที่ ${pageIdx + 1} / ${totalPages}</div>
+                </div>
+            </div>
+
+            <table class="top-info">
+                <tr>
+                    <td style="width: 58%;">
+                        <div class="customer-info-box">
+                            <div class="info-row no-print" style="margin-bottom: 10px;">
+                                <span class="info-label" style="color: var(--primary-color);">🔍 เลือกลูกค้า:</span>
+                                <select id="customerSelect" class="inline-input customerSelect" style="width: 180px; font-weight: 600;" onchange="selectCustomer(this)">
+                                    <option value="">-- เลือกลูกค้า --</option>
+                                </select>
+                            </div>
+
+                            <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
+                                <span class="info-label">นามลูกค้า (Attention):</span>
+                                <textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${docMeta.custName}</textarea>
+                            </div>
+
+                            <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
+                                <span class="info-label">ที่อยู่ (Address):</span>
+                                <textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่บริษัท/ลูกค้า..." style="min-height: 45px;">${docMeta.custAddress}</textarea>
+                            </div>
+
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label">เลขผู้เสียภาษี:</span>
+                                <input type="text" class="inline-input meta-field" data-field="custTaxNo" style="flex:1;" value="${docMeta.custTaxNo}" placeholder="เลขประจำตัวผู้เสียภาษี...">
+                            </div>
+
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label">เรื่อง (Subject):</span>
+                                <input type="text" class="inline-input meta-field" data-field="quotSubject" style="flex:1;" value="${docMeta.quotSubject}" placeholder="หัวข้อเรื่อง...">
+                            </div>
+
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label">สิ่งที่ส่งมาด้วย:</span>
+                                <input type="text" class="inline-input meta-field" data-field="quotEnclose" style="flex:1;" value="${docMeta.quotEnclose}">
+                            </div>
+                        </div>
+                    </td>
+                    <td style="width: 42%; padding-left: 10px;">
+                        <div class="no-date-box">
+                            <div class="info-row no-print" style="margin-bottom: 8px;">
+                                <span class="info-label" style="color: var(--primary-color); min-width: 90px;">🔍 ค้นหาบิล:</span>
+                                <input type="text" id="searchOldBillNo" class="inline-input" style="width: 90px;" placeholder="เลขที่บิล">
+                                <button class="btn-action" style="padding: 2px 6px; font-size: 10px;" onclick="loadDataByBillNo()">ดึงรายการบิล</button>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label" style="min-width: 95px;">เล่มที่ (Book No.):</span>
+                                <input type="text" class="inline-input meta-field" data-field="bookNo" style="flex:1;" value="${docMeta.bookNo}">
+                            </div>
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label" style="min-width: 95px;">เลขที่ (No.):</span>
+                                <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" placeholder="(ออกเลขอัตโนมัติเมื่อบันทึก)" value="${docMeta.billNo}">
+                            </div>
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label" style="min-width: 95px;">วันที่ (Date):</span>
+                                <input type="text" class="inline-input meta-field" data-field="billDate" style="flex:1;" value="${docMeta.billDate}">
+                            </div>
+                            <div class="info-row" style="margin-top: 6px; align-items: center;">
+                                <span class="info-label" style="min-width: 95px;">เงื่อนไขชำระเงิน:</span>
+                                <select class="inline-input payment-term-select meta-field" data-field="paymentTerm" style="flex: 1; font-weight: 600; color: #1e293b; cursor: pointer;" onchange="selectPaymentTermPreset(this)">
+                                    <option value="" ${docMeta.paymentTerm === '' ? 'selected' : ''}></option>
+                                    <option value="เงินสด / โอนชำระก่อนส่งสินค้า" ${docMeta.paymentTerm === 'เงินสด / โอนชำระก่อนส่งสินค้า' ? 'selected' : ''}>เงินสด / โอนชำระก่อนส่งสินค้า</option>
+                                    <option value="โอนชำระเมื่อได้รับสินค้า (COD)" ${docMeta.paymentTerm === 'โอนชำระเมื่อได้รับสินค้า (COD)' ? 'selected' : ''}>โอนชำระเมื่อได้รับสินค้า (COD)</option>
+                                    <option value="เครดิต 7 วัน" ${docMeta.paymentTerm === 'เครดิต 7 วัน' ? 'selected' : ''}>เครดิต 7 วัน</option>
+                                    <option value="เครดิต 15 วัน" ${docMeta.paymentTerm === 'เครดิต 15 วัน' ? 'selected' : ''}>เครดิต 15 วัน</option>
+                                    <option value="เครดิต 30 วัน" ${docMeta.paymentTerm === 'เครดิต 30 วัน' ? 'selected' : ''}>เครดิต 30 วัน</option>
+                                    <option value="เครดิต 45 วัน" ${docMeta.paymentTerm === 'เครดิต 45 วัน' ? 'selected' : ''}>เครดิต 45 วัน</option>
+                                    <option value="เครดิต 60 วัน" ${docMeta.paymentTerm === 'เครดิต 60 วัน' ? 'selected' : ''}>เครดิต 60 วัน</option>
+                                    <option value="แบ่งชำระ 50% / 50%" ${docMeta.paymentTerm === 'แบ่งชำระ 50% / 50%' ? 'selected' : ''}>แบ่งชำระ 50% / 50%</option>
+                                    <option value="แบ่งชำระ 30% / 70%" ${docMeta.paymentTerm === 'แบ่งชำระ 30% / 70%' ? 'selected' : ''}>แบ่งชำระ 30% / 70%</option>
+                                    <option value="แบ่งชำระ 2 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 2 งวด' ? 'selected' : ''}>แบ่งชำระ 2 งวด</option>
+                                    <option value="แบ่งชำระ 3 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 3 งวด' ? 'selected' : ''}>แบ่งชำระ 3 งวด</option>
+                                    ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${docMeta.paymentTerm}" selected>${docMeta.paymentTerm}</option>` : ''}
+                                </select>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="table-responsive-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 6%;">ลำดับ</th>
+                            <th style="width: 42%;">รายการสินค้า / รายละเอียด (Description)</th>
+                            <th style="width: 8%;">จำนวน (Qty)</th>
+                            <th style="width: 8%;">หน่วย (Unit)</th>
+                            <th style="width: 12%;">ราคา/หน่วย (Unit Price)</th>
+                            <th style="width: 13%;">จำนวนเงิน (Amount)</th>
+                            <th class="no-print" style="width: 11%;">แทรก / ลบ / เพิ่มฐานข้อมูล</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        if (!pageEntries || pageEntries.length === 0) {
+            pageHTML += `<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 20px;">ไม่มีรายการสินค้าในหน้านี้</td></tr>`;
+        } else {
+            pageEntries.forEach((entry) => {
+                const item = entry.item;
+                const actualIndex = entry.actualIndex;
+                const itemPrice = Number(item.price || item.unitPrice || 0);
+                const itemQty = Number(item.qty || 0);
+                const itemAmount = itemQty * itemPrice;
+
+                pageHTML += `
+                    <tr class="item-row">
+                        <td style="text-align: center; font-weight: 600;">${actualIndex + 1}</td>
+                        <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || item.name || ""}</textarea></td>
+                        <td><input type="text" class="qty" placeholder="1" value="${item.qty || 1}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
+                        <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
+                        <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toFixed(2)}" oninput="updateItemData(${actualIndex}, 'price', this.value)"></td>
+                        <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td class="no-print" style="text-align: center; white-space: nowrap;">
+                            <button class="btn-insert" onclick="insertRowAfter(${actualIndex})" title="แทรกแถวใหม่ถัดจากรายการนี้">＋ แทรก</button>
+                            <button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button>
+                            <button class="btn-add-catalog" onclick="saveItemToCompanyCatalog(${actualIndex})" title="เพิ่มสินค้านี้ลงในรายการสินค้าของบริษัทที่กำลังเสนอราคา (add a new product)">+</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        pageHTML += `
+                    </tbody>
+                </table>
+            </div>
+
+            ${!isLastPage ? `
+                <div style="text-align: right; font-size: 10.5px; color: var(--primary-color); font-style: italic; margin-bottom: 3px; font-weight: 600;">
+                    (มีรายการต่อในหน้าถัดไป ➔ หน้า ${pageIdx + 2})
+                </div>
+            ` : ''}
+
+            <table class="footer-table">
+                <tr>
+                    <td rowspan="5" style="width: 50%; vertical-align: middle; text-align: center; background-color: var(--bg-light);">
+                        <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">(จำนวนเงินรวมตัวอักษร)</div>
+                        <div class="textAmount" style="font-size: 14px; color: var(--primary-color); font-weight: 700;">ศูนย์บาทถ้วน</div>
+                    </td>
+                    <td class="footer-total-label" style="text-align: center;">รวมเงิน (Sub Total)</td>
+                    <td class="subTotal" style="width: 25%; text-align: right; font-weight: 600;">0.00</td>
+                </tr>
+                <tr>
+                    <td class="footer-total-label" style="text-align: center; white-space: nowrap;">
+                        <div style="display: inline-flex; align-items: center; justify-content: center; gap: 2px;">
+                            ส่วนลด (<input type="text" class="discountRate" style="width: 35px; text-align: center; border: none; background: transparent; outline: none;" value="${docMeta.discountRate}" oninput="updateMeta('discountRate', this.value); calculateTotals()">%)
+                        </div>
+                    </td>
+                    <td style="text-align: right; padding-right: 12px;"><input type="text" class="discountAmount" style="width: 100%; text-align: right; font-weight: 700; color: var(--danger-color); border: none; background: transparent; outline: none;" value="0.00" readonly></td>
+                </tr>
+                <tr>
+                    <td class="footer-total-label" style="color: var(--primary-color); text-align: center;">รวมราคาสินค้าสุทธิ (Net Total)</td>
+                    <td class="netTotal" style="font-weight: 600; text-align: right;">0.00</td>
+                </tr>
+                <tr>
+                    <td class="footer-total-label" style="text-align: center;">ภาษีมูลค่าเพิ่ม VAT 7%</td>
+                    <td class="vatAmount" style="text-align: right;">0.00</td>
+                </tr>
+                <tr>
+                    <td class="footer-total-label" style="background-color: var(--primary-light); color: var(--primary-color); font-weight: 700; text-align: center;">จำนวนเงินรวมทั้งสิ้น (Grand Total)</td>
+                    <td class="grandTotal" style="background-color: #c7d2fe; color: var(--primary-dark); font-size: 15px; text-align: right; font-weight: 700;">0.00</td>
+                </tr>
+            </table>
+
+            <div class="remark-row-print" style="margin-bottom: 12px; font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px;">
+                <strong style="white-space: nowrap; padding-top: 4px;">หมายเหตุ :</strong> 
+                <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
+            </div>
+
+            <div class="signature-section">
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <input type="text" class="sig-name-input meta-field" data-field="sigCustomerName" placeholder="(พิมพ์ชื่อ-นามสกุล ลูกค้า)" value="${docMeta.sigCustomerName}">
+                    <div class="sig-text">ผู้อนุมัติสั่งซื้อ / ลูกค้า (Approved)</div>
+                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigCustomerDate" placeholder="วว/ดด/ปปปป" value="${docMeta.sigCustomerDate}"></div>
+                </div>
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <input type="text" class="sig-name-input meta-field" data-field="sigSalesName" placeholder="(ชื่อผู้เสนอราคา)" value="${docMeta.sigSalesName}">
+                    <div class="sig-text">ผู้เสนอราคา (Sales Department)</div>
+                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" style="flex:1;" value="${docMeta.sigSalesDate}"></div>
+                </div>
+            </div>
+        `;
+
+        pageDiv.innerHTML = pageHTML;
+        container.appendChild(pageDiv);
+    }
+
+    document.querySelectorAll('.meta-field').forEach(input => {
+        input.addEventListener('input', function() {
+            const field = this.getAttribute('data-field');
+            docMeta[field] = this.value;
+            document.querySelectorAll(`.meta-field[data-field="${field}"]`).forEach(el => {
+                if (el !== this) el.value = this.value;
             });
         });
+    });
 
-        calculateTotals();
-    }
+    calculateTotals();
+}
 
     function selectPaymentTermPreset(selectEl) {
         const val = selectEl.value;
