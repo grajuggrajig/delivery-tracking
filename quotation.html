@@ -1208,7 +1208,7 @@ textarea.item-desc {
     padding-right: 6px !important;
     box-sizing: border-box !important;
 }
-}
+
 </style>
 
 </head>
@@ -2060,15 +2060,12 @@ textarea.item-desc {
         { desc: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", qty: 1, unit: "", price: 0.00 },
-		{ desc: "", qty: 1, unit: "", price: 0.00 },
-		{ desc: "", qty: 1, unit: "", price: 0.00 },
-		{ desc: "", qty: 1, unit: "", price: 0.00 },
-        { desc: "", qty: 1, unit: "", price: 0.00 }
+		{ desc: "", qty: 1, unit: "", price: 0.00 },        
     ];
 
-    const ITEMS_PER_PAGE = 15; 
+    const ITEMS_PER_PAGE = 12; 
 	
-	const MAX_LINE_UNITS_PER_PAGE = 15;
+	const MAX_LINE_UNITS_PER_PAGE = 12;
 
 function estimateItemLineWeight(item) {
     const rawText = String((item && (item.desc || item.name)) || '');
