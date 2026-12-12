@@ -586,54 +586,55 @@
         <div class="sm:col-span-3 flex items-center gap-1.5">
             <input type="text" id="quick-sp-unit" value="ชิ้น" placeholder="หน่วย"
                 class="w-16 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
-            <button type="button" id="btn-quick-add-sp" onclick="quickAddSpecialProduct()"
-                class="flex-1 px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl shadow-2xs transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap">
-                <i class="fa-solid fa-plus"></i> <span>เพิ่ม</span>
+<button type="button" id="btn-quick-add-sp" onclick="quickAddSpecialProduct()"
+    class="flex-1 px-2.5 py-1.5 bg-transparent hover:bg-amber-500/10 text-amber-700 hover:text-amber-800 border border-amber-400/80 text-xs font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap">
+    <i class="fa-solid fa-plus"></i> <span>เพิ่ม</span>
+</button>
+        </div>
+    </div>
+</div>
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
+    <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2 flex-wrap pt-0.5">
+        <i class="fa-solid fa-tags text-amber-500"></i>
+        <span>ราคาสินค้าเฉพาะบริษัท (คลิกเลือกรายการที่ต้องการเพื่อเพิ่มลงบิลจัดส่ง)</span>
+        <span id="detail-special-prices-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
+    </h3>
+
+    <!-- คอลัมน์ขวา: แถวบนมี [เลือกทั้งหมด | ล้าง] และ [ออกใบเสนอราคา] ชิดขวาตรงกับปุ่ม + เพิ่ม, แถวล่างเป็นช่องค้นหา -->
+    <div class="flex flex-col items-stretch sm:items-end gap-1.5 w-full sm:w-auto shrink-0">
+        <div class="flex items-center justify-end gap-1.5">
+            <div class="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80">
+                <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
+                    class="px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/80 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+                    <i class="fa-solid fa-check-double text-[10px] text-amber-600"></i>
+                    <span>เลือกทั้งหมด</span>
+                </button>
+                <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
+                <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
+                    class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-rose-600 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+                    <i class="fa-solid fa-xmark text-[10px]"></i>
+                    <span>ล้าง</span>
+                </button>
+            </div>
+
+            <button type="button" onclick="sendSpecialPricesToQuotation()"
+                class="px-3 py-1.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+                <i class="fa-solid fa-file-contract text-[10px]"></i>
+                <span>ออกใบเสนอราคา</span>
+                <span id="quot-selected-badge" class="hidden bg-white/25 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold leading-none">0</span>
+            </button>
+        </div>
+
+        <div class="relative w-full sm:w-56">
+            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-600 text-[10px] pointer-events-none"></i>
+            <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..."
+                class="w-full pl-7 pr-7 py-1 bg-white border border-amber-400 rounded-lg text-[11px] font-medium text-slate-800 placeholder:text-slate-400 shadow-xs hover:border-amber-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
+            <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 text-[11px]">
+                <i class="fa-solid fa-circle-xmark"></i>
             </button>
         </div>
     </div>
 </div>
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-                        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2 flex-wrap">
-                            <i class="fa-solid fa-tags text-amber-500"></i>
-                            <span>ราคาสินค้าเฉพาะบริษัท (คลิกเลือกรายการที่ต้องการเพื่อเพิ่มลงบิลจัดส่ง)</span>
-                            <span id="detail-special-prices-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
-                        </h3>
-                        <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                            <!-- กลุ่มปุ่มเลือก/ล้าง แบบกะทัดรัด (Segmented Group) -->
-                            <div class="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80">
-                                <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
-                                    class="px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/80 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-                                    <i class="fa-solid fa-check-double text-[10px] text-amber-600"></i>
-                                    <span>เลือกทั้งหมด</span>
-                                </button>
-                                <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
-                                <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
-                                    class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-rose-600 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-                                    <i class="fa-solid fa-xmark text-[10px]"></i>
-                                    <span>ล้าง</span>
-                                </button>
-                            </div>
-
-                            <!-- ปุ่มออกใบเสนอราคา ขนาดพอดีมือ สีคมชัด -->
-                            <button type="button" onclick="sendSpecialPricesToQuotation()"
-                                class="px-2.5 py-1.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
-                                <i class="fa-solid fa-file-contract text-[10px]"></i>
-                                <span>ออกใบเสนอราคา</span>
-                                <span id="quot-selected-badge" class="hidden bg-white/25 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold leading-none">0</span>
-                            </button>
-
-                            <!-- ช่องค้นหาขนาดเท่าเดิม แต่เด่นขึ้นด้วยสีและขอบ -->
-                            <div class="relative flex-1 sm:w-40 min-w-[130px]">
-                                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-600 text-[10px] pointer-events-none"></i>
-                                <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..." 
-                                    class="w-full pl-7 pr-7 py-1 bg-white border border-amber-400 rounded-lg text-[11px] font-medium text-slate-800 placeholder:text-slate-400 shadow-xs hover:border-amber-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-                                <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 text-[11px]">
-                                    <i class="fa-solid fa-circle-xmark"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
                     <div id="detail-special-prices-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3"></div>
                 </div>
 
