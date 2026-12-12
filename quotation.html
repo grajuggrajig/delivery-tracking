@@ -1314,6 +1314,351 @@
         margin-top: 2px !important;
     }
 }
+/* Remark Box Styling (Screen & Print) */
+.remark-box-card {
+    margin-top: 8px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #fffbeb 100%);
+    border: 1px solid #fcd34d;
+    border-left: 5px solid #f59e0b;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px -2px rgba(245, 158, 11, 0.14);
+    transition: all 0.2s ease;
+}
+
+.remark-box-card:focus-within {
+    border-color: #d97706;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    background: #fffbeb;
+}
+
+.remark-row-print {
+    margin-bottom: 0 !important;
+    font-size: 13.5px;
+    color: #1e293b;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.remark-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    padding-top: 4px;
+    color: #92400e;
+    font-weight: 700;
+}
+
+.remark-textarea {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid #fde68a !important;
+    border-radius: 7px !important;
+    padding: 5px 9px !important;
+    min-height: 36px !important;
+    color: #0f172a !important;
+    font-weight: 500;
+}
+
+.remark-textarea:focus {
+    background: #ffffff !important;
+    border-color: #f59e0b !important;
+}
+@media print {
+    .remark-box-card {
+        margin-top: 4px !important;
+        margin-bottom: 4px !important;
+        padding: 4px 8px !important;
+        background: #fffbeb !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 3.5px solid #f59e0b !important;
+        border-radius: 5px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .remark-label {
+        padding-top: 1px !important;
+        color: #1e293b !important;
+        font-size: 11px !important;
+    }
+
+    .remark-label .remark-icon {
+        display: none !important;
+    }
+
+    .remark-row-print {
+        margin-bottom: 0 !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        gap: 4px !important;
+    }
+
+    .remark-row-print .inline-textarea.remark-textarea {
+        min-height: 18px !important;
+        padding: 0 3px !important;
+        background: transparent !important;
+        border: none !important;
+    }
+}
+/* Modern Customer Info Card (Screen) */
+.customer-info-box {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: 4px solid #4f46e5 !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(79, 70, 229, 0.06) !important;
+}
+
+.customer-info-box .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 7px !important;
+    margin-bottom: 0 !important;
+}
+
+.customer-info-box .info-label {
+    min-width: 122px !important;
+    padding-top: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    letter-spacing: 0.1px;
+}
+
+.customer-info-box .inline-textarea,
+.customer-info-box .inline-input {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    padding: 6px 10px !important;
+    font-size: 13.5px;
+    color: #0f172a;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.customer-info-box .inline-textarea:focus,
+.customer-info-box .inline-input:focus {
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+}
+
+.customer-info-box textarea[data-field="custName"] {
+    font-weight: 700;
+    color: #1e1b4b;
+}
+
+/* Modern Customer Info Card (Print) */
+@media print {
+    .customer-info-box {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #4f46e5 !important;
+        border-top: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 6px 10px !important;
+        box-shadow: none !important;
+    }
+
+    .customer-info-box .info-row {
+        gap: 6px !important;
+        margin-top: 2px !important;
+        margin-bottom: 1px !important;
+    }
+
+    .customer-info-box .info-label {
+        min-width: 104px !important;
+        padding-top: 1px !important;
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+    }
+
+    .customer-info-box .inline-textarea,
+    .customer-info-box .inline-input {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 1px dotted #e2e8f0 !important;
+        border-radius: 0 !important;
+        padding: 1px 4px !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        box-shadow: none !important;
+    }
+
+    .customer-info-box .info-row:last-child .inline-input,
+    .customer-info-box .info-row:last-child .inline-textarea {
+        border-bottom: none !important;
+    }
+
+    .customer-info-box textarea[data-field="custName"] {
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        min-height: 17px !important;
+    }
+}
+/* Equal Modern Header Cards: Customer Info & Document Details (Screen) */
+.top-info td {
+    vertical-align: stretch !important;
+}
+
+.customer-info-box,
+.no-date-box {
+    height: 100%;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: 4px solid #4f46e5 !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(79, 70, 229, 0.06) !important;
+}
+
+.no-date-box {
+    background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
+    border-color: #c7d2fe !important;
+    border-top-color: #4338ca !important;
+}
+
+.doc-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.no-date-box .doc-box-header {
+    border-bottom-color: #dbeafe;
+}
+
+.doc-box-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #4338ca;
+    letter-spacing: 0.3px;
+}
+
+.doc-box-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4f46e5;
+    display: inline-block;
+}
+
+.no-date-box .info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px !important;
+    margin-bottom: 0 !important;
+}
+
+.no-date-box .info-label {
+    min-width: 102px !important;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.no-date-box .inline-input,
+.no-date-box .payment-term-select {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    padding: 5px 9px !important;
+    font-size: 13px;
+    color: #0f172a;
+}
+
+.no-date-box .inline-input:focus,
+.no-date-box .payment-term-select:focus {
+    background: #ffffff !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+}
+
+/* Equal Modern Header Cards (Print) */
+@media print {
+    .customer-info-box,
+    .no-date-box {
+        height: auto !important;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        border-top: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #4f46e5 !important;
+        border-radius: 8px !important;
+        padding: 6px 10px !important;
+        box-shadow: none !important;
+    }
+
+    .no-date-box {
+        background: #f8faff !important;
+        border-left-color: #4338ca !important;
+    }
+
+    .doc-box-header {
+        padding-bottom: 3px !important;
+        margin-bottom: 3px !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    .doc-box-badge {
+        gap: 5px !important;
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        color: #3730a3 !important;
+        letter-spacing: 0.2px !important;
+    }
+
+    .doc-box-dot {
+        width: 5.5px !important;
+        height: 5.5px !important;
+        background: #4f46e5 !important;
+    }
+
+    .no-date-box .info-row {
+        gap: 6px !important;
+        margin-top: 2px !important;
+        margin-bottom: 1px !important;
+    }
+
+    .no-date-box .info-label {
+        min-width: 92px !important;
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+    }
+
+    .no-date-box .inline-input,
+    .no-date-box .payment-term-select {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 1px dotted #e2e8f0 !important;
+        border-radius: 0 !important;
+        padding: 1px 4px !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        box-shadow: none !important;
+    }
+
+    .no-date-box .info-row:last-child .inline-input,
+    .no-date-box .info-row:last-child .payment-term-select {
+        border-bottom: none !important;
+    }
+}
+
 </style>
 
 </head>
@@ -1635,6 +1980,112 @@
   .footer-table td.footer-total-label {
     white-space: nowrap;
   }
+  /* Modern Signature Boxes (Screen) */
+.signature-section {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    gap: 20px;
+    page-break-inside: avoid;
+}
+
+.sig-box {
+    flex: 1;
+    text-align: center;
+    background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
+    border: 1px solid #c7d2fe !important;
+    border-top: 4px solid #4338ca !important;
+    padding: 16px 15px 14px 15px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(79, 70, 229, 0.06) !important;
+}
+
+.sig-box .sig-line {
+    border-bottom: 1.5px dotted #818cf8;
+    margin: 28px 16px 8px 16px;
+}
+
+.sig-box .sig-name-input {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #e0e7ff;
+    border-bottom: 1.5px dashed #a5b4fc;
+    border-radius: 8px;
+    padding: 4px 8px;
+    color: #1e1b4b;
+    font-weight: 600;
+}
+
+.sig-box .sig-date-input {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #e0e7ff;
+    border-bottom: 1.5px dashed #a5b4fc;
+    border-radius: 6px;
+    padding: 2px 6px;
+    color: #0f172a;
+}
+
+/* Modern Signature Boxes (Print) */
+@media print {
+    .signature-section {
+        margin-top: 6px !important;
+        gap: 14px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .sig-box {
+        background: #f8faff !important;
+        border: 1px solid #c7d2fe !important;
+        border-top: 1px solid #c7d2fe !important;
+        border-left: 4px solid #4338ca !important;
+        border-radius: 8px !important;
+        padding: 7px 10px 6px 10px !important;
+        box-shadow: none !important;
+        min-height: 76px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-end !important;
+    }
+
+    .sig-box .sig-line {
+        border-bottom: 1.5px dotted #818cf8 !important;
+        margin: 24px 14px 4px 14px !important;
+    }
+
+    .sig-box .sig-name-input,
+    .sig-box .sig-date-input {
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 4px !important;
+        box-shadow: none !important;
+    }
+}
+/* Modern Blue Accent for Amount in Words & Table Header (Screen) */
+.data-table thead th {
+    background: linear-gradient(180deg, #f8faff 0%, #e0e7ff 100%) !important;
+    color: #1e1b4b !important;
+    border-bottom: 2px solid #818cf8 !important;
+}
+
+.footer-table td[rowspan="5"] {
+    background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
+    border-left: 4px solid #4338ca !important;
+}
+
+/* Modern Blue Accent (Print) */
+@media print {
+    .data-table thead th {
+        background: #eef2ff !important;
+        color: #1e1b4b !important;
+        border-bottom: 1.5px solid #6366f1 !important;
+    }
+
+    .footer-table td[rowspan="5"] {
+        background: #f8faff !important;
+        border-left: 3.5px solid #4338ca !important;
+    }
+}
 </style>
 
 <div id="main-app-wrapper" style="display: none;">
@@ -2262,13 +2713,13 @@ function renderDocument() {
             <table class="top-info">
                 <tr>
                     <td style="width: 58%;">
-                        <div class="customer-info-box">
-                            <div class="info-row no-print" style="margin-bottom: 10px;">
-                                <span class="info-label" style="color: var(--primary-color);">🔍 เลือกลูกค้า:</span>
-                                <select id="customerSelect" class="inline-input customerSelect" style="width: 180px; font-weight: 600;" onchange="selectCustomer(this)">
-                                    <option value="">-- เลือกลูกค้า --</option>
-                                </select>
-                            </div>
+                       <div class="customer-info-box">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0;">
+        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #4338ca; letter-spacing: 0.3px;">
+            <span style="width: 7px; height: 7px; border-radius: 50%; background: #4f46e5; display: inline-block;"></span>
+            ข้อมูลลูกค้า (CUSTOMER INFORMATION)
+        </span>
+    </div>
 
                             <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
                                 <span class="info-label">นามลูกค้า (Attention):</span>
@@ -2297,43 +2748,50 @@ function renderDocument() {
                         </div>
                     </td>
                     <td style="width: 42%; padding-left: 10px;">
-                        <div class="no-date-box">
-                            <div class="info-row no-print" style="margin-bottom: 8px;">
-                                <span class="info-label" style="color: var(--primary-color); min-width: 90px;">🔍 ค้นหาบิล:</span>
-                                <input type="text" id="searchOldBillNo" class="inline-input" style="width: 90px;" placeholder="เลขที่บิล">
-                                <button class="btn-action" style="padding: 2px 6px; font-size: 10px;" onclick="loadDataByBillNo()">ดึงรายการบิล</button>
-                            </div>
-                            <div class="info-row">
-                                <span class="info-label" style="min-width: 95px;">เล่มที่ (Book No.):</span>
-                                <input type="text" class="inline-input meta-field" data-field="bookNo" style="flex:1;" value="${docMeta.bookNo}">
-                            </div>
-                            <div class="info-row" style="margin-top: 6px;">
-                                <span class="info-label" style="min-width: 95px;">เลขที่ (No.):</span>
-                                <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" placeholder="(ออกเลขอัตโนมัติเมื่อบันทึก)" value="${docMeta.billNo}">
-                            </div>
-                            <div class="info-row" style="margin-top: 6px;">
-                                <span class="info-label" style="min-width: 95px;">วันที่ (Date):</span>
-                                <input type="text" class="inline-input meta-field" data-field="billDate" style="flex:1;" value="${docMeta.billDate}">
-                            </div>
-                            <div class="info-row" style="margin-top: 6px; align-items: center;">
-                                <span class="info-label" style="min-width: 95px;">เงื่อนไขชำระเงิน:</span>
-                                <select class="inline-input payment-term-select meta-field" data-field="paymentTerm" style="flex: 1; font-weight: 600; color: #1e293b; cursor: pointer;" onchange="selectPaymentTermPreset(this)">
-                                    <option value="" ${docMeta.paymentTerm === '' ? 'selected' : ''}></option>
-                                    <option value="เงินสด / โอนชำระก่อนส่งสินค้า" ${docMeta.paymentTerm === 'เงินสด / โอนชำระก่อนส่งสินค้า' ? 'selected' : ''}>เงินสด / โอนชำระก่อนส่งสินค้า</option>
-                                    <option value="โอนชำระเมื่อได้รับสินค้า (COD)" ${docMeta.paymentTerm === 'โอนชำระเมื่อได้รับสินค้า (COD)' ? 'selected' : ''}>โอนชำระเมื่อได้รับสินค้า (COD)</option>
-                                    <option value="เครดิต 7 วัน" ${docMeta.paymentTerm === 'เครดิต 7 วัน' ? 'selected' : ''}>เครดิต 7 วัน</option>
-                                    <option value="เครดิต 15 วัน" ${docMeta.paymentTerm === 'เครดิต 15 วัน' ? 'selected' : ''}>เครดิต 15 วัน</option>
-                                    <option value="เครดิต 30 วัน" ${docMeta.paymentTerm === 'เครดิต 30 วัน' ? 'selected' : ''}>เครดิต 30 วัน</option>
-                                    <option value="เครดิต 45 วัน" ${docMeta.paymentTerm === 'เครดิต 45 วัน' ? 'selected' : ''}>เครดิต 45 วัน</option>
-                                    <option value="เครดิต 60 วัน" ${docMeta.paymentTerm === 'เครดิต 60 วัน' ? 'selected' : ''}>เครดิต 60 วัน</option>
-                                    <option value="แบ่งชำระ 50% / 50%" ${docMeta.paymentTerm === 'แบ่งชำระ 50% / 50%' ? 'selected' : ''}>แบ่งชำระ 50% / 50%</option>
-                                    <option value="แบ่งชำระ 30% / 70%" ${docMeta.paymentTerm === 'แบ่งชำระ 30% / 70%' ? 'selected' : ''}>แบ่งชำระ 30% / 70%</option>
-                                    <option value="แบ่งชำระ 2 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 2 งวด' ? 'selected' : ''}>แบ่งชำระ 2 งวด</option>
-                                    <option value="แบ่งชำระ 3 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 3 งวด' ? 'selected' : ''}>แบ่งชำระ 3 งวด</option>
-                                    ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${docMeta.paymentTerm}" selected>${docMeta.paymentTerm}</option>` : ''}
-                                </select>
-                            </div>
-                        </div>
+					<div class="no-date-box">
+    <div class="doc-box-header">
+        <span class="doc-box-badge">
+            <span class="doc-box-dot" aria-hidden="true"></span>
+            ข้อมูลเอกสาร (DOCUMENT DETAILS)
+        </span>
+    </div>
+    <div class="info-row no-print" style="margin-bottom: 8px;">
+        <span class="info-label" style="color: var(--primary-color); min-width: 90px;">🔍 ค้นหาบิล:</span>
+        <input type="text" id="searchOldBillNo" class="inline-input" style="width: 90px;" placeholder="เลขที่บิล">
+        <button class="btn-action" style="padding: 2px 6px; font-size: 10px;" onclick="loadDataByBillNo()">ดึงรายการบิล</button>
+    </div>
+    <div class="info-row">
+        <span class="info-label" style="min-width: 95px;">เล่มที่ (Book No.):</span>
+        <input type="text" class="inline-input meta-field" data-field="bookNo" style="flex:1;" value="${docMeta.bookNo}">
+    </div>
+    <div class="info-row" style="margin-top: 6px;">
+        <span class="info-label" style="min-width: 95px;">เลขที่ (No.):</span>
+        <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" placeholder="(ออกเลขอัตโนมัติเมื่อบันทึก)" value="${docMeta.billNo}">
+    </div>
+    <div class="info-row" style="margin-top: 6px;">
+        <span class="info-label" style="min-width: 95px;">วันที่ (Date):</span>
+        <input type="text" class="inline-input meta-field" data-field="billDate" style="flex:1;" value="${docMeta.billDate}">
+    </div>
+    <div class="info-row" style="margin-top: 6px; align-items: center;">
+        <span class="info-label" style="min-width: 95px;">เงื่อนไขชำระเงิน:</span>
+        <select class="inline-input payment-term-select meta-field" data-field="paymentTerm" style="flex: 1; font-weight: 600; color: #1e293b; cursor: pointer;" onchange="selectPaymentTermPreset(this)">
+            <option value="" ${docMeta.paymentTerm === '' ? 'selected' : ''}></option>
+            <option value="เงินสด / โอนชำระก่อนส่งสินค้า" ${docMeta.paymentTerm === 'เงินสด / โอนชำระก่อนส่งสินค้า' ? 'selected' : ''}>เงินสด / โอนชำระก่อนส่งสินค้า</option>
+            <option value="โอนชำระเมื่อได้รับสินค้า (COD)" ${docMeta.paymentTerm === 'โอนชำระเมื่อได้รับสินค้า (COD)' ? 'selected' : ''}>โอนชำระเมื่อได้รับสินค้า (COD)</option>
+            <option value="เครดิต 7 วัน" ${docMeta.paymentTerm === 'เครดิต 7 วัน' ? 'selected' : ''}>เครดิต 7 วัน</option>
+            <option value="เครดิต 15 วัน" ${docMeta.paymentTerm === 'เครดิต 15 วัน' ? 'selected' : ''}>เครดิต 15 วัน</option>
+            <option value="เครดิต 30 วัน" ${docMeta.paymentTerm === 'เครดิต 30 วัน' ? 'selected' : ''}>เครดิต 30 วัน</option>
+            <option value="เครดิต 45 วัน" ${docMeta.paymentTerm === 'เครดิต 45 วัน' ? 'selected' : ''}>เครดิต 45 วัน</option>
+            <option value="เครดิต 60 วัน" ${docMeta.paymentTerm === 'เครดิต 60 วัน' ? 'selected' : ''}>เครดิต 60 วัน</option>
+            <option value="แบ่งชำระ 50% / 50%" ${docMeta.paymentTerm === 'แบ่งชำระ 50% / 50%' ? 'selected' : ''}>แบ่งชำระ 50% / 50%</option>
+            <option value="แบ่งชำระ 30% / 70%" ${docMeta.paymentTerm === 'แบ่งชำระ 30% / 70%' ? 'selected' : ''}>แบ่งชำระ 30% / 70%</option>
+            <option value="แบ่งชำระ 2 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 2 งวด' ? 'selected' : ''}>แบ่งชำระ 2 งวด</option>
+            <option value="แบ่งชำระ 3 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 3 งวด' ? 'selected' : ''}>แบ่งชำระ 3 งวด</option>
+            ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${docMeta.paymentTerm}" selected>${docMeta.paymentTerm}</option>` : ''}
+        </select>
+    </div>
+</div>
+						</div>
                     </td>
                 </tr>
             </table>
@@ -2433,9 +2891,14 @@ function renderDocument() {
                 </tr>
             </table>
 
-            <div class="remark-row-print" style="margin-bottom: 12px; font-size: 13.5px; color: #334155; display: flex; align-items: flex-start; gap: 6px;">
-                <strong style="white-space: nowrap; padding-top: 4px;">หมายเหตุ :</strong> 
-                <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
+<div class="remark-box-card">
+                <div class="remark-row-print">
+                    <strong class="remark-label">
+                        <span class="remark-icon" aria-hidden="true">📌</span>
+                        <span>หมายเหตุ :</span>
+                    </strong>
+                    <textarea class="inline-textarea meta-field remark-textarea" data-field="remarkText" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
+                </div>
             </div>
 
             <div class="signature-section">
