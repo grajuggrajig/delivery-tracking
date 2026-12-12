@@ -2,238 +2,3533 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>เข้าสู่ระบบฐานข้อมูลลูกค้าและบริษัท | Delivery Tracking & CRM</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Prompt & Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Firebase SDK Compat v9.22.0 -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ใบเสนอราคา - บริษัท เค แอล สเตชั่นเนอรี่ จำกัด</title>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #e0e7ff;
+            --secondary-color: #1e293b;
+            --border-color: #cbd5e1;
+            --bg-light: #f8fafc;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --shadow-subtle: 0 10px 30px -5px rgba(79, 70, 229, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            --radius-box: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Prompt', 'Inter', sans-serif;
-            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 45%, #ecfdf5 100%);
-            overflow-x: hidden;
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(165, 243, 252, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 92% 35%, rgba(125, 211, 252, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 42% 85%, rgba(167, 243, 208, 0.45) 0%, transparent 50%),
+                linear-gradient(135deg, #f4fcfe 0%, #f0fdfa 50%, #f5fbff 100%);
+            background-attachment: fixed;
+            color: var(--secondary-color);
+            margin: 0;
+            padding: 30px 15px 60px 15px;
+            font-size: 15px;
+            line-height: 1.6;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
-        ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
+
+        /* Auth Gate Overlay (บังคับ Login ก่อนเข้าใช้งานระบบ) */
+        #auth-gate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 20000;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(79, 70, 229, 0.2) 0%, transparent 50%),
+                linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 50%, #ecfdf5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
+        #auth-gate-overlay.hidden-gate {
+            display: none !important;
         }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(20, 184, 166, 0.35);
-            border-radius: 9999px;
+        .auth-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 420px;
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            animation: authFadeIn 0.25s ease-out;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(13, 148, 136, 0.6);
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.48);
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.78);
-            box-shadow: 0 8px 32px -8px rgba(13, 148, 136, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.97); }
+        @keyframes authFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
             to { opacity: 1; transform: scale(1); }
         }
-        .modal-animate {
-            animation: fadeIn 0.2s ease-out forwards;
+        .auth-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0d9488, #10b981);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px auto;
+            box-shadow: 0 10px 20px -5px rgba(13, 148, 136, 0.4);
         }
+        .auth-title {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+        .auth-subtitle {
+            text-align: center;
+            font-size: 12.5px;
+            color: #64748b;
+            margin: 0 0 20px 0;
+        }
+        .auth-error-box {
+            display: none;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .auth-error-box.success {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+        .auth-error-box.show {
+            display: block;
+        }
+        .auth-field {
+            margin-bottom: 14px;
+        }
+        .auth-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .auth-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .auth-forgot-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0d9488;
+            cursor: pointer;
+        }
+        .auth-forgot-btn:hover {
+            text-decoration: underline;
+        }
+        .auth-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 10px 38px 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .auth-input:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+        .auth-eye-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-eye-btn:hover {
+            color: #0f172a;
+        }
+        .auth-submit-btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0d9488, #0f766e);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 8px 18px -4px rgba(13, 148, 136, 0.35);
+            transition: all 0.2s;
+        }
+        .auth-submit-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .auth-submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .auth-footer-links {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .auth-footer-links a {
+            color: #0d9488;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Cloud Loading Overlay */
+        #cloud-loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        #cloud-loading-overlay.active {
+            display: flex;
+        }
+        .cloud-loading-card {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--primary-dark);
+        }
+        .cloud-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--primary-light);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spinLoader 0.75s linear infinite;
+        }
+        @keyframes spinLoader {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification Styling */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 25000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-notification {
+            background: #ffffff;
+            color: var(--secondary-color);
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            border-left: 5px solid var(--success-color);
+            animation: slideInRight 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), fadeOut 0.3s ease 2.7s forwards;
+            max-width: 350px;
+        }
+
+        .toast-notification.error {
+            border-left-color: var(--danger-color);
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+
+        /* Sticky Action Toolbar (No Print) */
+        .toolbar {
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            max-width: 900px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 14px 28px;
+            border-radius: var(--radius-box);
+            box-shadow: 0 15px 35px -5px rgba(79, 70, 229, 0.12), 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .toolbar-title {
+            font-weight: 700; 
+            color: var(--primary-color); 
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
+            filter: brightness(1.05);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover {
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Container & Page Layout for Print */
+        .page-sheet {
+            max-width: 960px;
+            margin: 0 auto 35px auto;
+            background: #ffffff;
+            padding: 36px 40px;
+            box-shadow: var(--shadow-subtle);
+            border-radius: var(--radius-box);
+            position: relative;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        /* Header Section */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+        }
+
+        .header-left {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .logo-container img {
+            width: 88px;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .shop-info-box .company-name {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+
+        .shop-info-box .address-text, 
+        .shop-info-box .tax-text {
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .title-box {
+            text-align: right;
+        }
+
+        .title-main {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--primary-color);
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .title-sub {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
+        }
+
+        /* Top Info Grid */
+        .top-info {
+            width: 100%;
+            margin-bottom: 18px;
+            border-collapse: collapse;
+        }
+
+        .top-info td {
+            vertical-align: top;
+            padding: 6px;
+        }
+        .top-info td:first-child {
+            width: 55% !important;
+        }
+        .top-info td:last-child {
+            width: 45% !important;
+        }
+        .no-date-box .info-row input[data-field="billNo"] {
+            font-size: 11.5px !important;
+            letter-spacing: -0.3px;
+        }
+        .customer-info-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 6px 10px !important;
+            border-radius: 12px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+        }
+        .no-date-box {
+            background-color: var(--primary-light);
+            border: 1px solid #c7d2fe;
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: inset 0 2px 4px rgba(79, 70, 229, 0.02);
+        }
+        .customer-info-box .inline-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: pre-wrap !important;
+        }
+        .info-row {
+            margin-bottom: 4px;
+            display: flex;
+            align-items: baseline;
+        }
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #334155;
+            min-width: 125px;
+            font-size: 13.5px;
+        }
+
+        .inline-input {
+            border: none;
+            border-bottom: 1.5px dashed var(--border-color);
+            outline: none;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 3px 6px;
+            color: var(--secondary-color);
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .inline-input:focus {
+            border-bottom: 1.5px solid var(--primary-color);
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.08);
+        }
+
+        .inline-textarea {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 3px 6px;
+            resize: none;
+            width: 100%;
+            background: #fff;
+            transition: all 0.25s ease;
+            min-height: 28px; 
+            height: auto; 
+            overflow-y: hidden; 
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: pre-wrap !important;
+        }
+
+        @media print {
+            .inline-textarea {
+                border: none !important; 
+                padding: 2px 4px !important;
+                height: auto !important; 
+            }
+            .inline-textarea[data-field="custAddress"] {
+                min-height: 22px !important;
+                overflow: visible !important;
+                white-space: pre-wrap !important;
+                word-break: break-word !important;
+                overflow-wrap: anywhere !important;
+            }
+        }
+
+        /* Table Styling */
+        .table-responsive-wrapper {
+            margin-bottom: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            vertical-align: middle !important;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            color: #334155;
+            text-align: center;
+            font-weight: 700;
+            font-size: 14.5px;
+            letter-spacing: 0.3px;
+        }
+
+        .item-desc {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            min-height: 22px;
+            height: 22px;
+            box-sizing: border-box;
+            border: none;
+            outline: none;
+            resize: none;
+            margin: 0;
+            padding: 0;
+            font-family: inherit;
+            font-size: inherit;
+            line-height: 1.4;
+            background: transparent;
+            overflow: hidden;
+            white-space: pre-wrap !important;
+            word-break: normal !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .item-row > td:nth-child(2) {
+            vertical-align: middle !important;
+            overflow: visible;
+        }
+
+        @media print {
+            .data-table th, .data-table td {
+                border: 1px solid var(--border-color);
+                padding: 2px 5px !important;
+                vertical-align: middle !important;
+            }
+            .item-desc {
+                min-height: 22px !important;
+                border: none !important;
+                background: transparent !important;
+                display: block !important;
+                overflow: hidden !important;
+                white-space: pre-wrap !important;
+                word-break: normal !important;
+                overflow-wrap: anywhere !important;
+            }
+        }
+
+        .sku-input, .qty, .price, .unit-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            text-align: inherit;
+            font-family: inherit;
+            font-size: inherit;
+            background: transparent;
+        }
+
+        .qty, .price {
+            text-align: right !important;
+        }
+
+        .sku-input, .unit-input {
+            text-align: center !important;
+        }
+
+        .btn-del {
+            background-color: #fee2e2;
+            color: var(--danger-color);
+            border: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-del:hover {
+            background-color: var(--danger-color);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn-insert {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: none;
+            padding: 4px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 3px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-insert:hover {
+            background-color: #16a34a;
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
+        .btn-add-catalog {
+            background-color: #e0f2fe;
+            color: #0284c7;
+            border: none;
+            padding: 4px 7px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 3px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-add-catalog:hover {
+            background-color: #0284c7;
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
+        /* Footer & Summary Table */
+        .footer-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .footer-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            font-size: 13.5px;
+        }
+
+        .footer-total-label {
+            background-color: var(--bg-light);
+            font-weight: 600;
+            color: #475569;
+        }
+
+
+        /* Payment Terms & Bank Details Box */
+        .payment-bank-box {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 12px;
+        }
+        .payment-col {
+            flex: 1;
+        }
+        .payment-col-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .bank-info-textarea {
+            width: 100%;
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-family: inherit;
+            font-size: 11px;
+            line-height: 1.4;
+            color: #334155;
+            background: #ffffff;
+            resize: none;
+            outline: none;
+            min-height: 62px;
+            overflow-y: hidden;
+        }
+        .bank-info-textarea:focus {
+            border-color: var(--primary-color);
+        }
+        @media print {
+            .payment-bank-box {
+                padding: 5px 8px !important;
+                margin-bottom: 6px !important;
+                border-radius: 6px !important;
+                font-size: 10.5px !important;
+                gap: 10px !important;
+            }
+            .payment-col-title {
+                font-size: 11px !important;
+                margin-bottom: 2px !important;
+            }
+            .bank-info-textarea {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                font-size: 10.5px !important;
+                line-height: 1.35 !important;
+                min-height: 44px !important;
+            }
+            .payment-term-select {
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                color: #1e293b !important;
+            }
+        }
+
+        /* Signature Section */
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 25px;
+            page-break-inside: avoid;
+        }
+
+        .sig-box {
+            flex: 1;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            padding: 18px 15px;
+            border-radius: 12px;
+            background-color: #f8fafc;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .sig-line {
+            border-bottom: 1.5px dotted #94a3b8;
+            margin: 35px 15px 10px 15px;
+        }
+
+        .sig-name-input {
+            border: none;
+            border-bottom: 1.5px dashed var(--border-color);
+            text-align: center;
+            width: 90%;
+            outline: none;
+            font-family: inherit;
+            margin-bottom: 6px;
+            font-size: 13.5px;
+            padding-bottom: 2px;
+        }
+
+        .sig-text {
+            font-size: 13.5px;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .sig-date {
+            font-size: 12.5px;
+            color: #475569;
+            margin-top: 6px;
+        }
+
+        .sig-date-input {
+            border: none;
+            border-bottom: 1.5px dashed var(--border-color);
+            text-align: center;
+            width: 110px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        #print-pages-container {
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 5mm;
+            }
+            body {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                padding: 0;
+                font-size: 11px;
+                line-height: 1.3;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .toolbar, .no-print, #toast-container, #auth-gate-overlay {
+                display: none !important;
+            }
+            .page-sheet {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                background: #ffffff;
+                padding: 8px 14px !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                border: none !important;
+                page-break-after: always;
+            }
+			.page-sheet:last-child {
+				page-break-after: avoid !important;
+			}
+			
+            .header-section {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                border-bottom: 1.5px solid #f1f5f9;
+                padding-bottom: 4px;
+                margin-bottom: 4px;
+            }
+            .logo-container img {
+                width: 68px !important;
+            }
+            .shop-info-box .company-name {
+                font-size: 13px;
+            }
+            .shop-info-box .address-text, .shop-info-box .tax-text {
+                font-size: 10px;
+            }
+            .title-main {
+                font-size: 18px;
+            }
+            .top-info {
+                width: 100%;
+                margin-bottom: 6px;
+                border-collapse: collapse;
+            }
+            .customer-info-box, .no-date-box {
+                padding: 6px 8px !important;
+                border-radius: 8px;
+            }
+            .info-row {
+                margin-bottom: 4px;
+            }
+            .table-responsive-wrapper {
+                margin-bottom: 6px;
+                border-radius: 6px;
+                border: 1px solid var(--border-color);
+            }
+            .data-table th, .data-table td {
+                border: 1px solid var(--border-color);
+                padding: 3px 6px !important;
+                font-size: 13.5px;
+            }
+            .footer-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 6px;
+            }
+            .footer-table td {
+                padding: 2px 6px !important;
+                font-size: 11px;
+            }
+            .signature-section {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 8px !important;
+                gap: 15px;
+                page-break-inside: avoid;
+            }
+            .sig-box {
+                flex: 1;
+                text-align: center;
+                border: 1px solid var(--border-color);
+                padding: 6px 8px !important;
+                border-radius: 8px;
+                background-color: #f8fafc;
+            }
+            .sig-line {
+                border-bottom: 1.5px dotted #94a3b8;
+                margin: 25px 10px 4px 10px !important;
+            }
+            .sig-name-input::placeholder,
+            .sig-date-input::placeholder,
+            .inline-input::placeholder {
+                color: transparent !important;	
+            }
+            .sig-name-input,
+            .sig-date-input {
+                border: none !important;
+                background: transparent !important;
+                text-align: center;
+            }
+            input::placeholder,
+            textarea::placeholder {
+                color: transparent !important;
+                -webkit-text-fill-color: transparent !important;
+            }
+        }
+
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style id="quotation-print-layout-fix">
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 4mm 5mm;
+    }
+
+    html, body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+    }
+
+    .toolbar, .modern-toolbar, .no-print,
+    #toast-container, #auth-gate-overlay,
+    #cloud-loading-overlay, .view-modal-overlay,
+    .swal2-container {
+        display: none !important;
+    }
+
+    #main-app-wrapper,
+    #print-pages-container {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #print-pages-container > .page-sheet {
+        display: block !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 200mm !important;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 auto !important;
+        padding: 0.5mm 1mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    #print-pages-container > .page-sheet:not(:last-child) {
+        page-break-after: always !important;
+        break-after: page !important;
+    }
+
+    #print-pages-container > .page-sheet:last-child {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }
+
+    .header-section {
+        padding-bottom: 2px !important;
+        margin-bottom: 2px !important;
+    }
+    .logo-container img {
+        width: 56px !important;
+    }
+    .shop-info-box .company-name {
+        font-size: 13.5px !important;
+        margin-bottom: 1px !important;
+    }
+    .shop-info-box .address-text,
+    .shop-info-box .tax-text {
+        font-size: 10.5px !important;
+        line-height: 1.22 !important;
+    }
+    .title-main {
+        font-size: 18px !important;
+        line-height: 1.1 !important;
+    }
+    .title-sub {
+        font-size: 10.5px !important;
+    }
+
+    .top-info {
+        margin-bottom: 2px !important;
+    }
+    .top-info td {
+        padding: 1px !important;
+    }
+    .customer-info-box, .no-date-box {
+        padding: 3px 6px !important;
+        border-radius: 6px !important;
+    }
+    .info-row {
+        margin-bottom: 1px !important;
+        margin-top: 2px !important;
+    }
+    .info-label {
+        font-size: 11px !important;
+        min-width: 108px !important;
+    }
+    .inline-input,
+    .inline-textarea,
+    .payment-term-select {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        padding: 1px 3px !important;
+    }
+    .inline-textarea[data-field="custName"] {
+        min-height: 18px !important;
+    }
+    .inline-textarea[data-field="custAddress"] {
+        min-height: 22px !important;
+    }
+
+    .table-responsive-wrapper {
+        overflow: visible !important;
+        margin-bottom: 2px !important;
+        border-radius: 5px !important;
+        border-color: var(--border-color) !important;
+    }
+    .data-table th {
+        padding: 2.5px 4px !important;
+        line-height: 1.2 !important;
+        font-size: 11.5px !important;
+    }
+    .data-table td {
+        padding: 2px 5px !important;
+        line-height: 1.25 !important;
+        font-size: 12px !important;
+        vertical-align: middle !important;
+    }
+    .item-row > td:nth-child(2) {
+        vertical-align: middle !important;
+    }
+    .item-desc,
+    textarea.item-desc,
+    .qty,
+    .unit-input,
+    .price,
+    .amount {
+        font-size: 12px !important;
+    }
+    .item-desc,
+    textarea.item-desc {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        line-height: 1.22 !important;
+        vertical-align: middle !important;
+    }
+
+    .footer-table {
+        margin-bottom: 2px !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 5px !important;
+        overflow: hidden !important;
+    }
+    .footer-table td {
+        padding: 1.5px 6px !important;
+        font-size: 11px !important;
+        line-height: 1.18 !important;
+        border: none !important;
+        border-right: 1px solid var(--border-color) !important;
+        border-bottom: 1px solid var(--border-color) !important;
+    }
+    .footer-table tr:last-child td {
+        border-bottom: none !important;
+    }
+    .footer-table td:last-child,
+    .footer-table tr td:last-child {
+        border-right: none !important;
+        padding-right: 6px !important;
+        box-sizing: border-box !important;
+    }
+    .footer-table .textAmount {
+        font-size: 12.5px !important;
+    }
+    .footer-table .grandTotal {
+        font-size: 12.5px !important;
+    }
+    .footer-table td.discount-cell {
+        padding: 0 !important;
+        vertical-align: middle !important;
+    }
+    .footer-table input.discountAmount {
+        display: block !important;
+        width: 100% !important;
+        padding: 1.5px 6px !important;
+        text-align: right !important;
+        line-height: 1.18 !important;
+        font-size: 11px !important;
+        box-sizing: border-box !important;
+    }
+
+    .remark-row-print {
+        margin-bottom: 2px !important;
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+    }
+    .remark-row-print .inline-textarea {
+        min-height: 18px !important;
+        padding: 0 3px !important;
+    }
+
+    .signature-section {
+        margin-top: 6px !important;
+        gap: 14px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+    .sig-box {
+        padding: 8px 10px 6px 10px !important;
+        border-radius: 6px !important;
+        min-height: 76px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-end !important;
+    }
+    .sig-line {
+        margin: 26px 14px 4px 14px !important;
+    }
+    .sig-name-input,
+    .sig-text,
+    .sig-date,
+    .sig-date-input {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        margin-bottom: 1px !important;
+    }
+    .sig-date {
+        margin-top: 2px !important;
+    }
+}
+</style>
+
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex items-center justify-center p-4 relative selection:bg-teal-500 selection:text-white">
+<body>
 
-    <!-- Ambient Background Shapes -->
-    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-teal-300/35 blur-3xl"></div>
-        <div class="absolute top-1/3 -right-20 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-cyan-300/35 blur-3xl"></div>
-        <div class="absolute -bottom-24 left-1/4 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-emerald-300/30 blur-3xl"></div>
+<div id="toast-container"></div>
+<div id="cloud-loading-overlay" class="no-print">
+    <div class="cloud-loading-card">
+        <div class="cloud-spinner"></div>
+        <span id="cloud-loading-text">กำลังเชื่อมต่อฐานข้อมูล...</span>
     </div>
+</div>
 
-    <!-- Login Screen Card -->
-    <div class="w-full max-w-md">
-        <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/80 w-full p-6 sm:p-8 modal-animate">
-            <div class="text-center mb-6">
-                <div class="w-14 h-14 bg-gradient-to-tr from-teal-600 to-emerald-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-teal-600/30 mx-auto mb-3">
-                    <i class="fa-solid fa-building-user text-2xl"></i>
-                </div>
-                <h2 class="text-lg sm:text-xl font-bold text-slate-900">เข้าสู่ระบบฐานข้อมูลลูกค้าและบริษัท</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">ใช้บัญชีเดียวกับระบบติดตามงานจัดส่ง (Delivery Tracking)</p>
-            </div>
+<style>
+  .modern-toolbar {
+    position: sticky;
+    top: 15px;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    margin: 10px auto;
+    max-width: 90%;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 99px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+  }
 
-            <!-- กล่องแจ้งเตือนข้อผิดพลาดหรือสถานะ -->
-            <div id="login-error-box" class="hidden mb-4 p-3 rounded-2xl bg-rose-50/90 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
-                <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
-                <span id="login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
-            </div>
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-            <form id="login-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อผู้ใช้งาน (Username หรือ Email)</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                        <input type="text" id="login-username" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน หรืออีเมล"
-                            class="w-full pl-10 pr-4 py-2.5 bg-white/80 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition">
-                    </div>
-                </div>
+  .user-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+  }
 
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-semibold text-slate-700">รหัสผ่าน (Password)</label>
-                        <button type="button" id="forgot-password" class="text-xs font-semibold text-teal-600 hover:text-teal-700 transition">
-                            ลืมรหัสผ่าน?
-                        </button>
-                    </div>
-                    <div class="relative">
-                        <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
-                            class="w-full pl-10 pr-10 py-2.5 bg-white/80 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition">
-                        <button type="button" id="toggle-password" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 focus:outline-none">
-                            <i class="fa-solid fa-eye text-sm" id="toggle-password-icon"></i>
-                        </button>
-                    </div>
-                </div>
+  .icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.08);
+  }
 
-                <button type="submit" id="btn-login-submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
-                </button>
-            </form>
+  .icon-btn svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
 
-            <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-500">
-                <span>ต้องการกลับหน้าหลัก?</span>
-                <a href="index.html" class="text-teal-600 hover:text-teal-700 font-medium inline-flex items-center gap-1">
-                    ไปที่หน้าหลัก (index.html) <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                </a>
-            </div>
+  .icon-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 15px -2px rgba(0, 0, 0, 0.15);
+  }
 
-            <div class="mt-4 text-center">
-                <p class="text-[11px] text-slate-400">ระบบรักษาความปลอดภัยด้วย Firebase Authentication</p>
-            </div>
-        </div>
+  .icon-btn:active {
+    transform: translateY(0) scale(0.95);
+  }
+
+  .icon-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: -35px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  .icon-btn:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  .btn-home {
+    background: rgba(74, 20, 140, 0.85);
+    color: #ffffff;
+    border: 1px solid rgba(124, 77, 255, 0.4);
+  }
+  .btn-home:hover {
+    background: rgba(106, 27, 154, 0.95);
+  }
+
+  .btn-save {
+    background: rgba(233, 30, 99, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(255, 64, 129, 0.4);
+  }
+  .btn-save:hover {
+    background: rgba(216, 27, 96, 0.98);
+  }
+
+  .btn-save-as {
+    background: rgba(2, 132, 199, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .btn-save-as:hover {
+    background: rgba(3, 105, 161, 0.98);
+  }
+
+  .btn-add {
+    background: rgba(124, 58, 237, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(167, 139, 250, 0.4);
+  }
+  .btn-add:hover {
+    background: rgba(109, 40, 217, 0.98);
+  }
+
+  .btn-view {
+    background: rgba(37, 99, 235, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(96, 165, 250, 0.4);
+  }
+  .btn-view:hover {
+    background: rgba(29, 78, 216, 0.98);
+  }
+
+  .btn-reset {
+    background: rgba(245, 158, 11, 0.9);
+    color: #ffffff;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+  }
+  .btn-reset:hover {
+    background: rgba(217, 119, 6, 0.98);
+  }
+
+  .btn-machine-id {
+    background: rgba(71, 85, 105, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+  }
+  .btn-machine-id:hover {
+    background: rgba(51, 65, 85, 0.98);
+  }
+
+  .btn-print {
+    background: rgba(46, 125, 50, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(102, 187, 106, 0.4);
+  }
+  .btn-print:hover {
+    background: rgba(67, 160, 71, 0.98);
+  }
+
+  .btn-logout {
+    background: rgba(220, 38, 38, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(248, 113, 113, 0.4);
+  }
+  .btn-logout:hover {
+    background: rgba(185, 28, 28, 0.98);
+  }
+
+  .view-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .view-modal-overlay.active {
+    display: flex;
+  }
+  .view-modal-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 760px;
+    max-height: 85vh;
+    border-radius: 18px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+  .view-modal-header {
+    padding: 16px 22px;
+    background: linear-gradient(135deg, #4f46e5, #4338ca);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .view-modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .view-modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .view-modal-close:hover {
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .view-modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .saved-list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .saved-list-table th, .saved-list-table td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 8px;
+    text-align: left;
+  }
+  .saved-list-table th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #475569;
+  }
+  .saved-list-table tr:hover td {
+    background: #f1f5f9;
+  }
+  .btn-mini {
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-mini-edit {
+    background: #e0e7ff;
+    color: #4338ca;
+  }
+  .btn-mini-edit:hover {
+    background: #4f46e5;
+    color: #fff;
+  }
+  .btn-mini-del {
+    background: #fee2e2;
+    color: #dc2626;
+    margin-left: 4px;
+  }
+  .btn-mini-del:hover {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  .top-info td:first-child {
+    width: 68% !important;
+  }
+  .top-info td:last-child {
+    width: 32% !important;
+  }
+
+  @media print {
+    .inline-textarea, .inline-input, textarea.meta-field {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        width: 100% !important;
+        height: auto !important;
+    }
+  }
+  .footer-table td:first-child {
+    width: 50%;
+  }
+  .footer-table td.footer-total-label {
+    width: 25%;
+    white-space: nowrap;
+  }
+</style>
+
+<div id="main-app-wrapper" style="display: none;">
+<div class="modern-toolbar no-print">
+  <div class="toolbar-group">
+    <a href="index.html" class="icon-btn btn-home" data-tooltip="หน้าแรก">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+      </svg>
+    </a>
+    <span id="logged-in-user-badge" class="user-badge-pill">👤 ผู้ใช้งาน</span>
+  </div>
+  
+  <div class="toolbar-group">
+    <button class="icon-btn btn-save" onclick="saveQuotationData(false)" data-tooltip="บันทึก (Save)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+      </svg>
+    </button>
+
+    <button class="icon-btn btn-save-as" onclick="saveAsQuotationData()" data-tooltip="บันทึกเป็นฉบับใหม่ (Save As)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+      </svg>
+    </button>
+
+    <button class="icon-btn btn-add" onclick="addRow()" data-tooltip="เพิ่มรายการสินค้า">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+    </button>
+
+    <button class="icon-btn btn-view" onclick="openViewDataModal()" data-tooltip="ดูข้อมูลที่บันทึก / กลับมาแก้ไข (View Data)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
+
+    <button class="icon-btn btn-reset" onclick="resetNewQuotation()" data-tooltip="สร้างใบเสนอราคาใหม่ / ล้างฟอร์ม">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+      </svg>
+    </button>
+    
+    <button class="icon-btn btn-machine-id" onclick="setMachineId()" data-tooltip="ตั้งค่ารหัสประจำเครื่อง">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+      </svg>
+    </button>
+
+<button class="icon-btn btn-print" onclick="printCustomPDF()" data-tooltip="พิมพ์ / บันทึก PDF">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
+  </svg>
+</button>
+
+    <button class="icon-btn btn-logout" onclick="logoutQuotationSystem()" data-tooltip="ออกจากระบบ (Logout)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- Modal แสดงรายการใบเสนอราคาที่บันทึกไว้ (View Data) -->
+<div id="viewDataModal" class="view-modal-overlay no-print" onclick="if(event.target === this) closeViewDataModal()">
+  <div class="view-modal-box">
+    <div class="view-modal-header">
+      <h3>📋 รายการใบเสนอราคาที่บันทึกไว้ (View Data)</h3>
+      <button class="view-modal-close" onclick="closeViewDataModal()">✕</button>
     </div>
+    <div class="view-modal-body">
+      <div style="margin-bottom: 12px; display: flex; gap: 8px;">
+        <input type="text" id="filterSavedQuotInput" class="inline-input" style="flex:1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px;" placeholder="🔍 ค้นหาเลขที่ใบเสนอราคา หรือ ชื่อลูกค้า..." oninput="renderSavedQuotationsList()">
+      </div>
+      <div id="savedQuotationsTableWrapper"></div>
+    </div>
+  </div>
+</div>
+
+<!-- พื้นที่แสดงหน้าเอกสารทั้งหมด -->
+<div id="print-pages-container"></div>
+</div>
+
+<!-- Firebase SDK: ใช้โปรเจกต์และบัญชีเดียวกับหน้า Login -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
 <script>
-const firebaseConfig = {
-    apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
-    authDomain: "delivery-tracking-2313a.firebaseapp.com",
-    projectId: "delivery-tracking-2313a",
-    storageBucket: "delivery-tracking-2313a.firebasestorage.app",
-    messagingSenderId: "631670801383",
-    appId: "1:631670801383:web:e720570af97bad7011f342",
-    measurementId: "G-BB2D5DJH3F"
-};
+    function showToast(message, isError = false) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
 
-const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
-
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
-const auth = firebase.auth();
-
-const form = document.getElementById('login-form');
-const usernameInput = document.getElementById('login-username');
-const passwordInput = document.getElementById('login-password');
-const loginBtn = document.getElementById('btn-login-submit');
-const errorBox = document.getElementById('login-error-box');
-const errorText = document.getElementById('login-error-text');
-
-function showMessage(text, type = 'error') {
-    errorText.textContent = text;
-    if (type === 'success') {
-        errorBox.className = 'mb-4 p-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-700 text-xs flex items-start gap-2';
-    } else {
-        errorBox.className = 'mb-4 p-3 rounded-2xl bg-rose-50/90 border border-rose-200 text-rose-700 text-xs flex items-start gap-2';
-    }
-    errorBox.classList.remove('hidden');
-}
-
-function friendlyError(code) {
-    const map = {
-        'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง',
-        'auth/user-not-found': 'ไม่พบผู้ใช้งานนี้ในระบบ',
-        'auth/wrong-password': 'รหัสผ่านไม่ถูกต้อง',
-        'auth/invalid-credential': 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
-        'auth/too-many-requests': 'มีการลองเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่',
-        'auth/user-disabled': 'บัญชีนี้ถูกปิดการใช้งาน',
-        'auth/network-request-failed': 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้'
-    };
-    return map[code] || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
-}
-
-auth.onAuthStateChanged(function(user) {
-    if (user) {
-        window.location.replace('index.html');
-    }
-});
-
-form.addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const rawUser = usernameInput.value.trim();
-    const pass = passwordInput.value;
-
-    if (!rawUser || !pass) return;
-
-    // รองรับทั้งการกรอกอีเมลเต็ม หรือกรอก Username สั้นๆ แล้วเติม Domain อัตโนมัติ
-    const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
-
-    loginBtn.disabled = true;
-    loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังเข้าสู่ระบบ...';
-    errorBox.classList.add('hidden');
-
-    try {
-        await auth.signInWithEmailAndPassword(email, pass);
-        showMessage('เข้าสู่ระบบสำเร็จ กำลังเปิดระบบ...', 'success');
+        const toast = document.createElement('div');
+        toast.className = `toast-notification ${isError ? 'error' : ''}`;
+        toast.innerHTML = `
+            <span style="font-size: 16px;">${isError ? '❌' : '✅'}</span>
+            <span>${message}</span>
+        `;
+        container.appendChild(toast);
         setTimeout(() => {
-            window.location.replace('index.html');
-        }, 350);
-    } catch (error) {
-        console.error("Login error:", error);
-        showMessage(friendlyError(error.code));
-        loginBtn.disabled = false;
-        loginBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ';
+            toast.remove();
+        }, 3000);
     }
-});
 
-// Toggle Password Visibility
-const togglePasswordBtn = document.getElementById('toggle-password');
-const togglePasswordIcon = document.getElementById('toggle-password-icon');
+    const quotationFirebaseConfig = {
+        apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
+        authDomain: "delivery-tracking-2313a.firebaseapp.com",
+        projectId: "delivery-tracking-2313a",
+        storageBucket: "delivery-tracking-2313a.firebasestorage.app",
+        messagingSenderId: "631670801383",
+        appId: "1:631670801383:web:e720570af97bad7011f342",
+        measurementId: "G-BB2D5DJH3F"
+    };
+    const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
 
-togglePasswordBtn.addEventListener('click', function() {
-    const isPassword = passwordInput.type === 'password';
-    passwordInput.type = isPassword ? 'text' : 'password';
-    togglePasswordIcon.classList.toggle('fa-eye');
-    togglePasswordIcon.classList.toggle('fa-eye-slash');
-});
+    if (!firebase.apps.length) firebase.initializeApp(quotationFirebaseConfig);
+    const quotationAuth = firebase.auth();
+    const quotationDb = firebase.firestore();
+    let quotationCurrentUser = null;
+    let quotationAuthResolved = false;
+    let isRedirectingToLogin = false;
+    let isLoadedExistingBill = false;
 
-// Forgot Password Handler
-document.getElementById('forgot-password').addEventListener('click', async function() {
-    const rawUser = usernameInput.value.trim();
-    if (!rawUser) {
-        showMessage('กรุณากรอกชื่อผู้ใช้งานหรืออีเมลก่อนกด "ลืมรหัสผ่าน"');
-        usernameInput.focus();
+    function friendlyAuthError(code) {
+        const map = {
+            'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง',
+            'auth/user-not-found': 'ไม่พบผู้ใช้งานนี้ในระบบ',
+            'auth/wrong-password': 'รหัสผ่านไม่ถูกต้อง',
+            'auth/invalid-credential': 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+            'auth/too-many-requests': 'มีการลองหลายครั้งเกินไป กรุณารอสักครู่',
+            'auth/user-disabled': 'บัญชีนี้ถูกปิดการใช้งาน',
+            'auth/network-request-failed': 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้',
+            'auth/requires-recent-login': 'กรุณาเข้าสู่ระบบใหม่อีกครั้งเพื่อยืนยันตัวตน'
+        };
+        return map[code] || 'รหัสผ่านไม่ถูกต้อง หรือไม่สามารถยืนยันตัวตนได้';
+    }
+
+    function redirectToLoginPage() {
+        if (isRedirectingToLogin) return;
+        isRedirectingToLogin = true;
+
+        const mainWrapper = document.getElementById('main-app-wrapper');
+        if (mainWrapper) mainWrapper.style.display = 'none';
+
+        const currentRelativeUrl = window.location.pathname.split('/').pop() + window.location.search;
+        const targetLoginUrl = currentRelativeUrl
+            ? `login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`
+            : 'login.html';
+
+        window.location.replace(targetLoginUrl);
+    }
+
+    function updateAuthUIState(user) {
+        const mainWrapper = document.getElementById('main-app-wrapper');
+        const userBadge = document.getElementById('logged-in-user-badge');
+
+        if (user) {
+            if (mainWrapper) mainWrapper.style.display = 'block';
+            if (userBadge) {
+                const email = user.email || '';
+                const shortName = email.endsWith(AUTH_DOMAIN_SUFFIX)
+                    ? email.replace(AUTH_DOMAIN_SUFFIX, '')
+                    : email;
+                userBadge.textContent = `👤 ${shortName || 'ผู้ใช้งาน'}`;
+                userBadge.title = email;
+            }
+            requestAnimationFrame(() => {
+                if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
+                if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
+            });
+        } else {
+            if (mainWrapper) mainWrapper.style.display = 'none';
+            redirectToLoginPage();
+        }
+    }
+
+    window.quotationAuthReady = new Promise(resolve => {
+        quotationAuth.onAuthStateChanged(user => {
+            quotationCurrentUser = user || null;
+            quotationAuthResolved = true;
+            updateAuthUIState(quotationCurrentUser);
+            resolve(user || null);
+
+            if (user) {
+                getMachineIdFromCloud().catch(() => {});
+                const urlParams = new URLSearchParams(window.location.search);
+                const billNoParam = urlParams.get('billNo');
+                const bookNoParam = urlParams.get('bookNo');
+                if (billNoParam && !isLoadedExistingBill) {
+                    const cleanBillNo = billNoParam.replace(/^:/, '').trim();
+                    const cleanBookNo = bookNoParam ? bookNoParam.replace(/^:/, '').trim() : '';
+                    autoLoadBillDataOnStartup(cleanBillNo, cleanBookNo);
+                }
+            }
+        }, error => {
+            console.error("ตรวจสอบสถานะ Login ไม่สำเร็จ:", error);
+            quotationAuthResolved = true;
+            updateAuthUIState(null);
+            resolve(null);
+        });
+    });
+
+    async function requireQuotationUser() {
+        if (!quotationAuthResolved) await window.quotationAuthReady;
+        if (!quotationCurrentUser) {
+            redirectToLoginPage();
+            return null;
+        }
+        return quotationCurrentUser;
+    }
+
+    async function verifyCurrentUserPassword(actionTitle = 'ยืนยันรหัสผ่าน', actionDescription = 'กรุณากรอกรหัสผ่านที่ใช้เข้าสู่ระบบเพื่อดำเนินการต่อ') {
+        const user = await requireQuotationUser();
+        if (!user) return false;
+
+        if (!user.email) {
+            showToast("ไม่พบข้อมูลอีเมลของผู้ใช้งานปัจจุบัน", true);
+            return false;
+        }
+
+        const result = await Swal.fire({
+            title: actionTitle,
+            html: `<div style="font-size:13px;color:#475569;margin-bottom:8px;">${actionDescription}</div>
+                   <div style="font-size:12px;color:#0f766e;font-weight:600;">บัญชี: ${user.email}</div>`,
+            input: 'password',
+            inputPlaceholder: 'กรอกรหัสผ่านที่ใช้ Login...',
+            inputAttributes: {
+                autocomplete: 'current-password',
+                autocapitalize: 'off',
+                autocorrect: 'off'
+            },
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันรหัสผ่าน',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#4f46e5',
+            cancelButtonColor: '#64748b',
+            preConfirm: async (password) => {
+                if (!password) {
+                    Swal.showValidationMessage('กรุณากรอกรหัสผ่าน');
+                    return false;
+                }
+                try {
+                    const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
+                    await user.reauthenticateWithCredential(credential);
+                    return true;
+                } catch (err) {
+                    console.error("ยืนยันรหัสผ่านไม่สำเร็จ:", err);
+                    Swal.showValidationMessage(friendlyAuthError(err.code));
+                    return false;
+                }
+            }
+        });
+
+        return Boolean(result.isConfirmed && result.value === true);
+    }
+
+    async function logoutQuotationSystem() {
+        const confirmLogout = await Swal.fire({
+            title: 'ออกจากระบบ?',
+            text: 'ต้องการออกจากระบบใบเสนอราคาใช่หรือไม่?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'ออกจากระบบ',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#dc2626'
+        });
+        if (!confirmLogout.isConfirmed) return;
+
+        try {
+            await quotationAuth.signOut();
+            isLoadedExistingBill = false;
+            showToast('ออกจากระบบเรียบร้อยแล้ว');
+        } catch (err) {
+            console.error("Logout error:", err);
+            showToast('ออกจากระบบไม่สำเร็จ', true);
+        }
+    }
+
+    function quotationDocumentId(uid, billNo) {
+        return `${uid}__${encodeURIComponent(String(billNo || '').trim())}`;
+    }
+
+    function quotationCacheKey(uid) {
+        return `saved_quotations_${uid}`;
+    }
+
+    async function getCloudQuotationList() {
+        const user = await requireQuotationUser();
+        if (!user) return [];
+        const snapshot = await quotationDb.collection("quotations").where("ownerUid", "==", user.uid).get();
+        const records = [];
+        snapshot.forEach(doc => records.push({ ...doc.data(), _firestoreId: doc.id }));
+        
+        records.sort((a, b) => String(b.billNo || '').localeCompare(String(a.billNo || ''), 'en', { numeric: true }));
+        
+        try { localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(records)); }
+        catch (error) { console.warn("ไม่สามารถอัปเดต Cache ใบเสนอราคาได้:", error); }
+        return records;
+    }
+
+    function initRealtimeMasterData() {
+        console.log("Realtime Master Data initialized.");
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramTaxNo = urlParams.get('taxNo');
+    const paramBillNo = urlParams.get('billNo');
+    const paramBookNo = urlParams.get('bookNo');
+    const paramSalesName = urlParams.get('salesName');
+    const paramBillDate = urlParams.get('billDate');
+
+    const today = new Date();
+    const day = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const year = today.getFullYear();
+    const currentDateFormatted = `${day}/${month}/${year}`;
+
+    function showCloudLoading(text = "กำลังประมวลผล...") {
+        const overlay = document.getElementById('cloud-loading-overlay');
+        const label = document.getElementById('cloud-loading-text');
+        if (label) label.textContent = text;
+        if (overlay) overlay.classList.add('active');
+    }
+
+    function hideCloudLoading() {
+        const overlay = document.getElementById('cloud-loading-overlay');
+        if (overlay) overlay.classList.remove('active');
+    }
+
+    function getMachineIdCacheKey(uid) {
+        return uid ? `quot_machine_id_${uid}` : 'quot_machine_id';
+    }
+
+    async function getMachineIdFromCloud() {
+        const user = await requireQuotationUser();
+        let cachedId = (user && localStorage.getItem(getMachineIdCacheKey(user.uid))) || localStorage.getItem('quot_machine_id') || '01';
+        if (!user) return cachedId.padStart(2, '0');
+
+        try {
+            const userSettingRef = quotationDb.collection("quotation_settings").doc(user.uid);
+            const snap = await userSettingRef.get();
+            if (snap.exists && snap.data().machineId) {
+                const cloudId = String(snap.data().machineId).trim().padStart(2, '0');
+                localStorage.setItem(getMachineIdCacheKey(user.uid), cloudId);
+                localStorage.setItem('quot_machine_id', cloudId);
+                return cloudId;
+            } else {
+                const initialId = cachedId.padStart(2, '0');
+                await userSettingRef.set({
+                    machineId: initialId,
+                    ownerUid: user.uid,
+                    ownerEmail: user.email || '',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                localStorage.setItem(getMachineIdCacheKey(user.uid), initialId);
+                localStorage.setItem('quot_machine_id', initialId);
+                return initialId;
+            }
+        } catch (err) {
+            console.warn("ไม่สามารถโหลดรหัสเครื่องจาก Firestore ได้ ใช้ค่าสำรองในเครื่อง:", err);
+            return cachedId.padStart(2, '0');
+        }
+    }
+
+    async function generateFormattedQuotationNo(increment = true) {
+        const user = await requireQuotationUser();
+        if (!user) {
+            throw new Error("กรุณาเข้าสู่ระบบก่อนสร้างเลขที่ใบเสนอราคา");
+        }
+
+        const machineId = await getMachineIdFromCloud();
+        const now = new Date();
+        const thaiYear = String(now.getFullYear() + 543).slice(-2);
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const prefixDate = `${thaiYear}${month}`;
+
+        const prefixPattern = `QT${prefixDate}${machineId}`;
+        const settingRef = quotationDb.collection("quotation_settings").doc(user.uid);
+
+        let nextCount = 1;
+
+        try {
+            const docSnap = await settingRef.get();
+            let counters = {};
+            if (docSnap.exists && docSnap.data().counters) {
+                counters = docSnap.data().counters;
+            }
+
+            const counterKey = `${prefixDate}_${machineId}`;
+            let currentMaxRun = counters[counterKey] || 0;
+
+            if (currentMaxRun === 0) {
+                const snapshot = await quotationDb.collection("quotations")
+                    .where("ownerUid", "==", user.uid)
+                    .get();
+                
+                snapshot.forEach(doc => {
+                    const bNo = String(doc.data().billNo || '').trim();
+                    if (bNo.startsWith(prefixPattern)) {
+                        const runPart = parseInt(bNo.replace(prefixPattern, ''), 10);
+                        if (!isNaN(runPart) && runPart > currentMaxRun) {
+                            currentMaxRun = runPart;
+                        }
+                    }
+                });
+            }
+
+            nextCount = currentMaxRun + 1;
+            if (!increment && currentMaxRun > 0) {
+                nextCount = currentMaxRun;
+            }
+
+            if (increment) {
+                counters[counterKey] = nextCount;
+                await settingRef.set({
+                    counters: counters,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            }
+
+        } catch (err) {
+            console.warn("⚠️ ไม่สามารถบันทึก Counter ลง Firebase ได้:", err);
+            let existingList = await getCloudQuotationList();
+            let maxRun = 0;
+            existingList.forEach(item => {
+                const bNo = String(item.billNo || '').trim();
+                if (bNo.startsWith(prefixPattern)) {
+                    const runPart = parseInt(bNo.replace(prefixPattern, ''), 10);
+                    if (!isNaN(runPart) && runPart > maxRun) maxRun = runPart;
+                }
+            });
+            nextCount = increment ? maxRun + 1 : (maxRun > 0 ? maxRun : 1);
+        }
+
+        const runningStr = String(nextCount).padStart(3, '0');
+        return `${prefixPattern}${runningStr}`;
+    }
+
+    async function setMachineId() {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        showCloudLoading("กำลังโหลดรหัสเครื่องปัจจุบัน...");
+        let currentId = '01';
+        try {
+            currentId = await getMachineIdFromCloud();
+        } finally {
+            hideCloudLoading();
+        }
+
+        const result = await Swal.fire({
+            title: 'ตั้งค่ารหัสประจำเครื่อง (Cloud)',
+            text: 'ระบุรหัสเครื่องหรือรหัสพนักงาน (2 หลัก เช่น 01, 02, 03) ข้อมูลจะถูกบันทึกบน Firebase',
+            input: 'text',
+            inputValue: currentId,
+            showCancelButton: true,
+            confirmButtonText: 'บันทึก',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#0284c7',
+            inputValidator: (value) => {
+                if (!value || value.trim() === '') {
+                    return 'กรุณากรอกรหัสเครื่อง!';
+                }
+                if (value.trim().length > 4) {
+                    return 'กรุณากรอกรหัสไม่เกิน 4 ตัวอักษร (แนะนำตัวเลข 2 หลัก เช่น 01)';
+                }
+            }
+        });
+
+        if (result.isConfirmed) {
+            const newId = result.value.trim().padStart(2, '0');
+            showCloudLoading("กำลังบันทึกรหัสเครื่องลง Firebase...");
+            try {
+                await quotationDb.collection("quotation_settings").doc(user.uid).set({
+                    machineId: newId,
+                    ownerUid: user.uid,
+                    ownerEmail: user.email || '',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+
+                localStorage.setItem(getMachineIdCacheKey(user.uid), newId);
+                localStorage.setItem('quot_machine_id', newId);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'บันทึกสำเร็จ',
+                    text: `รหัสเครื่องปัจจุบันบน Cloud คือ: ${newId}`,
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            } catch (err) {
+                console.error("บันทึกรหัสเครื่องลง Firebase ไม่สำเร็จ:", err);
+                showToast(`บันทึกรหัสเครื่องไม่สำเร็จ: ${err.message || err.code || 'โปรดตรวจสอบ Firestore Rules'}`, true);
+            } finally {
+                hideCloudLoading();
+            }
+        }
+    }
+
+    const autoBillNo = paramBillNo ? paramBillNo.trim() : "";
+
+    let docMeta = {
+        custName: "",
+        custAddress: "",
+        custTaxNo: paramTaxNo ? decodeURIComponent(paramTaxNo) : "",
+        quotSubject: "",
+        quotEnclose: "-",
+        bookNo: paramBookNo || "-",
+        billNo: autoBillNo,          
+        billDate: paramBillDate ? decodeURIComponent(paramBillDate) : currentDateFormatted,
+        paymentTerm: "",
+        bankDetails: "ธนาคารไทยพาณิชย์ (SCB) สาขาสำโรง\nชื่อบัญชี: บริษัท เค แอล สเตชั่นเนอรี จำกัด\nเลขที่บัญชี: 304-2-59602-3 (กระแสรายวัน)",
+        remarkText: "",
+        discountRate: 0,
+        sigCustomerName: "",
+        sigCustomerDate: "",
+        sigSalesName: paramSalesName ? decodeURIComponent(paramSalesName) : "", 
+        sigSalesDate: currentDateFormatted
+    };
+
+    let itemsData = [
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+		{ desc: "", qty: 1, unit: "", price: 0.00 },        
+    ];
+
+    const ITEMS_PER_PAGE = 12; 
+	
+	const MAX_LINE_UNITS_PER_PAGE = 20;
+
+function estimateItemLineWeight(item) {
+    const rawText = String((item && (item.desc || item.name)) || '');
+    if (!rawText.trim()) return 1;
+
+    const lines = rawText.split('\n');
+    let units = 0;
+
+    lines.forEach(line => {
+        const cleanLine = line.trim();
+        // ประมาณ 44 ตัวอักษรต่อ 1 บรรทัดในคอลัมน์ Description สำหรับตัวอักษรตอนสั่งพิมพ์ (12px)
+        const wrappedLines = Math.max(1, Math.ceil(cleanLine.length / 44));
+        units += wrappedLines;
+    });
+
+    return Math.max(1, units);
+}
+
+function buildPaginatedItems(items) {
+    if (!Array.isArray(items) || items.length === 0) {
+        return [[]];
+    }
+
+    const pages = [];
+    let currentPage = [];
+    let currentUnits = 0;
+
+    items.forEach((item, idx) => {
+        const weight = estimateItemLineWeight(item);
+        const exceedsLimit = (currentUnits + weight) > MAX_LINE_UNITS_PER_PAGE;
+
+        if (currentPage.length > 0 && exceedsLimit) {
+            pages.push(currentPage);
+            currentPage = [];
+            currentUnits = 0;
+        }
+
+        currentPage.push({ item, actualIndex: idx, weight });
+        currentUnits += weight;
+    });
+
+    if (currentPage.length > 0) {
+        pages.push(currentPage);
+    }
+
+    return pages;
+}
+
+function renderDocument() {
+    const container = document.getElementById("print-pages-container");
+    container.innerHTML = "";
+
+    const paginatedPages = buildPaginatedItems(itemsData);
+    const totalPages = paginatedPages.length;
+
+    for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+        const pageEntries = paginatedPages[pageIdx];
+        const isLastPage = (pageIdx === totalPages - 1);
+
+        const pageDiv = document.createElement("div");
+        pageDiv.className = "page-sheet";
+        pageDiv.setAttribute("data-page-index", pageIdx);
+        pageDiv.setAttribute("data-is-last", isLastPage ? "true" : "false");
+
+        let pageHTML = `
+            <div class="header-section">
+                <div class="header-left">
+                    <div class="logo-container">
+                        <img src="logo.png" alt="KL Logo" onerror="this.style.display='none'">
+                    </div>
+                    <div class="shop-info-box">
+                        <div class="company-name">บริษัท เค แอล สเตชั่นเนอรี่ จำกัด (สำนักงานใหญ่)</div>
+                        <div class="address-text">873, 875 ถนนสุขุมวิท 105 แขวงบางนาใต้ เขตบางนา กรุงเทพมหานคร 10260</div>
+                        <div class="address-text">โทร. 0-2748-6788 | เลขประจำตัวผู้เสียภาษี: 0105544005337</div>
+                    </div>
+                </div>
+                <div class="title-box">
+                    <div class="title-main">ใบเสนอราคา</div>
+                    <div class="title-sub">QUOTATION</div>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: 600;">หน้าที่ ${pageIdx + 1} / ${totalPages}</div>
+                </div>
+            </div>
+
+            <table class="top-info">
+                <tr>
+                    <td style="width: 58%;">
+                        <div class="customer-info-box">
+                            <div class="info-row no-print" style="margin-bottom: 10px;">
+                                <span class="info-label" style="color: var(--primary-color);">🔍 เลือกลูกค้า:</span>
+                                <select id="customerSelect" class="inline-input customerSelect" style="width: 180px; font-weight: 600;" onchange="selectCustomer(this)">
+                                    <option value="">-- เลือกลูกค้า --</option>
+                                </select>
+                            </div>
+
+                            <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
+                                <span class="info-label">นามลูกค้า (Attention):</span>
+                                <textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${docMeta.custName}</textarea>
+                            </div>
+
+                            <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
+                                <span class="info-label">ที่อยู่ (Address):</span>
+                                <textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่บริษัท/ลูกค้า..." style="min-height: 45px;">${docMeta.custAddress}</textarea>
+                            </div>
+
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label">เลขผู้เสียภาษี:</span>
+                                <input type="text" class="inline-input meta-field" data-field="custTaxNo" style="flex:1;" value="${docMeta.custTaxNo}" placeholder="เลขประจำตัวผู้เสียภาษี...">
+                            </div>
+
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label">เรื่อง (Subject):</span>
+                                <input type="text" class="inline-input meta-field" data-field="quotSubject" style="flex:1;" value="${docMeta.quotSubject}" placeholder="หัวข้อเรื่อง...">
+                            </div>
+
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label">สิ่งที่ส่งมาด้วย:</span>
+                                <input type="text" class="inline-input meta-field" data-field="quotEnclose" style="flex:1;" value="${docMeta.quotEnclose}">
+                            </div>
+                        </div>
+                    </td>
+                    <td style="width: 42%; padding-left: 10px;">
+                        <div class="no-date-box">
+                            <div class="info-row no-print" style="margin-bottom: 8px;">
+                                <span class="info-label" style="color: var(--primary-color); min-width: 90px;">🔍 ค้นหาบิล:</span>
+                                <input type="text" id="searchOldBillNo" class="inline-input" style="width: 90px;" placeholder="เลขที่บิล">
+                                <button class="btn-action" style="padding: 2px 6px; font-size: 10px;" onclick="loadDataByBillNo()">ดึงรายการบิล</button>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label" style="min-width: 95px;">เล่มที่ (Book No.):</span>
+                                <input type="text" class="inline-input meta-field" data-field="bookNo" style="flex:1;" value="${docMeta.bookNo}">
+                            </div>
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label" style="min-width: 95px;">เลขที่ (No.):</span>
+                                <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" placeholder="(ออกเลขอัตโนมัติเมื่อบันทึก)" value="${docMeta.billNo}">
+                            </div>
+                            <div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label" style="min-width: 95px;">วันที่ (Date):</span>
+                                <input type="text" class="inline-input meta-field" data-field="billDate" style="flex:1;" value="${docMeta.billDate}">
+                            </div>
+                            <div class="info-row" style="margin-top: 6px; align-items: center;">
+                                <span class="info-label" style="min-width: 95px;">เงื่อนไขชำระเงิน:</span>
+                                <select class="inline-input payment-term-select meta-field" data-field="paymentTerm" style="flex: 1; font-weight: 600; color: #1e293b; cursor: pointer;" onchange="selectPaymentTermPreset(this)">
+                                    <option value="" ${docMeta.paymentTerm === '' ? 'selected' : ''}></option>
+                                    <option value="เงินสด / โอนชำระก่อนส่งสินค้า" ${docMeta.paymentTerm === 'เงินสด / โอนชำระก่อนส่งสินค้า' ? 'selected' : ''}>เงินสด / โอนชำระก่อนส่งสินค้า</option>
+                                    <option value="โอนชำระเมื่อได้รับสินค้า (COD)" ${docMeta.paymentTerm === 'โอนชำระเมื่อได้รับสินค้า (COD)' ? 'selected' : ''}>โอนชำระเมื่อได้รับสินค้า (COD)</option>
+                                    <option value="เครดิต 7 วัน" ${docMeta.paymentTerm === 'เครดิต 7 วัน' ? 'selected' : ''}>เครดิต 7 วัน</option>
+                                    <option value="เครดิต 15 วัน" ${docMeta.paymentTerm === 'เครดิต 15 วัน' ? 'selected' : ''}>เครดิต 15 วัน</option>
+                                    <option value="เครดิต 30 วัน" ${docMeta.paymentTerm === 'เครดิต 30 วัน' ? 'selected' : ''}>เครดิต 30 วัน</option>
+                                    <option value="เครดิต 45 วัน" ${docMeta.paymentTerm === 'เครดิต 45 วัน' ? 'selected' : ''}>เครดิต 45 วัน</option>
+                                    <option value="เครดิต 60 วัน" ${docMeta.paymentTerm === 'เครดิต 60 วัน' ? 'selected' : ''}>เครดิต 60 วัน</option>
+                                    <option value="แบ่งชำระ 50% / 50%" ${docMeta.paymentTerm === 'แบ่งชำระ 50% / 50%' ? 'selected' : ''}>แบ่งชำระ 50% / 50%</option>
+                                    <option value="แบ่งชำระ 30% / 70%" ${docMeta.paymentTerm === 'แบ่งชำระ 30% / 70%' ? 'selected' : ''}>แบ่งชำระ 30% / 70%</option>
+                                    <option value="แบ่งชำระ 2 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 2 งวด' ? 'selected' : ''}>แบ่งชำระ 2 งวด</option>
+                                    <option value="แบ่งชำระ 3 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 3 งวด' ? 'selected' : ''}>แบ่งชำระ 3 งวด</option>
+                                    ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${docMeta.paymentTerm}" selected>${docMeta.paymentTerm}</option>` : ''}
+                                </select>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="table-responsive-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 6%;">ลำดับ</th>
+                            <th style="width: 42%;">รายการสินค้า / รายละเอียด (Description)</th>
+                            <th style="width: 8%;">จำนวน (Qty)</th>
+                            <th style="width: 8%;">หน่วย (Unit)</th>
+                            <th style="width: 12%;">ราคา/หน่วย (Unit Price)</th>
+                            <th style="width: 13%;">จำนวนเงิน (Amount)</th>
+                            <th class="no-print" style="width: 11%;">แทรก / ลบ / เพิ่มฐานข้อมูล</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        if (!pageEntries || pageEntries.length === 0) {
+            pageHTML += `<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 20px;">ไม่มีรายการสินค้าในหน้านี้</td></tr>`;
+        } else {
+            pageEntries.forEach((entry) => {
+                const item = entry.item;
+                const actualIndex = entry.actualIndex;
+                const itemPrice = Number(item.price || item.unitPrice || 0);
+                const itemQty = Number(item.qty || 0);
+                const itemAmount = itemQty * itemPrice;
+
+                pageHTML += `
+                    <tr class="item-row">
+                        <td style="text-align: center; font-weight: 600;">${actualIndex + 1}</td>
+                        <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || item.name || ""}</textarea></td>
+                        <td><input type="text" class="qty" placeholder="1" value="${item.qty || 1}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
+                        <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
+                        <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toFixed(2)}" oninput="updateItemData(${actualIndex}, 'price', this.value)"></td>
+                        <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td class="no-print" style="text-align: center; white-space: nowrap;">
+                            <button class="btn-insert" onclick="insertRowAfter(${actualIndex})" title="แทรกแถวใหม่ถัดจากรายการนี้">＋ แทรก</button>
+                            <button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button>
+                            <button class="btn-add-catalog" onclick="saveItemToCompanyCatalog(${actualIndex})" title="เพิ่มสินค้านี้ลงในรายการสินค้าของบริษัทที่กำลังเสนอราคา (add a new product)">+</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        pageHTML += `
+                    </tbody>
+                </table>
+            </div>
+
+            ${!isLastPage ? `
+                <div style="text-align: right; font-size: 10.5px; color: var(--primary-color); font-style: italic; margin-bottom: 3px; font-weight: 600;">
+                    (มีรายการต่อในหน้าถัดไป ➔ หน้า ${pageIdx + 2})
+                </div>
+            ` : ''}
+
+            <table class="footer-table">
+                <tr>
+                    <td rowspan="5" style="width: 50%; vertical-align: middle; text-align: center; background-color: var(--bg-light);">
+                        <div style="font-size: 12.5px; color: #475569; margin-bottom: 4px;">(จำนวนเงินรวมตัวอักษร)</div>
+                        <div class="textAmount" style="font-size: 15.5px; color: var(--primary-color); font-weight: 700;">ศูนย์บาทถ้วน</div>
+                    </td>
+                    <td class="footer-total-label" style="text-align: center;">รวมเงิน (Sub Total)</td>
+                    <td class="subTotal" style="width: 25%; text-align: right; font-weight: 600;">0.00</td>
+                </tr>
+                <tr>
+                    <td class="footer-total-label" style="text-align: center; white-space: nowrap;">
+                        <div style="display: inline-flex; align-items: center; justify-content: center; gap: 2px;">
+                            ส่วนลด (<input type="text" class="discountRate" style="width: 35px; text-align: center; border: none; background: transparent; outline: none;" value="${docMeta.discountRate}" oninput="updateMeta('discountRate', this.value); calculateTotals()">%)
+                        </div>
+                    </td>
+                    <td class="discount-cell" style="text-align: right; padding: 0;">
+    <input type="text" class="discountAmount" style="width: 100%; padding: 6px; text-align: right; font-weight: 700; color: var(--danger-color); border: none; background: transparent; outline: none; box-sizing: border-box;" value="0.00" readonly>
+</td>
+                </tr>
+                <tr>
+                    <td class="footer-total-label" style="color: var(--primary-color); text-align: center;">รวมราคาสินค้าสุทธิ (Net Total)</td>
+                    <td class="netTotal" style="font-weight: 600; text-align: right;">0.00</td>
+                </tr>
+                <tr>
+                    <td class="footer-total-label" style="text-align: center;">ภาษีมูลค่าเพิ่ม VAT 7%</td>
+                    <td class="vatAmount" style="text-align: right;">0.00</td>
+                </tr>
+                <tr>
+                    <td class="footer-total-label" style="background-color: var(--primary-light); color: var(--primary-color); font-weight: 700; text-align: center;">จำนวนเงินรวมทั้งสิ้น (Grand Total)</td>
+                    <td class="grandTotal" style="background-color: #c7d2fe; color: var(--primary-dark); font-size: 16.5px; text-align: right; font-weight: 700;">0.00</td>
+                </tr>
+            </table>
+
+            <div class="remark-row-print" style="margin-bottom: 12px; font-size: 13.5px; color: #334155; display: flex; align-items: flex-start; gap: 6px;">
+                <strong style="white-space: nowrap; padding-top: 4px;">หมายเหตุ :</strong> 
+                <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
+            </div>
+
+            <div class="signature-section">
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <input type="text" class="sig-name-input meta-field" data-field="sigCustomerName" placeholder="(พิมพ์ชื่อ-นามสกุล ลูกค้า)" value="${docMeta.sigCustomerName}">
+                    <div class="sig-text">ผู้อนุมัติสั่งซื้อ / ลูกค้า (Approved)</div>
+                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigCustomerDate" placeholder="วว/ดด/ปปปป" value="${docMeta.sigCustomerDate}"></div>
+                </div>
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <input type="text" class="sig-name-input meta-field" data-field="sigSalesName" placeholder="(ชื่อผู้เสนอราคา)" value="${docMeta.sigSalesName}">
+                    <div class="sig-text">ผู้เสนอราคา (Sales Department)</div>
+                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" style="flex:1;" value="${docMeta.sigSalesDate}"></div>
+                </div>
+            </div>
+        `;
+
+        pageDiv.innerHTML = pageHTML;
+        container.appendChild(pageDiv);
+    }
+
+    document.querySelectorAll('.meta-field').forEach(input => {
+        input.addEventListener('input', function() {
+            const field = this.getAttribute('data-field');
+            docMeta[field] = this.value;
+            document.querySelectorAll(`.meta-field[data-field="${field}"]`).forEach(el => {
+                if (el !== this) el.value = this.value;
+            });
+        });
+    });
+
+    calculateTotals();
+}
+
+    function selectPaymentTermPreset(selectEl) {
+        const val = selectEl.value;
+        docMeta.paymentTerm = val;
+        document.querySelectorAll('.meta-field[data-field="paymentTerm"]').forEach(el => {
+            el.value = val;
+        });
+    }
+
+    function updateMeta(field, value) {
+        docMeta[field] = value;
+    }
+
+    function updateItemData(index, field, value) {
+        itemsData[index][field] = value;
+        if (field === 'qty' || field === 'price') {
+            calculateTotals();
+        }
+    }
+
+    function addRow() {
+        itemsData.push({ desc: "", qty: 1, unit: "", price: 0.00 });
+        renderDocument();
+    }
+
+    function insertRowAfter(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= itemsData.length) return;
+
+        itemsData.splice(index + 1, 0, {
+            desc: "",
+            qty: 1,
+            unit: "",
+            price: 0.00
+        });
+
+        renderDocument();
+
+        requestAnimationFrame(() => {
+            const insertedRow = document.querySelector(`.item-desc[oninput*="updateItemData(${index + 1},"]`);
+            if (insertedRow) {
+                insertedRow.focus();
+                insertedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    }
+
+    function removeRow(index) {
+        itemsData.splice(index, 1);
+        renderDocument();
+    }
+
+    async function saveItemToCompanyCatalog(index) {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        const item = itemsData[index];
+        if (!item) return;
+
+        const rawCustName = (docMeta.custName || '').split('\n')[0]
+            .replace(/[\u200B-\u200D\uFEFF]/g, '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .replace(/[.]+$/, '');
+
+        if (!rawCustName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้ระบุชื่อบริษัทลูกค้า',
+                text: 'กรุณากรอกหรือเลือกชื่อบริษัทในช่อง "นามลูกค้า (Attention)" ก่อนเพิ่มสินค้าเข้าฐานข้อมูลบริษัท',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#0284c7'
+            });
+            return;
+        }
+
+        const productName = String(item.desc || item.name || '').trim();
+        if (!productName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้ระบุรายการสินค้า',
+                text: 'กรุณากรอกชื่อสินค้าหรือรายละเอียดในแถวนี้ก่อนกดปุ่ม +',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#0284c7'
+            });
+            return;
+        }
+
+        const productPrice = parseFloat(String(item.price || 0).replace(/,/g, '')) || 0;
+        const productUnit = String(item.unit || '').trim();
+
+        showCloudLoading(`กำลังตรวจสอบรายการสินค้าของ "${rawCustName}"...`);
+        try {
+            const targetStrictKey = rawCustName.toLowerCase().replace(/\s+/g, '');
+            const existingSnap = await quotationDb.collection('companyProducts').get();
+
+            let duplicateItem = null;
+            existingSnap.forEach(doc => {
+                const d = doc.data();
+                const dComp = String(d.companyName || d.company || '')
+                    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                    .trim()
+                    .replace(/\s+/g, ' ')
+                    .replace(/[.]+$/, '')
+                    .toLowerCase()
+                    .replace(/\s+/g, '');
+                const dName = String(d.name || '').trim().toLowerCase();
+                if (dComp === targetStrictKey && dName === productName.toLowerCase()) {
+                    duplicateItem = { id: doc.id, ...d };
+                }
+            });
+
+            hideCloudLoading();
+
+            if (duplicateItem) {
+                const confirmDup = await Swal.fire({
+                    title: 'พบสินค้าชื่อนี้ในบริษัทแล้ว',
+                    html: `<div style="font-size:13px;color:#334155;line-height:1.6;">
+                            บริษัท <b>${rawCustName}</b> มีสินค้านี้อยู่ในฐานข้อมูลแล้ว:<br>
+                            • <b>${duplicateItem.name}</b> (ราคาขาย: ${Number(duplicateItem.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท / ${duplicateItem.unit || '-'})<br><br>
+                            ต้องการบันทึกเพิ่มเป็นรายการใหม่ หรืออัปเดตราคา/หน่วยของรายการเดิม?
+                           </div>`,
+                    icon: 'question',
+                    showDenyButton: true,
+                    showCancelButton: true,
+                    confirmButtonText: 'อัปเดตราคา/หน่วยเดิม',
+                    denyButtonText: 'เพิ่มเป็นรายการใหม่',
+                    cancelButtonText: 'ยกเลิก',
+                    confirmButtonColor: '#0284c7',
+                    denyButtonColor: '#059669'
+                });
+
+                if (confirmDup.isConfirmed) {
+                    showCloudLoading('กำลังอัปเดตข้อมูลสินค้าในฐานข้อมูลบริษัท...');
+                    await quotationDb.collection('companyProducts').doc(duplicateItem.id).update({
+                        price: productPrice,
+                        unit: productUnit || duplicateItem.unit || '',
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    hideCloudLoading();
+                    showToast(`อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`);
+                    return;
+                } else if (!confirmDup.isDenied) {
+                    return;
+                }
+            }
+
+            showCloudLoading(`กำลังเพิ่มสินค้าเข้า "${rawCustName}"...`);
+            await quotationDb.collection('companyProducts').add({
+                companyName: rawCustName,
+                company: rawCustName,
+                name: productName,
+                cost: 0,
+                price: productPrice,
+                unit: productUnit,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            hideCloudLoading();
+
+            showToast(`เพิ่ม "${productName}" ลงในบริษัท ${rawCustName} เรียบร้อยแล้ว`);
+        } catch (err) {
+            hideCloudLoading();
+            console.error('เพิ่มสินค้าลงฐานข้อมูลบริษัทไม่สำเร็จ:', err);
+            showToast(`เพิ่มสินค้าไม่สำเร็จ: ${err.message || err.code || 'กรุณาลองใหม่อีกครั้ง'}`, true);
+        }
+    }
+
+    function calculateTotals() {
+        let subTotal = 0;
+
+        itemsData.forEach((item) => {
+            const qty = parseFloat(String(item.qty).replace(/,/g, '')) || 0;
+            const price = parseFloat(String(item.price).replace(/,/g, '')) || 0;
+            subTotal += (qty * price);
+        });
+
+        let discountRate = parseFloat(docMeta.discountRate);
+        let discountAmount = 0;
+
+        if (isNaN(discountRate) || discountRate <= 0) {
+            discountRate = 0;
+            discountAmount = 0;
+        } else {
+            discountAmount = (subTotal * discountRate) / 100;
+        }
+
+        let netTotal = subTotal - discountAmount;
+        if (netTotal < 0) netTotal = 0;
+
+        let vatAmount = netTotal * 0.07;
+        let grandTotal = netTotal + vatAmount;
+        let thaiTextStr = arabicToThaiText(grandTotal);
+
+        const pageSheets = document.querySelectorAll(".page-sheet");
+        const totalPages = pageSheets.length;
+
+        pageSheets.forEach((sheet) => {
+            const isLast = sheet.getAttribute("data-is-last") === "true";
+
+            const displaySubTotal = (totalPages === 1 || isLast) ? subTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
+            const displayDiscount = (totalPages === 1 || isLast) ? discountAmount.toFixed(2) : "0.00";
+            const displayNetTotal = (totalPages === 1 || isLast) ? netTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
+            const displayVat     = (totalPages === 1 || isLast) ? vatAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
+            const displayGrand   = (totalPages === 1 || isLast) ? grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
+            const displayThaiText = (totalPages === 1 || isLast) ? thaiTextStr : "ศูนย์บาทถ้วน";
+
+            const subTotalEl = sheet.querySelector(".subTotal");
+            const discountRateEl = sheet.querySelector(".discountRate");
+            const discountAmountEl = sheet.querySelector(".discountAmount");
+            const netTotalEl = sheet.querySelector(".netTotal");
+            const vatAmountEl = sheet.querySelector(".vatAmount");
+            const grandTotalEl = sheet.querySelector(".grandTotal");
+            const textAmountEl = sheet.querySelector(".textAmount");
+
+            if (subTotalEl) subTotalEl.textContent = displaySubTotal;
+            if (discountRateEl) discountRateEl.value = discountRate;
+            if (discountAmountEl) discountAmountEl.value = displayDiscount;
+            if (netTotalEl) netTotalEl.textContent = displayNetTotal;
+            if (vatAmountEl) vatAmountEl.textContent = displayVat;
+            if (grandTotalEl) grandTotalEl.textContent = displayGrand;
+            if (textAmountEl) textAmountEl.textContent = displayThaiText;
+        });
+
+        const rows = document.querySelectorAll(".item-row");
+        rows.forEach((row, idx) => {
+            if (itemsData[idx]) {
+                const q = parseFloat(String(itemsData[idx].qty).replace(/,/g, '')) || 0;
+                const p = parseFloat(String(itemsData[idx].price).replace(/,/g, '')) || 0;
+                const amtCell = row.querySelector(".amount");
+                if (amtCell) {
+                    amtCell.textContent = (q * p).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+            }
+        });
+    }
+
+    function arabicToThaiText(amount) {
+        if (amount === 0) return "ศูนย์บาทถ้วน";
+        const arabicNumber = amount.toFixed(2);
+        const splitNum = arabicNumber.split(".");
+        let integerPart = splitNum[0];
+        let decimalPart = splitNum[1];
+
+        let thaiText = convertIntegerToThai(integerPart) + "บาท";
+        if (decimalPart === "00") {
+            thaiText += "ถ้วน";
+        } else {
+            thaiText += convertIntegerToThai(decimalPart) + "สตางค์";
+        }
+        return thaiText;
+    }
+
+    function convertIntegerToThai(numStr) {
+        const thaiNums = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
+        const thaiUnits = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน", "ล้าน"];
+        let result = "";
+        let len = numStr.length;
+
+        for (let i = 0; i < len; i++) {
+            let digit = parseInt(numStr[i]);
+            let pos = len - i - 1;
+
+            if (digit !== 0) {
+                if (pos === 1 && digit === 1) {
+                    result += "สิบ";
+                } else if (pos === 1 && digit === 2) {
+                    result += "ยี่สิบ";
+                } else if (pos === 0 && digit === 1 && len > 1 && parseInt(numStr[len - 2]) !== 0) {
+                    result += "เอ็ด";
+                } else {
+                    result += thaiNums[digit] + thaiUnits[pos % 6];
+                }
+            }
+        }
+        return result;
+    }
+
+    let allCustomersData = []; 
+
+    function updateCustomerDropdownUI(customers) {
+        allCustomersData = customers; 
+        let select = document.getElementById('customerSelect');
+        if (!select) return;
+
+        let currentSelected = select.value;
+        select.innerHTML = '<option value="">-- เลือกลูกค้า/บริษัท --</option>';
+
+        customers.forEach((c) => {
+            let custName = '';
+            if (typeof c === 'string') {
+                custName = c;
+            } else if (c) {
+                custName = c.name || c.customerName || c.companyName || '';
+            }
+
+            if (custName) {
+                let opt = document.createElement('option');
+                opt.value = custName; 
+                opt.innerText = custName;
+                select.appendChild(opt);
+            }
+        });
+
+        if (currentSelected) {
+            select.value = currentSelected;
+        }
+    }
+
+    function loadCustomerDropdown() {
+        let localCustomers = JSON.parse(localStorage.getItem('saved_quot_customers') || '[]');
+        if (localCustomers.length > 0) {
+            updateCustomerDropdownUI(localCustomers);
+        }
+        initRealtimeMasterData();
+    }
+
+    async function autoLoadBillDataOnStartup(billNo, bookNo) {
+        try {
+            let searchInput = document.getElementById('searchOldBillNo');
+            if (searchInput) searchInput.value = billNo;
+
+            await loadDataByBillNo(billNo, true);
+
+            if (bookNo) {
+                docMeta.bookNo = bookNo;
+                let bookInput = document.querySelector('.meta-field[data-field="bookNo"]');
+                if (bookInput) bookInput.value = bookNo;
+            }
+        } catch (error) {
+            console.warn("⚠️ ไม่สามารถโหลดข้อมูลอัตโนมัติได้:", error);
+        }
+    }
+
+    async function loadDataByBillNo(targetBillNo, isAuto = false) {
+    const bNo = (typeof targetBillNo === 'string' ? targetBillNo : null) || document.getElementById("searchOldBillNo")?.value || "";
+    const trimmedBNo = bNo.trim();
+
+    if (!trimmedBNo) {
+        showToast("กรุณากรอกเลขที่บิลที่ต้องการค้นหา", true);
         return;
     }
 
-    const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
+    let foundBill = null;
 
     try {
-        await auth.sendPasswordResetEmail(email);
-        showMessage('ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว', 'success');
+        const user = await requireQuotationUser();
+        if (!user) return;
+        const docRef = await quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, trimmedBNo)).get();
+        if (docRef.exists && docRef.data().ownerUid === user.uid) foundBill = docRef.data();
     } catch (error) {
-        showMessage(friendlyError(error.code));
+        console.error("⚠️ ไม่สามารถดึงข้อมูลจาก Firebase ได้:", error);
+        showToast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore", true);
     }
-});
+
+    if (!foundBill) {
+        let savedBills = [];
+        const source1 = localStorage.getItem('saved_quotations');
+        const source2 = localStorage.getItem('saved_quot_purchases');
+
+        if (source1) {
+            try { savedBills = savedBills.concat(JSON.parse(source1)); } catch(e){}
+        }
+        if (source2) {
+            try { savedBills = savedBills.concat(JSON.parse(source2)); } catch(e){}
+        }
+
+        foundBill = savedBills.find(b => {
+            let currentBillNo = (b.billNo || b.quotationNo || '').toString().trim();
+            return currentBillNo === trimmedBNo;
+        });
+    }
+
+    if (foundBill) {
+        docMeta.custName = foundBill.custName || foundBill.customerName || "";
+        docMeta.custAddress = foundBill.custAddress || foundBill.address || "";
+        docMeta.custTaxNo = foundBill.custTaxNo || foundBill.customerTaxNo || foundBill.taxNo || foundBill.tax || "";
+        docMeta.quotSubject = foundBill.quotSubject || foundBill.subject || "";
+        docMeta.quotEnclose = foundBill.quotEnclose || foundBill.enclose || "-";
+        docMeta.bookNo = foundBill.bookNo || "-";
+        docMeta.billNo = foundBill.billNo || foundBill.quotationNo || autoBillNo;
+        docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
+        docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
+        docMeta.paymentTerm = foundBill.paymentTerm || "";
+        docMeta.bankDetails = foundBill.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)";
+        docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
+        
+        docMeta.sigSalesName = foundBill.sigSalesName || foundBill.salesName || sessionStorage.getItem('temp_sales_name') || "";
+        docMeta.sigSalesDate = foundBill.sigSalesDate || foundBill.salesDate || foundBill.billDate || currentDateFormatted;
+        
+        if (foundBill.items && Array.isArray(foundBill.items)) {
+            itemsData = foundBill.items;
+        } else if (foundBill.itemsData && Array.isArray(foundBill.itemsData)) {
+            itemsData = foundBill.itemsData;
+        }
+
+        isLoadedExistingBill = true;
+
+        if (typeof renderDocument === 'function') {
+            renderDocument();
+        }
+        
+        let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
+        if (dateInput) {
+            dateInput.value = docMeta.billDate;
+        }
+
+        let salesDateInput = document.querySelector('.meta-field[data-field="sigSalesDate"]') || document.getElementById('sigSalesDate');
+        if (salesDateInput) {
+            salesDateInput.value = docMeta.sigSalesDate;
+        }
+
+        if (!foundBill.sigSalesName && !foundBill.salesName && docMeta.custName) {
+            await autoFillSalesNameForCustomer(docMeta.custName);
+        }
+
+        showToast(`ดึงข้อมูลใบเสนอราคาเลขที่ ${trimmedBNo} สำเร็จ!`);
+    } else {
+        if (!isAuto) {
+            showToast("ไม่พบข้อมูลเลขที่ใบเสนอราคานี้ในระบบ", true);
+        }
+    }
+}
+
+    window.onload = function() {
+        calculateTotals();
+        loadCustomerDropdown();
+        renderDocument(); 
+        
+        let dateField = document.getElementById('billDate');
+        let sigSalesDate = document.getElementById('sigSalesDate');
+        let billNoField = document.getElementById('billNo');
+        
+        let d = new Date();
+        let day = String(d.getDate()).padStart(2, '0');
+        let month = String(d.getMonth() + 1).padStart(2, '0');
+        let year = d.getFullYear() + 543;
+        let currentDateStr = `${day}/${month}/${year}`;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const hasBillNoParam = urlParams.has('billNo') || urlParams.has('source');
+
+        if (!hasBillNoParam) {
+            if(!dateField || !dateField.value) docMeta.billDate = currentDateStr;
+            if(!sigSalesDate || !sigSalesDate.value) docMeta.sigSalesDate = currentDateStr;
+        }
+        
+        renderDocument();
+    };
+    
+    function formatToInputDate(dateStr) {
+        if (!dateStr) return "";
+        if (dateStr.includes('T')) {
+            return dateStr.split('T')[0];
+        }
+        let d = new Date(dateStr);
+        if (!isNaN(d.getTime())) {
+            let year = d.getFullYear();
+            let month = String(d.getMonth() + 1).padStart(2, '0');
+            let day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        return dateStr;
+    }
+
+    let dateInput = document.querySelector('.meta-field[data-field="billDate"]') || document.getElementById('billDate');
+    if (dateInput) {
+        dateInput.value = formatToInputDate(docMeta.billDate);
+    }
+
+    let sigDateInput = document.querySelector('.meta-field[data-field="sigSalesDate"]') || document.getElementById('sigSalesDate');
+    if (sigDateInput) {
+        sigDateInput.value = formatToInputDate(docMeta.sigSalesDate);
+    }	
+	
+	async function selectCustomer(selectElement) {
+        const selectedName = selectElement.value;
+        
+        let foundCustomer = null;
+        if (typeof allCustomersData !== 'undefined' && Array.isArray(allCustomersData)) {
+            foundCustomer = allCustomersData.find(c => {
+                let cName = typeof c === 'string' ? c : (c.name || c.customerName || c.companyName || '');
+                return cName === selectedName;
+            });
+        }
+
+        let custNameValue = "";
+        let custAddressValue = "";
+        let custTaxNoValue = ""; 
+        let custItems = null;
+
+        if (foundCustomer && typeof foundCustomer === 'object') {
+            custNameValue = foundCustomer.name || foundCustomer.customerName || foundCustomer.companyName || selectedName;
+            custAddressValue = foundCustomer.address || foundCustomer.custAddress || '';
+            custTaxNoValue = foundCustomer.taxNo || foundCustomer.customerTaxNo || foundCustomer.tax || ''; 
+            custItems = foundCustomer.items || null;
+        } else {
+            custNameValue = selectedName;
+            custAddressValue = "";
+            custTaxNoValue = "";
+        }
+
+        docMeta.custName = custNameValue;
+        docMeta.custAddress = custAddressValue;
+        docMeta.custTaxNo = custTaxNoValue; 
+
+        if (custItems && Array.isArray(custItems) && custItems.length > 0) {
+            itemsData = custItems;
+        }
+
+        renderDocument();
+    await autoFillSalesNameForCustomer(custNameValue);
+    }
+
+   window.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const billNoParam = urlParams.get('billNo');
+        const bookNoParam = urlParams.get('bookNo');
+        const salesNameParam = urlParams.get('salesName'); 
+        const autoPrint = urlParams.get('autoPrint'); 
+
+        if (salesNameParam) {
+            const decodedSalesName = decodeURIComponent(salesNameParam);
+            sessionStorage.setItem('temp_sales_name', decodedSalesName);
+            let salesNameInput = document.getElementById('sigSalesName');
+            if (salesNameInput) {
+                salesNameInput.value = decodedSalesName;
+            }
+        }
+
+        if (billNoParam) {
+            const cleanBillNo = billNoParam.replace(/^:/, '').trim();
+            const cleanBookNo = bookNoParam ? bookNoParam.replace(/^:/, '').trim() : '';
+
+            let searchInput = document.getElementById('searchOldBillNo');
+            if (searchInput) searchInput.value = cleanBillNo;
+
+            if (typeof autoLoadBillDataOnStartup === 'function' && quotationCurrentUser) {
+                autoLoadBillDataOnStartup(cleanBillNo, cleanBookNo);
+            }
+        }
+
+        setTimeout(() => {
+            let savedSalesName = sessionStorage.getItem('temp_sales_name') || (salesNameParam ? decodeURIComponent(salesNameParam) : '');
+            if (savedSalesName) {
+                let salesNameInput = document.getElementById('sigSalesName');
+                if (salesNameInput) {
+                    salesNameInput.value = savedSalesName;
+                }
+            }
+        }, 500);
+
+        if (autoPrint === 'true') {
+            setTimeout(() => {
+                if (quotationCurrentUser) {
+                    window.print();
+                }
+            }, 1200);
+        }
+
+        if (urlParams.get('source') === 'company-purchase-history') {
+            if (window.history && window.history.replaceState) {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('source');
+                cleanUrl.searchParams.delete('data');
+                window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
+            }
+            try {
+                const encodedData = urlParams.get('data');
+                let payload = null;
+                if (encodedData) {
+                    payload = JSON.parse(decodeURIComponent(encodedData));
+                }
+
+                if (payload && Array.isArray(payload.items)) {
+                    docMeta.custName = String(payload.companyName || payload.customerName || '');
+                    docMeta.custAddress = String(payload.address || ''); 
+                    docMeta.custTaxNo = String(payload.taxNo || '');     
+                    docMeta.quotSubject = 'เสนอราคาสินค้า';
+                    
+                    itemsData = payload.items.map(item => ({
+                        desc: String(item.desc || item.name || ''),
+                        qty: Math.max(1, Number(item.qty) || 1),
+                        unit: String(item.unit || ''),
+                        price: Math.max(0, Number(item.price) || 0)
+                    })).filter(item => item.desc.trim());
+
+                    if (!itemsData.length) {
+                        itemsData = [{ desc: '', model: '', qty: 1, unit: '', price: 0 }];
+                    }
+
+                    renderDocument();
+
+                    document.querySelectorAll('.meta-field[data-field="custName"]').forEach(el => el.value = docMeta.custName);
+                    document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress); 
+                    document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
+                    document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
+					
+                    await autoFillSalesNameForCustomer(docMeta.custName);
+
+                    if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
+                    if (typeof adjustCustomerAddressHeight === 'function') adjustCustomerAddressHeight();
+                    if (typeof showToast === 'function') showToast(`นำเข้ารายการสินค้าและที่อยู่สำเร็จ (${itemsData.length} รายการ)`);
+                }
+            } catch (err) {
+                console.error('นำเข้ารายการสินค้าไม่สำเร็จ:', err);
+                alert('ไม่สามารถนำรายการสินค้ามาแสดงได้ กรุณาลองใหม่อีกครั้ง');
+            }
+        }
+    });
+
+    function adjustTextareaHeight(ta) {
+        if (!ta) return;
+        ta.style.height = '22px';
+        const contentHeight = Math.max(22, ta.scrollHeight);
+        ta.style.height = contentHeight + 'px';
+    }
+
+    function adjustAllItemDescriptions() {
+        document.querySelectorAll('textarea.item-desc').forEach(function(ta) {
+            adjustTextareaHeight(ta);
+        });
+    }
+
+    function adjustCustomerAddressHeight() {
+        document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
+            ta.style.height = 'auto';
+            const contentHeight = Math.max(22, ta.scrollHeight);
+            ta.style.height = contentHeight + 'px';
+        });
+    }
+
+    window.addEventListener('load', function() {
+        document.querySelectorAll('textarea.item-desc').forEach(function(ta) {
+            adjustTextareaHeight(ta);
+        });
+        adjustCustomerAddressHeight();
+    });
+
+    document.addEventListener('input', function(e) {
+        if (!e.target) return;
+
+        if (e.target.matches('textarea.item-desc')) {
+            adjustTextareaHeight(e.target);
+        } else if (e.target.matches('textarea[data-field="custAddress"]')) {
+            adjustCustomerAddressHeight();
+        } else if (e.target.matches('textarea.bank-info-textarea')) {
+            } else if (e.target.matches('textarea.inline-textarea, textarea.meta-field')) {
+            e.target.style.height = 'auto';
+            e.target.style.height = Math.max(22, e.target.scrollHeight) + 'px';
+        }
+    });
+
+    window.addEventListener('resize', function() {
+        requestAnimationFrame(adjustAllItemDescriptions);
+    });
+
+    window.addEventListener('beforeprint', function() {
+        adjustAllItemDescriptions();
+        adjustCustomerAddressHeight();
+        document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
+            const contentHeight = Math.max(22, ta.scrollHeight);
+            ta.style.setProperty('height', contentHeight + 'px', 'important');
+        });
+    });
+
+    window.addEventListener('afterprint', function() {
+        document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
+            ta.style.removeProperty('height');
+        });
+        requestAnimationFrame(function() {
+            adjustAllItemDescriptions();
+            adjustCustomerAddressHeight();
+        });
+    });
+
+    async function generateNextQuotationNo(increment = true) {
+        return await generateFormattedQuotationNo(increment);
+    }
+
+    async function saveQuotationData(isSaveAs = false) {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        const salesNameInput = document.querySelector('.meta-field[data-field="sigSalesName"]');
+        const currentSalesName = (salesNameInput ? salesNameInput.value : docMeta.sigSalesName || '').trim();
+        if (!currentSalesName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้กรอกชื่อผู้เสนอราคา',
+                text: 'กรุณากรอกชื่อผู้เสนอราคาก่อนทำการบันทึกใบเสนอราคา',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+        docMeta.sigSalesName = currentSalesName;
+
+        const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
+        if (cleanItems.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ไม่สามารถบันทึกได้',
+                text: 'กรุณากรอกรายการสินค้าอย่างน้อย 1 รายการก่อนทำการบันทึก',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+
+        let targetBillNo = (docMeta.billNo || '').trim();
+        const docRefPreview = targetBillNo
+            ? quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, targetBillNo))
+            : null;
+        let isUpdatingExistingBill = false;
+
+        if (!isSaveAs && docRefPreview) {
+            try {
+                const checkSnap = await docRefPreview.get();
+                if (checkSnap.exists && checkSnap.data().ownerUid === user.uid) {
+                    isUpdatingExistingBill = true;
+                }
+            } catch (e) {
+                if (isLoadedExistingBill) isUpdatingExistingBill = true;
+            }
+        }
+
+        if (isUpdatingExistingBill) {
+            const verified = await verifyCurrentUserPassword(
+                `ยืนยันรหัสผ่านเพื่อแก้ไขบิล ${targetBillNo}`,
+                `กำลังบันทึกการแก้ไขใบเสนอราคาเลขที่ <b>${targetBillNo}</b> กรุณาใส่รหัสผ่านที่ใช้เข้าสู่ระบบ`
+            );
+            if (!verified) return;
+        }
+
+        showCloudLoading("กำลังออกเลขที่บิลและบันทึกลง Firebase...");
+        try {
+            if (!targetBillNo) {
+                targetBillNo = await generateNextQuotationNo(true);
+                docMeta.billNo = targetBillNo;
+            }
+
+            const itemsToSave = JSON.parse(JSON.stringify(cleanItems));
+
+            let subTotal = 0;
+            itemsToSave.forEach(it => {
+                subTotal += (parseFloat(String(it.qty).replace(/,/g, '')) || 0) *
+                            (parseFloat(String(it.price).replace(/,/g, '')) || 0);
+            });
+            const discountRate = parseFloat(docMeta.discountRate) || 0;
+            const netTotal = Math.max(0, subTotal - (subTotal * discountRate / 100));
+            const grandTotal = netTotal * 1.07;
+            const now = new Date().toISOString();
+            const record = {
+                ...docMeta,
+                billNo: targetBillNo,
+                items: itemsToSave,
+                grandTotal,
+                ownerUid: user.uid,
+                ownerEmail: user.email || '',
+                updatedAt: now
+            };
+
+            const docRef = quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, targetBillNo));
+            const existing = await docRef.get();
+            await docRef.set({
+                ...record,
+                createdAt: existing.exists && existing.data().createdAt ? existing.data().createdAt : now
+            }, { merge: true });
+
+            isLoadedExistingBill = true;
+
+            let savedList = [];
+            try { savedList = JSON.parse(localStorage.getItem(quotationCacheKey(user.uid)) || '[]'); }
+            catch (e) { savedList = []; }
+            const index = savedList.findIndex(b => String(b.billNo || '').trim() === targetBillNo);
+            if (index >= 0) savedList[index] = record;
+            else savedList.unshift(record);
+            localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(savedList));
+            localStorage.setItem('saved_quotations', JSON.stringify(savedList));
+
+            renderDocument();
+            showToast(isSaveAs
+                ? `บันทึกใบเสนอราคาใหม่ ${targetBillNo} ลง Firebase สำเร็จ`
+                : `บันทึกใบเสนอราคา ${targetBillNo} ลง Firebase สำเร็จ`);
+        } catch (err) {
+            console.error("บันทึกใบเสนอราคาลง Firebase ไม่สำเร็จ:", err);
+            showToast(`บันทึก Firebase ไม่สำเร็จ: ${err.message || err.code || 'โปรดตรวจสอบ Firestore Rules'}`, true);
+        } finally {
+            hideCloudLoading();
+        }
+    }
+
+    async function saveAsQuotationData() {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        const salesNameInput = document.querySelector('.meta-field[data-field="sigSalesName"]');
+        const currentSalesName = (salesNameInput ? salesNameInput.value : docMeta.sigSalesName || '').trim();
+        if (!currentSalesName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้กรอกชื่อผู้เสนอราคา',
+                text: 'กรุณากรอกชื่อผู้เสนอราคาก่อนทำการบันทึกใบเสนอราคา',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+        docMeta.sigSalesName = currentSalesName;
+
+        const cleanItems = itemsData.filter(it => (it.desc || '').trim() !== '' || Number(it.price) > 0);
+        if (cleanItems.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ไม่สามารถบันทึกได้',
+                text: 'กรุณากรอกรายการสินค้าอย่างน้อย 1 รายการก่อนทำการบันทึก',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+
+        const result = await Swal.fire({
+            title: 'บันทึกเป็นฉบับใหม่ (Save As)',
+            text: 'ต้องการสร้างใบเสนอราคาเป็นฉบับใหม่ (รันเลขที่บิลและใช้วันที่ปัจจุบัน) หรือไม่?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'บันทึกฉบับใหม่',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#0284c7'
+        });
+
+        if (!result.isConfirmed) return;
+
+        showCloudLoading("กำลังรันเลขที่บิลและบันทึกข้อมูล...");
+        try {
+            const newGeneratedNo = await generateFormattedQuotationNo(true);
+            docMeta.billNo = newGeneratedNo;
+
+            const d = new Date();
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear() + 543;
+            const currentStr = `${day}/${month}/${year}`;
+
+            docMeta.billDate = currentStr;
+            docMeta.sigSalesDate = currentStr;
+
+            document.querySelectorAll('.meta-field[data-field="billDate"]').forEach(el => el.value = currentStr);
+            document.querySelectorAll('.meta-field[data-field="sigSalesDate"]').forEach(el => el.value = currentStr);
+
+            await saveQuotationData(true);
+        } catch (err) {
+            hideCloudLoading();
+            showToast(`รันเลขที่บิลไม่สำเร็จ: ${err.message || err.code}`, true);
+            return;
+        }
+    }
+
+    function openViewDataModal() {
+        const modal = document.getElementById('viewDataModal');
+        if (modal) {
+            modal.classList.add('active');
+            renderSavedQuotationsList();
+        }
+    }
+
+    function closeViewDataModal() {
+        const modal = document.getElementById('viewDataModal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+    }
+
+    async function renderSavedQuotationsList() {
+        const wrapper = document.getElementById('savedQuotationsTableWrapper');
+        if (!wrapper) return;
+        const user = await requireQuotationUser();
+        if (!user) {
+            wrapper.innerHTML = `<div style="text-align:center;padding:30px;color:#dc2626;">กรุณาเข้าสู่ระบบก่อนดูรายการใบเสนอราคา</div>`;
+            return;
+        }
+        wrapper.innerHTML = `<div style="text-align:center;padding:30px;color:#64748b;">กำลังโหลดข้อมูลจาก Firebase...</div>`;
+        const keyword = (document.getElementById('filterSavedQuotInput')?.value || '').trim().toLowerCase();
+        let savedList = [];
+        try {
+            savedList = await getCloudQuotationList();
+        } catch (error) {
+            console.error("โหลดรายการใบเสนอราคาไม่สำเร็จ:", error);
+            wrapper.innerHTML = `<div style="text-align:center;padding:30px;color:#dc2626;">โหลดข้อมูลจาก Firebase ไม่สำเร็จ (${String(error.code || error.message || 'Unknown error')})</div>`;
+            return;
+        }
+
+        if (keyword) {
+            savedList = savedList.filter(item =>
+                String(item.billNo || '').toLowerCase().includes(keyword) ||
+                String(item.custName || '').toLowerCase().includes(keyword)
+            );
+        }
+
+        if (savedList.length === 0) {
+            wrapper.innerHTML = `<div style="text-align:center; padding: 30px; color: #94a3b8;">ยังไม่มีข้อมูลใบเสนอราคาที่บันทึกไว้</div>`;
+            return;
+        }
+
+        let html = `
+            <table class="saved-list-table">
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">เลขที่</th>
+                        <th style="width: 15%;">วันที่</th>
+                        <th style="width: 32%;">ชื่อลูกค้า</th>
+                        <th style="width: 15%; text-align: right;">ยอดสุทธิ</th>
+                        <th style="width: 20%; text-align: center;">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        savedList.forEach(item => {
+            const safeBillNo = String(item.billNo || '').replace(/'/g, "\'");
+            const total = Number(item.grandTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            html += `
+                <tr>
+                    <td style="font-weight: 700; color: var(--primary-color);">${item.billNo || '-'}</td>
+                    <td>${item.billDate || '-'}</td>
+                    <td>${item.custName || '<span style="color:#94a3b8;">ไม่ระบุชื่อลูกค้า</span>'}</td>
+                    <td style="text-align: right; font-weight: 600;">${total}</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                        <button class="btn-mini btn-mini-edit" onclick="editSavedQuotation('${safeBillNo}')">แก้ไข</button>
+                        <button class="btn-mini btn-mini-del" onclick="deleteSavedQuotation('${safeBillNo}')">ลบ</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        wrapper.innerHTML = html;
+    }
+
+    async function editSavedQuotation(billNo) {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        closeViewDataModal();
+
+        const verified = await verifyCurrentUserPassword(
+            `ยืนยันรหัสผ่านเพื่อแก้ไขบิล ${billNo}`,
+            `กรุณาใส่รหัสผ่านที่ใช้เข้าสู่ระบบเพื่อดึงข้อมูลใบเสนอราคาเลขที่ <b>${billNo}</b> มาแก้ไข`
+        );
+        if (!verified) return;
+
+        await loadDataByBillNo(billNo, false);
+    }
+
+    async function deleteSavedQuotation(billNo) {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        closeViewDataModal();
+
+        const verified = await verifyCurrentUserPassword(
+            `ยืนยันรหัสผ่านเพื่อลบบิล ${billNo}`,
+            `คุณกำลังจะลบใบเสนอราคาเลขที่ <b>${billNo}</b> ออกจากระบบอย่างถาวร กรุณาใส่รหัสผ่านที่ใช้เข้าสู่ระบบเพื่อยืนยัน`
+        );
+        if (!verified) return;
+
+        showCloudLoading(`กำลังลบใบเสนอราคา ${billNo}...`);
+        try {
+            const docRef = quotationDb.collection("quotations").doc(quotationDocumentId(user.uid, billNo));
+            const snapshot = await docRef.get();
+            if (snapshot.exists && snapshot.data().ownerUid === user.uid) await docRef.delete();
+
+            let savedList = [];
+            try { savedList = JSON.parse(localStorage.getItem(quotationCacheKey(user.uid)) || '[]'); }
+            catch (e) { savedList = []; }
+            savedList = savedList.filter(b => String(b.billNo || '').trim() !== String(billNo).trim());
+            localStorage.setItem(quotationCacheKey(user.uid), JSON.stringify(savedList));
+            localStorage.setItem('saved_quotations', JSON.stringify(savedList));
+
+            if (String(docMeta.billNo || '').trim() === String(billNo).trim()) {
+                isLoadedExistingBill = false;
+            }
+
+            await renderSavedQuotationsList();
+            showToast(`ลบใบเสนอราคาเลขที่ ${billNo} จาก Firebase แล้ว`);
+        } catch (err) {
+            console.error("ลบใบเสนอราคาจาก Firebase ไม่สำเร็จ:", err);
+            showToast(`ลบข้อมูลไม่สำเร็จ: ${err.message || err.code || 'โปรดตรวจสอบ Firestore Rules'}`, true);
+        } finally {
+            hideCloudLoading();
+        }
+    }
+
+    async function resetNewQuotation() {
+        const confirmResult = await Swal.fire({
+            title: 'สร้างใบเสนอราคาใหม่?',
+            text: 'ต้องการล้างข้อมูลหน้าปัจจุบันเพื่อเริ่มใบเสนอราคาใหม่ใช่หรือไม่? (ระบบจะออกเลขที่บิลให้อัตโนมัติเมื่อกดบันทึก)',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'ล้างฟอร์ม',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#f59e0b'
+        });
+        if (!confirmResult.isConfirmed) return;
+
+        isLoadedExistingBill = false;
+        docMeta = {
+            custName: "",
+            custAddress: "",
+            custTaxNo: "",
+            quotSubject: "",
+            quotEnclose: "-",
+            bookNo: "-",
+            billNo: "",
+            billDate: currentDateFormatted,
+            paymentTerm: "",
+            bankDetails: docMeta.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)",
+            remarkText: "",
+            discountRate: 0,
+            sigCustomerName: "",
+            sigCustomerDate: "",
+            sigSalesName: sessionStorage.getItem('temp_sales_name') || "",
+            sigSalesDate: currentDateFormatted
+        };
+        itemsData = Array.from({ length: 12 }, () => ({ desc: "", qty: 1, unit: "", price: 0.00 }));
+        renderDocument();
+        showToast("ล้างฟอร์มเรียบร้อย พร้อมสร้างใบเสนอราคาใหม่ (เลขที่บิลจะรันเมื่อกดบันทึก)");
+    }
+
+    const originalRenderDocument = renderDocument;
+    renderDocument = function() {
+        originalRenderDocument();
+        requestAnimationFrame(function() {
+            adjustAllItemDescriptions();
+            adjustCustomerAddressHeight();
+            requestAnimationFrame(function() {
+                adjustAllItemDescriptions();
+                adjustCustomerAddressHeight();
+            });
+        });
+    };
+	
+function printCustomPDF() {
+    const domCustInput = document.querySelector('textarea.meta-field[data-field="custName"]');
+    const rawCustName = (domCustInput ? domCustInput.value : (docMeta.custName || '')).trim();
+
+    docMeta.custName = rawCustName;
+
+    let companyName = rawCustName.split('\n')[0].trim();
+    if (!companyName) {
+        companyName = "ไม่ระบุชื่อบริษัท";
+    }
+
+    companyName = companyName
+        .replace(/[\/\\?%*:|"<>]/g, '_')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const domBillNoInput = document.querySelector('input.meta-field[data-field="billNo"]');
+    let billNo = (domBillNoInput ? domBillNoInput.value : (docMeta.billNo || '')).trim();
+    billNo = billNo.replace(/[\/\\?%*:|"<>]/g, '_');
+
+    const defaultFileName = billNo ? `${companyName}_${billNo}` : companyName;
+
+    Swal.fire({
+        title: 'ตั้งชื่อไฟล์ PDF ก่อนพิมพ์/บันทึก',
+        text: `ชื่อบริษัทที่ตรวจพบ: ${companyName}`,
+        input: 'text',
+        inputValue: defaultFileName,
+        inputAttributes: {
+            autocapitalize: 'off'
+        },
+        showCancelButton: true,
+        confirmButtonText: 'พิมพ์ / บันทึก PDF',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#2e7d32',
+        cancelButtonColor: '#64748b',
+        inputValidator: (value) => {
+            if (!value || !value.trim()) {
+                return 'กรุณากรอกชื่อไฟล์ PDF!';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed && result.value) {
+            const customFileName = result.value.trim().replace(/[\/\\?%*:|"<>]/g, '_');
+            const originalTitle = document.title;
+
+            document.title = customFileName;
+
+            const restoreTitle = () => {
+                document.title = originalTitle;
+                window.removeEventListener('afterprint', restoreTitle);
+            };
+            window.addEventListener('afterprint', restoreTitle);
+
+            window.print();
+
+            setTimeout(() => {
+                if (document.title === customFileName) {
+                    document.title = originalTitle;
+                }
+            }, 3000);
+        }
+    });
+}
+
+async function getCompaniesBySalesperson(salesName) {
+    const user = quotationAuth.currentUser;
+    if (!user) {
+        console.warn("ยังไม่ได้เข้าสู่ระบบ");
+        return [];
+    }
+
+    try {
+        const snapshot = await quotationDb.collection("quotations")
+            .where("ownerUid", "==", user.uid)
+            .where("sigSalesName", "==", salesName)
+            .get();
+
+        const companySet = new Set();
+
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            const custName = (data.custName || "").trim();
+            if (custName) {
+                companySet.add(custName);
+            }
+        });
+
+        const uniqueCompanies = Array.from(companySet);
+        console.log(`บริษัทที่ "${salesName}" เคยเสนอราคาให้:`, uniqueCompanies);
+        return uniqueCompanies;
+
+    } catch (error) {
+        console.error("เกิดข้อผิดพลาดในการดึงข้อมูล:", error);
+        return [];
+    }
+}
+
+async function autoFillSalesNameForCustomer(companyName) {
+    if (!companyName) return;
+    try {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
+        let savedList = await getCloudQuotationList();
+        
+        const cleanTargetComp = String(companyName).trim().toLowerCase();
+        const matched = savedList.find(b => {
+            const bComp = String(b.custName || b.customerName || '').trim().toLowerCase();
+            const bSales = String(b.sigSalesName || b.salesName || '').trim();
+            return bComp === cleanTargetComp && bSales !== '';
+        });
+
+        if (matched && (matched.sigSalesName || matched.salesName)) {
+            const salesName = matched.sigSalesName || matched.salesName;
+            docMeta.sigSalesName = salesName;
+            
+            document.querySelectorAll('.meta-field[data-field="sigSalesName"]').forEach(el => {
+                el.value = salesName;
+            });
+            
+            showToast(`ดึงชื่อผู้เสนอราคา "${salesName}" ของบริษัทนี้โดยอัตโนมัติ`);
+        }
+    } catch (err) {
+        console.warn("ไม่สามารถดึงประวัติชื่อผู้เสนอราคาได้:", err);
+    }
+}
 </script>
+
 </body>
 </html>
