@@ -1208,7 +1208,21 @@ textarea.item-desc {
     padding-right: 6px !important;
     box-sizing: border-box !important;
 }
-
+@media print {
+    .footer-table td.discount-cell {
+        padding: 0 !important;
+        vertical-align: middle !important;
+    }
+    .footer-table input.discountAmount {
+        display: block !important;
+        width: 100% !important;
+        padding: 4px 6px !important;
+        text-align: right !important;
+        line-height: 1.2 !important;
+        font-size: 10.5px !important;
+        box-sizing: border-box !important;
+    }
+}
 </style>
 
 </head>
@@ -2298,7 +2312,9 @@ function renderDocument() {
                             ส่วนลด (<input type="text" class="discountRate" style="width: 35px; text-align: center; border: none; background: transparent; outline: none;" value="${docMeta.discountRate}" oninput="updateMeta('discountRate', this.value); calculateTotals()">%)
                         </div>
                     </td>
-                    <td style="text-align: right; padding-right: 12px;"><input type="text" class="discountAmount" style="width: 100%; text-align: right; font-weight: 700; color: var(--danger-color); border: none; background: transparent; outline: none;" value="0.00" readonly></td>
+                    <td class="discount-cell" style="text-align: right; padding: 0;">
+    <input type="text" class="discountAmount" style="width: 100%; padding: 6px; text-align: right; font-weight: 700; color: var(--danger-color); border: none; background: transparent; outline: none; box-sizing: border-box;" value="0.00" readonly>
+</td>
                 </tr>
                 <tr>
                     <td class="footer-total-label" style="color: var(--primary-color); text-align: center;">รวมราคาสินค้าสุทธิ (Net Total)</td>
