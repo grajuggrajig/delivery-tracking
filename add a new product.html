@@ -261,7 +261,15 @@
                         placeholder="เช่น Uni Paint Marker, A4 Paper"
                         class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/85 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors text-xs sm:text-sm">
                 </div>
-
+<div id="add-group-companies-container" class="hidden p-3 bg-teal-50/90 border border-teal-200 rounded-xl space-y-1.5">
+    <label class="flex items-start gap-2 cursor-pointer">
+        <input type="checkbox" id="add-group-companies-checkbox" checked class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4">
+        <span class="text-[11px] text-teal-900 leading-snug font-medium">
+            <b>🏢 เพิ่มให้บริษัทในกลุ่มเครือเดียวกันพร้อมกัน:</b> บันทึกรายการสินค้านี้ให้ทุกบริษัทที่อยู่ภายใต้กลุ่มเครือเดียวกันอัตโนมัติ
+        </span>
+    </label>
+    <div id="add-group-companies-preview" class="text-[11px] font-semibold text-teal-800 pl-6"></div>
+</div>
                 <!-- ตัวเลือกสำหรับการซิงค์ข้อมูลบริษัทในกลุ่มเครือเดียวกันเฉพาะตอนแก้ไขสินค้า พร้อม Real-time Preview -->
                 <div id="sync-affiliated-group-container" class="hidden p-3 bg-teal-50/90 border border-teal-200 rounded-xl space-y-1.5">
                     <label class="flex items-start gap-2 cursor-pointer">
@@ -2658,23 +2666,50 @@
                 }
 
                 resetForm();
-            } else if (isMultiSelectMode) {
-                if (persistentCheckedCompanies.size === 0) {
-                    alert('กรุณาเลือกอย่างน้อย 1 บริษัท');
+            } else {
+                const primaryCompanies = isMultiSelectMode
+                    ? Array.from(persistentCheckedCompanies).map(cleanCompanyName).filter(Boolean)
+                    : [cleanCompanyName(companySelectHidden.value || companySearchInput.value.trim())].filter(Boolean);
+
+                if (primaryCompanies.length === 0) {
+                    alert('กรุณาเลือกชื่อบริษัท');
                     return;
                 }
 
-                const selectedCompanies = Array.from(persistentCheckedCompanies);
-                for (let i = 0; i < selectedCompanies.length; i += 450) {
+                const extraGroupCompanies = (addGroupCompaniesCheckbox && addGroupCompaniesCheckbox.checked)
+                    ? getAffiliatedGroupCompaniesForNewProduct()
+                    : [];
+
+                const finalTargetMap = new Map();
+                [...primaryCompanies, ...extraGroupCompanies].forEach((cName) => {
+                    const cleaned = cleanCompanyName(cName);
+                    const sKey = getStrictCompanyKey(cleaned);
+                    if (cleaned && sKey && !finalTargetMap.has(sKey)) {
+                        finalTargetMap.set(sKey, cleaned);
+                    }
+                });
+
+                const finalTargets = Array.from(finalTargetMap.values());
+                let addedCount = 0;
+                let skippedExistingCount = 0;
+
+                for (let i = 0; i < finalTargets.length; i += 450) {
                     const batch = db.batch();
-                    selectedCompanies.slice(i, i + 450).forEach(compName => {
-                        const cleanedComp = cleanCompanyName(compName);
-                        const compKey = getStrictCompanyKey(cleanedComp);
+                    finalTargets.slice(i, i + 450).forEach((compName) => {
+                        const compKey = getStrictCompanyKey(compName);
+                        const alreadyHasSameName = getProductsForCompany(compKey, true).some(
+                            (p) => String(p.name || '').trim().toLowerCase() === name.toLowerCase()
+                        );
+                        if (alreadyHasSameName) {
+                            skippedExistingCount++;
+                            return;
+                        }
                         const newDocRef = db.collection('companyProducts').doc();
                         batch.set(newDocRef, {
-                            companyName: cleanedComp,
-                            company: cleanedComp,
+                            companyName: compName,
+                            company: compName,
                             companyKey: compKey,
+                            groupName: companyGroupMap.get(compKey) || '',
                             name: name,
                             cost: cost,
                             price: price,
@@ -2682,48 +2717,34 @@
                             ownerUid: (auth.currentUser && auth.currentUser.uid) || '',
                             createdAt: firebase.firestore.FieldValue.serverTimestamp()
                         });
+                        addedCount++;
                     });
                     await batch.commit();
                 }
 
-                const successMsg = `เพิ่มสินค้าไปยัง ${selectedCompanies.length} บริษัทสำเร็จ!`;
-                showMessage(successMsg, 'success');
-                showNotification(successMsg, 'success');
-                form.reset();
-                duplicateWarning.classList.add('hidden');
-                persistentCheckedCompanies.clear();
-                renderMultiCheckboxes(multiSearchInput.value);
-                checkDuplicateStatus();
-            } else {
-                const company = cleanCompanyName(companySelectHidden.value || companySearchInput.value.trim());
-                if (!company) {
-                    alert('กรุณาเลือกชื่อบริษัท');
-                    return;
+                let successMsg = `บันทึกสินค้าเข้าสู่ ${addedCount} บริษัทสำเร็จ!`;
+                if (skippedExistingCount > 0) {
+                    successMsg += ` (ข้ามบริษัทที่มีชื่อสินค้านี้อยู่แล้ว ${skippedExistingCount} แห่ง)`;
                 }
-                const companyKey = getStrictCompanyKey(company);
-
-                await db.collection('companyProducts').add({
-                    companyName: company,
-                    company: company,
-                    companyKey: companyKey,
-                    name: name,
-                    cost: cost,
-                    price: price,
-                    unit: unit,
-                    ownerUid: (auth.currentUser && auth.currentUser.uid) || '',
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                const successMsg = 'บันทึกสินค้าเข้าสู่ Firestore สำเร็จ!';
                 showMessage(successMsg, 'success');
                 showNotification(successMsg, 'success');
-                const keepCompany = company;
+
                 form.reset();
-                companySearchInput.value = keepCompany;
-                companySelectHidden.value = keepCompany;
-                filterCompany.value = keepCompany;
                 duplicateWarning.classList.add('hidden');
-                currentPage = 1;
-                renderTable();
+                if (isMultiSelectMode) {
+                    persistentCheckedCompanies.clear();
+                    renderMultiCheckboxes(multiSearchInput.value);
+                } else {
+                    const keepCompany = primaryCompanies[0];
+                    companySearchInput.value = keepCompany;
+                    companySelectHidden.value = keepCompany;
+                    filterCompany.value = keepCompany;
+                    currentPage = 1;
+                    renderTable();
+                }
+                if (typeof updateAddGroupCompaniesPreview === 'function') {
+                    updateAddGroupCompaniesPreview();
+                }
                 checkDuplicateStatus();
             }
 
@@ -2849,6 +2870,68 @@
         }
         updateUniqueCompanyCounts();
     });
+	
+	const addGroupCompaniesContainer = document.getElementById('add-group-companies-container');
+const addGroupCompaniesCheckbox = document.getElementById('add-group-companies-checkbox');
+const addGroupCompaniesPreview = document.getElementById('add-group-companies-preview');
+
+function getAffiliatedGroupCompaniesForNewProduct() {
+    if (editingProductId.value) return [];
+
+    const baseCompanies = isMultiSelectMode
+        ? Array.from(persistentCheckedCompanies)
+        : [cleanCompanyName(companySelectHidden.value || companySearchInput.value.trim())].filter(Boolean);
+
+    if (baseCompanies.length === 0) return [];
+
+    const selectedNormGroups = new Set();
+    const baseStrictKeys = new Set();
+
+    baseCompanies.forEach((compName) => {
+        const sKey = getStrictCompanyKey(compName);
+        if (sKey) baseStrictKeys.add(sKey);
+        const gName = normalizeGroupName(companyGroupMap.get(sKey) || '');
+        if (gName) selectedNormGroups.add(gName);
+    });
+
+    const affiliated = new Map();
+    companiesMap.forEach((compName, sKey) => {
+        if (baseStrictKeys.has(sKey)) return;
+        const gName = normalizeGroupName(companyGroupMap.get(sKey) || '');
+        if (gName && selectedNormGroups.has(gName)) {
+            affiliated.set(sKey, compName);
+        }
+    });
+
+    return Array.from(affiliated.values()).sort((a, b) => a.localeCompare(b, 'th'));
+}
+
+function updateAddGroupCompaniesPreview() {
+    if (!addGroupCompaniesContainer || !addGroupCompaniesCheckbox || !addGroupCompaniesPreview) return;
+
+    if (editingProductId.value) {
+        addGroupCompaniesContainer.classList.add('hidden');
+        return;
+    }
+
+    const affiliated = getAffiliatedGroupCompaniesForNewProduct();
+    if (affiliated.length === 0) {
+        addGroupCompaniesContainer.classList.add('hidden');
+        addGroupCompaniesPreview.textContent = '';
+        return;
+    }
+
+    addGroupCompaniesContainer.classList.remove('hidden');
+    if (addGroupCompaniesCheckbox.checked) {
+        addGroupCompaniesPreview.textContent = `จะเพิ่มให้อีก ${affiliated.length} บริษัทในกลุ่ม: ${affiliated.join(', ')}`;
+    } else {
+        addGroupCompaniesPreview.textContent = `ไม่ได้ติ๊กเลือก (จะเพิ่มเฉพาะบริษัทที่เลือกหลักเท่านั้น)`;
+    }
+}
+
+if (addGroupCompaniesCheckbox) {
+    addGroupCompaniesCheckbox.addEventListener('change', updateAddGroupCompaniesPreview);
+}
 </script>
 </body>
 </html>
