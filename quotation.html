@@ -366,7 +366,7 @@
 
         /* Container & Page Layout for Print */
         .page-sheet {
-            max-width: 960px;
+            max-width: 1020px;
             margin: 0 auto 35px auto;
             background: #ffffff;
             padding: 36px 40px;
@@ -550,7 +550,8 @@
         .table-responsive-wrapper {
             margin-bottom: 15px;
             border-radius: 10px;
-            overflow: hidden;
+            overflow-x: auto;
+            overflow-y: hidden;
             border: 1px solid var(--border-color);
         }
 
@@ -563,7 +564,7 @@
 
         .data-table th, .data-table td {
             border: 1px solid var(--border-color);
-            padding: 8px 10px;
+            padding: 8px 8px;
             vertical-align: middle !important;
         }
 
@@ -572,7 +573,7 @@
             color: #334155;
             text-align: center;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 13.5px;
             letter-spacing: 0.2px;
         }
 
@@ -646,16 +647,26 @@
             text-align: center !important;
         }
 
+        .row-action-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            flex-wrap: nowrap;
+        }
+
         .btn-del {
             background-color: #fee2e2;
             color: var(--danger-color);
             border: none;
-            padding: 4px 8px;
+            padding: 4px 7px;
             border-radius: 6px;
             cursor: pointer;
+            font-family: inherit;
             font-size: 11px;
             font-weight: 600;
             transition: all 0.2s;
+            white-space: nowrap;
         }
 
         .btn-del:hover {
@@ -668,12 +679,12 @@
             background-color: #dcfce7;
             color: #15803d;
             border: none;
-            padding: 4px 6px;
+            padding: 4px 7px;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 10px;
+            font-family: inherit;
+            font-size: 11px;
             font-weight: 600;
-            margin-right: 3px;
             transition: all 0.2s;
             white-space: nowrap;
         }
@@ -687,19 +698,20 @@
         .btn-add-catalog {
             background-color: #e0f2fe;
             color: #0284c7;
-            border: none;
-            padding: 4px 7px;
+            border: 1px solid #bae6fd;
+            padding: 4px 8px;
             border-radius: 6px;
             cursor: pointer;
+            font-family: inherit;
             font-size: 11px;
             font-weight: 700;
-            margin-left: 3px;
             transition: all 0.2s;
             white-space: nowrap;
         }
 
         .btn-add-catalog:hover {
             background-color: #0284c7;
+            border-color: #0284c7;
             color: #ffffff;
             transform: scale(1.05);
         }
@@ -2330,13 +2342,13 @@ function renderDocument() {
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th style="width: 6%;">ลำดับ</th>
-                            <th style="width: 42%;">รายการสินค้า / รายละเอียด (Description)</th>
+                            <th style="width: 5%;">ลำดับ</th>
+                            <th style="width: 39%;">รายการสินค้า / รายละเอียด (Description)</th>
                             <th style="width: 8%;">จำนวน (Qty)</th>
                             <th style="width: 8%;">หน่วย (Unit)</th>
                             <th style="width: 12%;">ราคา/หน่วย (Unit Price)</th>
                             <th style="width: 13%;">จำนวนเงิน (Amount)</th>
-                            <th class="no-print" style="width: 11%;">แทรก / ลบ / เพิ่มฐานข้อมูล</th>
+                            <th class="no-print" style="width: 15%;">แทรก / ลบ / เพิ่มฐานข้อมูล</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -2361,9 +2373,11 @@ function renderDocument() {
                         <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}" oninput="updateItemData(${actualIndex}, 'price', this.value)" onblur="formatPriceInput(this, ${actualIndex})"></td>
                         <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td class="no-print" style="text-align: center; white-space: nowrap;">
-                            <button class="btn-insert" onclick="insertRowAfter(${actualIndex})" title="แทรกแถวใหม่ถัดจากรายการนี้">＋ แทรก</button>
-                            <button class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button>
-                            <button class="btn-add-catalog" onclick="saveItemToCompanyCatalog(${actualIndex})" title="เพิ่มสินค้านี้ลงในรายการสินค้าของบริษัทที่กำลังเสนอราคา (add a new product)">+</button>
+                            <div class="row-action-group">
+                                <button type="button" class="btn-insert" onclick="insertRowAfter(${actualIndex})" title="แทรกแถวใหม่ถัดจากรายการนี้">＋ แทรก</button>
+                                <button type="button" class="btn-del" onclick="removeRow(${actualIndex})">ลบ</button>
+                                <button type="button" class="btn-add-catalog" onclick="saveItemToCompanyCatalog(${actualIndex}, this)" title="เพิ่มสินค้านี้ลงในรายการสินค้าของบริษัทที่กำลังเสนอราคา (add a new product)">+ ฐานข้อมูล</button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -2514,14 +2528,19 @@ function renderDocument() {
         renderDocument();
     }
 
-    async function saveItemToCompanyCatalog(index) {
+    async function saveItemToCompanyCatalog(index, btnEl) {
         const user = await requireQuotationUser();
         if (!user) return;
 
         const item = itemsData[index];
         if (!item) return;
 
-        const rawCustName = (docMeta.custName || '').split('\n')[0]
+        const domCustInput = document.querySelector('textarea.meta-field[data-field="custName"]');
+        const sourceCustName = domCustInput ? domCustInput.value : (docMeta.custName || '');
+        docMeta.custName = sourceCustName;
+
+        const rawCustName = String(sourceCustName || '')
+            .split('\n')[0]
             .replace(/[\u200B-\u200D\uFEFF]/g, '')
             .trim()
             .replace(/\s+/g, ' ')
@@ -2538,12 +2557,23 @@ function renderDocument() {
             return;
         }
 
+        const rowEl = btnEl ? btnEl.closest('tr') : document.querySelectorAll('.item-row')[index];
+        const domDesc = rowEl?.querySelector('.item-desc')?.value;
+        const domUnit = rowEl?.querySelector('.unit-input')?.value;
+        const domPrice = rowEl?.querySelector('.price')?.value;
+
+        if (domDesc !== undefined) item.desc = domDesc;
+        if (domUnit !== undefined) item.unit = domUnit;
+        if (domPrice !== undefined) {
+            item.price = parseFloat(String(domPrice).replace(/,/g, '')) || 0;
+        }
+
         const productName = String(item.desc || item.name || '').trim();
         if (!productName) {
             Swal.fire({
                 icon: 'warning',
                 title: 'ยังไม่ได้ระบุรายการสินค้า',
-                text: 'กรุณากรอกชื่อสินค้าหรือรายละเอียดในแถวนี้ก่อนกดปุ่ม +',
+                text: 'กรุณากรอกชื่อสินค้าหรือรายละเอียดในแถวนี้ก่อนกดปุ่ม + ฐานข้อมูล',
                 confirmButtonText: 'ตกลง',
                 confirmButtonColor: '#0284c7'
             });
