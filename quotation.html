@@ -36,8 +36,8 @@
             color: var(--secondary-color);
             margin: 0;
             padding: 30px 15px 60px 15px;
-            font-size: 13px;
-            line-height: 1.5;
+            font-size: 15px;
+            line-height: 1.6;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
@@ -366,10 +366,10 @@
 
         /* Container & Page Layout for Print */
         .page-sheet {
-            max-width: 900px;
+            max-width: 960px;
             margin: 0 auto 35px auto;
             background: #ffffff;
-            padding: 40px;
+            padding: 36px 40px;
             box-shadow: var(--shadow-subtle);
             border-radius: var(--radius-box);
             position: relative;
@@ -402,15 +402,15 @@
 
         .shop-info-box .company-name {
             font-weight: 700;
-            font-size: 16px;
+            font-size: 18px;
             color: var(--primary-dark);
             margin-bottom: 4px;
         }
 
         .shop-info-box .address-text, 
         .shop-info-box .tax-text {
-            color: #64748b;
-            font-size: 11px;
+            color: #475569;
+            font-size: 13px;
             line-height: 1.5;
         }
 
@@ -419,7 +419,7 @@
         }
 
         .title-main {
-            font-size: 22px;
+            font-size: 25px;
             font-weight: 800;
             color: var(--primary-color);
             letter-spacing: 0.5px;
@@ -427,7 +427,7 @@
         }
 
         .title-sub {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 600;
             color: #94a3b8;
             text-transform: uppercase;
@@ -488,9 +488,9 @@
 
         .info-label {
             font-weight: 600;
-            color: #475569;
-            min-width: 110px;
-            font-size: 11.5px;
+            color: #334155;
+            min-width: 125px;
+            font-size: 13.5px;
         }
 
         .inline-input {
@@ -556,8 +556,9 @@
 
         .data-table {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
-            font-size: 12px;
+            font-size: 15px;
         }
 
         .data-table th, .data-table td {
@@ -571,8 +572,15 @@
             color: #334155;
             text-align: center;
             font-weight: 700;
-            font-size: 12px;
-            letter-spacing: 0.3px;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+        }
+
+        .qty, .price, .amount,
+        .subTotal, .discountRate, .discountAmount, .netTotal, .vatAmount, .grandTotal {
+            font-family: 'Inter', 'Sarabun', sans-serif;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
         }
 
         .item-desc {
@@ -699,6 +707,7 @@
         /* Footer & Summary Table */
         .footer-table {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
             margin-bottom: 18px;
             border-radius: 10px;
@@ -708,14 +717,48 @@
 
         .footer-table td {
             border: 1px solid var(--border-color);
-            padding: 8px 12px;
-            font-size: 12px;
+            padding: 8px 14px;
+            font-size: 14px;
+            line-height: 1.45;
+            vertical-align: middle;
         }
 
         .footer-total-label {
             background-color: var(--bg-light);
             font-weight: 600;
             color: #475569;
+            padding: 8px 14px;
+        }
+
+        .footer-amount-cell {
+            text-align: right;
+            padding: 8px 14px;
+            white-space: nowrap;
+        }
+
+        .footer-table td.discount-cell {
+            padding: 8px 14px !important;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        .footer-table input.discountAmount {
+            display: block;
+            width: 100%;
+            padding: 0 !important;
+            margin: 0 !important;
+            text-align: right;
+            font-family: 'Inter', 'Sarabun', sans-serif;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
+            font-size: 14px;
+            line-height: 1.45;
+            font-weight: 700;
+            color: var(--danger-color);
+            border: none;
+            background: transparent;
+            outline: none;
+            box-sizing: border-box;
         }
 
 
@@ -824,19 +867,19 @@
             outline: none;
             font-family: inherit;
             margin-bottom: 6px;
-            font-size: 12px;
+            font-size: 13.5px;
             padding-bottom: 2px;
         }
 
         .sig-text {
-            font-size: 12px;
+            font-size: 13.5px;
             color: #334155;
             font-weight: 700;
         }
 
         .sig-date {
-            font-size: 11px;
-            color: #64748b;
+            font-size: 12.5px;
+            color: #475569;
             margin-top: 6px;
         }
 
@@ -926,8 +969,8 @@
             }
             .data-table th, .data-table td {
                 border: 1px solid var(--border-color);
-                padding: 2px 5px !important;
-                font-size: 11px;
+                padding: 3px 6px !important;
+                font-size: 13.5px;
             }
             .footer-table {
                 width: 100%;
@@ -974,33 +1017,7 @@
                 -webkit-text-fill-color: transparent !important;
             }
         }
-		@media print {
-    @page {
-        size: A4;
-        margin: 8mm;
-    }
-    body {
-        background: #ffffff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    .toolbar, .no-print, #toast-container, #auth-gate-overlay {
-        display: none !important;
-    }
-    .page-sheet {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 auto !important;
-        padding: 10px 15px !important;
-        box-shadow: none !important;
-        border: none !important;
-        page-break-after: always;
-        page-break-inside: avoid;
-    }
-    .page-sheet:last-child {
-        page-break-after: avoid !important;
-    }
-}
+
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -1008,7 +1025,7 @@
 @media print {
     @page {
         size: A4 portrait;
-        margin: 5mm;
+        margin: 4mm 5mm;
     }
 
     html, body {
@@ -1018,6 +1035,8 @@
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
     }
 
     .toolbar, .modern-toolbar, .no-print,
@@ -1039,11 +1058,11 @@
         display: block !important;
         box-sizing: border-box !important;
         width: 100% !important;
-        max-width: none !important;
+        max-width: 200mm !important;
         min-height: 0 !important;
         height: auto !important;
-        margin: 0 !important;
-        padding: 1mm 2mm !important;
+        margin: 0 auto !important;
+        padding: 0.5mm 1mm !important;
         border: none !important;
         border-radius: 0 !important;
         box-shadow: none !important;
@@ -1062,165 +1081,225 @@
     }
 
     .header-section {
-        padding-bottom: 3px !important;
-        margin-bottom: 3px !important;
+        padding-bottom: 2px !important;
+        margin-bottom: 2px !important;
     }
     .logo-container img {
-        width: 58px !important;
+        width: 56px !important;
     }
+    .shop-info-box .company-name {
+        font-size: 13.5px !important;
+        margin-bottom: 1px !important;
+    }
+    .shop-info-box .address-text,
+    .shop-info-box .tax-text {
+        font-size: 10.5px !important;
+        line-height: 1.22 !important;
+    }
+    .title-main {
+        font-size: 18px !important;
+        line-height: 1.1 !important;
+    }
+    .title-sub {
+        font-size: 10.5px !important;
+    }
+
     .top-info {
-        margin-bottom: 3px !important;
+        margin-bottom: 2px !important;
     }
     .top-info td {
         padding: 1px !important;
     }
     .customer-info-box, .no-date-box {
-        padding: 4px 6px !important;
+        padding: 3px 6px !important;
+        border-radius: 6px !important;
     }
     .info-row {
         margin-bottom: 1px !important;
+        margin-top: 2px !important;
+    }
+    .info-label {
+        font-size: 11px !important;
+        min-width: 108px !important;
+    }
+    .inline-input,
+    .inline-textarea,
+    .payment-term-select {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        padding: 1px 3px !important;
     }
     .inline-textarea[data-field="custName"] {
-        min-height: 20px !important;
+        min-height: 18px !important;
     }
     .inline-textarea[data-field="custAddress"] {
-        min-height: 28px !important;
+        min-height: 22px !important;
     }
 
     .table-responsive-wrapper {
         overflow: visible !important;
-        margin-bottom: 3px !important;
+        margin-bottom: 4px !important;
+        border-radius: 5px !important;
+        border-color: var(--border-color) !important;
     }
+    .data-table {
+        table-layout: fixed !important;
+        width: 100% !important;
+    }
+    .data-table th:nth-child(1),
+    .data-table td:nth-child(1) { width: 6% !important; }
+    .data-table th:nth-child(2),
+    .data-table td:nth-child(2) { width: 48% !important; }
+    .data-table th:nth-child(3),
+    .data-table td:nth-child(3) { width: 9% !important; }
+    .data-table th:nth-child(4),
+    .data-table td:nth-child(4) { width: 9% !important; }
+    .data-table th:nth-child(5),
+    .data-table td:nth-child(5) { width: 14% !important; }
+    .data-table th:nth-child(6),
+    .data-table td:nth-child(6) { width: 14% !important; }
+
     .data-table th {
-    padding: 4px 5px !important;
-    line-height: 1.3 !important;
-    font-size: 10.5px !important;
-}
-.data-table td {
-    padding: 6px 6px !important;
-    line-height: 1.45 !important;
-    font-size: 10.5px !important;
-    vertical-align: middle !important;
-}
-.item-row > td:nth-child(2) {
-    vertical-align: middle !important;
-}
-.item-desc,
-textarea.item-desc {
-    display: block !important;
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 1px 0 !important;
-    margin: 0 !important;
-    line-height: 1.45 !important;
-    vertical-align: middle !important;
-}
+        padding: 3.5px 5px !important;
+        line-height: 1.25 !important;
+        font-size: 11.5px !important;
+    }
+    .data-table td {
+        padding: 2.5px 6px !important;
+        line-height: 1.28 !important;
+        font-size: 12px !important;
+        vertical-align: middle !important;
+    }
+    .item-row > td:nth-child(2) {
+        vertical-align: middle !important;
+    }
+    .item-desc,
+    textarea.item-desc,
+    .qty,
+    .unit-input,
+    .price,
+    .amount {
+        font-size: 12px !important;
+    }
+    .qty, .price, .amount {
+        font-family: 'Inter', 'Sarabun', sans-serif !important;
+        font-variant-numeric: tabular-nums !important;
+        font-feature-settings: "tnum" 1 !important;
+    }
+    .item-desc,
+    textarea.item-desc {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        line-height: 1.25 !important;
+        vertical-align: middle !important;
+    }
 
     .footer-table {
-        margin-bottom: 3px !important;
+        width: 100% !important;
+        table-layout: fixed !important;
+        margin-bottom: 4px !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 5px !important;
+        overflow: hidden !important;
     }
+    .footer-table col.col-text { width: 54% !important; }
+    .footer-table col.col-label { width: 28% !important; }
+    .footer-table col.col-value { width: 18% !important; }
+
     .footer-table td {
-        padding: 1.5px 5px !important;
-        font-size: 10.5px !important;
-        line-height: 1.2 !important;
-    }
-    .payment-bank-box {
-        padding: 3px 6px !important;
-        margin-bottom: 3px !important;
-    }
-    .bank-info-textarea {
-        min-height: 52px !important;
-        line-height: 1.35 !important;
-        font-size: 9.5px !important;
+        padding: 3px 8px !important;
+        font-size: 11.5px !important;
+        line-height: 1.25 !important;
+        vertical-align: middle !important;
         border: none !important;
-        background: transparent !important;
-        padding: 0 !important;
+        border-right: 1px solid var(--border-color) !important;
+        border-bottom: 1px solid var(--border-color) !important;
     }
-    .remark-row-print {
-        margin-bottom: 3px !important;
-        font-size: 10.5px !important;
+    .footer-table tr:last-child td {
+        border-bottom: none !important;
     }
-    .signature-section {
-        margin-top: 3px !important;
-        gap: 10px !important;
-    }
-    .sig-box {
-        padding: 4px 6px !important;
-    }
-    .sig-line {
-        margin: 16px 10px 3px 10px !important;
-    }
-    .sig-text, .sig-date {
-        font-size: 10.5px !important;
-    }
-
-    #print-pages-container .payment-bank-box {
-        display: block !important;
-        width: 75% !important;
-        max-width: 150mm !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-        margin-left: 0 !important;
-        margin-right: auto !important;
-    }
-
-    #print-pages-container .payment-bank-box > .payment-col {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        flex: none !important;
+    .footer-table td:last-child,
+    .footer-table tr td:last-child {
+        border-right: none !important;
+        padding: 3px 8px !important;
+        text-align: right !important;
         box-sizing: border-box !important;
     }
-
-    #print-pages-container .payment-bank-box .bank-info-textarea {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
+    .footer-table .textAmount {
+        font-size: 13px !important;
+        line-height: 1.3 !important;
     }
-	.table-responsive-wrapper {
-    border-radius: 6px !important;
-    overflow: visible !important;
-    border-color: var(--border-color) !important;
-}
-.footer-table {
-    border-collapse: separate !important;
-    border-spacing: 0 !important;
-    border: 1px solid var(--border-color) !important;
-    border-radius: 6px !important;
-    overflow: hidden !important;
-}
-.footer-table td {
-    border: none !important;
-    border-right: 1px solid var(--border-color) !important;
-    border-bottom: 1px solid var(--border-color) !important;
-}
-.footer-table tr:last-child td {
-    border-bottom: none !important;
-}
-.footer-table td:last-child,
-.footer-table tr td:last-child {
-    border-right: none !important;
-}
-.footer-table td:last-child,
-.footer-table input.discountAmount {
-    padding-right: 6px !important;
-    box-sizing: border-box !important;
-}
-@media print {
+    .footer-table .subTotal,
+    .footer-table .discountRate,
+    .footer-table .discountAmount,
+    .footer-table .netTotal,
+    .footer-table .vatAmount,
+    .footer-table .grandTotal {
+        font-family: 'Inter', 'Sarabun', sans-serif !important;
+        font-variant-numeric: tabular-nums !important;
+        font-feature-settings: "tnum" 1 !important;
+    }
+    .footer-table .grandTotal {
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
     .footer-table td.discount-cell {
-        padding: 0 !important;
+        padding: 3px 8px !important;
         vertical-align: middle !important;
     }
     .footer-table input.discountAmount {
         display: block !important;
         width: 100% !important;
-        padding: 4px 6px !important;
+        padding: 0 !important;
+        margin: 0 !important;
         text-align: right !important;
-        line-height: 1.2 !important;
-        font-size: 10.5px !important;
+        line-height: 1.25 !important;
+        font-size: 11.5px !important;
         box-sizing: border-box !important;
+    }
+
+    .remark-row-print {
+        margin-bottom: 2px !important;
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+    }
+    .remark-row-print .inline-textarea {
+        min-height: 18px !important;
+        padding: 0 3px !important;
+    }
+
+    .signature-section {
+        margin-top: 6px !important;
+        gap: 14px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+    .sig-box {
+        padding: 8px 10px 6px 10px !important;
+        border-radius: 6px !important;
+        min-height: 76px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-end !important;
+    }
+    .sig-line {
+        margin: 26px 14px 4px 14px !important;
+    }
+    .sig-name-input,
+    .sig-text,
+    .sig-date,
+    .sig-date-input {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        margin-bottom: 1px !important;
+    }
+    .sig-date {
+        margin-top: 2px !important;
     }
 }
 </style>
@@ -1532,11 +1611,16 @@ textarea.item-desc {
         height: auto !important;
     }
   }
-  .footer-table td:first-child {
-    width: 50%;
+  .footer-table col.col-text {
+    width: 52%;
+  }
+  .footer-table col.col-label {
+    width: 28%;
+  }
+  .footer-table col.col-value {
+    width: 20%;
   }
   .footer-table td.footer-total-label {
-    width: 25%;
     white-space: nowrap;
   }
 </style>
@@ -2079,7 +2163,7 @@ textarea.item-desc {
 
     const ITEMS_PER_PAGE = 12; 
 	
-	const MAX_LINE_UNITS_PER_PAGE = 12;
+	const MAX_LINE_UNITS_PER_PAGE = 20;
 
 function estimateItemLineWeight(item) {
     const rawText = String((item && (item.desc || item.name)) || '');
@@ -2090,8 +2174,8 @@ function estimateItemLineWeight(item) {
 
     lines.forEach(line => {
         const cleanLine = line.trim();
-        // ประมาณ 48 ตัวอักษรต่อ 1 บรรทัดในคอลัมน์ Description (กว้าง ~42%)
-        const wrappedLines = Math.max(1, Math.ceil(cleanLine.length / 48));
+        // ประมาณ 44 ตัวอักษรต่อ 1 บรรทัดในคอลัมน์ Description สำหรับตัวอักษรตอนสั่งพิมพ์ (12px)
+        const wrappedLines = Math.max(1, Math.ceil(cleanLine.length / 44));
         units += wrappedLines;
     });
 
@@ -2274,7 +2358,7 @@ function renderDocument() {
                         <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || item.name || ""}</textarea></td>
                         <td><input type="text" class="qty" placeholder="1" value="${item.qty || 1}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
                         <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
-                        <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toFixed(2)}" oninput="updateItemData(${actualIndex}, 'price', this.value)"></td>
+                        <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}" oninput="updateItemData(${actualIndex}, 'price', this.value)" onblur="formatPriceInput(this, ${actualIndex})"></td>
                         <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td class="no-print" style="text-align: center; white-space: nowrap;">
                             <button class="btn-insert" onclick="insertRowAfter(${actualIndex})" title="แทรกแถวใหม่ถัดจากรายการนี้">＋ แทรก</button>
@@ -2298,39 +2382,44 @@ function renderDocument() {
             ` : ''}
 
             <table class="footer-table">
+                <colgroup>
+                    <col class="col-text">
+                    <col class="col-label">
+                    <col class="col-value">
+                </colgroup>
                 <tr>
-                    <td rowspan="5" style="width: 50%; vertical-align: middle; text-align: center; background-color: var(--bg-light);">
-                        <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">(จำนวนเงินรวมตัวอักษร)</div>
-                        <div class="textAmount" style="font-size: 14px; color: var(--primary-color); font-weight: 700;">ศูนย์บาทถ้วน</div>
+                    <td rowspan="5" style="vertical-align: middle; text-align: center; background-color: var(--bg-light); padding: 10px 14px;">
+                        <div style="font-size: 12.5px; color: #475569; margin-bottom: 4px;">(จำนวนเงินรวมตัวอักษร)</div>
+                        <div class="textAmount" style="font-size: 15.5px; color: var(--primary-color); font-weight: 700;">ศูนย์บาทถ้วน</div>
                     </td>
                     <td class="footer-total-label" style="text-align: center;">รวมเงิน (Sub Total)</td>
-                    <td class="subTotal" style="width: 25%; text-align: right; font-weight: 600;">0.00</td>
+                    <td class="subTotal footer-amount-cell" style="font-weight: 600;">0.00</td>
                 </tr>
                 <tr>
                     <td class="footer-total-label" style="text-align: center; white-space: nowrap;">
                         <div style="display: inline-flex; align-items: center; justify-content: center; gap: 2px;">
-                            ส่วนลด (<input type="text" class="discountRate" style="width: 35px; text-align: center; border: none; background: transparent; outline: none;" value="${docMeta.discountRate}" oninput="updateMeta('discountRate', this.value); calculateTotals()">%)
+                            ส่วนลด (<input type="text" class="discountRate" style="width: 36px; text-align: center; border: none; background: transparent; outline: none; font-weight: 600;" value="${docMeta.discountRate}" oninput="updateMeta('discountRate', this.value); calculateTotals()">%)
                         </div>
                     </td>
-                    <td class="discount-cell" style="text-align: right; padding: 0;">
-    <input type="text" class="discountAmount" style="width: 100%; padding: 6px; text-align: right; font-weight: 700; color: var(--danger-color); border: none; background: transparent; outline: none; box-sizing: border-box;" value="0.00" readonly>
-</td>
+                    <td class="discount-cell footer-amount-cell">
+                        <input type="text" class="discountAmount" value="0.00" readonly>
+                    </td>
                 </tr>
                 <tr>
                     <td class="footer-total-label" style="color: var(--primary-color); text-align: center;">รวมราคาสินค้าสุทธิ (Net Total)</td>
-                    <td class="netTotal" style="font-weight: 600; text-align: right;">0.00</td>
+                    <td class="netTotal footer-amount-cell" style="font-weight: 600;">0.00</td>
                 </tr>
                 <tr>
                     <td class="footer-total-label" style="text-align: center;">ภาษีมูลค่าเพิ่ม VAT 7%</td>
-                    <td class="vatAmount" style="text-align: right;">0.00</td>
+                    <td class="vatAmount footer-amount-cell">0.00</td>
                 </tr>
                 <tr>
                     <td class="footer-total-label" style="background-color: var(--primary-light); color: var(--primary-color); font-weight: 700; text-align: center;">จำนวนเงินรวมทั้งสิ้น (Grand Total)</td>
-                    <td class="grandTotal" style="background-color: #c7d2fe; color: var(--primary-dark); font-size: 15px; text-align: right; font-weight: 700;">0.00</td>
+                    <td class="grandTotal footer-amount-cell" style="background-color: #c7d2fe; color: var(--primary-dark); font-size: 16.5px; font-weight: 700;">0.00</td>
                 </tr>
             </table>
 
-            <div class="remark-row-print" style="margin-bottom: 12px; font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px;">
+            <div class="remark-row-print" style="margin-bottom: 12px; font-size: 13.5px; color: #334155; display: flex; align-items: flex-start; gap: 6px;">
                 <strong style="white-space: nowrap; padding-top: 4px;">หมายเหตุ :</strong> 
                 <textarea class="inline-textarea meta-field" data-field="remarkText" style="flex: 1;" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
             </div>
@@ -2387,6 +2476,13 @@ function renderDocument() {
         }
     }
 
+    function formatPriceInput(inputEl, index) {
+        const num = parseFloat(String(inputEl.value).replace(/,/g, '')) || 0;
+        itemsData[index].price = num;
+        inputEl.value = num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        calculateTotals();
+    }
+
     function addRow() {
         itemsData.push({ desc: "", qty: 1, unit: "", price: 0.00 });
         renderDocument();
@@ -2419,134 +2515,119 @@ function renderDocument() {
     }
 
     async function saveItemToCompanyCatalog(index) {
-    const user = await requireQuotationUser();
-    if (!user) return;
+        const user = await requireQuotationUser();
+        if (!user) return;
 
-    const item = itemsData[index];
-    if (!item) return;
+        const item = itemsData[index];
+        if (!item) return;
 
-    const domCustInput = document.querySelector('textarea.meta-field[data-field="custName"]');
-    const sourceCustName = domCustInput ? domCustInput.value : (docMeta.custName || '');
-    docMeta.custName = sourceCustName;
+        const rawCustName = (docMeta.custName || '').split('\n')[0]
+            .replace(/[\u200B-\u200D\uFEFF]/g, '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .replace(/[.]+$/, '');
 
-    const rawCustName = String(sourceCustName || '')
-        .split('\n')[0]
-        .replace(/[\u200B-\u200D\uFEFF]/g, '')
-        .trim()
-        .replace(/\s+/g, ' ')
-        .replace(/[.]+$/, '');
-
-    if (!rawCustName) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'ยังไม่ได้ระบุชื่อบริษัทลูกค้า',
-            text: 'กรุณากรอกหรือเลือกชื่อบริษัทในช่อง "นามลูกค้า (Attention)" ก่อนเพิ่มสินค้าเข้าฐานข้อมูลบริษัท',
-            confirmButtonText: 'ตกลง',
-            confirmButtonColor: '#0284c7'
-        });
-        return;
-    }
-
-    const rowEl = document.querySelectorAll('.item-row')[index];
-    const domDesc = rowEl?.querySelector('.item-desc')?.value;
-    const domUnit = rowEl?.querySelector('.unit-input')?.value;
-    const domPrice = rowEl?.querySelector('.price')?.value;
-
-    const productName = String(domDesc !== undefined ? domDesc : (item.desc || item.name || '')).trim();
-    if (!productName) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'ยังไม่ได้ระบุรายการสินค้า',
-            text: 'กรุณากรอกชื่อสินค้าหรือรายละเอียดในแถวนี้ก่อนกดปุ่ม +',
-            confirmButtonText: 'ตกลง',
-            confirmButtonColor: '#0284c7'
-        });
-        return;
-    }
-
-    const rawPriceVal = domPrice !== undefined ? domPrice : (item.price || 0);
-    const productPrice = parseFloat(String(rawPriceVal).replace(/,/g, '')) || 0;
-    const productUnit = String(domUnit !== undefined ? domUnit : (item.unit || '')).trim();
-
-    item.desc = productName;
-    item.price = productPrice;
-    item.unit = productUnit;
-
-    showCloudLoading(`กำลังตรวจสอบรายการสินค้าของ "${rawCustName}"...`);
-    try {
-        const targetStrictKey = rawCustName.toLowerCase().replace(/\s+/g, '');
-        const existingSnap = await quotationDb.collection('companyProducts').get();
-
-        let duplicateItem = null;
-        existingSnap.forEach(doc => {
-            const d = doc.data();
-            const dComp = String(d.companyName || d.company || '')
-                .replace(/[\u200B-\u200D\uFEFF]/g, '')
-                .trim()
-                .replace(/\s+/g, ' ')
-                .replace(/[.]+$/, '')
-                .toLowerCase()
-                .replace(/\s+/g, '');
-            const dName = String(d.name || '').trim().toLowerCase();
-            if (dComp === targetStrictKey && dName === productName.toLowerCase()) {
-                duplicateItem = { id: doc.id, ...d };
-            }
-        });
-
-        hideCloudLoading();
-
-        if (duplicateItem) {
-            const confirmDup = await Swal.fire({
-                title: 'พบสินค้าชื่อนี้ในบริษัทแล้ว',
-                html: `<div style="font-size:13px;color:#334155;line-height:1.6;">
-                        บริษัท <b>${rawCustName}</b> มีสินค้านี้อยู่ในฐานข้อมูลแล้ว:<br>
-                        • <b>${duplicateItem.name}</b> (ราคาขาย: ${Number(duplicateItem.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท / ${duplicateItem.unit || '-'})<br><br>
-                        ต้องการบันทึกเพิ่มเป็นรายการใหม่ หรืออัปเดตราคา/หน่วยของรายการเดิม?
-                       </div>`,
-                icon: 'question',
-                showDenyButton: true,
-                showCancelButton: true,
-                confirmButtonText: 'อัปเดตราคา/หน่วยเดิม',
-                denyButtonText: 'เพิ่มเป็นรายการใหม่',
-                cancelButtonText: 'ยกเลิก',
-                confirmButtonColor: '#0284c7',
-                denyButtonColor: '#059669'
+        if (!rawCustName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้ระบุชื่อบริษัทลูกค้า',
+                text: 'กรุณากรอกหรือเลือกชื่อบริษัทในช่อง "นามลูกค้า (Attention)" ก่อนเพิ่มสินค้าเข้าฐานข้อมูลบริษัท',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#0284c7'
             });
-
-            if (confirmDup.isConfirmed) {
-                showCloudLoading('กำลังอัปเดตข้อมูลสินค้าในฐานข้อมูลบริษัท...');
-                await quotationDb.collection('companyProducts').doc(duplicateItem.id).update({
-                    price: productPrice,
-                    unit: productUnit || duplicateItem.unit || '',
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                hideCloudLoading();
-                showToast(`อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`);
-                return;
-            } else if (!confirmDup.isDenied) {
-                return;
-            }
+            return;
         }
 
-        showCloudLoading(`กำลังเพิ่มสินค้าเข้า "${rawCustName}"...`);
-        await quotationDb.collection('companyProducts').add({
-            companyName: rawCustName,
-            company: rawCustName,
-            name: productName,
-            cost: 0,
-            price: productPrice,
-            unit: productUnit,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        hideCloudLoading();
+        const productName = String(item.desc || item.name || '').trim();
+        if (!productName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'ยังไม่ได้ระบุรายการสินค้า',
+                text: 'กรุณากรอกชื่อสินค้าหรือรายละเอียดในแถวนี้ก่อนกดปุ่ม +',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#0284c7'
+            });
+            return;
+        }
 
-        showToast(`เพิ่ม "${productName}" ลงในบริษัท ${rawCustName} เรียบร้อยแล้ว`);
-    } catch (err) {
-        hideCloudLoading();
-        console.error('เพิ่มสินค้าลงฐานข้อมูลบริษัทไม่สำเร็จ:', err);
-        showToast(`เพิ่มสินค้าไม่สำเร็จ: ${err.message || err.code || 'กรุณาลองใหม่อีกครั้ง'}`, true);
+        const productPrice = parseFloat(String(item.price || 0).replace(/,/g, '')) || 0;
+        const productUnit = String(item.unit || '').trim();
+
+        showCloudLoading(`กำลังตรวจสอบรายการสินค้าของ "${rawCustName}"...`);
+        try {
+            const targetStrictKey = rawCustName.toLowerCase().replace(/\s+/g, '');
+            const existingSnap = await quotationDb.collection('companyProducts').get();
+
+            let duplicateItem = null;
+            existingSnap.forEach(doc => {
+                const d = doc.data();
+                const dComp = String(d.companyName || d.company || '')
+                    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                    .trim()
+                    .replace(/\s+/g, ' ')
+                    .replace(/[.]+$/, '')
+                    .toLowerCase()
+                    .replace(/\s+/g, '');
+                const dName = String(d.name || '').trim().toLowerCase();
+                if (dComp === targetStrictKey && dName === productName.toLowerCase()) {
+                    duplicateItem = { id: doc.id, ...d };
+                }
+            });
+
+            hideCloudLoading();
+
+            if (duplicateItem) {
+                const confirmDup = await Swal.fire({
+                    title: 'พบสินค้าชื่อนี้ในบริษัทแล้ว',
+                    html: `<div style="font-size:13px;color:#334155;line-height:1.6;">
+                            บริษัท <b>${rawCustName}</b> มีสินค้านี้อยู่ในฐานข้อมูลแล้ว:<br>
+                            • <b>${duplicateItem.name}</b> (ราคาขาย: ${Number(duplicateItem.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท / ${duplicateItem.unit || '-'})<br><br>
+                            ต้องการบันทึกเพิ่มเป็นรายการใหม่ หรืออัปเดตราคา/หน่วยของรายการเดิม?
+                           </div>`,
+                    icon: 'question',
+                    showDenyButton: true,
+                    showCancelButton: true,
+                    confirmButtonText: 'อัปเดตราคา/หน่วยเดิม',
+                    denyButtonText: 'เพิ่มเป็นรายการใหม่',
+                    cancelButtonText: 'ยกเลิก',
+                    confirmButtonColor: '#0284c7',
+                    denyButtonColor: '#059669'
+                });
+
+                if (confirmDup.isConfirmed) {
+                    showCloudLoading('กำลังอัปเดตข้อมูลสินค้าในฐานข้อมูลบริษัท...');
+                    await quotationDb.collection('companyProducts').doc(duplicateItem.id).update({
+                        price: productPrice,
+                        unit: productUnit || duplicateItem.unit || '',
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    hideCloudLoading();
+                    showToast(`อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`);
+                    return;
+                } else if (!confirmDup.isDenied) {
+                    return;
+                }
+            }
+
+            showCloudLoading(`กำลังเพิ่มสินค้าเข้า "${rawCustName}"...`);
+            await quotationDb.collection('companyProducts').add({
+                companyName: rawCustName,
+                company: rawCustName,
+                name: productName,
+                cost: 0,
+                price: productPrice,
+                unit: productUnit,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            hideCloudLoading();
+
+            showToast(`เพิ่ม "${productName}" ลงในบริษัท ${rawCustName} เรียบร้อยแล้ว`);
+        } catch (err) {
+            hideCloudLoading();
+            console.error('เพิ่มสินค้าลงฐานข้อมูลบริษัทไม่สำเร็จ:', err);
+            showToast(`เพิ่มสินค้าไม่สำเร็จ: ${err.message || err.code || 'กรุณาลองใหม่อีกครั้ง'}`, true);
+        }
     }
-}
 
     function calculateTotals() {
         let subTotal = 0;
@@ -2581,7 +2662,7 @@ function renderDocument() {
             const isLast = sheet.getAttribute("data-is-last") === "true";
 
             const displaySubTotal = (totalPages === 1 || isLast) ? subTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
-            const displayDiscount = (totalPages === 1 || isLast) ? discountAmount.toFixed(2) : "0.00";
+            const displayDiscount = (totalPages === 1 || isLast) ? discountAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
             const displayNetTotal = (totalPages === 1 || isLast) ? netTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
             const displayVat     = (totalPages === 1 || isLast) ? vatAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
             const displayGrand   = (totalPages === 1 || isLast) ? grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
