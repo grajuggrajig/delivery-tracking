@@ -2450,8 +2450,23 @@
 
         return Boolean(result.isConfirmed && result.value === true);
     }
+function redirectToLogin() {
+    // ป้องกันการ Redirect ซ้ำเมื่ออยู่หน้า Login แล้ว
+    const currentPage = window.location.pathname.split('/').pop();
 
-    async function logoutQuotationSystem() {
+    if (currentPage.toLowerCase() === 'login.html') {
+        return;
+    }
+
+    // ส่งเฉพาะหน้าที่ต้องการกลับไปหลัง Login
+    const returnUrl = window.location.pathname + window.location.search;
+
+    const loginUrl = new URL('login.html', window.location.href);
+    loginUrl.searchParams.set('redirect', returnUrl);
+
+    window.location.replace(loginUrl.href);
+}
+async function logoutQuotationSystem() {
     const confirmLogout = await Swal.fire({
         title: 'ออกจากระบบ?',
         text: 'ต้องการออกจากระบบใบเสนอราคาใช่หรือไม่?',
@@ -2461,15 +2476,22 @@
         cancelButtonText: 'ยกเลิก',
         confirmButtonColor: '#dc2626'
     });
+
     if (!confirmLogout.isConfirmed) return;
 
     try {
-        isRedirectingToLogin = true;
-        isLoadedExistingBill = false;
         await quotationAuth.signOut();
-        window.location.replace('login.html');
+
+        isLoadedExistingBill = false;
+
+        showToast('ออกจากระบบเรียบร้อยแล้ว');
+
+        // กลับไปหน้า Login โดยไม่สร้าง Redirect ซ้ำ
+        window.location.replace(
+            new URL('login.html', window.location.href).href
+        );
+
     } catch (err) {
-        isRedirectingToLogin = false;
         console.error("Logout error:", err);
         showToast('ออกจากระบบไม่สำเร็จ', true);
     }
