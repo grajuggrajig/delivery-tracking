@@ -2330,19 +2330,21 @@
     }
 
     function redirectToLoginPage() {
-        if (isRedirectingToLogin) return;
-        isRedirectingToLogin = true;
+    if (isRedirectingToLogin) return;
+    isRedirectingToLogin = true;
 
-        const mainWrapper = document.getElementById('main-app-wrapper');
-        if (mainWrapper) mainWrapper.style.display = 'none';
+    const mainWrapper = document.getElementById('main-app-wrapper');
+    if (mainWrapper) mainWrapper.style.display = 'none';
 
-        const currentRelativeUrl = window.location.pathname.split('/').pop() + window.location.search;
-        const targetLoginUrl = currentRelativeUrl
-            ? `login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`
-            : 'login.html';
+    const params = new URLSearchParams(window.location.search);
+    params.delete('redirect');
+    const fileName = window.location.pathname.split('/').pop() || 'quotation.html';
+    const cleanQuery = params.toString();
+    const cleanTarget = cleanQuery ? `${fileName}?${cleanQuery}` : fileName;
 
-        window.location.replace(targetLoginUrl);
-    }
+    const targetLoginUrl = `login.html?redirect=${encodeURIComponent(cleanTarget)}`;
+    window.location.replace(targetLoginUrl);
+}
 
     function updateAuthUIState(user) {
         const mainWrapper = document.getElementById('main-app-wrapper');
@@ -2450,26 +2452,28 @@
     }
 
     async function logoutQuotationSystem() {
-        const confirmLogout = await Swal.fire({
-            title: 'ออกจากระบบ?',
-            text: 'ต้องการออกจากระบบใบเสนอราคาใช่หรือไม่?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'ออกจากระบบ',
-            cancelButtonText: 'ยกเลิก',
-            confirmButtonColor: '#dc2626'
-        });
-        if (!confirmLogout.isConfirmed) return;
+    const confirmLogout = await Swal.fire({
+        title: 'ออกจากระบบ?',
+        text: 'ต้องการออกจากระบบใบเสนอราคาใช่หรือไม่?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'ออกจากระบบ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#dc2626'
+    });
+    if (!confirmLogout.isConfirmed) return;
 
-        try {
-            await quotationAuth.signOut();
-            isLoadedExistingBill = false;
-            showToast('ออกจากระบบเรียบร้อยแล้ว');
-        } catch (err) {
-            console.error("Logout error:", err);
-            showToast('ออกจากระบบไม่สำเร็จ', true);
-        }
+    try {
+        isRedirectingToLogin = true;
+        isLoadedExistingBill = false;
+        await quotationAuth.signOut();
+        window.location.replace('login.html');
+    } catch (err) {
+        isRedirectingToLogin = false;
+        console.error("Logout error:", err);
+        showToast('ออกจากระบบไม่สำเร็จ', true);
     }
+}
 
     function quotationDocumentId(uid, billNo) {
         return `${uid}__${encodeURIComponent(String(billNo || '').trim())}`;
