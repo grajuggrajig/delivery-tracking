@@ -1319,18 +1319,18 @@
     margin-top: 8px;
     margin-bottom: 14px;
     padding: 10px 14px;
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #fffbeb 100%);
-    border: 1px solid #fcd34d;
-    border-left: 5px solid #f59e0b;
-    border-radius: 10px;
-    box-shadow: 0 3px 10px -2px rgba(245, 158, 11, 0.14);
-    transition: all 0.2s ease;
+    background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+    border: 1px solid #c7d2fe;
+    border-left: 4px solid #4338ca;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(79, 70, 229, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .remark-box-card:focus-within {
-    border-color: #d97706;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
-    background: #fffbeb;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    background: #ffffff;
 }
 
 .remark-row-print {
@@ -1347,35 +1347,38 @@
     align-items: center;
     gap: 5px;
     white-space: nowrap;
-    padding-top: 4px;
-    color: #92400e;
+    padding-top: 5px;
+    color: #3730a3;
     font-weight: 700;
 }
 
 .remark-textarea {
     flex: 1;
-    background: rgba(255, 255, 255, 0.9) !important;
-    border: 1px solid #fde68a !important;
-    border-radius: 7px !important;
-    padding: 5px 9px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    padding: 6px 10px !important;
     min-height: 36px !important;
     color: #0f172a !important;
     font-weight: 500;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .remark-textarea:focus {
     background: #ffffff !important;
-    border-color: #f59e0b !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12) !important;
 }
+
 @media print {
     .remark-box-card {
         margin-top: 4px !important;
         margin-bottom: 4px !important;
         padding: 4px 8px !important;
-        background: #fffbeb !important;
-        border: 1px solid #cbd5e1 !important;
-        border-left: 3.5px solid #f59e0b !important;
-        border-radius: 5px !important;
+        background: #f8faff !important;
+        border: 1px solid #c7d2fe !important;
+        border-left: 3.5px solid #4338ca !important;
+        border-radius: 6px !important;
         box-shadow: none !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
@@ -1383,7 +1386,7 @@
 
     .remark-label {
         padding-top: 1px !important;
-        color: #1e293b !important;
+        color: #1e1b4b !important;
         font-size: 11px !important;
     }
 
@@ -1403,6 +1406,7 @@
         padding: 0 3px !important;
         background: transparent !important;
         border: none !important;
+        box-shadow: none !important;
     }
 }
 /* Modern Customer Info Card (Screen) */
@@ -2086,48 +2090,40 @@
   }
   /* Modern Signature Boxes (Screen) */
 .signature-section {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 18px;
-    gap: 20px;
-    page-break-inside: avoid;
-}
+        margin-top: 6px !important;
+        gap: 14px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
 
 .sig-box {
-    flex: 1;
-    text-align: center;
-    background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
-    border: 1px solid #c7d2fe !important;
-    border-top: 4px solid #4338ca !important;
-    padding: 16px 15px 14px 15px !important;
-    border-radius: 14px !important;
-    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(79, 70, 229, 0.06) !important;
-}
+        background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
+        border: 1px solid #c7d2fe !important;
+        border-top: 4px solid #4338ca !important;
+        border-left: 1px solid #c7d2fe !important;
+        border-radius: 8px !important;
+        padding: 7px 10px 6px 10px !important;
+        box-shadow: none !important;
+        min-height: 76px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-end !important;
+    }
 
 .sig-box .sig-line {
-    border-bottom: 1.5px dotted #818cf8;
-    margin: 28px 16px 8px 16px;
-}
+        border-bottom: 1.5px dotted #818cf8 !important;
+        margin: 24px 14px 4px 14px !important;
+    }
 
-.sig-box .sig-name-input {
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid #e0e7ff;
-    border-bottom: 1.5px dashed #a5b4fc;
-    border-radius: 8px;
-    padding: 4px 8px;
-    color: #1e1b4b;
-    font-weight: 600;
+.sig-box .sig-name-input,
+    .sig-box .sig-date-input {
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 4px !important;
+        box-shadow: none !important;
+    }
 }
-
-.sig-box .sig-date-input {
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid #e0e7ff;
-    border-bottom: 1.5px dashed #a5b4fc;
-    border-radius: 6px;
-    padding: 2px 6px;
-    color: #0f172a;
-}
-
 /* Modern Signature Boxes (Print) */
 @media print {
     .signature-section {
@@ -2174,7 +2170,8 @@
 
 .footer-table td[rowspan="5"] {
     background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
-    border-left: 4px solid #4338ca !important;
+    border-top: 4px solid #4338ca !important;
+    border-left: none !important;
 }
 
 /* Modern Blue Accent (Print) */
@@ -2186,8 +2183,107 @@
     }
 
     .footer-table td[rowspan="5"] {
+        background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
+        border-top: 3.5px solid #4338ca !important;
+        border-right: 1px solid var(--border-color) !important;
+        border-bottom: 1px solid var(--border-color) !important;
+        border-left: none !important;
+    }
+}
+/* Modern Summary Breakdown (Screen) */
+.footer-table td.footer-total-label {
+    background: #ffffff !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+    border-color: #e2e8f0 !important;
+    transition: background-color 0.15s ease;
+}
+
+.footer-table td.footer-amount-cell {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-weight: 600 !important;
+    border-color: #e2e8f0 !important;
+}
+
+.footer-table tr:nth-child(even) td.footer-total-label,
+.footer-table tr:nth-child(even) td.footer-amount-cell {
+    background: #f8faff !important;
+}
+
+.footer-table tr:hover td.footer-total-label,
+.footer-table tr:hover td.footer-amount-cell {
+    background: #eef2ff !important;
+}
+
+.footer-table .discountRate {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    color: #1e293b !important;
+    font-weight: 700 !important;
+    padding: 1px 4px !important;
+}
+
+.footer-table .discountRate:focus {
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14) !important;
+}
+
+.footer-table .netTotal {
+    color: #3730a3 !important;
+    font-weight: 700 !important;
+}
+
+.footer-table tr:last-child td.footer-total-label {
+    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%) !important;
+    color: #1e1b4b !important;
+    font-weight: 700 !important;
+    border-top: 2px solid #6366f1 !important;
+    border-bottom: none !important;
+}
+
+.footer-table tr:last-child td.grandTotal {
+    background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%) !important;
+    color: #312e81 !important;
+    font-size: 16.5px !important;
+    font-weight: 800 !important;
+    border-top: 2px solid #4f46e5 !important;
+    border-bottom: none !important;
+}
+
+/* Modern Summary Breakdown (Print) */
+@media print {
+    .footer-table td.footer-total-label,
+    .footer-table td.footer-amount-cell {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    .footer-table tr:nth-child(even) td.footer-total-label,
+    .footer-table tr:nth-child(even) td.footer-amount-cell {
         background: #f8faff !important;
-        border-left: 3.5px solid #4338ca !important;
+    }
+
+    .footer-table .discountRate {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .footer-table tr:last-child td.footer-total-label {
+        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%) !important;
+        color: #1e1b4b !important;
+        border-top: 1.5px solid #4f46e5 !important;
+    }
+
+    .footer-table tr:last-child td.grandTotal {
+        background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%) !important;
+        color: #312e81 !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        border-top: 1.5px solid #4f46e5 !important;
     }
 }
 </style>
@@ -2722,6 +2818,7 @@ async function logoutQuotationSystem() {
 
     let docMeta = {
         custName: "",
+        contactPerson: "",
         custAddress: "",
         custTaxNo: paramTaxNo ? decodeURIComponent(paramTaxNo) : "",
         quotSubject: "",
@@ -2730,6 +2827,7 @@ async function logoutQuotationSystem() {
         billNo: autoBillNo,          
         billDate: paramBillDate ? decodeURIComponent(paramBillDate) : currentDateFormatted,
         paymentTerm: "",
+        priceValidity: "30 วัน",
         bankDetails: "ธนาคารไทยพาณิชย์ (SCB) สาขาสำโรง\nชื่อบัญชี: บริษัท เค แอล สเตชั่นเนอรี จำกัด\nเลขที่บัญชี: 304-2-59602-3 (กระแสรายวัน)",
         remarkText: "",
         discountRate: 0,
@@ -2855,6 +2953,11 @@ function renderDocument() {
                                 <span class="info-label">นามลูกค้า (Attention):</span>
                                 <textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${docMeta.custName}</textarea>
                             </div>
+							
+							<div class="info-row" style="margin-top: 6px;">
+                                <span class="info-label">ผู้ติดต่อ (Contact):</span>
+                                <input type="text" class="inline-input meta-field" data-field="contactPerson" style="flex:1;" value="${docMeta.contactPerson || ''}" placeholder="ชื่อผู้ติดต่อ / แผนก / เบอร์โทร...">
+                            </div>
 
                             <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
                                 <span class="info-label">ที่อยู่ (Address):</span>
@@ -2920,8 +3023,19 @@ function renderDocument() {
             ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${docMeta.paymentTerm}" selected>${docMeta.paymentTerm}</option>` : ''}
         </select>
     </div>
+	<div class="info-row" style="margin-top: 6px; align-items: center;">
+        <span class="info-label" style="min-width: 95px;">วันยืนราคา:</span>
+        <select class="inline-input payment-term-select meta-field" data-field="priceValidity" style="flex: 1; font-weight: 600; color: #1e293b; cursor: pointer;">
+            <option value="" ${!docMeta.priceValidity ? 'selected' : ''}></option>
+            <option value="7 วัน" ${docMeta.priceValidity === '7 วัน' ? 'selected' : ''}>7 วัน</option>
+            <option value="15 วัน" ${docMeta.priceValidity === '15 วัน' ? 'selected' : ''}>15 วัน</option>
+            <option value="30 วัน" ${docMeta.priceValidity === '30 วัน' ? 'selected' : ''}>30 วัน</option>
+            <option value="45 วัน" ${docMeta.priceValidity === '45 วัน' ? 'selected' : ''}>45 วัน</option>
+            <option value="60 วัน" ${docMeta.priceValidity === '60 วัน' ? 'selected' : ''}>60 วัน</option>
+            ${docMeta.priceValidity && !['','7 วัน','15 วัน','30 วัน','45 วัน','60 วัน'].includes(docMeta.priceValidity) ? `<option value="${docMeta.priceValidity}" selected>${docMeta.priceValidity}</option>` : ''}
+        </select>
+    </div>
 </div>
-						</div>
                     </td>
                 </tr>
             </table>
@@ -4094,6 +4208,7 @@ function renderDocument() {
         isLoadedExistingBill = false;
         docMeta = {
             custName: "",
+            contactPerson: "",
             custAddress: "",
             custTaxNo: "",
             quotSubject: "",
@@ -4102,6 +4217,7 @@ function renderDocument() {
             billNo: "",
             billDate: currentDateFormatted,
             paymentTerm: "",
+            priceValidity: "30 วัน",
             bankDetails: docMeta.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)",
             remarkText: "",
             discountRate: 0,
