@@ -261,15 +261,17 @@
                         placeholder="เช่น Uni Paint Marker, A4 Paper"
                         class="w-full px-3.5 py-2.5 border border-teal-200/80 bg-white/85 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors text-xs sm:text-sm">
                 </div>
-<div id="add-group-companies-container" class="hidden p-3 bg-teal-50/90 border border-teal-200 rounded-xl space-y-1.5">
-    <label class="flex items-start gap-2 cursor-pointer">
-        <input type="checkbox" id="add-group-companies-checkbox" checked class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4">
-        <span class="text-[11px] text-teal-900 leading-snug font-medium">
-            <b>🏢 เพิ่มให้บริษัทในกลุ่มเครือเดียวกันพร้อมกัน:</b> บันทึกรายการสินค้านี้ให้ทุกบริษัทที่อยู่ภายใต้กลุ่มเครือเดียวกันอัตโนมัติ
-        </span>
-    </label>
-    <div id="add-group-companies-preview" class="text-[11px] font-semibold text-teal-800 pl-6"></div>
-</div>
+
+                <div id="add-group-companies-container" class="hidden p-3 bg-teal-50/90 border border-teal-200 rounded-xl space-y-1.5">
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="add-group-companies-checkbox" checked class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4">
+                        <span class="text-[11px] text-teal-900 leading-snug font-medium">
+                            <b>🏢 เพิ่มให้บริษัทในกลุ่มเครือเดียวกันพร้อมกัน:</b> บันทึกรายการสินค้านี้ให้ทุกบริษัทที่อยู่ภายใต้กลุ่มเครือเดียวกันอัตโนมัติ
+                        </span>
+                    </label>
+                    <div id="add-group-companies-preview" class="text-[11px] font-semibold text-teal-800 pl-6"></div>
+                </div>
+
                 <!-- ตัวเลือกสำหรับการซิงค์ข้อมูลบริษัทในกลุ่มเครือเดียวกันเฉพาะตอนแก้ไขสินค้า พร้อม Real-time Preview -->
                 <div id="sync-affiliated-group-container" class="hidden p-3 bg-teal-50/90 border border-teal-200 rounded-xl space-y-1.5">
                     <label class="flex items-start gap-2 cursor-pointer">
@@ -736,6 +738,10 @@
     const syncAffiliatedGroupContainer = document.getElementById('sync-affiliated-group-container');
     const syncAffiliatedCheckbox = document.getElementById('sync-affiliated-checkbox');
 
+    const addGroupCompaniesContainer = document.getElementById('add-group-companies-container');
+    const addGroupCompaniesCheckbox = document.getElementById('add-group-companies-checkbox');
+    const addGroupCompaniesPreview = document.getElementById('add-group-companies-preview');
+
     // ==========================================
     // Utility: Debounce ลดการทำงานซ้ำซ้อนขณะพิมพ์เร็วๆ
     // ==========================================
@@ -1024,7 +1030,68 @@
     }
 
     // ==========================================
-    // Real-time Preview สำหรับการซิงค์ข้อมูลตามกลุ่มเครือ
+    // Real-time Preview สำหรับเพิ่มสินค้าให้บริษัทในกลุ่มเครือเดียวกัน
+    // ==========================================
+    function getAffiliatedGroupCompaniesForNewProduct() {
+        if (editingProductId.value) return [];
+
+        const baseCompanies = isMultiSelectMode
+            ? Array.from(persistentCheckedCompanies)
+            : [cleanCompanyName(companySelectHidden.value || companySearchInput.value.trim())].filter(Boolean);
+
+        if (baseCompanies.length === 0) return [];
+
+        const selectedNormGroups = new Set();
+        const baseStrictKeys = new Set();
+
+        baseCompanies.forEach((compName) => {
+            const sKey = getStrictCompanyKey(compName);
+            if (sKey) baseStrictKeys.add(sKey);
+            const gName = normalizeGroupName(companyGroupMap.get(sKey) || '');
+            if (gName) selectedNormGroups.add(gName);
+        });
+
+        const affiliated = new Map();
+        companiesMap.forEach((compName, sKey) => {
+            if (baseStrictKeys.has(sKey)) return;
+            const gName = normalizeGroupName(companyGroupMap.get(sKey) || '');
+            if (gName && selectedNormGroups.has(gName)) {
+                affiliated.set(sKey, compName);
+            }
+        });
+
+        return Array.from(affiliated.values()).sort((a, b) => a.localeCompare(b, 'th'));
+    }
+
+    function updateAddGroupCompaniesPreview() {
+        if (!addGroupCompaniesContainer || !addGroupCompaniesCheckbox || !addGroupCompaniesPreview) return;
+
+        if (editingProductId.value) {
+            addGroupCompaniesContainer.classList.add('hidden');
+            return;
+        }
+
+        const affiliated = getAffiliatedGroupCompaniesForNewProduct();
+        if (affiliated.length === 0) {
+            addGroupCompaniesContainer.classList.add('hidden');
+            addGroupCompaniesPreview.textContent = '';
+            return;
+        }
+
+        addGroupCompaniesContainer.classList.remove('hidden');
+        if (addGroupCompaniesCheckbox.checked) {
+            addGroupCompaniesPreview.textContent = `จะเพิ่มให้อีก ${affiliated.length} บริษัทในกลุ่ม: ${affiliated.join(', ')}`;
+        } else {
+            addGroupCompaniesPreview.textContent = `ไม่ได้ติ๊กเลือก (จะเพิ่มเฉพาะบริษัทที่เลือกหลักเท่านั้น)`;
+        }
+    }
+
+    if (addGroupCompaniesCheckbox) {
+        addGroupCompaniesCheckbox.addEventListener('change', updateAddGroupCompaniesPreview);
+    }
+
+    // ==========================================
+    // Real-time Preview สำหรับการซิงค์ข้อมูลตามกลุ่มเครือ (โหมดแก้ไข)
     // ==========================================
     function updateSyncAffiliatedPreview() {
         const previewEl = document.getElementById('sync-affiliated-preview');
@@ -1614,6 +1681,7 @@
                 updateFilterDropdown();
                 renderManagerCompanyList(managerSearchInput.value);
                 renderTable();
+                updateAddGroupCompaniesPreview();
 
                 let summaryText = `รวมข้อมูลสำเร็จ! ย้ายสินค้า ${movedCount} รายการ ไปที่ "${targetName}"`;
                 if (skippedCount > 0) summaryText += ` (ตัดรายการซ้ำออก ${skippedCount} รายการ)`;
@@ -1710,6 +1778,7 @@
                     renderManagerCompanyList(managerSearchInput.value);
                 }
                 renderTable();
+                updateAddGroupCompaniesPreview();
 
                 const successText = `ลบชื่อบริษัท "${companyNameTarget}" ออกจากระบบเรียบร้อยแล้ว`;
                 showMessage(successText, 'success');
@@ -1923,6 +1992,7 @@
 
                     companyGroupMap.set(strictKey, newGroupName);
                     updateSyncAffiliatedPreview();
+                    updateAddGroupCompaniesPreview();
                     showNotification(`บันทึกกลุ่มเครือ "${newGroupName || 'ไม่มีกลุ่ม'}" สำหรับบริษัท ${name} สำเร็จ`, 'success');
                 } catch (err) {
                     companyGroupMap.set(strictKey, previousGroupName);
@@ -2091,6 +2161,7 @@
             persistentCheckedCompanies.clear();
         }
         checkDuplicateStatus();
+        updateAddGroupCompaniesPreview();
     });
 
     function renderMultiCheckboxes(filterText = '') {
@@ -2127,6 +2198,7 @@
                 }
                 updateSelectedCount();
                 checkDuplicateStatus();
+                updateAddGroupCompaniesPreview();
             });
 
             const span = document.createElement('span');
@@ -2161,6 +2233,7 @@
         }
         renderMultiCheckboxes(multiSearchInput.value);
         checkDuplicateStatus();
+        updateAddGroupCompaniesPreview();
     });
 
     function renderCompanyDropdown(filterText = '') {
@@ -2192,6 +2265,7 @@
                 }
                 checkDuplicateStatus();
                 updateSyncAffiliatedPreview();
+                updateAddGroupCompaniesPreview();
             });
 
             frag.appendChild(row);
@@ -2241,6 +2315,7 @@
         companyDropdownList.classList.remove('hidden');
         checkDuplicateStatus();
         updateSyncAffiliatedPreview();
+        updateAddGroupCompaniesPreview();
     }, 120);
 
     companySearchInput.addEventListener('input', (e) => {
@@ -2334,6 +2409,7 @@
         renderTable();
         checkDuplicateStatus();
         updateSyncAffiliatedPreview();
+        updateAddGroupCompaniesPreview();
         pendingPrefillCompany = null;
     }
 
@@ -2419,6 +2495,7 @@
                     updateCopyModalSummary();
                 }
                 updateSyncAffiliatedPreview();
+                updateAddGroupCompaniesPreview();
             });
         };
 
@@ -2531,6 +2608,7 @@
         syncAffiliatedGroupContainer.classList.remove('hidden');
         syncAffiliatedCheckbox.checked = false;
         updateSyncAffiliatedPreview();
+        updateAddGroupCompaniesPreview();
 
         form.scrollIntoView({ behavior: 'smooth' });
     };
@@ -2554,9 +2632,12 @@
         syncAffiliatedCheckbox.checked = false;
         const previewEl = document.getElementById('sync-affiliated-preview');
         if (previewEl) previewEl.classList.add('hidden');
+        if (addGroupCompaniesContainer) addGroupCompaniesContainer.classList.add('hidden');
+        if (addGroupCompaniesCheckbox) addGroupCompaniesCheckbox.checked = true;
         persistentCheckedCompanies.clear();
         if (isMultiSelectMode) renderMultiCheckboxes(multiSearchInput.value);
         checkDuplicateStatus();
+        updateAddGroupCompaniesPreview();
     }
 
     // ==========================================
@@ -2742,9 +2823,7 @@
                     currentPage = 1;
                     renderTable();
                 }
-                if (typeof updateAddGroupCompaniesPreview === 'function') {
-                    updateAddGroupCompaniesPreview();
-                }
+                updateAddGroupCompaniesPreview();
                 checkDuplicateStatus();
             }
 
@@ -2870,68 +2949,6 @@
         }
         updateUniqueCompanyCounts();
     });
-	
-	const addGroupCompaniesContainer = document.getElementById('add-group-companies-container');
-const addGroupCompaniesCheckbox = document.getElementById('add-group-companies-checkbox');
-const addGroupCompaniesPreview = document.getElementById('add-group-companies-preview');
-
-function getAffiliatedGroupCompaniesForNewProduct() {
-    if (editingProductId.value) return [];
-
-    const baseCompanies = isMultiSelectMode
-        ? Array.from(persistentCheckedCompanies)
-        : [cleanCompanyName(companySelectHidden.value || companySearchInput.value.trim())].filter(Boolean);
-
-    if (baseCompanies.length === 0) return [];
-
-    const selectedNormGroups = new Set();
-    const baseStrictKeys = new Set();
-
-    baseCompanies.forEach((compName) => {
-        const sKey = getStrictCompanyKey(compName);
-        if (sKey) baseStrictKeys.add(sKey);
-        const gName = normalizeGroupName(companyGroupMap.get(sKey) || '');
-        if (gName) selectedNormGroups.add(gName);
-    });
-
-    const affiliated = new Map();
-    companiesMap.forEach((compName, sKey) => {
-        if (baseStrictKeys.has(sKey)) return;
-        const gName = normalizeGroupName(companyGroupMap.get(sKey) || '');
-        if (gName && selectedNormGroups.has(gName)) {
-            affiliated.set(sKey, compName);
-        }
-    });
-
-    return Array.from(affiliated.values()).sort((a, b) => a.localeCompare(b, 'th'));
-}
-
-function updateAddGroupCompaniesPreview() {
-    if (!addGroupCompaniesContainer || !addGroupCompaniesCheckbox || !addGroupCompaniesPreview) return;
-
-    if (editingProductId.value) {
-        addGroupCompaniesContainer.classList.add('hidden');
-        return;
-    }
-
-    const affiliated = getAffiliatedGroupCompaniesForNewProduct();
-    if (affiliated.length === 0) {
-        addGroupCompaniesContainer.classList.add('hidden');
-        addGroupCompaniesPreview.textContent = '';
-        return;
-    }
-
-    addGroupCompaniesContainer.classList.remove('hidden');
-    if (addGroupCompaniesCheckbox.checked) {
-        addGroupCompaniesPreview.textContent = `จะเพิ่มให้อีก ${affiliated.length} บริษัทในกลุ่ม: ${affiliated.join(', ')}`;
-    } else {
-        addGroupCompaniesPreview.textContent = `ไม่ได้ติ๊กเลือก (จะเพิ่มเฉพาะบริษัทที่เลือกหลักเท่านั้น)`;
-    }
-}
-
-if (addGroupCompaniesCheckbox) {
-    addGroupCompaniesCheckbox.addEventListener('change', updateAddGroupCompaniesPreview);
-}
 </script>
 </body>
 </html>
