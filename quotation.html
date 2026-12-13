@@ -1158,23 +1158,26 @@
         table-layout: fixed !important;
         width: 100% !important;
     }
+    /* ปรับสัดส่วนคอลัมน์ตอนพิมพ์ให้คอลัมน์ตัวเลขกระชับ และเพิ่มพื้นที่ให้คอลัมน์ Description */
     .data-table th:nth-child(1),
-    .data-table td:nth-child(1) { width: 6% !important; }
+    .data-table td:nth-child(1) { width: 5.5% !important; }
     .data-table th:nth-child(2),
-    .data-table td:nth-child(2) { width: 48% !important; }
+    .data-table td:nth-child(2) { width: 53.5% !important; }
     .data-table th:nth-child(3),
-    .data-table td:nth-child(3) { width: 9% !important; }
+    .data-table td:nth-child(3) { width: 8% !important; }
     .data-table th:nth-child(4),
-    .data-table td:nth-child(4) { width: 9% !important; }
+    .data-table td:nth-child(4) { width: 8% !important; }
     .data-table th:nth-child(5),
-    .data-table td:nth-child(5) { width: 14% !important; }
+    .data-table td:nth-child(5) { width: 12% !important; }
     .data-table th:nth-child(6),
-    .data-table td:nth-child(6) { width: 14% !important; }
+    .data-table td:nth-child(6) { width: 13% !important; }
 
     .data-table th {
-        padding: 3.5px 5px !important;
-        line-height: 1.25 !important;
-        font-size: 11.5px !important;
+        padding: 3px 4px !important;
+        line-height: 1.18 !important;
+        font-size: 10px !important;
+        white-space: normal !important;
+        word-break: keep-all !important;
     }
     .data-table td {
         padding: 2.5px 6px !important;
@@ -2853,8 +2856,7 @@ async function logoutQuotationSystem() {
     ];
 
     const ITEMS_PER_PAGE = 12; 
-	
-	const MAX_LINE_UNITS_PER_PAGE = 20;
+const MAX_LINE_UNITS_PER_PAGE = 20;
 
 function estimateItemLineWeight(item) {
     const rawText = String((item && (item.desc || item.name)) || '');
@@ -2865,8 +2867,7 @@ function estimateItemLineWeight(item) {
 
     lines.forEach(line => {
         const cleanLine = line.trim();
-        // ประมาณ 44 ตัวอักษรต่อ 1 บรรทัดในคอลัมน์ Description สำหรับตัวอักษรตอนสั่งพิมพ์ (12px)
-        const wrappedLines = Math.max(1, Math.ceil(cleanLine.length / 44));
+        const wrappedLines = Math.max(1, Math.ceil(cleanLine.length / 50));
         units += wrappedLines;
     });
 
@@ -3048,8 +3049,8 @@ function renderDocument() {
                             <th style="width: 45%;">รายการสินค้า / รายละเอียด (Description)</th>
                             <th style="width: 6%;">จำนวน (Qty)</th>
                             <th style="width: 8%;">หน่วย (Unit)</th>
-                            <th style="width: 10%;">ราคา/หน่วย (Unit Price)</th>
-                            <th style="width: 10%;">จำนวนเงิน (Amount)</th>
+                            <th style="width: 10%;">ราคา/หน่วย<br><span style="font-weight: 600;">(Unit Price)</span></th>
+							<th style="width: 10%;">จำนวนเงิน<br><span style="font-weight: 600;">(Amount)</span></th>
                             <th class="no-print" style="width: 20%;">แทรก / ลบ / เพิ่มฐานข้อมูล</th>
                         </tr>
                     </thead>
