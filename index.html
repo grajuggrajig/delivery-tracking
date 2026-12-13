@@ -2357,34 +2357,58 @@
         }
 
         function sendSpecialPricesToQuotation() {
-            if (!currentOpenCompany) return;
+    if (!currentOpenCompany) return;
 
-            // เรียงรายการตามลำดับตัวเลขที่ผู้ใช้กดเลือก
-            const selectedEntries = Object.values(selectedSpecialProducts)
-                .sort((a, b) => (a.order || 0) - (b.order || 0));
+    // เรียงรายการตามลำดับตัวเลขที่ผู้ใช้กดเลือก
+    const selectedEntries = Object.values(selectedSpecialProducts)
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-            if (selectedEntries.length === 0) {
-                showToast('กรุณาคลิกเลือกรายการสินค้าในหัวข้อ "ราคาสินค้าเฉพาะบริษัท" อย่างน้อย 1 รายการก่อนครับ', 'error');
-                return;
-            }
+    if (selectedEntries.length === 0) {
+        showToast('กรุณาคลิกเลือกรายการสินค้าในหัวข้อ "ราคาสินค้าเฉพาะบริษัท" อย่างน้อย 1 รายการก่อนครับ', 'error');
+        return;
+    }
 
-            const payload = {
-                companyName: currentOpenCompany.companyName || '',
-                customerName: currentOpenCompany.contacts?.[0]?.name || '',
-                address: currentOpenCompany.address || '',
-                taxNo: currentOpenCompany.taxNo || '',
-                items: selectedEntries.map(item => ({
-                    desc: item.name,
-                    model: item.sku || '',
-                    qty: 1,
-                    unit: item.unit || 'ชิ้น',
-                    price: Number(item.price) || 0
-                }))
-            };
+    const primaryContact = currentOpenCompany.contacts?.[0] || {};
+    const contactSummary = [
+        primaryContact.name,
+        primaryContact.role ? `(${primaryContact.role})` : '',
+        primaryContact.phone ? `โทร. ${primaryContact.phone}` : ''
+    ].filter(Boolean).join(' ').trim();
 
-            const encodedData = encodeURIComponent(JSON.stringify(payload));
-            window.location.href = `quotation.html?source=company-purchase-history&data=${encodedData}`;
-        }
+    const payload = {
+        companyName: currentOpenCompany.companyName || '',
+        contactPerson: contactSummary || primaryContact.name || '',
+        customerName: primaryContact.name || '',
+        address: currentOpenCompany.address || '',
+        taxNo: currentOpenCompany.taxNo || '',
+        items: selectedEntries.map(item => ({
+            desc: item.name,
+            model: item.sku || '',
+            qty: 1,
+            unit: item.unit || 'ชิ้น',
+            price: Number(item.price) || 0
+        }))
+    };
+
+    const jsonStr = JSON.stringify(payload);
+    const encodedData = encodeURIComponent(jsonStr);
+    const targetPage = 'quotation.html'; // เปลี่ยนเป็น quotation_3.html หากใช้ไฟล์นั้น
+
+    // สำรองลง sessionStorage เผื่อกรณี URL ยาวเกินไป
+    try {
+        sessionStorage.setItem('pendingQuotationPayload', jsonStr);
+    } catch (e) {
+        console.warn('ไม่สามารถบันทึกสำรองลง sessionStorage ได้:', e);
+    }
+
+    const nextUrl = `${targetPage}?source=company-purchase-history&data=${encodedData}`;
+    if (nextUrl.length > 7500) {
+        window.location.href = `${targetPage}?source=company-purchase-history&via=session`;
+        return;
+    }
+
+    window.location.href = nextUrl;
+}
 
         function openAddDeliveryBillModal() {
             if (!currentOpenCompany) return;
