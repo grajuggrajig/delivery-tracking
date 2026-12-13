@@ -427,6 +427,16 @@
                 กรุณากรอกรหัสผ่านบัญชีของคุณเพื่อยืนยันการลบข้อมูล
             </div>
 
+            <div id="delete-group-option-container" class="hidden p-3 bg-amber-50/90 border border-amber-200 rounded-xl space-y-1.5">
+                <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="checkbox" id="delete-group-companies-checkbox" checked class="mt-0.5 rounded text-rose-600 focus:ring-rose-500 w-4 h-4">
+                    <span class="text-[11px] text-amber-950 leading-snug font-medium">
+                        <b>🗑️ ลบรายการสินค้านี้ในบริษัทกลุ่มเครือเดียวกันพร้อมกัน:</b> ลบสินค้าชื่อเดียวกันในบริษัทที่อยู่ภายใต้กลุ่มเครือเดียวกันทั้งหมดในครั้งเดียว
+                    </span>
+                </label>
+                <div id="delete-group-companies-preview" class="text-[11px] font-semibold text-amber-800 pl-6"></div>
+            </div>
+
             <div id="password-confirm-error" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <span id="password-confirm-error-text">รหัสผ่านไม่ถูกต้อง</span>
@@ -927,9 +937,12 @@
     const passwordConfirmErrorText = document.getElementById('password-confirm-error-text');
     const confirmLoginPasswordInput = document.getElementById('confirm-login-password');
     const btnVerifyPasswordSubmit = document.getElementById('btn-verify-password-submit');
+    const deleteGroupOptionContainer = document.getElementById('delete-group-option-container');
+    const deleteGroupCompaniesCheckbox = document.getElementById('delete-group-companies-checkbox');
+    const deleteGroupCompaniesPreview = document.getElementById('delete-group-companies-preview');
     let pendingPasswordCallback = null;
 
-    function requestPasswordVerification(descriptionText, onSuccessCallback) {
+    function requestPasswordVerification(descriptionText, onSuccessCallback, options = {}) {
         if (!auth.currentUser) {
             alert('ไม่พบข้อมูลการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
             window.location.replace('login.html');
@@ -940,6 +953,27 @@
         confirmLoginPasswordInput.value = '';
         confirmLoginPasswordInput.type = 'password';
         document.getElementById('toggle-confirm-password-icon').className = 'fa-solid fa-eye text-xs';
+
+        if (options && options.groupDeleteInfo && options.groupDeleteInfo.items && options.groupDeleteInfo.items.length > 1) {
+            const info = options.groupDeleteInfo;
+            deleteGroupOptionContainer.classList.remove('hidden');
+            deleteGroupCompaniesCheckbox.checked = true;
+            const updateGroupDeletePreview = () => {
+                if (deleteGroupCompaniesCheckbox.checked) {
+                    deleteGroupCompaniesPreview.textContent = `กลุ่ม "${info.groupName}" — จะลบพร้อมกัน ${info.items.length} บริษัท: ${info.companyNames.join(', ')}`;
+                } else {
+                    deleteGroupCompaniesPreview.textContent = `ไม่ได้ติ๊กเลือก (จะลบเฉพาะของบริษัท "${info.primaryCompany}" เท่านั้น)`;
+                }
+            };
+            deleteGroupCompaniesCheckbox.onchange = updateGroupDeletePreview;
+            updateGroupDeletePreview();
+        } else {
+            deleteGroupOptionContainer.classList.add('hidden');
+            deleteGroupCompaniesCheckbox.checked = false;
+            deleteGroupCompaniesCheckbox.onchange = null;
+            deleteGroupCompaniesPreview.textContent = '';
+        }
+
         pendingPasswordCallback = onSuccessCallback;
         passwordConfirmModal.classList.remove('hidden');
         setTimeout(() => confirmLoginPasswordInput.focus(), 50);
@@ -949,6 +983,12 @@
         passwordConfirmModal.classList.add('hidden');
         pendingPasswordCallback = null;
         confirmLoginPasswordInput.value = '';
+        if (deleteGroupOptionContainer) {
+            deleteGroupOptionContainer.classList.add('hidden');
+            deleteGroupCompaniesCheckbox.checked = false;
+            deleteGroupCompaniesCheckbox.onchange = null;
+            deleteGroupCompaniesPreview.textContent = '';
+        }
     };
 
     document.getElementById('toggle-confirm-password').addEventListener('click', function() {
@@ -2846,25 +2886,82 @@
 
     window.deleteProduct = function(id) {
         const targetProduct = productsById.get(id);
-        const prodTitle = targetProduct ? `"${targetProduct.name}" (${targetProduct.companyName || targetProduct.company || '-'})` : 'รายการนี้';
-        
+        if (!targetProduct) return;
+
+        const primaryCompany = cleanCompanyName(targetProduct.companyName || targetProduct.company) || '-';
+        const prodTitle = `"${targetProduct.name}" (${primaryCompany})`;
+        const targetStrictKey = targetProduct._strictCompanyKey || getStrictCompanyKey(primaryCompany);
+        const rawGroupName = companyGroupMap.get(targetStrictKey) || targetProduct.groupName || '';
+        const normalizedGroup = normalizeGroupName(rawGroupName);
+        const targetNameLower = String(targetProduct.name || '').trim().toLocaleLowerCase('th-TH');
+
+        let groupMatchingItems = [targetProduct];
+        let groupCompanyNames = [primaryCompany];
+
+        if (normalizedGroup && targetNameLower) {
+            const matched = products.filter(item => {
+                if (item.id === id) return true;
+                const itemStrictKey = item._strictCompanyKey || getStrictCompanyKey(item.companyName || item.company);
+                const itemGroup = normalizeGroupName(companyGroupMap.get(itemStrictKey) || item.groupName || '');
+                const itemNameLower = String(item.name || '').trim().toLocaleLowerCase('th-TH');
+                return itemGroup === normalizedGroup && itemNameLower === targetNameLower;
+            });
+
+            if (matched.length > 1) {
+                groupMatchingItems = matched;
+                const uniqueNames = new Map();
+                matched.forEach(item => {
+                    const cName = cleanCompanyName(item.companyName || item.company) || '-';
+                    const cKey = getStrictCompanyKey(cName) || cName;
+                    if (!uniqueNames.has(cKey)) uniqueNames.set(cKey, cName);
+                });
+                groupCompanyNames = Array.from(uniqueNames.values()).sort((a, b) => a.localeCompare(b, 'th'));
+            }
+        }
+
+        const hasGroupMatches = groupMatchingItems.length > 1;
+        const promptDesc = hasGroupMatches
+            ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบรายการสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" รวม ${groupMatchingItems.length} รายการ (สามารถเลือกด้านล่างเพื่อลบพร้อมกันในครั้งเดียว)\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
+            : `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`;
+
         requestPasswordVerification(
-            `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`,
+            promptDesc,
             async () => {
                 try {
-                    await db.collection('companyProducts').doc(id).delete();
-                    const successMsg = 'ลบรายการสินค้าสำเร็จ';
+                    const deleteAllInGroup = hasGroupMatches && deleteGroupCompaniesCheckbox && deleteGroupCompaniesCheckbox.checked;
+                    const itemsToDelete = deleteAllInGroup ? groupMatchingItems : [targetProduct];
+                    const deletedIds = new Set(itemsToDelete.map(item => item.id));
+
+                    for (let i = 0; i < itemsToDelete.length; i += 450) {
+                        const batch = db.batch();
+                        itemsToDelete.slice(i, i + 450).forEach(item => {
+                            batch.delete(db.collection('companyProducts').doc(item.id));
+                        });
+                        await batch.commit();
+                    }
+
+                    const successMsg = itemsToDelete.length > 1
+                        ? `ลบรายการสินค้า "${targetProduct.name}" ทั้งกลุ่มเครือ "${rawGroupName}" สำเร็จ (${itemsToDelete.length} รายการ)`
+                        : 'ลบรายการสินค้าสำเร็จ';
                     showMessage(successMsg, 'success');
                     showNotification(successMsg, 'success');
-                    if (editingProductId.value === id) {
+                    if (editingProductId.value && deletedIds.has(editingProductId.value)) {
                         resetForm();
                     }
-                    setTimeout(() => message.classList.add('hidden'), 3000);
+                    setTimeout(() => message.classList.add('hidden'), 3500);
                 } catch (error) {
                     console.error("Error deleting product:", error);
                     alert('ไม่สามารถลบรายการได้');
                 }
-            }
+            },
+            hasGroupMatches ? {
+                groupDeleteInfo: {
+                    groupName: rawGroupName,
+                    primaryCompany: primaryCompany,
+                    items: groupMatchingItems,
+                    companyNames: groupCompanyNames
+                }
+            } : {}
         );
     };
 
