@@ -2884,57 +2884,82 @@
         }
     });
 
+    // ==========================================
+    // วางแทนจุดนี้: ฟังก์ชันลบสินค้าและลบพร้อมกันทั้งกลุ่มเครือ
+    // ==========================================
+    function normalizeComparableProductName(name) {
+        return String(name || '')
+            .normalize('NFKC')
+            .trim()
+            .toLocaleLowerCase('th-TH')
+            .replace(/\s+/g, ' ');
+    }
+
+    function getCompanyGroupForProduct(item) {
+        const companyRaw = item.companyName || item.company || '';
+        const strictKey = item._strictCompanyKey || getStrictCompanyKey(companyRaw);
+        const mappedGroup = strictKey ? (companyGroupMap.get(strictKey) || '') : '';
+        return mappedGroup || item.groupName || '';
+    }
+
     window.deleteProduct = function(id) {
         const targetProduct = productsById.get(id);
         if (!targetProduct) return;
 
         const primaryCompany = cleanCompanyName(targetProduct.companyName || targetProduct.company) || '-';
         const prodTitle = `"${targetProduct.name}" (${primaryCompany})`;
-        const targetStrictKey = targetProduct._strictCompanyKey || getStrictCompanyKey(primaryCompany);
-        const rawGroupName = companyGroupMap.get(targetStrictKey) || targetProduct.groupName || '';
+        const rawGroupName = getCompanyGroupForProduct(targetProduct);
         const normalizedGroup = normalizeGroupName(rawGroupName);
-        const targetNameLower = String(targetProduct.name || '').trim().toLocaleLowerCase('th-TH');
+        const targetNameNorm = normalizeComparableProductName(targetProduct.name);
 
-        let groupMatchingItems = [targetProduct];
-        let groupCompanyNames = [primaryCompany];
+        const matchedMap = new Map();
+        matchedMap.set(targetProduct.id, targetProduct);
 
-        if (normalizedGroup && targetNameLower) {
-            const matched = products.filter(item => {
-                if (item.id === id) return true;
-                const itemStrictKey = item._strictCompanyKey || getStrictCompanyKey(item.companyName || item.company);
-                const itemGroup = normalizeGroupName(companyGroupMap.get(itemStrictKey) || item.groupName || '');
-                const itemNameLower = String(item.name || '').trim().toLocaleLowerCase('th-TH');
-                return itemGroup === normalizedGroup && itemNameLower === targetNameLower;
-            });
+        if (normalizedGroup && targetNameNorm) {
+            for (let i = 0; i < products.length; i++) {
+                const item = products[i];
+                if (!item || !item.id || matchedMap.has(item.id)) continue;
 
-            if (matched.length > 1) {
-                groupMatchingItems = matched;
-                const uniqueNames = new Map();
-                matched.forEach(item => {
-                    const cName = cleanCompanyName(item.companyName || item.company) || '-';
-                    const cKey = getStrictCompanyKey(cName) || cName;
-                    if (!uniqueNames.has(cKey)) uniqueNames.set(cKey, cName);
-                });
-                groupCompanyNames = Array.from(uniqueNames.values()).sort((a, b) => a.localeCompare(b, 'th'));
+                const itemGroupNorm = normalizeGroupName(getCompanyGroupForProduct(item));
+                const itemNameNorm = normalizeComparableProductName(item.name);
+
+                if (itemGroupNorm === normalizedGroup && itemNameNorm === targetNameNorm) {
+                    matchedMap.set(item.id, item);
+                }
             }
         }
 
+        const groupMatchingItems = Array.from(matchedMap.values());
+        const uniqueCompanyNamesMap = new Map();
+        groupMatchingItems.forEach((item) => {
+            const cName = cleanCompanyName(item.companyName || item.company) || '-';
+            const cKey = getStrictCompanyKey(cName) || cName;
+            if (!uniqueCompanyNamesMap.has(cKey)) {
+                uniqueCompanyNamesMap.set(cKey, cName);
+            }
+        });
+        const groupCompanyNames = Array.from(uniqueCompanyNamesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
+
         const hasGroupMatches = groupMatchingItems.length > 1;
         const promptDesc = hasGroupMatches
-            ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบรายการสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" รวม ${groupMatchingItems.length} รายการ (สามารถเลือกด้านล่างเพื่อลบพร้อมกันในครั้งเดียว)\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
+            ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบรายการสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" รวม ${groupMatchingItems.length} รายการ (${groupCompanyNames.length} บริษัท) สามารถเลือกด้านล่างเพื่อลบพร้อมกันในครั้งเดียว\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
             : `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`;
 
         requestPasswordVerification(
             promptDesc,
             async () => {
                 try {
-                    const deleteAllInGroup = hasGroupMatches && deleteGroupCompaniesCheckbox && deleteGroupCompaniesCheckbox.checked;
+                    const deleteAllInGroup = Boolean(
+                        hasGroupMatches &&
+                        deleteGroupCompaniesCheckbox &&
+                        deleteGroupCompaniesCheckbox.checked
+                    );
                     const itemsToDelete = deleteAllInGroup ? groupMatchingItems : [targetProduct];
-                    const deletedIds = new Set(itemsToDelete.map(item => item.id));
+                    const deletedIds = new Set(itemsToDelete.map((item) => item.id));
 
                     for (let i = 0; i < itemsToDelete.length; i += 450) {
                         const batch = db.batch();
-                        itemsToDelete.slice(i, i + 450).forEach(item => {
+                        itemsToDelete.slice(i, i + 450).forEach((item) => {
                             batch.delete(db.collection('companyProducts').doc(item.id));
                         });
                         await batch.commit();
@@ -2951,7 +2976,7 @@
                     setTimeout(() => message.classList.add('hidden'), 3500);
                 } catch (error) {
                     console.error("Error deleting product:", error);
-                    alert('ไม่สามารถลบรายการได้');
+                    alert('ไม่สามารถลบรายการได้: ' + (error.message || 'กรุณาตรวจสอบสิทธิ์การเข้าถึง'));
                 }
             },
             hasGroupMatches ? {
