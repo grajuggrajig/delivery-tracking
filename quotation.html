@@ -3516,6 +3516,95 @@ function renderDocument() {
         initRealtimeMasterData();
     }
 
+	function normalizeCompanyLookupKey(name) {
+    return String(name || '')
+        .normalize('NFKC')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLocaleLowerCase('th-TH')
+        .replace(/^บริษัท\s*/u, '');
+}
+
+function formatContactDisplay(contactObj) {
+    if (!contactObj) return '';
+    const name = String(contactObj.name || contactObj.customerName || '').trim();
+    const role = String(contactObj.role || contactObj.customerRole || '').trim();
+    const phone = String(contactObj.phone || contactObj.customerPhone || '').trim();
+    const lineId = Array.isArray(contactObj.lineIds)
+        ? contactObj.lineIds.filter(Boolean).join(', ')
+        : String(contactObj.lineId || '').trim();
+
+    return [
+        name,
+        role ? `(${role})` : '',
+        phone ? `โทร. ${phone}` : '',
+        lineId ? `Line: ${lineId}` : ''
+    ].filter(Boolean).join(' ');
+}
+
+async function autoFillContactForCustomer(companyName, forceOverwrite = false) {
+    const cleanName = String(companyName || '').split('\n')[0].trim();
+    if (!cleanName) return;
+
+    const contactInput = document.querySelector('.meta-field[data-field="contactPerson"]');
+    if (!forceOverwrite && (docMeta.contactPerson || (contactInput && contactInput.value.trim()))) {
+        return;
+    }
+
+    const user = await requireQuotationUser();
+    if (!user) return;
+
+    const targetKey = normalizeCompanyLookupKey(cleanName);
+    let resolvedContact = '';
+
+    try {
+        // 1. ค้นหาจาก collection 'companies' ก่อน
+        const compSnap = await quotationDb.collection('companies').get();
+        compSnap.forEach(doc => {
+            if (resolvedContact) return;
+            const d = doc.data() || {};
+            const dKey = normalizeCompanyLookupKey(d.companyName || d.name || '');
+            if (dKey === targetKey && Array.isArray(d.contacts) && d.contacts.length > 0) {
+                resolvedContact = formatContactDisplay(d.contacts[0]);
+            }
+        });
+
+        // 2. หากไม่พบใน companies ให้ค้นหาผู้ติดต่อล่าสุดจาก collection 'deliveries'
+        if (!resolvedContact) {
+            const delSnap = await quotationDb.collection('deliveries').get();
+            const candidates = [];
+            delSnap.forEach(doc => {
+                const d = doc.data() || {};
+                if (d.companyDetached === true) return;
+                const dKey = normalizeCompanyLookupKey(d.companyName || d.company || '');
+                if (dKey === targetKey) {
+                    const text = formatContactDisplay(d);
+                    if (text) {
+                        const ts = d.updatedAt?.toMillis ? d.updatedAt.toMillis()
+                            : (d.createdAt?.toMillis ? d.createdAt.toMillis() : 0);
+                        candidates.push({ text, ts });
+                    }
+                }
+            });
+            candidates.sort((a, b) => b.ts - a.ts);
+            if (candidates.length > 0) {
+                resolvedContact = candidates[0].text;
+            }
+        }
+
+        if (resolvedContact) {
+            docMeta.contactPerson = resolvedContact;
+            document.querySelectorAll('.meta-field[data-field="contactPerson"]').forEach(el => {
+                el.value = resolvedContact;
+            });
+            showToast(`ดึงข้อมูลผู้ติดต่อ "${resolvedContact}" อัตโนมัติ`);
+        }
+    } catch (err) {
+        console.warn('ไม่สามารถดึงข้อมูลผู้ติดต่อจากฐานข้อมูลได้:', err);
+    }
+}
+
     async function autoLoadBillDataOnStartup(billNo, bookNo) {
         try {
             let searchInput = document.getElementById('searchOldBillNo');
@@ -3574,6 +3663,7 @@ function renderDocument() {
 
     if (foundBill) {
         docMeta.custName = foundBill.custName || foundBill.customerName || "";
+        docMeta.contactPerson = foundBill.contactPerson || foundBill.customerName || "";
         docMeta.custAddress = foundBill.custAddress || foundBill.address || "";
         docMeta.custTaxNo = foundBill.custTaxNo || foundBill.customerTaxNo || foundBill.taxNo || foundBill.tax || "";
         docMeta.quotSubject = foundBill.quotSubject || foundBill.subject || "";
@@ -3710,7 +3800,8 @@ function renderDocument() {
         }
 
         renderDocument();
-    await autoFillSalesNameForCustomer(custNameValue);
+		await autoFillContactForCustomer(custNameValue, true);
+		await autoFillSalesNameForCustomer(custNameValue);
     }
 
    window.addEventListener('DOMContentLoaded', async () => {
@@ -3760,10 +3851,12 @@ function renderDocument() {
         }
 
         if (urlParams.get('source') === 'company-purchase-history') {
+            const viaSession = urlParams.get('via') === 'session';
             if (window.history && window.history.replaceState) {
                 const cleanUrl = new URL(window.location.href);
                 cleanUrl.searchParams.delete('source');
                 cleanUrl.searchParams.delete('data');
+                cleanUrl.searchParams.delete('via');
                 window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || ''));
             }
             try {
@@ -3771,14 +3864,21 @@ function renderDocument() {
                 let payload = null;
                 if (encodedData) {
                     payload = JSON.parse(decodeURIComponent(encodedData));
+                } else if (viaSession) {
+                    const sessionRaw = sessionStorage.getItem('pendingQuotationPayload');
+                    if (sessionRaw) {
+                        payload = JSON.parse(sessionRaw);
+                        sessionStorage.removeItem('pendingQuotationPayload');
+                    }
                 }
 
                 if (payload && Array.isArray(payload.items)) {
                     docMeta.custName = String(payload.companyName || payload.customerName || '');
-                    docMeta.custAddress = String(payload.address || ''); 
-                    docMeta.custTaxNo = String(payload.taxNo || '');     
+                    docMeta.contactPerson = String(payload.contactPerson || payload.customerName || '');
+                    docMeta.custAddress = String(payload.address || '');
+                    docMeta.custTaxNo = String(payload.taxNo || '');
                     docMeta.quotSubject = 'เสนอราคาสินค้า';
-                    
+
                     itemsData = payload.items.map(item => ({
                         desc: String(item.desc || item.name || ''),
                         qty: Math.max(1, Number(item.qty) || 1),
@@ -3793,10 +3893,12 @@ function renderDocument() {
                     renderDocument();
 
                     document.querySelectorAll('.meta-field[data-field="custName"]').forEach(el => el.value = docMeta.custName);
-                    document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress); 
+                    document.querySelectorAll('.meta-field[data-field="contactPerson"]').forEach(el => el.value = docMeta.contactPerson);
+                    document.querySelectorAll('.meta-field[data-field="custAddress"]').forEach(el => el.value = docMeta.custAddress);
                     document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
                     document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
-					
+
+                    await autoFillContactForCustomer(docMeta.custName, false);
                     await autoFillSalesNameForCustomer(docMeta.custName);
 
                     if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
@@ -4371,7 +4473,11 @@ async function autoFillSalesNameForCustomer(companyName) {
         console.warn("ไม่สามารถดึงประวัติชื่อผู้เสนอราคาได้:", err);
     }
 }
-
+document.addEventListener('change', function(e) {
+        if (e.target && e.target.matches('textarea.meta-field[data-field="custName"]')) {
+            autoFillContactForCustomer(e.target.value, false);
+        }
+    });
 </script>
 
 </body>
