@@ -3531,16 +3531,14 @@ function formatContactDisplay(contactObj) {
     const name = String(contactObj.name || contactObj.customerName || '').trim();
     const role = String(contactObj.role || contactObj.customerRole || '').trim();
     const phone = String(contactObj.phone || contactObj.customerPhone || '').trim();
-    const lineId = Array.isArray(contactObj.lineIds)
-        ? contactObj.lineIds.filter(Boolean).join(', ')
-        : String(contactObj.lineId || '').trim();
 
-    return [
-        name,
-        role ? `(${role})` : '',
-        phone ? `โทร. ${phone}` : '',
-        lineId ? `Line: ${lineId}` : ''
-    ].filter(Boolean).join(' ');
+    const namePart = [name, role ? `(${role})` : ''].filter(Boolean).join(' ');
+    const phonePart = phone ? `โทร. ${phone}` : '';
+
+    if (namePart && phonePart) {
+        return `${namePart}   |   ${phonePart}`;
+    }
+    return namePart || phonePart;
 }
 
 async function autoFillContactForCustomer(companyName, forceOverwrite = false) {
@@ -3898,7 +3896,7 @@ async function autoFillContactForCustomer(companyName, forceOverwrite = false) {
                     document.querySelectorAll('.meta-field[data-field="custTaxNo"]').forEach(el => el.value = docMeta.custTaxNo);
                     document.querySelectorAll('.meta-field[data-field="quotSubject"]').forEach(el => el.value = docMeta.quotSubject);
 
-                    await autoFillContactForCustomer(docMeta.custName, false);
+                    await autoFillContactForCustomer(docMeta.custName, true);
                     await autoFillSalesNameForCustomer(docMeta.custName);
 
                     if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
