@@ -3,34 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>คลังรูปภาพใบเสนอราคาแยกตามบริษัท - บริษัท เค แอล สเตชั่นเนอรี่ จำกัด</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>คลังรูปภาพใบสั่งซื้อลูกค้าแยกตามบริษัท - บริษัท เค แอล สเตชั่นเนอรี่ จำกัด</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         :root {
-            --primary-color: #4f46e5;
-            --primary-dark: #4338ca;
-            --primary-light: #e0e7ff;
+            --primary-color: #0d9488;
+            --primary-dark: #0f766e;
+            --primary-light: #ccfbf1;
             --secondary-color: #1e293b;
             --border-color: #cbd5e1;
             --bg-light: #f8fafc;
-            --success-color: #10b981;
-            --danger-color: #ef4444;
+            --success-color: #059669;
+            --danger-color: #e11d48;
             --accent-color: #0284c7;
             --text-muted: #64748b;
-            --shadow-subtle: 0 10px 30px -5px rgba(79, 70, 229, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-            --radius-box: 16px;
+            --shadow-subtle: 0 10px 30px -8px rgba(13, 148, 136, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+            --radius-box: 20px;
         }
 
         * { box-sizing: border-box; }
 
         body {
-            font-family: 'Sarabun', 'Inter', sans-serif;
-            background:
-                radial-gradient(circle at 0% 0%, rgba(165, 243, 252, 0.55) 0%, transparent 45%),
-                radial-gradient(circle at 92% 35%, rgba(125, 211, 252, 0.45) 0%, transparent 45%),
-                radial-gradient(circle at 42% 85%, rgba(167, 243, 208, 0.45) 0%, transparent 50%),
-                linear-gradient(135deg, #f4fcfe 0%, #f0fdfa 50%, #f5fbff 100%);
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 45%, #ecfdf5 100%);
             background-attachment: fixed;
             color: var(--secondary-color);
             margin: 0;
@@ -38,8 +36,44 @@
             font-size: 14.5px;
             line-height: 1.55;
             min-height: 100vh;
+            overflow-x: hidden;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
+        }
+
+        /* Ambient Background Shapes matching index */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .ambient-blob {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(72px);
+        }
+        .ambient-blob-1 {
+            top: -96px;
+            left: -96px;
+            width: 380px;
+            height: 380px;
+            background: rgba(94, 234, 212, 0.35);
+        }
+        .ambient-blob-2 {
+            top: 33%;
+            right: -80px;
+            width: 380px;
+            height: 380px;
+            background: rgba(103, 232, 249, 0.35);
+        }
+        .ambient-blob-3 {
+            bottom: -96px;
+            left: 25%;
+            width: 440px;
+            height: 440px;
+            background: rgba(110, 231, 183, 0.3);
         }
 
         /* Cloud Loading Overlay */
@@ -48,17 +82,18 @@
             inset: 0;
             z-index: 10000;
             background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
             display: none;
             align-items: center;
             justify-content: center;
         }
         #cloud-loading-overlay.active { display: flex; }
         .cloud-loading-card {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             padding: 20px 30px;
-            border-radius: 16px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border-radius: 18px;
+            box-shadow: 0 20px 40px rgba(13, 148, 136, 0.2);
             display: flex;
             align-items: center;
             gap: 14px;
@@ -87,21 +122,23 @@
             gap: 10px;
         }
         .toast-notification {
-            background: #ffffff;
-            color: var(--secondary-color);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            color: #ffffff;
             padding: 12px 20px;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.28);
             display: flex;
             align-items: center;
             gap: 12px;
             font-size: 13px;
             font-weight: 600;
-            border-left: 5px solid var(--success-color);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-left: 5px solid #34d399;
             animation: slideInRight 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), fadeOut 0.3s ease 2.7s forwards;
-            max-width: 350px;
+            max-width: 360px;
         }
-        .toast-notification.error { border-left-color: var(--danger-color); }
+        .toast-notification.error { border-left-color: #fb7185; }
         @keyframes slideInRight {
             from { opacity: 0; transform: translateX(100%); }
             to { opacity: 1; transform: translateX(0); }
@@ -115,12 +152,12 @@
             margin: 0 auto;
         }
 
-        /* Top Bar */
+        /* Top Bar matching index glass header */
         .topbar {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px) saturate(180%);
-            -webkit-backdrop-filter: blur(12px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.82);
             border-radius: var(--radius-box);
             padding: 14px 22px;
             display: flex;
@@ -132,8 +169,28 @@
             margin-bottom: 18px;
         }
         .brand-wrap { display: flex; align-items: center; gap: 14px; }
-        .brand-wrap img { width: 46px; height: auto; border-radius: 8px; }
-        .brand-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); margin: 0; }
+        .brand-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0d9488, #059669, #0891b2);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 8px 18px -4px rgba(13, 148, 136, 0.35);
+            flex-shrink: 0;
+        }
+        .brand-wrap img.brand-logo-img {
+            width: 46px;
+            height: 46px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 6px 14px -4px rgba(13, 148, 136, 0.2);
+        }
+        .brand-title { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; }
         .brand-sub { font-size: 12.5px; color: var(--text-muted); margin: 2px 0 0; }
 
         .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -142,18 +199,18 @@
             align-items: center;
             gap: 6px;
             padding: 6px 12px;
-            border-radius: 99px;
-            background: rgba(255, 255, 255, 0.85);
-            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             font-size: 12px;
             font-weight: 600;
-            color: #334155;
+            color: #0f766e;
         }
 
         .btn {
             border: none;
-            border-radius: 10px;
-            padding: 8px 13px;
+            border-radius: 12px;
+            padding: 8px 14px;
             font-family: inherit;
             font-size: 13px;
             font-weight: 600;
@@ -164,12 +221,37 @@
             text-decoration: none;
             transition: all 0.18s ease;
         }
-        .btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
-        .btn-primary { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: #fff; }
-        .btn-sky { background: linear-gradient(135deg, #0ea5e9, var(--accent-color)); color: #fff; }
-        .btn-success { background: linear-gradient(135deg, var(--success-color), #059669); color: #fff; }
-        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
-        .btn-light { background: #f1f5f9; color: #334155; border: 1px solid var(--border-color); }
+        .btn:hover { transform: translateY(-1px); filter: brightness(1.03); }
+        .btn-primary {
+            background: linear-gradient(135deg, #0d9488, #0f766e);
+            color: #fff;
+            box-shadow: 0 6px 14px -4px rgba(13, 148, 136, 0.35);
+        }
+        .btn-sky {
+            background: linear-gradient(135deg, #06b6d4, #0284c7);
+            color: #fff;
+            box-shadow: 0 6px 14px -4px rgba(2, 132, 199, 0.3);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            box-shadow: 0 6px 14px -4px rgba(5, 150, 105, 0.3);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #fff;
+            box-shadow: 0 6px 14px -4px rgba(225, 29, 72, 0.25);
+        }
+        .btn-light {
+            background: rgba(255, 255, 255, 0.78);
+            color: #1e293b;
+            border: 1px solid rgba(203, 213, 225, 0.85);
+        }
+        .btn-light:hover {
+            background: #ffffff;
+            border-color: #5eead4;
+            color: #0f766e;
+        }
 
         /* Main Layout */
         .main-grid {
@@ -183,8 +265,10 @@
         }
 
         .panel {
-            background: #ffffff;
-            border: 1px solid rgba(226, 232, 240, 0.9);
+            background: rgba(255, 255, 255, 0.62);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.82);
             border-top: 4px solid var(--primary-color);
             border-radius: var(--radius-box);
             padding: 18px 20px;
@@ -193,18 +277,19 @@
         .panel-title {
             font-size: 16px;
             font-weight: 700;
-            color: var(--secondary-color);
+            color: #0f172a;
             margin: 0 0 14px;
             padding-bottom: 10px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid rgba(203, 213, 225, 0.65);
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
         }
         .total-pill-badge {
-            background: #ede9fe;
-            color: #6d28d9;
+            background: rgba(13, 148, 136, 0.14);
+            color: #0f766e;
+            border: 1px solid rgba(45, 212, 191, 0.5);
             padding: 4px 12px;
             border-radius: 999px;
             font-size: 12.5px;
@@ -235,33 +320,34 @@
             border-radius: 999px;
             font-size: 11px;
             font-weight: 700;
-            background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-            color: #4338ca;
-            border: 1px solid #c7d2fe;
+            background: rgba(204, 251, 241, 0.85);
+            color: #0f766e;
+            border: 1px solid #99f6e4;
             white-space: nowrap;
         }
 
-        /* Modern Searchable Company Combo Box */
+        /* Searchable Company Combo Box */
         .company-combo-wrapper {
             position: relative;
         }
         .company-combo-box {
             display: flex;
             align-items: center;
-            background: #ffffff;
-            border: 1.5px solid #cbd5e1;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1.5px solid rgba(203, 213, 225, 0.95);
             border-radius: 12px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 2px 6px rgba(13, 148, 136, 0.04);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
             overflow: hidden;
         }
         .company-combo-box:focus-within {
+            background: #ffffff;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3.5px rgba(79, 70, 229, 0.14);
+            box-shadow: 0 0 0 3.5px rgba(13, 148, 136, 0.15);
         }
         .company-combo-prefix {
             padding-left: 11px;
-            color: #6366f1;
+            color: var(--primary-color);
             font-size: 14px;
             display: inline-flex;
             align-items: center;
@@ -306,7 +392,7 @@
             transition: background 0.15s ease, color 0.15s ease;
         }
         .company-icon-btn:hover {
-            background: #f1f5f9;
+            background: #f0fdfa;
             color: var(--primary-dark);
         }
         .company-clear-btn {
@@ -323,10 +409,10 @@
             right: 0;
             z-index: 950;
             background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(12px);
-            border: 1px solid #c7d2fe;
+            backdrop-filter: blur(14px);
+            border: 1px solid #99f6e4;
             border-radius: 14px;
-            box-shadow: 0 18px 38px -8px rgba(15, 23, 42, 0.18), 0 4px 12px -4px rgba(79, 70, 229, 0.12);
+            box-shadow: 0 18px 38px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(13, 148, 136, 0.14);
             max-height: 248px;
             overflow-y: auto;
             padding: 6px;
@@ -370,21 +456,21 @@
         }
         .company-option-item:hover,
         .company-option-item.active {
-            background: #eef2ff;
+            background: #f0fdfa;
             color: var(--primary-dark);
             font-weight: 600;
         }
         .company-option-meta {
             font-size: 11px;
-            color: #64748b;
-            background: #f1f5f9;
+            color: #0f766e;
+            background: #ccfbf1;
             padding: 1px 7px;
             border-radius: 999px;
             white-space: nowrap;
         }
         .company-option-item.active .company-option-meta {
-            background: #c7d2fe;
-            color: #3730a3;
+            background: #99f6e4;
+            color: #115e59;
         }
         .company-dropdown-empty {
             padding: 14px 12px;
@@ -396,30 +482,35 @@
         .form-control {
             width: 100%;
             padding: 8px 11px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border: 1px solid rgba(203, 213, 225, 0.95);
+            border-radius: 12px;
             font-family: inherit;
             font-size: 13px;
             color: var(--secondary-color);
-            background: #fff;
+            background: rgba(255, 255, 255, 0.88);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
         }
         .form-control:focus {
             outline: none;
+            background: #ffffff;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
         }
         .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
         .upload-dropzone {
-            border: 2px dashed #818cf8;
-            background: #f8faff;
-            border-radius: 12px;
+            border: 2px dashed rgba(13, 148, 136, 0.55);
+            background: rgba(240, 253, 250, 0.72);
+            border-radius: 14px;
             padding: 12px;
             text-align: center;
             cursor: pointer;
-            transition: background 0.15s ease;
+            transition: background 0.15s ease, border-color 0.15s ease;
         }
-        .upload-dropzone:hover { background: var(--primary-light); }
+        .upload-dropzone:hover {
+            background: rgba(204, 251, 241, 0.8);
+            border-color: var(--primary-color);
+        }
 
         .form-icon-strip {
             margin-top: 8px;
@@ -428,16 +519,16 @@
             gap: 8px;
             min-height: 52px;
             padding: 8px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            background: var(--bg-light);
+            border: 1px solid rgba(203, 213, 225, 0.85);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.65);
             align-items: center;
         }
         .form-icon-chip {
             position: relative;
             width: 44px;
             height: 44px;
-            border-radius: 8px;
+            border-radius: 9px;
             border: 1px solid #cbd5e1;
             background: #fff;
             overflow: hidden;
@@ -528,16 +619,16 @@
 
         /* Empty Document Box */
         .empty-doc-box {
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.65);
             padding: 48px 20px;
             text-align: center;
             margin-bottom: 14px;
         }
         .empty-folder-icon {
             font-size: 36px;
-            color: #cbd5e1;
+            color: #94a3b8;
             margin-bottom: 8px;
         }
 
@@ -552,12 +643,12 @@
             .info-cards-grid { grid-template-columns: 1fr; }
         }
         .info-box-blue {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 12px;
+            background: rgba(240, 249, 255, 0.78);
+            border: 1px solid rgba(186, 230, 253, 0.9);
+            border-radius: 14px;
             padding: 14px 16px;
             font-size: 12.5px;
-            color: #1e3a8a;
+            color: #0369a1;
         }
         .info-box-blue ul {
             margin: 6px 0 0;
@@ -565,9 +656,9 @@
         }
         .info-box-blue li { margin-bottom: 3px; }
         .info-box-green {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            border-radius: 12px;
+            background: rgba(236, 253, 245, 0.82);
+            border: 1px solid rgba(167, 243, 208, 0.9);
+            border-radius: 14px;
             padding: 14px 16px;
             font-size: 12.5px;
             color: #065f46;
@@ -576,11 +667,13 @@
 
         /* Company Groups */
         .company-group {
-            border: 1px solid #dbeafe;
-            background: #f8faff;
-            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.56);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
             padding: 12px 14px;
             margin-bottom: 14px;
+            box-shadow: 0 6px 20px -8px rgba(13, 148, 136, 0.1);
         }
         .company-group-header {
             display: flex;
@@ -590,21 +683,22 @@
             gap: 8px;
             margin-bottom: 10px;
             padding-bottom: 7px;
-            border-bottom: 1px solid #c7d2fe;
+            border-bottom: 1px solid rgba(153, 246, 228, 0.85);
         }
         .company-group-name { font-size: 14.5px; font-weight: 700; color: var(--primary-dark); }
         .company-meta-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .company-count-badge {
-            background: var(--primary-light);
+            background: rgba(204, 251, 241, 0.9);
             color: var(--primary-dark);
+            border: 1px solid rgba(94, 234, 212, 0.7);
             padding: 2px 10px;
             border-radius: 99px;
             font-size: 11.5px;
             font-weight: 700;
         }
         .company-filter-link {
-            border: 1px solid #c7d2fe;
-            background: #ffffff;
+            border: 1px solid rgba(94, 234, 212, 0.8);
+            background: rgba(255, 255, 255, 0.88);
             color: var(--primary-dark);
             border-radius: 99px;
             padding: 2px 9px;
@@ -612,8 +706,9 @@
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
+            transition: background 0.15s ease;
         }
-        .company-filter-link:hover { background: var(--primary-light); }
+        .company-filter-link:hover { background: #ccfbf1; }
 
         .cards-grid {
             display: grid;
@@ -621,18 +716,24 @@
             gap: 10px;
         }
         .doc-card {
-            background: #fff;
-            border: 1px solid var(--border-color);
-            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 14px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 4px 14px -4px rgba(13, 148, 136, 0.08);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .doc-card:hover {
+            transform: translateY(-2px);
+            border-color: #5eead4;
+            box-shadow: 0 10px 22px -6px rgba(13, 148, 136, 0.16);
         }
         .doc-icon-bar {
             padding: 8px 10px;
-            background: #f1f5f9;
-            border-bottom: 1px solid #e2e8f0;
+            background: rgba(240, 253, 250, 0.9);
+            border-bottom: 1px solid rgba(204, 251, 241, 0.9);
             display: flex;
             align-items: center;
             gap: 6px;
@@ -642,7 +743,7 @@
             position: relative;
             width: 38px;
             height: 38px;
-            border-radius: 8px;
+            border-radius: 9px;
             border: 1.5px solid #94a3b8;
             background: #ffffff;
             padding: 0;
@@ -682,14 +783,14 @@
         }
 
         .doc-card-body { padding: 8px 10px; flex: 1; }
-        .doc-no { font-size: 13px; font-weight: 700; color: var(--primary-color); }
+        .doc-no { font-size: 13px; font-weight: 700; color: var(--primary-dark); }
         .doc-company-sub { font-size: 11.5px; font-weight: 600; color: #334155; margin-top: 2px; }
         .doc-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
         .doc-amount { font-size: 12.5px; font-weight: 700; color: #0f172a; margin-top: 4px; }
 
         .doc-card-actions {
             padding: 6px 8px;
-            background: var(--bg-light);
+            background: rgba(248, 250, 252, 0.9);
             border-top: 1px solid #e2e8f0;
             display: flex;
             gap: 4px;
@@ -698,7 +799,7 @@
         .btn-xs {
             padding: 5px 7px;
             font-size: 11px;
-            border-radius: 7px;
+            border-radius: 8px;
             flex: 1;
             justify-content: center;
         }
@@ -708,7 +809,8 @@
             position: fixed;
             inset: 0;
             z-index: 2000;
-            background: rgba(15, 23, 42, 0.75);
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(6px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -717,7 +819,7 @@
         #viewer-modal.active { display: flex; }
         .viewer-dialog {
             background: #fff;
-            border-radius: 16px;
+            border-radius: 20px;
             width: 100%;
             max-width: 900px;
             max-height: 92vh;
@@ -728,7 +830,7 @@
         }
         .viewer-header {
             padding: 12px 18px;
-            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            background: linear-gradient(135deg, #0d9488, #059669, #0891b2);
             color: #fff;
             display: flex;
             justify-content: space-between;
@@ -738,7 +840,7 @@
         .viewer-body {
             padding: 14px 16px;
             overflow: auto;
-            background: #f1f5f9;
+            background: #f0fdfa;
             text-align: center;
         }
         .viewer-thumbs-bar {
@@ -767,7 +869,7 @@
         .viewer-body img#viewer-img {
             max-width: 100%;
             height: auto;
-            border-radius: 6px;
+            border-radius: 8px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
             background: #fff;
         }
@@ -777,7 +879,7 @@
         @media print {
             @page { size: A4 portrait; margin: 5mm; }
             body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
-            .app-shell, #viewer-modal, #cloud-loading-overlay, #toast-container, .swal2-container { display: none !important; }
+            .ambient-bg, .app-shell, #viewer-modal, #cloud-loading-overlay, #toast-container, .swal2-container { display: none !important; }
             #print-sheet-area {
                 display: block !important;
                 width: 100%;
@@ -795,6 +897,12 @@
 </head>
 <body>
 
+<div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+</div>
+
 <div id="toast-container"></div>
 
 <div id="cloud-loading-overlay" class="no-print">
@@ -805,13 +913,13 @@
 </div>
 
 <div id="print-sheet-area">
-    <img id="print-target-img" src="" alt="พิมพ์ใบเสนอราคา">
+    <img id="print-target-img" src="" alt="พิมพ์ใบสั่งซื้อลูกค้า">
 </div>
 
 <div id="viewer-modal" onclick="if (event.target === this) closeViewerModal()">
     <div class="viewer-dialog">
         <div class="viewer-header">
-            <strong id="viewer-title">ดูรูปภาพใบเสนอราคา</strong>
+            <strong id="viewer-title">ดูรูปภาพใบสั่งซื้อลูกค้า</strong>
             <div style="display:flex; gap:8px;">
                 <button type="button" class="btn btn-success btn-xs" onclick="printCurrentViewerRecord()">🖨️ พิมพ์ภาพนี้</button>
                 <button type="button" class="btn btn-light btn-xs" onclick="closeViewerModal()">✕ ปิด</button>
@@ -820,7 +928,7 @@
         <div class="viewer-body">
             <div id="viewer-caption" style="font-size:12.5px; color:#334155; margin-bottom:8px; font-weight:600;"></div>
             <div id="viewer-thumbs-bar" class="viewer-thumbs-bar"></div>
-            <img id="viewer-img" src="" alt="ตัวอย่างใบเสนอราคา">
+            <img id="viewer-img" src="" alt="ตัวอย่างใบสั่งซื้อลูกค้า">
         </div>
     </div>
 </div>
@@ -828,25 +936,28 @@
 <div id="main-app-wrapper" class="app-shell" style="display: none;">
     <div class="topbar">
         <div class="brand-wrap">
-            <img src="logo.png" alt="KL Logo" onerror="this.style.display='none'">
+            <img src="logo.png" alt="KL Logo" class="brand-logo-img"
+                onload="this.nextElementSibling.style.display='none'"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+            <div class="brand-icon-box" style="display:none;">📋</div>
             <div>
-                <h1 class="brand-title">คลังรูปภาพใบเสนอราคาแยกตามบริษัท</h1>
-                <p class="brand-sub">ดึงรายชื่อบริษัทจากระบบหลัก เลือกและค้นหาบริษัทได้ พร้อมเรียงลำดับรายการรูปภาพแยกบริษัท</p>
+                <h1 class="brand-title">คลังรูปภาพใบสั่งซื้อลูกค้าแยกตามบริษัท</h1>
+                <p class="brand-sub">เก็บและค้นหาใบสั่งซื้อ (PO) ของลูกค้าแยกตามบริษัท ซิงค์รายชื่อบริษัทจากระบบหลัก</p>
             </div>
         </div>
         <div class="toolbar-actions">
             <span id="logged-in-user-badge" class="user-badge-pill">👤 ผู้ใช้งาน</span>
             <a href="index.html" class="btn btn-light">← กลับหน้าหลัก (index)</a>
-            <button type="button" class="btn btn-danger" onclick="logoutQuotationSystem()">ออกจากระบบ</button>
+            <button type="button" class="btn btn-danger" onclick="logoutPurchaseOrderSystem()">ออกจากระบบ</button>
         </div>
     </div>
 
     <div class="main-grid">
-        <!-- ฟอร์มบันทึก / แก้ไข -->
+        <!-- ฟอร์มบันทึก / แก้ไขใบสั่งซื้อลูกค้า -->
         <div class="panel">
             <div class="panel-title">
-                <span id="form-mode-label">บันทึกใบเสนอราคาแบบรูปภาพ</span>
-                <span id="editing-badge" style="font-size:11.5px; color:var(--accent-color); font-weight:700;">โหมดสร้างใหม่</span>
+                <span id="form-mode-label">บันทึกใบสั่งซื้อลูกค้าแบบรูปภาพ</span>
+                <span id="editing-badge" style="font-size:11.5px; color:var(--primary-dark); font-weight:700;">โหมดสร้างใหม่</span>
             </div>
 
             <form id="archive-form" onsubmit="handleSaveRecord(event)">
@@ -889,51 +1000,51 @@
 
                 <div class="form-row-2">
                     <div class="form-group">
-                        <label class="form-label" for="quote-no">เลขที่ใบเสนอราคา (No.) *</label>
-                        <input type="text" id="quote-no" class="form-control" placeholder="เช่น QT691202065" required>
+                        <label class="form-label" for="po-no">เลขที่ใบสั่งซื้อ (PO No.) *</label>
+                        <input type="text" id="po-no" class="form-control" placeholder="เช่น PO691202065" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="quote-date">วันที่ (Date)</label>
-                        <input type="text" id="quote-date" class="form-control" placeholder="วว/ดด/ปปปป">
+                        <label class="form-label" for="po-date">วันที่ใบสั่งซื้อ (PO Date)</label>
+                        <input type="text" id="po-date" class="form-control" placeholder="วว/ดด/ปปปป">
                     </div>
                 </div>
 
                 <div class="form-row-2">
                     <div class="form-group">
-                        <label class="form-label" for="grand-total">ยอดรวมสุทธิ (บาท)</label>
+                        <label class="form-label" for="grand-total">ยอดสั่งซื้อสุทธิ (บาท)</label>
                         <input type="number" step="0.01" id="grand-total" class="form-control" placeholder="0.00">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="contact-person">ผู้ติดต่อ / หมายเหตุสั้น</label>
-                        <input type="text" id="contact-person" class="form-control" placeholder="เช่น porawan | โทร. ...">
+                        <label class="form-label" for="contact-person">ผู้ติดต่อ / หมายเหตุ PO</label>
+                        <input type="text" id="contact-person" class="form-control" placeholder="เช่น คุณปอรวรรณ | กำหนดส่ง...">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">อัปโหลดรูปภาพใบเสนอราคา (เลือกได้หลายภาพ)</label>
+                    <label class="form-label">อัปโหลดรูปภาพใบสั่งซื้อลูกค้า (เลือกได้หลายภาพ)</label>
                     <div class="upload-dropzone" onclick="document.getElementById('image-file-input').click()">
-                        <div style="font-weight:700; color:var(--primary-color);">🖼️ คลิกเพื่อเลือกรูปภาพ (JPG / PNG / WebP)</div>
+                        <div style="font-weight:700; color:var(--primary-dark);">🖼️ คลิกเพื่อเลือกรูปภาพใบสั่งซื้อ (JPG / PNG / WebP)</div>
                         <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">คลิกไอคอนด้านล่างเพื่อขยายดู หรือกด ✕ เพื่อลบภาพที่เลือก</div>
                     </div>
                     <input type="file" id="image-file-input" accept="image/*" multiple style="display:none;" onchange="handleImageFileChange(event)">
 
                     <div id="form-icon-strip" class="form-icon-strip">
-                        <span id="preview-placeholder" style="font-size:12px; color:var(--text-muted);">ยังไม่ได้เลือกรูปภาพ</span>
+                        <span id="preview-placeholder" style="font-size:12px; color:var(--text-muted);">ยังไม่ได้เลือกรูปภาพใบสั่งซื้อ</span>
                     </div>
                 </div>
 
                 <div style="display:flex; gap:8px; margin-top:12px;">
-                    <button type="submit" class="btn btn-success" style="flex:1; justify-content:center;">💾 บันทึกข้อมูล</button>
+                    <button type="submit" class="btn btn-success" style="flex:1; justify-content:center;">💾 บันทึกใบสั่งซื้อ</button>
                     <button type="button" class="btn btn-light" onclick="resetForm()">ล้างค่า</button>
                 </div>
             </form>
         </div>
 
-        <!-- รายการรูปภาพแยกตามบริษัท -->
+        <!-- รายการรูปภาพใบสั่งซื้อแยกตามบริษัท -->
         <div class="panel">
             <div class="panel-title">
-                <span>🗂️ รูปภาพใบเสนอราคาแยกตามบริษัท</span>
-                <span id="total-records-count" class="total-pill-badge">0 รายการ</span>
+                <span>📋 รูปภาพใบสั่งซื้อลูกค้าแยกตามบริษัท</span>
+                <span id="total-records-count" class="total-pill-badge">0 ใบสั่งซื้อ</span>
             </div>
 
             <div class="filter-top-row">
@@ -941,7 +1052,7 @@
                     <div class="search-input-wrap">
                         <span class="search-icon">🔍</span>
                         <input type="text" id="search-keyword" class="form-control"
-                            placeholder="ค้นหารายชื่อบริษัทหรือเลขที่..." oninput="handleSearchKeywordInput()">
+                            placeholder="ค้นหารายชื่อบริษัทหรือเลขที่ PO..." oninput="handleSearchKeywordInput()">
                         <button type="button" id="btn-clear-search-x" class="clear-search-x"
                             onclick="clearKeywordSearch()" title="ล้างคำค้นหา">✕</button>
                     </div>
@@ -952,12 +1063,12 @@
                     </select>
 
                     <select id="sort-order" class="form-control filter-select"
-                        onchange="renderGroupedList()" title="เรียงลำดับรายการรูปภาพแยกบริษัท">
+                        onchange="renderGroupedList()" title="เรียงลำดับรายการใบสั่งซื้อแยกบริษัท">
                         <option value="company-asc">เรียง: ชื่อบริษัท (ก-ฮ)</option>
                         <option value="company-desc">เรียง: ชื่อบริษัท (ฮ-ก)</option>
-                        <option value="count-desc">เรียง: จำนวนรายการมากสุด</option>
-                        <option value="quote-desc">เรียง: เลขที่/วันที่ล่าสุด</option>
-                        <option value="amount-desc">เรียง: ยอดสุทธิมากสุด</option>
+                        <option value="count-desc">เรียง: จำนวนใบสั่งซื้อมากสุด</option>
+                        <option value="po-desc">เรียง: เลขที่ PO ล่าสุด</option>
+                        <option value="amount-desc">เรียง: ยอดสั่งซื้อมากสุด</option>
                     </select>
 
                     <button type="button" class="btn btn-light" onclick="resetAllFilters()">✕ ล้าง</button>
@@ -966,23 +1077,23 @@
 
             <div id="grouped-list-container">
                 <div class="empty-doc-box">
-                    <div class="empty-folder-icon">📁</div>
-                    <div style="color:var(--text-muted); font-size:13.5px;">กำลังโหลดข้อมูล...</div>
+                    <div class="empty-folder-icon">📋</div>
+                    <div style="color:var(--text-muted); font-size:13.5px;">กำลังโหลดข้อมูลใบสั่งซื้อลูกค้า...</div>
                 </div>
             </div>
 
             <div class="info-cards-grid">
                 <div class="info-box-blue">
-                    <div style="font-weight:700;">ℹ️ หมายเหตุ</div>
+                    <div style="font-weight:700;">ℹ️ หมายเหตุการใช้งานคลังใบสั่งซื้อ</div>
                     <ul>
-                        <li>ดึงรายชื่อบริษัททั้งหมดจาก <code>companies</code>, <code>deliveries</code> และ <code>companyProducts</code> (โครงสร้างเดียวกับ <code>index.html</code>)</li>
-                        <li>พิมพ์ค้นหาหรือกดปุ่ม <code>▼</code> เพื่อเลือกรายชื่อบริษัทได้ทันที แล้วเรียงลำดับแยกตามบริษัทได้สะดวก</li>
-                        <li>คลิกที่ไอคอนรูปภาพเพื่อขยายดูเต็มจอ หรือกดพิมพ์หน้า A4 ได้ทันที</li>
+                        <li>ดึงรายชื่อบริษัททั้งหมดจาก <code>companies</code>, <code>deliveries</code> และ <code>companyProducts</code> (โครงสร้างเดียวกับหน้าหลัก)</li>
+                        <li>พิมพ์ค้นหาหรือกดปุ่ม <code>▼</code> เพื่อเลือกรายชื่อบริษัทลูกค้าได้ทันที แล้วเรียงลำดับใบสั่งซื้อแยกบริษัทได้สะดวก</li>
+                        <li>คลิกที่ไอคอนรูปภาพใบสั่งซื้อเพื่อขยายดูเต็มจอ หรือกดพิมพ์หน้า A4 ได้ทันที</li>
                     </ul>
                 </div>
                 <div class="info-box-green">
-                    <div style="font-weight:700;">✓ การจัดเก็บตามบริษัท</div>
-                    <p>ช่วยให้ค้นหาชื่อบริษัทและรูปภาพใบเสนอราคาได้ง่ายขึ้น แยกเป็นสัดส่วนตามบริษัท และเรียงลำดับตามต้องการได้สะดวก</p>
+                    <div style="font-weight:700;">✓ การจัดเก็บใบสั่งซื้อลูกค้าตามบริษัท</div>
+                    <p>ช่วยให้ค้นหาใบสั่งซื้อ (PO) ของแต่ละบริษัทและตรวจสอบยอดสั่งซื้อได้รวดเร็ว แยกหมวดหมู่ชัดเจนเข้ากับธีมหลักของระบบ</p>
                 </div>
             </div>
         </div>
@@ -995,7 +1106,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
 <script>
-    const quotationFirebaseConfig = {
+    const poFirebaseConfig = {
         apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
         authDomain: "delivery-tracking-2313a.firebaseapp.com",
         projectId: "delivery-tracking-2313a",
@@ -1007,12 +1118,12 @@
     const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
     const ARCHIVE_COLLECTION = "quotationImageArchive";
 
-    if (!firebase.apps.length) firebase.initializeApp(quotationFirebaseConfig);
-    const quotationAuth = firebase.auth();
-    const quotationDb = firebase.firestore();
+    if (!firebase.apps.length) firebase.initializeApp(poFirebaseConfig);
+    const poAuth = firebase.auth();
+    const poDb = firebase.firestore();
 
-    let quotationCurrentUser = null;
-    let quotationAuthResolved = false;
+    let poCurrentUser = null;
+    let poAuthResolved = false;
     let isRedirectingToLogin = false;
     let allRecords = [];
     let indexCompaniesList = [];
@@ -1027,6 +1138,14 @@
         }
         if (rec.imageBase64) return [rec.imageBase64];
         return [];
+    }
+
+    function getRecordPoNo(rec) {
+        return String(rec?.poNo ?? rec?.quoteNo ?? "").trim();
+    }
+
+    function getRecordPoDate(rec) {
+        return String(rec?.poDate ?? rec?.quoteDate ?? "").trim();
     }
 
     function showToast(message, isError = false) {
@@ -1052,7 +1171,7 @@
     }
 
     function archiveCacheKey(uid) {
-        return `quotation_image_archive_${uid}`;
+        return `purchase_order_image_archive_${uid}`;
     }
 
     function redirectToLoginPage() {
@@ -1087,15 +1206,15 @@
         }
     }
 
-    window.quotationAuthReady = new Promise(resolve => {
-        quotationAuth.onAuthStateChanged(async (user) => {
-            quotationCurrentUser = user || null;
-            quotationAuthResolved = true;
-            updateAuthUIState(quotationCurrentUser);
+    window.poAuthReady = new Promise(resolve => {
+        poAuth.onAuthStateChanged(async (user) => {
+            poCurrentUser = user || null;
+            poAuthResolved = true;
+            updateAuthUIState(poCurrentUser);
             resolve(user || null);
 
             if (user) {
-                document.getElementById("quote-date").value = getDefaultThaiDate();
+                document.getElementById("po-date").value = getDefaultThaiDate();
                 await Promise.all([
                     loadIndexCompaniesFromCloud(user),
                     loadRecordsFromCloud(user)
@@ -1105,22 +1224,22 @@
             }
         }, (err) => {
             console.error("ตรวจสอบสถานะ Login ไม่สำเร็จ:", err);
-            quotationAuthResolved = true;
+            poAuthResolved = true;
             updateAuthUIState(null);
             resolve(null);
         });
     });
 
-    async function requireQuotationUser() {
-        if (!quotationAuthResolved) await window.quotationAuthReady;
-        if (!quotationCurrentUser) {
+    async function requirePoUser() {
+        if (!poAuthResolved) await window.poAuthReady;
+        if (!poCurrentUser) {
             redirectToLoginPage();
             return null;
         }
-        return quotationCurrentUser;
+        return poCurrentUser;
     }
 
-    async function logoutQuotationSystem() {
+    async function logoutPurchaseOrderSystem() {
         const confirmLogout = await Swal.fire({
             title: "ออกจากระบบ?",
             text: "ต้องการออกจากระบบใช่หรือไม่?",
@@ -1128,12 +1247,12 @@
             showCancelButton: true,
             confirmButtonText: "ออกจากระบบ",
             cancelButtonText: "ยกเลิก",
-            confirmButtonColor: "#dc2626"
+            confirmButtonColor: "#e11d48"
         });
         if (!confirmLogout.isConfirmed) return;
 
         try {
-            await quotationAuth.signOut();
+            await poAuth.signOut();
             showToast("ออกจากระบบเรียบร้อยแล้ว");
         } catch (err) {
             console.error("Logout error:", err);
@@ -1166,7 +1285,7 @@
     }
 
     async function loadIndexCompaniesFromCloud(user) {
-        const currentUserObj = user || await requireQuotationUser();
+        const currentUserObj = user || await requirePoUser();
         if (!currentUserObj) return;
 
         const nameMap = new Map();
@@ -1184,7 +1303,7 @@
         try {
             let role = "user";
             try {
-                const userDoc = await quotationDb.collection("users").doc(currentUserObj.uid).get();
+                const userDoc = await poDb.collection("users").doc(currentUserObj.uid).get();
                 if (userDoc.exists) {
                     role = String(userDoc.data()?.role || "user").toLowerCase();
                 }
@@ -1192,14 +1311,14 @@
 
             const isAdmin = role === "admin";
             const compQuery = isAdmin
-                ? quotationDb.collection("companies").get()
-                : quotationDb.collection("companies").where("ownerUid", "==", currentUserObj.uid).get();
+                ? poDb.collection("companies").get()
+                : poDb.collection("companies").where("ownerUid", "==", currentUserObj.uid).get();
 
             const delQuery = isAdmin
-                ? quotationDb.collection("deliveries").get()
-                : quotationDb.collection("deliveries").where("ownerUid", "==", currentUserObj.uid).get();
+                ? poDb.collection("deliveries").get()
+                : poDb.collection("deliveries").where("ownerUid", "==", currentUserObj.uid).get();
 
-            const prodQuery = quotationDb.collection("companyProducts").get();
+            const prodQuery = poDb.collection("companyProducts").get();
 
             const [compSnap, delSnap, prodSnap] = await Promise.allSettled([compQuery, delQuery, prodQuery]);
 
@@ -1236,24 +1355,24 @@
     }
 
     async function loadRecordsFromCloud(user) {
-        const currentUserObj = user || await requireQuotationUser();
+        const currentUserObj = user || await requirePoUser();
         if (!currentUserObj) return;
 
-        showCloudLoading("กำลังโหลดข้อมูลรูปภาพใบเสนอราคาและรายชื่อบริษัท...");
+        showCloudLoading("กำลังโหลดข้อมูลใบสั่งซื้อลูกค้าและรายชื่อบริษัท...");
         try {
-            const snap = await quotationDb.collection(ARCHIVE_COLLECTION)
+            const snap = await poDb.collection(ARCHIVE_COLLECTION)
                 .where("ownerUid", "==", currentUserObj.uid)
                 .get();
 
             const list = [];
             snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-            list.sort((a, b) => String(b.quoteNo || "").localeCompare(String(a.quoteNo || ""), "en", { numeric: true }));
+            list.sort((a, b) => getRecordPoNo(b).localeCompare(getRecordPoNo(a), "en", { numeric: true }));
 
             allRecords = list;
             try {
                 localStorage.setItem(archiveCacheKey(currentUserObj.uid), JSON.stringify(list));
             } catch (e) {
-                console.warn("ไม่สามารถอัปเดต Cache คลังรูปภาพได้:", e);
+                console.warn("ไม่สามารถอัปเดต Cache คลังใบสั่งซื้อได้:", e);
             }
         } catch (err) {
             console.error("โหลดข้อมูลล้มเหลว:", err);
@@ -1295,7 +1414,7 @@
             listEl.innerHTML = `
                 <div class="company-dropdown-empty">
                     ไม่พบบริษัทที่ตรงกับ "${escapeHtml(inputEl.value)}"<br>
-                    <span style="color:#4338ca; font-weight:600;">สามารถใช้ชื่อนี้บันทึกเป็นบริษัทใหม่ได้</span>
+                    <span style="color:#0f766e; font-weight:600;">สามารถใช้ชื่อนี้บันทึกเป็นบริษัทใหม่ได้</span>
                 </div>
             `;
             return;
@@ -1309,7 +1428,7 @@
                 <button type="button" class="company-option-item ${isSelected ? "active" : ""}"
                     onclick="pickCompanyFromDropdown('${escapeJsAttr(c)}')">
                     <span>${escapeHtml(c)}</span>
-                    ${cnt > 0 ? `<span class="company-option-meta">${cnt} ฉบับ</span>` : ""}
+                    ${cnt > 0 ? `<span class="company-option-meta">${cnt} ใบ PO</span>` : ""}
                 </button>
             `;
         }).join("");
@@ -1468,7 +1587,7 @@
     async function handleImageFileChange(event) {
         const files = Array.from(event.target.files || []);
         if (!files.length) return;
-        showCloudLoading("กำลังแปลงรูปภาพเป็นไอคอน...");
+        showCloudLoading("กำลังแปลงรูปภาพใบสั่งซื้อเป็นไอคอน...");
         try {
             for (const file of files) {
                 const compressed = await compressImageFileToDataUrl(file);
@@ -1492,9 +1611,9 @@
         const dataUrl = currentImagesBase64[index];
         if (!dataUrl) return;
         const tempRec = {
-            companyName: document.getElementById("company-name").value.trim() || "ตัวอย่างก่อนบันทึก",
-            quoteNo: document.getElementById("quote-no").value.trim() || "DRAFT",
-            quoteDate: document.getElementById("quote-date").value.trim() || "-",
+            companyName: document.getElementById("company-name").value.trim() || "ตัวอย่างใบสั่งซื้อก่อนบันทึก",
+            poNo: document.getElementById("po-no").value.trim() || "DRAFT-PO",
+            poDate: document.getElementById("po-date").value.trim() || "-",
             contactPerson: document.getElementById("contact-person").value.trim() || "-",
             grandTotal: parseFloat(document.getElementById("grand-total").value) || 0,
             imagesBase64: currentImagesBase64
@@ -1505,12 +1624,12 @@
     function renderFormIconStrip() {
         const strip = document.getElementById("form-icon-strip");
         if (!currentImagesBase64.length) {
-            strip.innerHTML = `<span id="preview-placeholder" style="font-size:12px; color:var(--text-muted);">ยังไม่ได้เลือกรูปภาพ</span>`;
+            strip.innerHTML = `<span id="preview-placeholder" style="font-size:12px; color:var(--text-muted);">ยังไม่ได้เลือกรูปภาพใบสั่งซื้อ</span>`;
             return;
         }
         strip.innerHTML = currentImagesBase64.map((src, idx) => `
             <div class="form-icon-chip" onclick="previewFormImageAt(${idx})" title="คลิกเพื่อขยายดูภาพที่ ${idx + 1}">
-                <img src="${src}" alt="ภาพที่ ${idx + 1}">
+                <img src="${src}" alt="ภาพใบสั่งซื้อที่ ${idx + 1}">
                 <button type="button" class="form-icon-remove" onclick="event.stopPropagation(); removeFormImageAt(${idx})" title="ลบรูปนี้">✕</button>
             </div>
         `).join("") + `<span style="font-size:11.5px; color:var(--text-muted); margin-left:4px;">${currentImagesBase64.length} รูป</span>`;
@@ -1518,22 +1637,22 @@
 
     async function handleSaveRecord(event) {
         event.preventDefault();
-        const user = await requireQuotationUser();
+        const user = await requirePoUser();
         if (!user) return;
 
         const id = document.getElementById("record-id").value.trim();
         const companyName = cleanCompanyName(document.getElementById("company-name").value);
-        const quoteNo = document.getElementById("quote-no").value.trim();
-        const quoteDate = document.getElementById("quote-date").value.trim() || getDefaultThaiDate();
+        const poNo = document.getElementById("po-no").value.trim();
+        const poDate = document.getElementById("po-date").value.trim() || getDefaultThaiDate();
         const grandTotal = parseFloat(document.getElementById("grand-total").value) || 0;
         const contactPerson = document.getElementById("contact-person").value.trim();
 
-        if (!companyName || !quoteNo) {
-            Swal.fire({ icon: "warning", title: "กรอกข้อมูลไม่ครบ", text: "กรุณาระบุชื่อบริษัทและเลขที่ใบเสนอราคา" });
+        if (!companyName || !poNo) {
+            Swal.fire({ icon: "warning", title: "กรอกข้อมูลไม่ครบ", text: "กรุณาระบุชื่อบริษัทลูกค้าและเลขที่ใบสั่งซื้อ (PO No.)" });
             return;
         }
         if (!currentImagesBase64.length) {
-            Swal.fire({ icon: "warning", title: "ยังไม่มีรูปภาพ", text: "กรุณาเลือกรูปภาพใบเสนอราคาก่อนบันทึก" });
+            Swal.fire({ icon: "warning", title: "ยังไม่มีรูปภาพ", text: "กรุณาเลือกรูปภาพใบสั่งซื้อลูกค้าก่อนบันทึก" });
             return;
         }
 
@@ -1541,10 +1660,13 @@
         const payload = {
             ownerUid: user.uid,
             ownerEmail: user.email || "",
+            docType: "purchase_order",
             companyName,
             companyKey: normalizeCompanyKey(companyName),
-            quoteNo,
-            quoteDate,
+            poNo,
+            poDate,
+            quoteNo: poNo,
+            quoteDate: poDate,
             grandTotal,
             contactPerson,
             imageBase64: currentImagesBase64[0],
@@ -1552,15 +1674,15 @@
             updatedAt: nowIso
         };
 
-        showCloudLoading(id ? "กำลังบันทึกการแก้ไข..." : "กำลังบันทึกรูปภาพใบเสนอราคา...");
+        showCloudLoading(id ? "กำลังบันทึกการแก้ไขใบสั่งซื้อ..." : "กำลังบันทึกรูปภาพใบสั่งซื้อลูกค้า...");
         try {
             if (id) {
-                await quotationDb.collection(ARCHIVE_COLLECTION).doc(id).update(payload);
-                showToast(`แก้ไขใบเสนอราคา ${quoteNo} สำเร็จ`);
+                await poDb.collection(ARCHIVE_COLLECTION).doc(id).update(payload);
+                showToast(`แก้ไขใบสั่งซื้อ ${poNo} สำเร็จ`);
             } else {
                 payload.createdAt = nowIso;
-                await quotationDb.collection(ARCHIVE_COLLECTION).add(payload);
-                showToast(`บันทึกรูปภาพใบเสนอราคา ${quoteNo} สำเร็จ`);
+                await poDb.collection(ARCHIVE_COLLECTION).add(payload);
+                showToast(`บันทึกรูปภาพใบสั่งซื้อ ${poNo} สำเร็จ`);
             }
             resetForm();
             await Promise.all([
@@ -1581,43 +1703,45 @@
         const rec = allRecords.find(r => r.id === id);
         if (!rec) return;
 
+        const poNo = getRecordPoNo(rec);
         document.getElementById("record-id").value = rec.id;
         document.getElementById("company-name").value = rec.companyName || "";
-        document.getElementById("quote-no").value = rec.quoteNo || "";
-        document.getElementById("quote-date").value = rec.quoteDate || "";
+        document.getElementById("po-no").value = poNo;
+        document.getElementById("po-date").value = getRecordPoDate(rec);
         document.getElementById("grand-total").value = rec.grandTotal ?? "";
         document.getElementById("contact-person").value = rec.contactPerson || "";
         currentImagesBase64 = getRecordImages(rec).slice();
         renderFormIconStrip();
         updateCompanySelectors();
 
-        document.getElementById("form-mode-label").textContent = "แก้ไขใบเสนอราคาแบบรูปภาพ";
-        document.getElementById("editing-badge").textContent = `กำลังแก้ไข: ${rec.quoteNo || ""}`;
+        document.getElementById("form-mode-label").textContent = "แก้ไขใบสั่งซื้อลูกค้าแบบรูปภาพ";
+        document.getElementById("editing-badge").textContent = `กำลังแก้ไข PO: ${poNo}`;
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function deleteRecordById(id) {
-        const user = await requireQuotationUser();
+        const user = await requirePoUser();
         if (!user) return;
 
         const rec = allRecords.find(r => r.id === id);
         if (!rec) return;
 
+        const poNo = getRecordPoNo(rec) || "-";
         const confirmRes = await Swal.fire({
-            title: "ยืนยันการลบข้อมูล?",
-            html: `ต้องการลบใบเสนอราคาเลขที่ <b>${escapeHtml(rec.quoteNo || "-")}</b><br>ของบริษัท <b>${escapeHtml(rec.companyName || "-")}</b> ใช่หรือไม่?`,
+            title: "ยืนยันการลบใบสั่งซื้อ?",
+            html: `ต้องการลบใบสั่งซื้อเลขที่ <b>${escapeHtml(poNo)}</b><br>ของบริษัท <b>${escapeHtml(rec.companyName || "-")}</b> ใช่หรือไม่?`,
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "ลบถาวร",
             cancelButtonText: "ยกเลิก",
-            confirmButtonColor: "#dc2626"
+            confirmButtonColor: "#e11d48"
         });
 
         if (!confirmRes.isConfirmed) return;
 
-        showCloudLoading("กำลังลบข้อมูล...");
+        showCloudLoading("กำลังลบข้อมูลใบสั่งซื้อ...");
         try {
-            await quotationDb.collection(ARCHIVE_COLLECTION).doc(id).delete();
+            await poDb.collection(ARCHIVE_COLLECTION).doc(id).delete();
             if (document.getElementById("record-id").value === id) resetForm();
             await Promise.all([
                 loadIndexCompaniesFromCloud(user),
@@ -1625,7 +1749,7 @@
             ]);
             updateCompanySelectors();
             renderGroupedList();
-            showToast(`ลบใบเสนอราคา ${rec.quoteNo || ""} เรียบร้อยแล้ว`);
+            showToast(`ลบใบสั่งซื้อ ${poNo} เรียบร้อยแล้ว`);
         } catch (err) {
             console.error("ลบข้อมูลล้มเหลว:", err);
             showToast(`ลบไม่สำเร็จ: ${err.message || err.code || "เกิดข้อผิดพลาด"}`, true);
@@ -1640,9 +1764,11 @@
         activeViewerRecord = rec;
         activeViewerImageIndex = Math.max(0, Math.min(imgIndex, imgs.length - 1));
 
-        document.getElementById("viewer-title").textContent = `${rec.companyName || ""} - ${rec.quoteNo || ""}`;
+        const poNo = getRecordPoNo(rec);
+        const poDate = getRecordPoDate(rec) || "-";
+        document.getElementById("viewer-title").textContent = `ใบสั่งซื้อ ${rec.companyName || ""} - ${poNo}`;
         document.getElementById("viewer-caption").textContent =
-            `วันที่: ${rec.quoteDate || "-"} | ผู้ติดต่อ: ${rec.contactPerson || "-"} | ยอดรวม: ${Number(rec.grandTotal || 0).toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท | ภาพที่ ${activeViewerImageIndex + 1}/${imgs.length}`;
+            `วันที่สั่งซื้อ: ${poDate} | ผู้ติดต่อ/หมายเหตุ: ${rec.contactPerson || "-"} | ยอดสั่งซื้อสุทธิ: ${Number(rec.grandTotal || 0).toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท | ภาพที่ ${activeViewerImageIndex + 1}/${imgs.length}`;
 
         const thumbsBar = document.getElementById("viewer-thumbs-bar");
         if (imgs.length > 1) {
@@ -1686,12 +1812,12 @@
 
         const printImg = document.getElementById("print-target-img");
         const originalTitle = document.title;
-        const safeCompany = String(rec.companyName || "ใบเสนอราคา").replace(/[\/\\?%*:|"<>]/g, "_");
-        const safeNo = String(rec.quoteNo || "").replace(/[\/\\?%*:|"<>]/g, "_");
+        const safeCompany = String(rec.companyName || "ใบสั่งซื้อลูกค้า").replace(/[\/\\?%*:|"<>]/g, "_");
+        const safeNo = String(getRecordPoNo(rec) || "").replace(/[\/\\?%*:|"<>]/g, "_");
         const suffix = imgs.length > 1 ? `_หน้า${imgIndex + 1}` : "";
 
         printImg.src = targetSrc;
-        document.title = safeNo ? `${safeCompany}_${safeNo}${suffix}` : `${safeCompany}${suffix}`;
+        document.title = safeNo ? `PO_${safeCompany}_${safeNo}${suffix}` : `PO_${safeCompany}${suffix}`;
 
         const restore = () => {
             document.title = originalTitle;
@@ -1710,11 +1836,11 @@
 
         const printImg = document.getElementById("print-target-img");
         const originalTitle = document.title;
-        const safeCompany = String(activeViewerRecord.companyName || "ใบเสนอราคา").replace(/[\/\\?%*:|"<>]/g, "_");
-        const safeNo = String(activeViewerRecord.quoteNo || "").replace(/[\/\\?%*:|"<>]/g, "_");
+        const safeCompany = String(activeViewerRecord.companyName || "ใบสั่งซื้อลูกค้า").replace(/[\/\\?%*:|"<>]/g, "_");
+        const safeNo = String(getRecordPoNo(activeViewerRecord) || "").replace(/[\/\\?%*:|"<>]/g, "_");
 
         printImg.src = targetSrc;
-        document.title = safeNo ? `${safeCompany}_${safeNo}_ภาพ${activeViewerImageIndex + 1}` : safeCompany;
+        document.title = safeNo ? `PO_${safeCompany}_${safeNo}_ภาพ${activeViewerImageIndex + 1}` : `PO_${safeCompany}`;
 
         const restore = () => {
             document.title = originalTitle;
@@ -1729,12 +1855,12 @@
         document.getElementById("archive-form").reset();
         document.getElementById("record-id").value = "";
         document.getElementById("company-name").value = "";
-        document.getElementById("quote-date").value = getDefaultThaiDate();
+        document.getElementById("po-date").value = getDefaultThaiDate();
         currentImagesBase64 = [];
         renderFormIconStrip();
         syncCompanyClearButton();
         closeCompanyDropdown();
-        document.getElementById("form-mode-label").textContent = "บันทึกใบเสนอราคาแบบรูปภาพ";
+        document.getElementById("form-mode-label").textContent = "บันทึกใบสั่งซื้อลูกค้าแบบรูปภาพ";
         document.getElementById("editing-badge").textContent = "โหมดสร้างใหม่";
     }
 
@@ -1756,14 +1882,14 @@
         const copy = items.slice();
         if (sortMode === "amount-desc") {
             copy.sort((a, b) => Number(b.grandTotal || 0) - Number(a.grandTotal || 0));
-        } else if (sortMode === "quote-desc") {
+        } else if (sortMode === "po-desc") {
             copy.sort((a, b) => {
-                const cmp = String(b.quoteNo || "").localeCompare(String(a.quoteNo || ""), "en", { numeric: true });
+                const cmp = getRecordPoNo(b).localeCompare(getRecordPoNo(a), "en", { numeric: true });
                 if (cmp !== 0) return cmp;
                 return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
             });
         } else {
-            copy.sort((a, b) => String(b.quoteNo || "").localeCompare(String(a.quoteNo || ""), "en", { numeric: true }));
+            copy.sort((a, b) => getRecordPoNo(b).localeCompare(getRecordPoNo(a), "en", { numeric: true }));
         }
         return copy;
     }
@@ -1779,24 +1905,24 @@
         const filtered = allRecords.filter(r => {
             if (selectedCompanyKey && normalizeCompanyKey(r.companyName) !== selectedCompanyKey) return false;
             if (!kw) return true;
-            const hay = `${r.companyName || ""} ${r.quoteNo || ""} ${r.contactPerson || ""} ${r.quoteDate || ""}`.toLowerCase();
+            const hay = `${r.companyName || ""} ${getRecordPoNo(r)} ${r.contactPerson || ""} ${getRecordPoDate(r)}`.toLowerCase();
             return hay.includes(kw);
         });
 
-        countLabel.textContent = `${filtered.length} รายการ`;
+        countLabel.textContent = `${filtered.length} ใบสั่งซื้อ`;
 
         if (filtered.length === 0) {
             const hasActiveFilter = Boolean(selectedCompanyKey || kw);
             const emptyMsg = selectedCompanyValue && !kw
-                ? `ยังไม่มีรูปภาพใบเสนอราคาของบริษัท "${escapeHtml(selectedCompanyValue)}"`
-                : "ไม่พบข้อมูลรูปภาพใบเสนอราคา";
+                ? `ยังไม่มีรูปภาพใบสั่งซื้อของบริษัท "${escapeHtml(selectedCompanyValue)}"`
+                : "ไม่พบข้อมูลรูปภาพใบสั่งซื้อลูกค้า";
 
             container.innerHTML = `
                 <div class="empty-doc-box">
-                    <div class="empty-folder-icon">📁</div>
+                    <div class="empty-folder-icon">📋</div>
                     <div style="color:#475569; font-weight:600; font-size:14px;">${emptyMsg}</div>
                     <div style="color:var(--text-muted); font-size:12.5px; margin-top:4px;">
-                        ${hasActiveFilter ? "ลองเปลี่ยนตัวกรองบริษัทหรือคำค้นหา หรือกดปุ่มล้างตัวกรอง" : "อัปโหลดรูปภาพใบเสนอราคาแรกได้เลย"}
+                        ${hasActiveFilter ? "ลองเปลี่ยนตัวกรองบริษัทหรือคำค้นหา หรือกดปุ่มล้างตัวกรอง" : "อัปโหลดรูปภาพใบสั่งซื้อลูกค้าแรกได้เลย"}
                     </div>
                     ${hasActiveFilter ? `
                         <button type="button" class="btn btn-light" style="margin-top:12px;" onclick="resetAllFilters()">
@@ -1848,9 +1974,9 @@
                 if (diff !== 0) return diff;
                 return a.companyName.localeCompare(b.companyName, "th");
             }
-            if (sortMode === "quote-desc") {
-                const topA = String(a.items[0]?.quoteNo || "");
-                const topB = String(b.items[0]?.quoteNo || "");
+            if (sortMode === "po-desc") {
+                const topA = getRecordPoNo(a.items[0]);
+                const topB = getRecordPoNo(b.items[0]);
                 const diff = topB.localeCompare(topA, "en", { numeric: true });
                 if (diff !== 0) return diff;
                 return a.companyName.localeCompare(b.companyName, "th");
@@ -1866,7 +1992,7 @@
                     <div class="company-group-header">
                         <div class="company-group-name">🏢 ${escapeHtml(group.companyName)}</div>
                         <div class="company-meta-badges">
-                            <span class="company-count-badge">${group.items.length} ฉบับ</span>
+                            <span class="company-count-badge">${group.items.length} ใบ PO</span>
                             <span class="company-count-badge">🖼️ ${group.totalImages} ภาพ</span>
                             ${!isFocusedCompany ? `
                                 <button type="button" class="company-filter-link"
@@ -1886,10 +2012,12 @@
 
             group.items.forEach(rec => {
                 const imgs = getRecordImages(rec);
+                const poNo = getRecordPoNo(rec) || "-";
+                const poDate = getRecordPoDate(rec) || "-";
                 const amt = Number(rec.grandTotal || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 const iconsHtml = imgs.map((src, idx) => `
                     <button type="button" class="img-icon-btn" onclick="openViewerModal('${rec.id}', ${idx})" title="คลิกเพื่อขยายภาพที่ ${idx + 1}">
-                        <img src="${src}" alt="${escapeHtml(rec.quoteNo || "ใบเสนอราคา")} ภาพที่ ${idx + 1}">
+                        <img src="${src}" alt="${escapeHtml(poNo)} ภาพที่ ${idx + 1}">
                         ${imgs.length > 1 ? `<span class="img-icon-index">${idx + 1}</span>` : ""}
                     </button>
                 `).join("");
@@ -1901,11 +2029,11 @@
                             <span class="doc-icon-hint">🔍 คลิกไอคอนขยาย</span>
                         </div>
                         <div class="doc-card-body">
-                            <div class="doc-no">${escapeHtml(rec.quoteNo || "-")}</div>
+                            <div class="doc-no">PO: ${escapeHtml(poNo)}</div>
                             <div class="doc-company-sub">${escapeHtml(group.companyName)}</div>
-                            <div class="doc-meta">วันที่: ${escapeHtml(rec.quoteDate || "-")}</div>
-                            ${rec.contactPerson ? `<div class="doc-meta">ติดต่อ: ${escapeHtml(rec.contactPerson)}</div>` : ""}
-                            <div class="doc-amount">ยอดสุทธิ: ${amt} บาท</div>
+                            <div class="doc-meta">วันที่สั่งซื้อ: ${escapeHtml(poDate)}</div>
+                            ${rec.contactPerson ? `<div class="doc-meta">ผู้ติดต่อ/หมายเหตุ: ${escapeHtml(rec.contactPerson)}</div>` : ""}
+                            <div class="doc-amount">ยอดสั่งซื้อสุทธิ: ${amt} บาท</div>
                         </div>
                         <div class="doc-card-actions">
                             <button type="button" class="btn btn-sky btn-xs" onclick="openViewerModal('${rec.id}', 0)">ขยาย</button>
