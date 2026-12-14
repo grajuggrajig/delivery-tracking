@@ -1013,10 +1013,15 @@
             const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
             await user.reauthenticateWithCredential(credential);
 
+            // เก็บสถานะตัวเลือกก่อนปิด Modal เพราะ closePasswordModal()
+            // จะรีเซ็ต checkbox เพื่อป้องกันค่าค้างไปยังการลบครั้งถัดไป
+            const deleteAllInGroupConfirmed = Boolean(
+                deleteGroupCompaniesCheckbox && deleteGroupCompaniesCheckbox.checked
+            );
             const callback = pendingPasswordCallback;
             closePasswordModal();
             if (typeof callback === 'function') {
-                await callback();
+                await callback(deleteAllInGroupConfirmed);
             }
         } catch (error) {
             console.error("Password verification failed:", error);
@@ -2895,100 +2900,142 @@
             .replace(/\s+/g, ' ');
     }
 
-    function getCompanyGroupForProduct(item) {
-        const companyRaw = item.companyName || item.company || '';
-        const strictKey = item._strictCompanyKey || getStrictCompanyKey(companyRaw);
-        const mappedGroup = strictKey ? (companyGroupMap.get(strictKey) || '') : '';
-        return mappedGroup || item.groupName || '';
-    }
+function getCompanyGroupForProduct(item) {
+    if (!item) return '';
+    const companyRaw = item.companyName || item.company || '';
+    const strictKey = item._strictCompanyKey || getStrictCompanyKey(companyRaw);
+    const mappedGroup = strictKey ? (companyGroupMap.get(strictKey) || '') : '';
+    return String(
+        mappedGroup ||
+        item.groupName ||
+        item.companyGroup ||
+        item.group ||
+        ''
+    ).trim();
+}
+
+function normalizeLooseProductName(name) {
+    return normalizeComparableProductName(name)
+        .replace(/[^\u0E00-\u0E7Fa-z0-9]/g, '');
+}
 
     window.deleteProduct = function(id) {
-        const targetProduct = productsById.get(id);
-        if (!targetProduct) return;
+    const targetProduct = productsById.get(id);
+    if (!targetProduct) return;
 
-        const primaryCompany = cleanCompanyName(targetProduct.companyName || targetProduct.company) || '-';
-        const prodTitle = `"${targetProduct.name}" (${primaryCompany})`;
-        const rawGroupName = getCompanyGroupForProduct(targetProduct);
-        const normalizedGroup = normalizeGroupName(rawGroupName);
-        const targetNameNorm = normalizeComparableProductName(targetProduct.name);
+    const primaryCompany = cleanCompanyName(targetProduct.companyName || targetProduct.company) || '-';
+    const prodTitle = `"${targetProduct.name}" (${primaryCompany})`;
+    const rawGroupName = getCompanyGroupForProduct(targetProduct);
+    const normalizedGroup = normalizeGroupName(rawGroupName);
+    const targetNameNorm = normalizeComparableProductName(targetProduct.name);
+    const targetNameLoose = normalizeLooseProductName(targetProduct.name);
 
-        const matchedMap = new Map();
-        matchedMap.set(targetProduct.id, targetProduct);
-
-        if (normalizedGroup && targetNameNorm) {
-            for (let i = 0; i < products.length; i++) {
-                const item = products[i];
-                if (!item || !item.id || matchedMap.has(item.id)) continue;
-
-                const itemGroupNorm = normalizeGroupName(getCompanyGroupForProduct(item));
-                const itemNameNorm = normalizeComparableProductName(item.name);
-
-                if (itemGroupNorm === normalizedGroup && itemNameNorm === targetNameNorm) {
-                    matchedMap.set(item.id, item);
-                }
-            }
-        }
-
-        const groupMatchingItems = Array.from(matchedMap.values());
-        const uniqueCompanyNamesMap = new Map();
-        groupMatchingItems.forEach((item) => {
-            const cName = cleanCompanyName(item.companyName || item.company) || '-';
-            const cKey = getStrictCompanyKey(cName) || cName;
-            if (!uniqueCompanyNamesMap.has(cKey)) {
-                uniqueCompanyNamesMap.set(cKey, cName);
+    const groupCompanyKeys = new Set();
+    if (normalizedGroup) {
+        companyGroupMap.forEach((grpVal, compKey) => {
+            if (normalizeGroupName(grpVal) === normalizedGroup) {
+                groupCompanyKeys.add(compKey);
             }
         });
-        const groupCompanyNames = Array.from(uniqueCompanyNamesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
+        if (targetProduct._strictCompanyKey) {
+            groupCompanyKeys.add(targetProduct._strictCompanyKey);
+        }
+    }
 
-        const hasGroupMatches = groupMatchingItems.length > 1;
-        const promptDesc = hasGroupMatches
-            ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบรายการสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" รวม ${groupMatchingItems.length} รายการ (${groupCompanyNames.length} บริษัท) สามารถเลือกด้านล่างเพื่อลบพร้อมกันในครั้งเดียว\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
-            : `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`;
+    const matchedMap = new Map();
+    matchedMap.set(targetProduct.id, targetProduct);
 
-        requestPasswordVerification(
-            promptDesc,
-            async () => {
-                try {
-                    const deleteAllInGroup = Boolean(
-                        hasGroupMatches &&
-                        deleteGroupCompaniesCheckbox &&
-                        deleteGroupCompaniesCheckbox.checked
-                    );
-                    const itemsToDelete = deleteAllInGroup ? groupMatchingItems : [targetProduct];
-                    const deletedIds = new Set(itemsToDelete.map((item) => item.id));
+    if (normalizedGroup && (targetNameNorm || targetNameLoose)) {
+        for (let i = 0; i < products.length; i++) {
+            const item = products[i];
+            if (!item || !item.id || matchedMap.has(item.id)) continue;
 
-                    for (let i = 0; i < itemsToDelete.length; i += 450) {
-                        const batch = db.batch();
-                        itemsToDelete.slice(i, i + 450).forEach((item) => {
-                            batch.delete(db.collection('companyProducts').doc(item.id));
-                        });
-                        await batch.commit();
-                    }
+            const itemStrictKey = item._strictCompanyKey || getStrictCompanyKey(item.companyName || item.company);
+            const itemGroupNorm = normalizeGroupName(getCompanyGroupForProduct(item));
+            const inSameGroup = itemGroupNorm === normalizedGroup || (itemStrictKey && groupCompanyKeys.has(itemStrictKey));
 
-                    const successMsg = itemsToDelete.length > 1
-                        ? `ลบรายการสินค้า "${targetProduct.name}" ทั้งกลุ่มเครือ "${rawGroupName}" สำเร็จ (${itemsToDelete.length} รายการ)`
-                        : 'ลบรายการสินค้าสำเร็จ';
-                    showMessage(successMsg, 'success');
-                    showNotification(successMsg, 'success');
-                    if (editingProductId.value && deletedIds.has(editingProductId.value)) {
-                        resetForm();
-                    }
-                    setTimeout(() => message.classList.add('hidden'), 3500);
-                } catch (error) {
-                    console.error("Error deleting product:", error);
-                    alert('ไม่สามารถลบรายการได้: ' + (error.message || 'กรุณาตรวจสอบสิทธิ์การเข้าถึง'));
+            const itemNameNorm = normalizeComparableProductName(item.name);
+            const itemNameLoose = normalizeLooseProductName(item.name);
+
+            const isSameName =
+                (targetNameNorm && itemNameNorm === targetNameNorm) ||
+                (targetNameLoose && itemNameLoose === targetNameLoose);
+
+            if (inSameGroup && isSameName) {
+                matchedMap.set(item.id, item);
+            }
+        }
+    }
+
+    const groupMatchingItems = Array.from(matchedMap.values());
+    const uniqueCompanyNamesMap = new Map();
+    groupMatchingItems.forEach((item) => {
+        const cName = cleanCompanyName(item.companyName || item.company) || '-';
+        const cKey = getStrictCompanyKey(cName) || cName;
+        if (!uniqueCompanyNamesMap.has(cKey)) {
+            uniqueCompanyNamesMap.set(cKey, cName);
+        }
+    });
+    const groupCompanyNames = Array.from(uniqueCompanyNamesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
+
+    const hasGroupMatches = groupMatchingItems.length > 1;
+    const promptDesc = hasGroupMatches
+        ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบรายการสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" รวม ${groupMatchingItems.length} รายการ (${groupCompanyNames.join(', ')})\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
+        : `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`;
+
+    requestPasswordVerification(
+        promptDesc,
+        async (deleteAllInGroupConfirmed = false) => {
+            // ใช้ค่าที่บันทึกไว้ก่อนปิดหน้าต่างยืนยันรหัสผ่าน
+            const deleteAllInGroup = Boolean(hasGroupMatches && deleteAllInGroupConfirmed);
+            const itemsToDelete = deleteAllInGroup ? groupMatchingItems : [targetProduct];
+            const deletedIds = new Set();
+            let deletedCount = 0;
+
+            try {
+                for (let i = 0; i < itemsToDelete.length; i += 450) {
+                    const chunk = itemsToDelete.slice(i, i + 450);
+                    const batch = db.batch();
+                    chunk.forEach((item) => {
+                        batch.delete(db.collection('companyProducts').doc(item.id));
+                    });
+                    await batch.commit();
+                    chunk.forEach((item) => {
+                        deletedIds.add(item.id);
+                        deletedCount++;
+                    });
                 }
-            },
-            hasGroupMatches ? {
-                groupDeleteInfo: {
-                    groupName: rawGroupName,
-                    primaryCompany: primaryCompany,
-                    items: groupMatchingItems,
-                    companyNames: groupCompanyNames
+
+                const successMsg = itemsToDelete.length > 1
+                    ? `ลบรายการสินค้า "${targetProduct.name}" ทั้งกลุ่มเครือ "${rawGroupName}" สำเร็จ (${deletedCount} รายการ)`
+                    : 'ลบรายการสินค้าสำเร็จ';
+                showMessage(successMsg, 'success');
+                showNotification(successMsg, 'success');
+
+                if (editingProductId.value && deletedIds.has(editingProductId.value)) {
+                    resetForm();
                 }
-            } : {}
-        );
-    };
+                setTimeout(() => message.classList.add('hidden'), 3500);
+            } catch (error) {
+                console.error("Error deleting product:", error);
+                const errDetail = error.code ? `[${error.code}] ${error.message}` : (error.message || 'กรุณาตรวจสอบสิทธิ์การเข้าถึง');
+                const partialMsg = deletedCount > 0
+                    ? `ลบไปแล้ว ${deletedCount} รายการ แต่ติดปัญหาที่รายการถัดไป: ${errDetail}`
+                    : `ไม่สามารถลบรายการได้: ${errDetail}`;
+                showMessage(partialMsg, 'error');
+                showNotification(partialMsg, 'error');
+            }
+        },
+        hasGroupMatches ? {
+            groupDeleteInfo: {
+                groupName: rawGroupName,
+                primaryCompany: primaryCompany,
+                items: groupMatchingItems,
+                companyNames: groupCompanyNames
+            }
+        } : {}
+    );
+};
 
     document.getElementById('clear-all-btn').addEventListener('click', function(e) {
         e.preventDefault();
