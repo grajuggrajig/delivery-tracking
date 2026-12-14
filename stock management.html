@@ -54,11 +54,56 @@
             box-shadow: 0 16px 36px -10px rgba(13, 148, 136, 0.2);
         }
         @media print {
-            body { background-color: #ffffff !important; color: #000000 !important; }
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            body {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                overflow: visible !important;
+                height: auto !important;
+            }
             .no-print { display: none !important; }
             .print-only { display: block !important; }
-            table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
-            th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; }
+
+            /* ปลดล็อกความสูงและ scrollbar เพื่อให้พิมพ์ได้เต็มหน้า A4 */
+            #view-table-container,
+            #view-table-container > div,
+            #view-grouped-container {
+                display: block !important;
+                max-height: none !important;
+                height: auto !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: #ffffff !important;
+            }
+
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 10.5pt !important;
+                page-break-inside: auto;
+            }
+            thead {
+                display: table-header-group;
+            }
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            th {
+                position: static !important;
+                background-color: #f1f5f9 !important;
+                color: #0f172a !important;
+            }
+            th, td {
+                border: 1px solid #94a3b8 !important;
+                padding: 5px 7px !important;
+                color: #000000 !important;
+            }
         }
     </style>
 </head>
@@ -407,6 +452,17 @@
 
         <!-- VIEW 2: GROUPED VIEW -->
         <section id="view-grouped-container" class="hidden space-y-4 max-h-[700px] overflow-y-auto pr-1"></section>
+		<!-- พื้นที่รายงานสำหรับพิมพ์เต็มหน้า A4 (แสดงเฉพาะตอนสั่งพิมพ์) -->
+        <section id="print-report-area" class="hidden print-only bg-white text-slate-900">
+            <div class="border-b-2 border-slate-800 pb-2.5 mb-3 flex items-end justify-between">
+                <div>
+                    <h2 id="print-report-title" class="text-lg font-bold text-slate-900">รายงานรายการสินค้าแยกตามบริษัท</h2>
+                    <p id="print-report-subtitle" class="text-xs text-slate-600 mt-0.5"></p>
+                </div>
+                <div id="print-report-meta" class="text-right text-xs text-slate-600"></div>
+            </div>
+            <div id="print-report-body"></div>
+        </section>
     </main>
 
 <!-- Footer -->
@@ -1424,7 +1480,102 @@ const uid = state.currentUser?.uid || null;
             link.click();
         };
 
-        window.printReport = () => window.print();
+        window.printReport = () => {
+            const itemsToPrint = state.filteredItems || [];
+            if (itemsToPrint.length === 0) {
+                showToast('ไม่มีรายการสินค้าสำหรับพิมพ์รายงาน', 'warning');
+                return;
+            }
+
+            const printArea = document.getElementById('print-report-area');
+            const printBody = document.getElementById('print-report-body');
+            const printSubtitle = document.getElementById('print-report-subtitle');
+            const printMeta = document.getElementById('print-report-meta');
+
+            const companyLabel = document.getElementById('selected-company-label')?.textContent || 'ทุกบริษัท';
+            const searchKw = document.getElementById('search-input')?.value.trim() || '';
+            const filterParts = [`บริษัท: ${companyLabel}`];
+            if (searchKw) filterParts.push(`คำค้นหา: "${searchKw}"`);
+
+            printSubtitle.textContent = filterParts.join(' • ');
+            printMeta.innerHTML = `
+                <div>จำนวนทั้งหมด: <strong>${formatNumber(itemsToPrint.length)}</strong> รายการ</div>
+                <div>วันที่พิมพ์: ${formatThaiDate(new Date(), true)}</div>
+            `;
+
+            // ซ่อนตารางหน้าจอปกติชั่วคราวขณะพิมพ์ เพื่อไม่ให้ซ้ำกับรายงานเต็มชุด
+            const tableContainer = document.getElementById('view-table-container');
+            const groupedContainer = document.getElementById('view-grouped-container');
+            const wasTableVisible = tableContainer && !tableContainer.classList.contains('hidden');
+            const wasGroupedVisible = groupedContainer && !groupedContainer.classList.contains('hidden');
+
+            if (tableContainer) tableContainer.classList.add('hidden');
+            if (groupedContainer) groupedContainer.classList.add('hidden');
+
+            let totalCost = 0;
+            let totalPrice = 0;
+            let totalProfit = 0;
+
+            const rowsHtml = itemsToPrint.map((item, idx) => {
+                totalCost += item._cost || 0;
+                totalPrice += item._price || 0;
+                totalProfit += item._profit || 0;
+
+                return `
+                    <tr>
+                        <td class="text-center">${idx + 1}</td>
+                        <td>
+                            <div class="font-semibold">${escapeHtml(item._plainName)}</div>
+                            <div class="text-[10px] text-slate-600">${escapeHtml(item._companyName)}</div>
+                        </td>
+                        <td class="text-center">${escapeHtml(item._unit)}</td>
+                        <td class="text-right font-mono">${formatCurrency(item._cost)}</td>
+                        <td class="text-right font-mono font-semibold">${formatCurrency(item._price)}</td>
+                        <td class="text-right font-mono">${formatCurrency(item._profit)} (${item._marginPct.toFixed(1)}%)</td>
+                    </tr>
+                `;
+            }).join('');
+
+            printBody.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="w-10 text-center">#</th>
+                            <th>ชื่อสินค้า / บริษัท</th>
+                            <th class="w-16 text-center">หน่วย</th>
+                            <th class="w-24 text-right">ต้นทุน (บาท)</th>
+                            <th class="w-24 text-right">ราคาขาย (บาท)</th>
+                            <th class="w-28 text-right">กำไร (บาท / %)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                    <tfoot>
+                        <tr class="font-bold bg-slate-100">
+                            <td colspan="3" class="text-right">รวมทั้งหมด (${formatNumber(itemsToPrint.length)} รายการ)</td>
+                            <td class="text-right font-mono">${formatCurrency(totalCost)}</td>
+                            <td class="text-right font-mono">${formatCurrency(totalPrice)}</td>
+                            <td class="text-right font-mono">${formatCurrency(totalProfit)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+
+            printArea.classList.remove('hidden');
+
+            const cleanupPrint = () => {
+                printArea.classList.add('hidden');
+                printBody.innerHTML = '';
+                if (wasTableVisible && tableContainer) tableContainer.classList.remove('hidden');
+                if (wasGroupedVisible && groupedContainer) groupedContainer.classList.remove('hidden');
+                window.removeEventListener('afterprint', cleanupPrint);
+            };
+
+            window.addEventListener('afterprint', cleanupPrint);
+            window.print();
+            setTimeout(cleanupPrint, 1000);
+        };
 
         document.addEventListener('click', (e) => {
             const quickMenu = document.getElementById('quick-menu-dropdown');
