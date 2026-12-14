@@ -87,7 +87,7 @@
             </div>
 
             <div class="flex items-center gap-2.5 flex-wrap justify-end w-full md:w-auto">
-                <!-- Badge แสดงจำนวนบริษัทที่ไม่ซ้ำกันในระบบ (ตรงกับ index.html) -->
+                <!-- Badge แสดงจำนวนบริษัทที่ไม่ซ้ำกันในระบบ -->
                 <div class="flex items-center gap-1.5 bg-teal-50/90 border border-teal-200/90 rounded-2xl px-3 py-1.5 text-xs font-semibold text-teal-900 shadow-2xs" title="จำนวนบริษัทในระบบ (ซิงค์ตรงกับหน้า index.html)">
                     <i class="fa-solid fa-building text-teal-600 text-[11px]"></i>
                     <span>บริษัทในระบบ:</span>
@@ -272,7 +272,7 @@
                     <div id="add-group-companies-preview" class="text-[11px] font-semibold text-teal-800 pl-6"></div>
                 </div>
 
-                <!-- ตัวเลือกสำหรับการซิงค์ข้อมูลบริษัทในกลุ่มเครือเดียวกันเฉพาะตอนแก้ไขสินค้า พร้อม Real-time Preview -->
+                <!-- ตัวเลือกสำหรับการซิงค์ข้อมูลบริษัทในกลุ่มเครือเดียวกันเฉพาะตอนแก้ไขสินค้า -->
                 <div id="sync-affiliated-group-container" class="hidden p-3 bg-teal-50/90 border border-teal-200 rounded-xl space-y-1.5">
                     <label class="flex items-start gap-2 cursor-pointer">
                         <input type="checkbox" id="sync-affiliated-checkbox" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4">
@@ -283,11 +283,11 @@
                     <div id="sync-affiliated-preview" class="hidden text-[11px] font-semibold text-teal-800 pl-6"></div>
                 </div>
 
-                <div id="duplicate-warning" class="hidden rounded-xl p-3 bg-amber-50/95 border border-amber-200 text-amber-800 text-xs space-y-1">
+                <div id="duplicate-warning" class="hidden rounded-xl p-3 bg-amber-50/95 border border-amber-200 text-amber-800 text-xs space-y-1.5">
                     <div class="font-bold flex items-center gap-1">
                         <span>⚠️</span> <span id="duplicate-warning-title">พบสินค้าที่อาจจะซ้ำหรือคล้ายกันในระบบ:</span>
                     </div>
-                    <div id="duplicate-warning-list" class="pl-4 list-disc text-[11px] text-amber-700 space-y-0.5"></div>
+                    <ul id="duplicate-warning-list" class="pl-4 list-disc text-[11px] text-amber-700 space-y-1"></ul>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -381,7 +381,7 @@
             </div>
         </div>
 
-        <!-- แถบสรุปยอด -->
+        <!-- แถบสรุปยอด และ Pagination -->
         <div class="px-6 py-3.5 bg-white/60 border-t border-white/70 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
             <div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
                 <span id="total-items-count" class="text-teal-900 font-bold flex items-center gap-1.5">
@@ -393,10 +393,14 @@
                     <i class="fa-solid fa-building text-[11px] text-emerald-600"></i>
                     <span>บริษัทไม่ซ้ำ: 0 แห่ง</span>
                 </span>
-                <span id="pagination-controls" class="hidden">
-                    <button type="button" id="prev-page-btn" disabled></button>
-                    <span id="page-info"></span>
-                    <button type="button" id="next-page-btn" disabled></button>
+                <span id="pagination-controls" class="hidden items-center gap-1.5 bg-white/90 border border-teal-200/80 rounded-xl px-2 py-1">
+                    <button type="button" id="prev-page-btn" onclick="changePage(-1)" class="px-2 py-0.5 rounded-lg bg-teal-50 hover:bg-teal-100 disabled:opacity-40 disabled:cursor-not-allowed text-teal-800 font-bold transition-colors" disabled>
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+                    <span id="page-info" class="text-[11px] font-semibold text-slate-700 px-1.5">หน้า 1 / 1</span>
+                    <button type="button" id="next-page-btn" onclick="changePage(1)" class="px-2 py-0.5 rounded-lg bg-teal-50 hover:bg-teal-100 disabled:opacity-40 disabled:cursor-not-allowed text-teal-800 font-bold transition-colors" disabled>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
                 </span>
             </div>
 
@@ -464,7 +468,7 @@
     </div>
 </div>
 
-<!-- Modal จัดการบริษัท คัดลอก รวมสินค้า และกำหนดกลุ่มเครือบริษัท (Company Group Tagging) -->
+<!-- Modal จัดการบริษัท คัดลอก รวมสินค้า และกำหนดกลุ่มเครือบริษัท -->
 <div id="company-manager-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white/95 rounded-3xl shadow-2xl border border-white w-full max-w-4xl overflow-hidden flex flex-col max-h-[88vh] modal-animate">
         <div class="bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-4 text-white flex items-center justify-between">
@@ -523,7 +527,7 @@
     </div>
 </div>
 
-<!-- Modal คัดลอกสินค้า (รองรับหลายบริษัทแม่ และหลายบริษัทลูก พร้อมค้นหา) -->
+<!-- Modal คัดลอกสินค้า -->
 <div id="copy-products-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white/95 rounded-3xl shadow-2xl border border-white w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh] modal-animate">
         <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-4 text-white flex items-center justify-between shrink-0">
@@ -535,7 +539,7 @@
         </div>
 
         <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
-            <!-- ส่วนที่ 1: บริษัทแม่ (แหล่งข้อมูลสินค้า) เลือกได้ 1 หรือ 2 บริษัทขึ้นไป + ค้นหาได้ -->
+            <!-- ส่วนที่ 1: บริษัทแม่ -->
             <div class="p-3.5 bg-amber-50/70 border border-amber-200/90 rounded-2xl space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <label class="font-bold text-slate-800 flex items-center gap-1.5">
@@ -560,7 +564,7 @@
                 </div>
             </div>
 
-            <!-- ส่วนที่ 2: บริษัทเป้าหมาย (บริษัทลูก/ผู้รับรายการสินค้า) เลือกได้ 1 หรือ 2 บริษัทขึ้นไป + ค้นหาได้ -->
+            <!-- ส่วนที่ 2: บริษัทเป้าหมาย -->
             <div class="p-3.5 bg-teal-50/80 border border-teal-200 rounded-2xl space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <label class="font-bold text-teal-900 flex items-center gap-1.5">
@@ -664,23 +668,23 @@
     let products = [];
     let productsById = new Map();             // productId -> product object (O(1) lookup)
     let productsByCompanyKey = new Map();     // strictCompanyKey -> Array<product> (O(1) lookup)
-    let sortedCompaniesCache = [];            // รายชื่อบริษัทที่เรียงลำดับแล้ว (อัปเดตเฉพาะเมื่อ companiesMap เปลี่ยน)
+    let sortedCompaniesCache = [];            // รายชื่อบริษัทที่เรียงลำดับแล้ว
 
-    let companiesMap = new Map();             // canonicalKey -> cleaned company name (unique without duplicates)
+    let companiesMap = new Map();             // canonicalKey -> cleaned company name
     let companyGroupMap = new Map();          // canonicalKey -> groupName (Company Group Tagging)
     let isMultiSelectMode = false;
     let showOnlyDuplicatesFlag = false;
     let currentMergeSourceName = '';
 
-    // ตัวแปรสำหรับระบบเลือกหลายบริษัทในการคัดลอกสินค้า (บริษัทแม่ และ บริษัทลูก)
+    // ตัวแปรสำหรับระบบเลือกหลายบริษัทในการคัดลอกสินค้า
     let managerSelectedTargetCompanies = new Set();
     let selectedCopySourceCompanies = new Set();
     let selectedCopyTargetCompanies = new Set();
     let persistentCheckedCompanies = new Set();
 
-    // ตัวแปรสำหรับระบบ Pagination / State
+    // ตัวแปรสำหรับระบบ Pagination
     let currentPage = 1;
-    const itemsPerPage = 10;
+    const itemsPerPage = 25;
 
     // ตัวแปรสถานะการโหลดข้อมูลครั้งแรกและ prefill
     let isInitialDataReady = false;
@@ -706,6 +710,11 @@
     const duplicateWarning = document.getElementById('duplicate-warning');
     const duplicateWarningList = document.getElementById('duplicate-warning-list');
     const duplicateWarningTitle = document.getElementById('duplicate-warning-title');
+
+    const paginationControls = document.getElementById('pagination-controls');
+    const prevPageBtn = document.getElementById('prev-page-btn');
+    const nextPageBtn = document.getElementById('next-page-btn');
+    const pageInfo = document.getElementById('page-info');
 
     const multiSelectToggleLabel = document.getElementById('multi-select-toggle-label');
     const singleCompanyWrapper = document.getElementById('single-company-wrapper');
@@ -753,7 +762,7 @@
     const addGroupCompaniesPreview = document.getElementById('add-group-companies-preview');
 
     // ==========================================
-    // Utility: Debounce ลดการทำงานซ้ำซ้อนขณะพิมพ์เร็วๆ
+    // Utility: Debounce
     // ==========================================
     function debounce(fn, delay = 140) {
         let timer = null;
@@ -788,7 +797,6 @@
             .replace(/[.]+$/, '');
     }
 
-    // ใช้คีย์มาตรฐานให้ตรงกับ index.html (ตัด "บริษัท " นำหน้าและรวมช่องว่าง)
     function getStrictCompanyKey(name) {
         if (!name) return '';
         return cleanCompanyName(name)
@@ -834,7 +842,7 @@
     }
 
     // ==========================================
-    // สร้าง Index ของสินค้าตามบริษัทแบบ O(1) ครั้งเดียวต่อรอบอัปเดต
+    // สร้าง Index ของสินค้าตามบริษัทแบบ O(1)
     // ==========================================
     function rebuildProductIndexes() {
         productsById.clear();
@@ -897,7 +905,7 @@
     }
 
     // ==========================================
-    // ระบบ Toast Notification เมื่อทำธุรกรรมเสร็จสิ้น
+    // ระบบ Toast Notification
     // ==========================================
     function showNotification(messageText, type = 'success') {
         const container = document.getElementById('toast-container');
@@ -928,7 +936,7 @@
     }
 
     // ==========================================
-    // ระบบยืนยันรหัสผ่าน (Re-authentication) ก่อนลบข้อมูล
+    // ระบบยืนยันรหัสผ่าน (Re-authentication)
     // ==========================================
     const passwordConfirmModal = document.getElementById('password-confirm-modal');
     const passwordConfirmForm = document.getElementById('password-confirm-form');
@@ -1013,8 +1021,6 @@
             const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
             await user.reauthenticateWithCredential(credential);
 
-            // เก็บสถานะการลบทั้งกลุ่มไว้ก่อนปิด Modal
-            // เนื่องจาก closePasswordModal() จะรีเซ็ต checkbox เป็นค่าเริ่มต้น
             const deleteAllInGroupConfirmed = Boolean(
                 deleteGroupOptionContainer &&
                 !deleteGroupOptionContainer.classList.contains('hidden') &&
@@ -1135,7 +1141,10 @@
     }
 
     if (addGroupCompaniesCheckbox) {
-        addGroupCompaniesCheckbox.addEventListener('change', updateAddGroupCompaniesPreview);
+        addGroupCompaniesCheckbox.addEventListener('change', () => {
+            updateAddGroupCompaniesPreview();
+            checkDuplicateStatus();
+        });
     }
 
     // ==========================================
@@ -1189,7 +1198,7 @@
     syncAffiliatedCheckbox.addEventListener('change', updateSyncAffiliatedPreview);
 
     // ==========================================
-    // ระบบคัดลอกรายการสินค้า (ใช้ Index O(1) และอัปเดตเฉพาะจุดที่เปลี่ยน)
+    // ระบบคัดลอกรายการสินค้า
     // ==========================================
     function updateManagerSelectionUI() {
         const count = managerSelectedTargetCompanies.size;
@@ -1252,7 +1261,7 @@
             const aSel = selectedCopySourceCompanies.has(a) ? 0 : 1;
             const bSel = selectedCopySourceCompanies.has(b) ? 0 : 1;
             if (aSel !== bSel) return aSel - bSel;
-            return 0; // คงลำดับที่เรียงไว้แล้วใน sortedCompaniesCache
+            return 0;
         });
 
         const keyword = filterText.trim().toLowerCase();
@@ -1329,7 +1338,7 @@
             const aSel = selectedCopyTargetCompanies.has(a) ? 0 : 1;
             const bSel = selectedCopyTargetCompanies.has(b) ? 0 : 1;
             if (aSel !== bSel) return aSel - bSel;
-            return 0; // คงลำดับที่เรียงไว้แล้วใน sortedCompaniesCache
+            return 0;
         });
 
         const keyword = filterText.trim().toLowerCase();
@@ -1531,6 +1540,7 @@
 
             for (const targetName of targetNames) {
                 const targetStrictKey = getStrictCompanyKey(targetName);
+                const targetGroupName = companyGroupMap.get(targetStrictKey) || '';
                 const existingTargetProductNames = new Set(
                     getProductsForCompany(targetStrictKey, true)
                         .map(p => (p.name || '').trim().toLowerCase())
@@ -1548,6 +1558,7 @@
                         companyName: targetName,
                         company: targetName,
                         companyKey: targetStrictKey,
+                        groupName: targetGroupName,
                         name: sp.name || '',
                         cost: Number(sp.cost || 0),
                         price: Number(sp.price || 0),
@@ -1568,6 +1579,13 @@
             }
 
             closeCopyModal();
+
+            // ซิงค์ตัวกรองตารางไปที่บริษัทเป้าหมายหากเลือกไว้ 1 บริษัท
+            if (targetNames.length === 1) {
+                filterCompany.value = targetNames[0];
+                currentPage = 1;
+                renderTable();
+            }
 
             const sourceSummaryLabel = sourceNames.length === 1 ? `"${sourceNames[0]}"` : `${sourceNames.length} บริษัทแม่`;
             const targetSummaryLabel = targetNames.length === 1 ? `"${targetNames[0]}"` : `${targetNames.length} บริษัทเป้าหมาย`;
@@ -1640,6 +1658,7 @@
         requestPasswordVerification(desc, async () => {
             const sourceStrictKey = getStrictCompanyKey(sourceName);
             const targetStrictKey = getStrictCompanyKey(targetName);
+            const targetGroupName = companyGroupMap.get(targetStrictKey) || '';
 
             try {
                 confirmMergeBtn.disabled = true;
@@ -1663,12 +1682,9 @@
                     }
                 };
 
-                // ใช้ข้อมูลสินค้าใน memory ที่ sync อยู่แล้ว + เช็ก fallback ถ้าจำเป็น
                 const sourceProducts = getProductsForCompany(sourceStrictKey, true);
-                const handledProductIds = new Set();
 
                 for (const item of sourceProducts) {
-                    handledProductIds.add(item.id);
                     const docRef = db.collection('companyProducts').doc(item.id);
                     const prodNameLower = (item.name || '').trim().toLowerCase();
                     if (skipDuplicateProducts && targetProductNames.has(prodNameLower)) {
@@ -1679,6 +1695,7 @@
                             companyName: targetName,
                             company: targetName,
                             companyKey: targetStrictKey,
+                            groupName: targetGroupName,
                             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                         });
                         targetProductNames.add(prodNameLower);
@@ -1688,7 +1705,6 @@
                     await commitBatchIfNeeded();
                 }
 
-                // ค้นหาเอกสารบริษัทจาก latestCompaniesSnapshot ที่โหลดไว้แล้วก่อน เพื่อไม่ต้องดึงซ้ำทั้งคอลเลกชัน
                 let matchingCompanyDocs = [];
                 if (latestCompaniesSnapshot) {
                     matchingCompanyDocs = latestCompaniesSnapshot.docs.filter(doc => {
@@ -1728,6 +1744,7 @@
                 updateUniqueCompanyCounts();
                 updateFilterDropdown();
                 renderManagerCompanyList(managerSearchInput.value);
+                currentPage = 1;
                 renderTable();
                 updateAddGroupCompaniesPreview();
 
@@ -1774,7 +1791,6 @@
                     }
                 };
 
-                // ลบเอกสารบริษัทจาก latestCompaniesSnapshot ที่มีอยู่แล้ว (เร็วกว่า .get() ทั้งคอลเลกชัน)
                 let matchingCompanyDocs = [];
                 if (latestCompaniesSnapshot) {
                     matchingCompanyDocs = latestCompaniesSnapshot.docs.filter(doc => {
@@ -1793,7 +1809,6 @@
                     await commitBatchIfNeeded();
                 }
 
-                // ลบสินค้าที่เกี่ยวข้องจาก Index โดยตรง
                 for (const prod of relatedProducts) {
                     batch.delete(db.collection('companyProducts').doc(prod.id));
                     opCount++;
@@ -1825,6 +1840,7 @@
                 if (!companyManagerModal.classList.contains('hidden')) {
                     renderManagerCompanyList(managerSearchInput.value);
                 }
+                currentPage = 1;
                 renderTable();
                 updateAddGroupCompaniesPreview();
 
@@ -2002,7 +2018,6 @@
                 groupInputEl.disabled = true;
 
                 try {
-                    // ใช้ latestCompaniesSnapshot ที่มีอยู่แล้วก่อนเพื่อหลีกเลี่ยงการดึงทั้งคอลเลกชัน
                     let matchingDocs = [];
                     if (latestCompaniesSnapshot) {
                         matchingDocs = latestCompaniesSnapshot.docs.filter(doc => {
@@ -2038,9 +2053,25 @@
                         }
                     }
 
+                    // ซิงค์ groupName ลงในรายการสินค้าของบริษัทนี้ใน companyProducts ด้วย
+                    const companyProducts = getProductsForCompany(strictKey, true);
+                    if (companyProducts.length > 0) {
+                        for (let i = 0; i < companyProducts.length; i += 450) {
+                            const batch = db.batch();
+                            companyProducts.slice(i, i + 450).forEach(prod => {
+                                batch.update(db.collection('companyProducts').doc(prod.id), {
+                                    groupName: newGroupName,
+                                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                                });
+                            });
+                            await batch.commit();
+                        }
+                    }
+
                     companyGroupMap.set(strictKey, newGroupName);
                     updateSyncAffiliatedPreview();
                     updateAddGroupCompaniesPreview();
+                    checkDuplicateStatus();
                     showNotification(`บันทึกกลุ่มเครือ "${newGroupName || 'ไม่มีกลุ่ม'}" สำหรับบริษัท ${name} สำเร็จ`, 'success');
                 } catch (err) {
                     companyGroupMap.set(strictKey, previousGroupName);
@@ -2091,7 +2122,7 @@
     }
 
     // ==========================================
-    // ตรวจสอบสินค้าซ้ำแบบรวดเร็วโดยใช้ Index O(1) + Debounce
+    // ตรวจสอบสินค้าซ้ำแบบรวดเร็วและเชื่อมโยงกับการแก้ไข
     // ==========================================
     function checkDuplicateStatus() {
         const typedVal = productNameInput.value.trim();
@@ -2099,7 +2130,7 @@
         const currentCompanyStrictKey = getStrictCompanyKey(currentCompany);
         
         let hasConflict = false;
-        let conflictDetails = [];
+        let conflictDetails = []; // { text, productId }
 
         const normalizedTyped = normalizeProductKeyword(typedVal);
 
@@ -2107,14 +2138,17 @@
             if (isMultiSelectMode) {
                 persistentCheckedCompanies.forEach(compName => {
                     const compProducts = getProductsForCompany(compName);
-                    const isSimilar = compProducts.some(p => {
+                    const found = compProducts.find(p => {
                         const pNorm = p._normalizedKeyword;
                         return pNorm && (normalizedTyped.includes(pNorm) || pNorm.includes(normalizedTyped));
                     });
 
-                    if (isSimilar) {
+                    if (found) {
                         hasConflict = true;
-                        conflictDetails.push(`บริษัท "${compName}" มีสินค้าใกล้เคียงกันอยู่แล้ว`);
+                        conflictDetails.push({
+                            text: `บริษัท "${compName}" มี "${found.name}" อยู่แล้ว`,
+                            productId: found.id
+                        });
                     }
                 });
             } else if (currentCompanyStrictKey && !editingProductId.value) {
@@ -2126,7 +2160,10 @@
                     if (pNorm && (normalizedTyped.includes(pNorm) || pNorm.includes(normalizedTyped))) {
                         hasConflict = true;
                         const displayComp = cleanCompanyName(p.companyName || p.company) || currentCompany;
-                        conflictDetails.push(`${p.name} (${displayComp})`);
+                        conflictDetails.push({
+                            text: `${p.name} (${displayComp})`,
+                            productId: p.id
+                        });
                         if (conflictDetails.length >= 4) break;
                     }
                 }
@@ -2138,7 +2175,21 @@
             duplicateWarningList.innerHTML = '';
             conflictDetails.slice(0, 4).forEach(item => {
                 const li = document.createElement('li');
-                li.textContent = item;
+                li.className = 'flex items-center justify-between gap-2';
+                
+                const span = document.createElement('span');
+                span.textContent = item.text;
+                li.appendChild(span);
+
+                if (item.productId) {
+                    const editLink = document.createElement('button');
+                    editLink.type = 'button';
+                    editLink.className = 'text-[10px] font-bold text-teal-700 hover:underline shrink-0 bg-white/80 px-1.5 py-0.5 rounded border border-teal-200';
+                    editLink.textContent = '✏️ แก้ไขรายการนี้';
+                    editLink.onclick = () => editProduct(item.productId);
+                    li.appendChild(editLink);
+                }
+
                 duplicateWarningList.appendChild(li);
             });
             duplicateWarning.classList.remove('hidden');
@@ -2160,7 +2211,7 @@
                     const pNorm = p._normalizedKeyword;
                     if (pNorm && (normalizedTyped.includes(pNorm) || pNorm.includes(normalizedTyped))) {
                         const comp = p.companyName || p.company || '';
-                        const text = `${p.name} (${comp})`;
+                        const text = `${p.name} (${comp}) — ฿${Number(p.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
                         if (!seen.has(text)) {
                             seen.add(text);
                             generalMatches.push(text);
@@ -2201,6 +2252,10 @@
             multiCompanyWrapper.classList.remove('hidden');
             multiSelectToggleLabel.textContent = '← กลับไปเลือกบริษัทเดียว';
             persistentCheckedCompanies.clear();
+            const preSelectedSingle = cleanCompanyName(companySelectHidden.value || companySearchInput.value.trim());
+            if (preSelectedSingle && companiesMap.has(getStrictCompanyKey(preSelectedSingle))) {
+                persistentCheckedCompanies.add(preSelectedSingle);
+            }
             renderMultiCheckboxes();
         } else {
             singleCompanyWrapper.classList.remove('hidden');
@@ -2291,7 +2346,7 @@
             : sortedCompaniesCache;
 
         if (filtered.length === 0) {
-            companyDropdownList.innerHTML = '<div class="p-3 text-slate-400 text-center">ไม่พบรายชื่อบริษัท</div>';
+            companyDropdownList.innerHTML = '<div class="p-3 text-slate-400 text-center">ไม่พบรายชื่อบริษัท (พิมพ์ชื่อใหม่เพื่อเพิ่มได้ทันที)</div>';
             return;
         }
 
@@ -2358,6 +2413,17 @@
             filterCompany.value = 'all';
             currentPage = 1;
             renderTable();
+        } else {
+            const matchedKey = getStrictCompanyKey(val);
+            if (companiesMap.has(matchedKey)) {
+                const matchedName = companiesMap.get(matchedKey);
+                companySelectHidden.value = matchedName;
+                if (!editingProductId.value) {
+                    filterCompany.value = matchedName;
+                    currentPage = 1;
+                    renderTable();
+                }
+            }
         }
         renderCompanyDropdown(val);
         companyDropdownList.classList.remove('hidden');
@@ -2379,14 +2445,13 @@
     });
 
     // ==========================================
-    // ฟังก์ชันจัดการตารางรายการสินค้า (ใช้ Index O(1) และสร้าง HTML ครั้งเดียว)
+    // ฟังก์ชันจัดการตารางรายการสินค้า พร้อมระบบ Pagination
     // ==========================================
     function renderTable() {
         const selectedFilter = filterCompany.value;
         const selectedFilterStrictKey = selectedFilter === 'all' ? 'all' : getStrictCompanyKey(selectedFilter);
         const productKeyword = searchProductInput.value.trim().toLowerCase();
 
-        // ใช้ Index O(1) ทันทีเมื่อกรองเฉพาะบริษัทใดบริษัทหนึ่ง
         const candidateProducts = selectedFilterStrictKey === 'all'
             ? products
             : getProductsForCompany(selectedFilterStrictKey, true);
@@ -2398,15 +2463,28 @@
             )
             : candidateProducts;
 
-        if (filteredProducts.length === 0) {
+        const totalFiltered = filteredProducts.length;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / itemsPerPage));
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        if (totalFiltered === 0) {
             tableBody.innerHTML = '';
             emptyState.classList.remove('hidden');
+            if (paginationControls) {
+                paginationControls.classList.add('hidden');
+                paginationControls.classList.remove('flex');
+            }
         } else {
             emptyState.classList.add('hidden');
 
-            const rowsHtml = new Array(filteredProducts.length);
-            for (let i = 0; i < filteredProducts.length; i++) {
-                const p = filteredProducts[i];
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = Math.min(startIdx + itemsPerPage, totalFiltered);
+            const pageItems = filteredProducts.slice(startIdx, endIdx);
+
+            const rowsHtml = new Array(pageItems.length);
+            for (let i = 0; i < pageItems.length; i++) {
+                const p = pageItems[i];
                 const compName = p.companyName || p.company || '-';
                 const formattedCost = Number(p.cost || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 const formattedPrice = Number(p.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2424,11 +2502,24 @@
                 </tr>`;
             }
             tableBody.innerHTML = rowsHtml.join('');
+
+            if (paginationControls) {
+                if (totalPages > 1) {
+                    paginationControls.classList.remove('hidden');
+                    paginationControls.classList.add('flex');
+                    pageInfo.textContent = `หน้า ${currentPage} / ${totalPages}`;
+                    prevPageBtn.disabled = currentPage <= 1;
+                    nextPageBtn.disabled = currentPage >= totalPages;
+                } else {
+                    paginationControls.classList.add('hidden');
+                    paginationControls.classList.remove('flex');
+                }
+            }
         }
 
         totalCount.innerHTML = `
             <span class="w-2 h-2 rounded-full bg-teal-600 inline-block"></span>
-            <span>รวมทั้งหมด: ${filteredProducts.length.toLocaleString('th-TH')} รายการ</span>
+            <span>รวมทั้งหมด: ${totalFiltered.toLocaleString('th-TH')} รายการ</span>
         `;
     }
 
@@ -2465,7 +2556,6 @@
         sortedCompaniesCache = Array.from(companiesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
     }
 
-    // รวมรายชื่อบริษัทให้ตรงกับ index.html (companies, deliveries ที่ไม่ detached และ companyProducts)
     function rebuildCompaniesMapFromAllSources(companiesSnapshot, deliveriesList, productsList) {
         companiesMap.clear();
         companyGroupMap.clear();
@@ -2490,7 +2580,8 @@
         if (Array.isArray(productsList)) {
             productsList.forEach((pData) => {
                 const rawName = pData.companyName || pData.company;
-                addCompany(rawName);
+                const prodGroup = pData.groupName || '';
+                addCompany(rawName, prodGroup || undefined);
             });
         }
 
@@ -2524,7 +2615,6 @@
             }
         };
 
-        // รวมการอัปเดต UI ใน animation frame เดียวเพื่อป้องกันการคำนวณซ้ำเมื่อ snapshot ยิงพร้อมกัน
         let refreshScheduled = false;
         const scheduleRefreshAllCompanyViews = () => {
             if (refreshScheduled) return;
@@ -2642,12 +2732,21 @@
         companySearchInput.value = finalCompName;
         companySelectHidden.value = finalCompName;
 
+        // กรองตารางให้โฟกัสที่บริษัทของสินค้าที่กำลังแก้ไขด้วย
+        if (Array.from(filterCompany.options).some(o => getStrictCompanyKey(o.value) === targetKey)) {
+            filterCompany.value = finalCompName;
+            currentPage = 1;
+            renderTable();
+        }
+
         document.getElementById('product-name').value = p.name || '';
         document.getElementById('product-cost').value = p.cost !== undefined ? p.cost : '';
         document.getElementById('product-price').value = p.price !== undefined ? p.price : '';
         document.getElementById('product-unit').value = p.unit || '';
 
         formTitle.textContent = 'แก้ไขข้อมูลสินค้า';
+        submitBtn.disabled = false;
+        submitBtn.className = "w-full py-3 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-bold shadow-md shadow-teal-600/20 transition-transform active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2";
         submitBtn.innerHTML = '<span>💾 บันทึกการแก้ไข</span>';
         cancelEditBtn.classList.remove('hidden');
         multiSelectToggleLabel.classList.add('opacity-50', 'pointer-events-none');
@@ -2666,11 +2765,14 @@
     });
 
     function resetForm() {
+        const currentKeptFilter = filterCompany.value;
         editingProductId.value = '';
         form.reset();
-        companySearchInput.value = '';
-        companySelectHidden.value = '';
+        companySearchInput.value = currentKeptFilter !== 'all' ? currentKeptFilter : '';
+        companySelectHidden.value = currentKeptFilter !== 'all' ? currentKeptFilter : '';
         formTitle.textContent = 'เพิ่มสินค้าใหม่';
+        submitBtn.disabled = false;
+        submitBtn.className = "w-full py-3 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-bold shadow-md shadow-teal-600/20 transition-transform active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2";
         submitBtn.innerHTML = '<span>💾 บันทึกสินค้าเข้าสู่ระบบ</span>';
         cancelEditBtn.classList.add('hidden');
         multiSelectToggleLabel.classList.remove('opacity-50', 'pointer-events-none');
@@ -2689,7 +2791,7 @@
     }
 
     // ==========================================
-    // ฟังก์ชันบันทึกและอัปเดตสินค้า (รองรับการซิงค์กลุ่มเครือ ครบถ้วนทุกรายละเอียด และป้องกันการตกหล่น)
+    // ฟังก์ชันบันทึกและอัปเดตสินค้า
     // ==========================================
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -2720,6 +2822,7 @@
                     return;
                 }
                 const companyKey = getStrictCompanyKey(company);
+                const resolvedGroupName = companyGroupMap.get(companyKey) || '';
 
                 if (syncAffiliatedCheckbox.checked) {
                     const currentProduct = productsById.get(editId);
@@ -2757,17 +2860,20 @@
                     for (let i = 0; i < targetProducts.length; i += 450) {
                         const batch = db.batch();
                         targetProducts.slice(i, i + 450).forEach(item => {
+                            const itemKey = item._strictCompanyKey || getStrictCompanyKey(item.companyName || item.company);
                             const updateData = {
                                 name: name,
                                 cost: cost,
                                 price: price,
                                 unit: unit,
+                                groupName: companyGroupMap.get(itemKey) || currentGroupName,
                                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                             };
                             if (item.id === editId) {
                                 updateData.companyName = company;
                                 updateData.company = company;
                                 updateData.companyKey = companyKey;
+                                updateData.groupName = resolvedGroupName;
                             }
                             batch.update(db.collection('companyProducts').doc(item.id), updateData);
                             updatedCount++;
@@ -2783,6 +2889,7 @@
                         companyName: company,
                         company: company,
                         companyKey: companyKey,
+                        groupName: resolvedGroupName,
                         name: name,
                         cost: cost,
                         price: price,
@@ -2893,7 +3000,7 @@
     });
 
     // ==========================================
-    // วางแทนจุดนี้: ฟังก์ชันลบสินค้าและลบพร้อมกันทั้งกลุ่มเครือ
+    // ฟังก์ชันลบสินค้าและลบพร้อมกันทั้งกลุ่มเครือ
     // ==========================================
     function normalizeComparableProductName(name) {
         return String(name || '')
@@ -2903,146 +3010,145 @@
             .replace(/\s+/g, ' ');
     }
 
-function getCompanyGroupForProduct(item) {
-    if (!item) return '';
-    const companyRaw = item.companyName || item.company || '';
-    const strictKey = item._strictCompanyKey || getStrictCompanyKey(companyRaw);
-    const mappedGroup = strictKey ? (companyGroupMap.get(strictKey) || '') : '';
-    return String(
-        mappedGroup ||
-        item.groupName ||
-        item.companyGroup ||
-        item.group ||
-        ''
-    ).trim();
-}
+    function getCompanyGroupForProduct(item) {
+        if (!item) return '';
+        const companyRaw = item.companyName || item.company || '';
+        const strictKey = item._strictCompanyKey || getStrictCompanyKey(companyRaw);
+        const mappedGroup = strictKey ? (companyGroupMap.get(strictKey) || '') : '';
+        return String(
+            mappedGroup ||
+            item.groupName ||
+            item.companyGroup ||
+            item.group ||
+            ''
+        ).trim();
+    }
 
-function normalizeLooseProductName(name) {
-    return normalizeComparableProductName(name)
-        .replace(/[^\u0E00-\u0E7Fa-z0-9]/g, '');
-}
+    function normalizeLooseProductName(name) {
+        return normalizeComparableProductName(name)
+            .replace(/[^\u0E00-\u0E7Fa-z0-9]/g, '');
+    }
 
     window.deleteProduct = function(id) {
-    const targetProduct = productsById.get(id);
-    if (!targetProduct) return;
+        const targetProduct = productsById.get(id);
+        if (!targetProduct) return;
 
-    const primaryCompany = cleanCompanyName(targetProduct.companyName || targetProduct.company) || '-';
-    const prodTitle = `"${targetProduct.name}" (${primaryCompany})`;
-    const rawGroupName = getCompanyGroupForProduct(targetProduct);
-    const normalizedGroup = normalizeGroupName(rawGroupName);
-    const targetNameNorm = normalizeComparableProductName(targetProduct.name);
-    const targetNameLoose = normalizeLooseProductName(targetProduct.name);
+        const primaryCompany = cleanCompanyName(targetProduct.companyName || targetProduct.company) || '-';
+        const prodTitle = `"${targetProduct.name}" (${primaryCompany})`;
+        const rawGroupName = getCompanyGroupForProduct(targetProduct);
+        const normalizedGroup = normalizeGroupName(rawGroupName);
+        const targetNameNorm = normalizeComparableProductName(targetProduct.name);
+        const targetNameLoose = normalizeLooseProductName(targetProduct.name);
 
-    const groupCompanyKeys = new Set();
-    if (normalizedGroup) {
-        companyGroupMap.forEach((grpVal, compKey) => {
-            if (normalizeGroupName(grpVal) === normalizedGroup) {
-                groupCompanyKeys.add(compKey);
+        const groupCompanyKeys = new Set();
+        if (normalizedGroup) {
+            companyGroupMap.forEach((grpVal, compKey) => {
+                if (normalizeGroupName(grpVal) === normalizedGroup) {
+                    groupCompanyKeys.add(compKey);
+                }
+            });
+            if (targetProduct._strictCompanyKey) {
+                groupCompanyKeys.add(targetProduct._strictCompanyKey);
+            }
+        }
+
+        const matchedMap = new Map();
+        matchedMap.set(targetProduct.id, targetProduct);
+
+        if (normalizedGroup && (targetNameNorm || targetNameLoose)) {
+            for (let i = 0; i < products.length; i++) {
+                const item = products[i];
+                if (!item || !item.id || matchedMap.has(item.id)) continue;
+
+                const itemStrictKey = item._strictCompanyKey || getStrictCompanyKey(item.companyName || item.company);
+                const itemGroupNorm = normalizeGroupName(getCompanyGroupForProduct(item));
+                const inSameGroup = itemGroupNorm === normalizedGroup || (itemStrictKey && groupCompanyKeys.has(itemStrictKey));
+
+                const itemNameNorm = normalizeComparableProductName(item.name);
+                const itemNameLoose = normalizeLooseProductName(item.name);
+
+                const isSameName =
+                    (targetNameNorm && itemNameNorm === targetNameNorm) ||
+                    (targetNameLoose && itemNameLoose === targetNameLoose);
+
+                if (inSameGroup && isSameName) {
+                    matchedMap.set(item.id, item);
+                }
+            }
+        }
+
+        const groupMatchingItems = Array.from(matchedMap.values());
+        const uniqueCompanyNamesMap = new Map();
+        groupMatchingItems.forEach((item) => {
+            const cName = cleanCompanyName(item.companyName || item.company) || '-';
+            const cKey = getStrictCompanyKey(cName) || cName;
+            if (!uniqueCompanyNamesMap.has(cKey)) {
+                uniqueCompanyNamesMap.set(cKey, cName);
             }
         });
-        if (targetProduct._strictCompanyKey) {
-            groupCompanyKeys.add(targetProduct._strictCompanyKey);
-        }
-    }
+        const groupCompanyNames = Array.from(uniqueCompanyNamesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
 
-    const matchedMap = new Map();
-    matchedMap.set(targetProduct.id, targetProduct);
+        const hasGroupMatches = groupMatchingItems.length > 1;
+        const promptDesc = hasGroupMatches
+            ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" จำนวน ${groupMatchingItems.length} รายการ จาก ${groupCompanyNames.length} บริษัท (${groupCompanyNames.join(', ')})\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
+            : `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`;
 
-    if (normalizedGroup && (targetNameNorm || targetNameLoose)) {
-        for (let i = 0; i < products.length; i++) {
-            const item = products[i];
-            if (!item || !item.id || matchedMap.has(item.id)) continue;
+        requestPasswordVerification(
+            promptDesc,
+            async (verificationOptions = {}) => {
+                const deleteAllInGroup = Boolean(
+                    hasGroupMatches &&
+                    verificationOptions &&
+                    verificationOptions.deleteAllInGroup === true
+                );
+                const itemsToDelete = deleteAllInGroup ? groupMatchingItems : [targetProduct];
+                const deletedIds = new Set();
+                let deletedCount = 0;
 
-            const itemStrictKey = item._strictCompanyKey || getStrictCompanyKey(item.companyName || item.company);
-            const itemGroupNorm = normalizeGroupName(getCompanyGroupForProduct(item));
-            const inSameGroup = itemGroupNorm === normalizedGroup || (itemStrictKey && groupCompanyKeys.has(itemStrictKey));
+                try {
+                    for (let i = 0; i < itemsToDelete.length; i += 450) {
+                        const chunk = itemsToDelete.slice(i, i + 450);
+                        const batch = db.batch();
+                        chunk.forEach((item) => {
+                            batch.delete(db.collection('companyProducts').doc(item.id));
+                        });
+                        await batch.commit();
+                        chunk.forEach((item) => {
+                            deletedIds.add(item.id);
+                            deletedCount++;
+                        });
+                    }
 
-            const itemNameNorm = normalizeComparableProductName(item.name);
-            const itemNameLoose = normalizeLooseProductName(item.name);
+                    const successMsg = itemsToDelete.length > 1
+                        ? `ลบรายการสินค้า "${targetProduct.name}" ทั้งกลุ่มเครือ "${rawGroupName}" สำเร็จ (${deletedCount} รายการ)`
+                        : 'ลบรายการสินค้าสำเร็จ';
+                    showMessage(successMsg, 'success');
+                    showNotification(successMsg, 'success');
 
-            const isSameName =
-                (targetNameNorm && itemNameNorm === targetNameNorm) ||
-                (targetNameLoose && itemNameLoose === targetNameLoose);
-
-            if (inSameGroup && isSameName) {
-                matchedMap.set(item.id, item);
-            }
-        }
-    }
-
-    const groupMatchingItems = Array.from(matchedMap.values());
-    const uniqueCompanyNamesMap = new Map();
-    groupMatchingItems.forEach((item) => {
-        const cName = cleanCompanyName(item.companyName || item.company) || '-';
-        const cKey = getStrictCompanyKey(cName) || cName;
-        if (!uniqueCompanyNamesMap.has(cKey)) {
-            uniqueCompanyNamesMap.set(cKey, cName);
-        }
-    });
-    const groupCompanyNames = Array.from(uniqueCompanyNamesMap.values()).sort((a, b) => a.localeCompare(b, 'th'));
-
-    const hasGroupMatches = groupMatchingItems.length > 1;
-    const promptDesc = hasGroupMatches
-        ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" จำนวน ${groupMatchingItems.length} รายการ จาก ${groupCompanyNames.length} บริษัท (${groupCompanyNames.join(', ')})\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
-        : `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`;
-
-    requestPasswordVerification(
-        promptDesc,
-        async (verificationOptions = {}) => {
-            // รับสถานะ checkbox ที่บันทึกไว้ก่อนปิดหน้าต่างยืนยันรหัสผ่าน
-            const deleteAllInGroup = Boolean(
-                hasGroupMatches &&
-                verificationOptions &&
-                verificationOptions.deleteAllInGroup === true
-            );
-            const itemsToDelete = deleteAllInGroup ? groupMatchingItems : [targetProduct];
-            const deletedIds = new Set();
-            let deletedCount = 0;
-
-            try {
-                for (let i = 0; i < itemsToDelete.length; i += 450) {
-                    const chunk = itemsToDelete.slice(i, i + 450);
-                    const batch = db.batch();
-                    chunk.forEach((item) => {
-                        batch.delete(db.collection('companyProducts').doc(item.id));
-                    });
-                    await batch.commit();
-                    chunk.forEach((item) => {
-                        deletedIds.add(item.id);
-                        deletedCount++;
-                    });
+                    if (editingProductId.value && deletedIds.has(editingProductId.value)) {
+                        resetForm();
+                    }
+                    setTimeout(() => message.classList.add('hidden'), 3500);
+                } catch (error) {
+                    console.error("Error deleting product:", error);
+                    const errDetail = error.code ? `[${error.code}] ${error.message}` : (error.message || 'กรุณาตรวจสอบสิทธิ์การเข้าถึง');
+                    const partialMsg = deletedCount > 0
+                        ? `ลบไปแล้ว ${deletedCount} รายการ แต่ติดปัญหาที่รายการถัดไป: ${errDetail}`
+                        : `ไม่สามารถลบรายการได้: ${errDetail}`;
+                    showMessage(partialMsg, 'error');
+                    showNotification(partialMsg, 'error');
                 }
-
-                const successMsg = itemsToDelete.length > 1
-                    ? `ลบรายการสินค้า "${targetProduct.name}" ทั้งกลุ่มเครือ "${rawGroupName}" สำเร็จ (${deletedCount} รายการ)`
-                    : 'ลบรายการสินค้าสำเร็จ';
-                showMessage(successMsg, 'success');
-                showNotification(successMsg, 'success');
-
-                if (editingProductId.value && deletedIds.has(editingProductId.value)) {
-                    resetForm();
+            },
+            hasGroupMatches ? {
+                groupDeleteInfo: {
+                    groupName: rawGroupName,
+                    primaryCompany: primaryCompany,
+                    items: groupMatchingItems,
+                    companyNames: groupCompanyNames
                 }
-                setTimeout(() => message.classList.add('hidden'), 3500);
-            } catch (error) {
-                console.error("Error deleting product:", error);
-                const errDetail = error.code ? `[${error.code}] ${error.message}` : (error.message || 'กรุณาตรวจสอบสิทธิ์การเข้าถึง');
-                const partialMsg = deletedCount > 0
-                    ? `ลบไปแล้ว ${deletedCount} รายการ แต่ติดปัญหาที่รายการถัดไป: ${errDetail}`
-                    : `ไม่สามารถลบรายการได้: ${errDetail}`;
-                showMessage(partialMsg, 'error');
-                showNotification(partialMsg, 'error');
-            }
-        },
-        hasGroupMatches ? {
-            groupDeleteInfo: {
-                groupName: rawGroupName,
-                primaryCompany: primaryCompany,
-                items: groupMatchingItems,
-                companyNames: groupCompanyNames
-            }
-        } : {}
-    );
-};
+            } : {}
+        );
+    };
 
     document.getElementById('clear-all-btn').addEventListener('click', function(e) {
         e.preventDefault();
