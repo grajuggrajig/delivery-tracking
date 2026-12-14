@@ -8,128 +8,174 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-dark: #312e81;
-            --primary-soft: #eef2ff;
-            --accent: #0284c7;
-            --success: #059669;
-            --danger: #dc2626;
-            --text-main: #0f172a;
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #e0e7ff;
+            --secondary-color: #1e293b;
+            --border-color: #cbd5e1;
+            --bg-light: #f8fafc;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --accent-color: #0284c7;
             --text-muted: #64748b;
-            --border: #cbd5e1;
-            --card-bg: #ffffff;
-            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(79, 70, 229, 0.05);
+            --shadow-subtle: 0 10px 30px -5px rgba(79, 70, 229, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            --radius-box: 16px;
         }
 
         * { box-sizing: border-box; }
 
         body {
-            margin: 0;
-            padding: 24px 16px 60px;
             font-family: 'Sarabun', 'Inter', sans-serif;
-            color: var(--text-main);
             background:
-                radial-gradient(circle at 10% 10%, rgba(165, 243, 252, 0.5) 0%, transparent 45%),
-                radial-gradient(circle at 90% 25%, rgba(199, 210, 254, 0.55) 0%, transparent 45%),
-                linear-gradient(135deg, #f8faff 0%, #f0fdfa 55%, #eef2ff 100%);
+                radial-gradient(circle at 0% 0%, rgba(165, 243, 252, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 92% 35%, rgba(125, 211, 252, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 42% 85%, rgba(167, 243, 208, 0.45) 0%, transparent 50%),
+                linear-gradient(135deg, #f4fcfe 0%, #f0fdfa 50%, #f5fbff 100%);
+            background-attachment: fixed;
+            color: var(--secondary-color);
+            margin: 0;
+            padding: 20px 16px 60px;
+            font-size: 14.5px;
+            line-height: 1.55;
             min-height: 100vh;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
-        /* Loading Overlay */
-        #loading-overlay {
+        /* Cloud Loading Overlay */
+        #cloud-loading-overlay {
             position: fixed;
             inset: 0;
-            z-index: 9999;
+            z-index: 10000;
             background: rgba(15, 23, 42, 0.45);
             backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
         }
-        #loading-overlay.active { display: flex; }
-        .loading-box {
-            background: #fff;
-            padding: 18px 26px;
-            border-radius: 14px;
+        #cloud-loading-overlay.active { display: flex; }
+        .cloud-loading-card {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--primary-dark);
+        }
+        .cloud-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--primary-light);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spinLoader 0.75s linear infinite;
+        }
+        @keyframes spinLoader { to { transform: rotate(360deg); } }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 25000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast-notification {
+            background: #ffffff;
+            color: var(--secondary-color);
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
             display: flex;
             align-items: center;
             gap: 12px;
-            font-weight: 700;
-            color: var(--primary);
-            box-shadow: var(--shadow);
+            font-size: 13px;
+            font-weight: 600;
+            border-left: 5px solid var(--success-color);
+            animation: slideInRight 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), fadeOut 0.3s ease 2.7s forwards;
+            max-width: 350px;
         }
-        .spinner {
-            width: 22px;
-            height: 22px;
-            border: 3px solid #c7d2fe;
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 0.75s linear infinite;
+        .toast-notification.error { border-left-color: var(--danger-color); }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateY(-10px); }
+        }
 
         .app-shell {
-            max-width: 1240px;
+            max-width: 1320px;
             margin: 0 auto;
         }
 
         /* Top Bar */
         .topbar {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(12px);
-            border: 1px solid #c7d2fe;
-            border-radius: 18px;
-            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: var(--radius-box);
+            padding: 14px 22px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
+            box-shadow: var(--shadow-subtle);
+            margin-bottom: 18px;
         }
-        .brand-wrap { display: flex; align-items: center; gap: 12px; }
+        .brand-wrap { display: flex; align-items: center; gap: 14px; }
         .brand-wrap img { width: 46px; height: auto; border-radius: 8px; }
         .brand-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); margin: 0; }
         .brand-sub { font-size: 12.5px; color: var(--text-muted); margin: 2px 0 0; }
 
         .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .user-pill {
-            background: var(--primary-soft);
-            color: var(--primary-dark);
-            border: 1px solid #c7d2fe;
+        .user-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             padding: 6px 12px;
             border-radius: 99px;
-            font-size: 12.5px;
-            font-weight: 700;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
         }
 
         .btn {
             border: none;
             border-radius: 10px;
-            padding: 9px 14px;
+            padding: 8px 13px;
             font-family: inherit;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
             text-decoration: none;
-            transition: transform 0.15s ease, filter 0.15s ease;
+            transition: all 0.18s ease;
         }
         .btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
-        .btn-primary { background: linear-gradient(135deg, #4f46e5, #3730a3); color: #fff; }
-        .btn-sky { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; }
-        .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: #fff; }
+        .btn-sky { background: linear-gradient(135deg, #0ea5e9, var(--accent-color)); color: #fff; }
+        .btn-success { background: linear-gradient(135deg, var(--success-color), #059669); color: #fff; }
         .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
-        .btn-light { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .btn-light { background: #f1f5f9; color: #334155; border: 1px solid var(--border-color); }
 
         /* Main Layout */
         .main-grid {
             display: grid;
-            grid-template-columns: 420px 1fr;
-            gap: 20px;
+            grid-template-columns: 380px 1fr;
+            gap: 18px;
             align-items: start;
         }
         @media (max-width: 980px) {
@@ -137,156 +183,377 @@
         }
 
         .panel {
-            background: var(--card-bg);
-            border: 1px solid #c7d2fe;
-            border-top: 4px solid var(--primary);
-            border-radius: 16px;
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-top: 4px solid var(--primary-color);
+            border-radius: var(--radius-box);
             padding: 18px 20px;
-            box-shadow: var(--shadow);
+            box-shadow: var(--shadow-subtle);
         }
         .panel-title {
-            font-size: 15.5px;
+            font-size: 16px;
             font-weight: 700;
-            color: var(--primary-dark);
+            color: var(--secondary-color);
             margin: 0 0 14px;
-            padding-bottom: 8px;
+            padding-bottom: 10px;
             border-bottom: 1px solid #e2e8f0;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+        }
+        .total-pill-badge {
+            background: #ede9fe;
+            color: #6d28d9;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
-        .form-group { margin-bottom: 12px; }
-        .form-label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .form-group { margin-bottom: 11px; }
+        .form-label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 4px; }
         .form-control {
             width: 100%;
             padding: 8px 11px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
             font-family: inherit;
-            font-size: 13.5px;
-            color: var(--text-main);
+            font-size: 13px;
+            color: var(--secondary-color);
             background: #fff;
         }
         .form-control:focus {
             outline: none;
-            border-color: var(--primary);
+            border-color: var(--primary-color);
             box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
         }
         .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .company-select-row {
+            display: grid;
+            grid-template-columns: 1fr 170px;
+            gap: 8px;
+        }
+        @media (max-width: 520px) {
+            .company-select-row { grid-template-columns: 1fr; }
+        }
 
         .upload-dropzone {
             border: 2px dashed #818cf8;
             background: #f8faff;
             border-radius: 12px;
-            padding: 14px;
+            padding: 12px;
             text-align: center;
             cursor: pointer;
             transition: background 0.15s ease;
         }
-        .upload-dropzone:hover { background: #eef2ff; }
-        .preview-box {
-            margin-top: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 8px;
-            background: #f8fafc;
-            text-align: center;
-        }
-        .preview-box img {
-            max-width: 100%;
-            max-height: 290px;
-            object-fit: contain;
-            border-radius: 6px;
-            display: none;
-            margin: 0 auto;
-        }
-        .preview-placeholder {
-            color: var(--text-muted);
-            font-size: 12.5px;
-            padding: 26px 8px;
-        }
+        .upload-dropzone:hover { background: var(--primary-light); }
 
-        /* Filter & Company Groups */
-        .filter-bar {
+        .form-icon-strip {
+            margin-top: 8px;
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-        .filter-bar .form-control { flex: 1; min-width: 180px; }
-        .filter-bar select.form-control { max-width: 260px; }
-
-        .company-group {
-            border: 1px solid #dbeafe;
-            background: #f8faff;
-            border-radius: 14px;
-            padding: 14px 16px;
-            margin-bottom: 16px;
-        }
-        .company-group-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
             gap: 8px;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #c7d2fe;
+            min-height: 52px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-light);
+            align-items: center;
         }
-        .company-group-name { font-size: 15px; font-weight: 700; color: var(--primary-dark); }
-        .company-count-badge {
-            background: #e0e7ff;
-            color: var(--primary-dark);
-            padding: 2px 10px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-            gap: 12px;
-        }
-        .doc-card {
-            background: #fff;
+        .form-icon-chip {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
             border: 1px solid #cbd5e1;
-            border-radius: 12px;
+            background: #fff;
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-        }
-        .doc-thumb-wrap {
-            height: 175px;
-            background: #f1f5f9;
-            display: flex;
+            cursor: pointer;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
-            cursor: zoom-in;
-            border-bottom: 1px solid #e2e8f0;
         }
-        .doc-thumb-wrap img {
+        .form-icon-chip img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
-        .doc-card-body { padding: 10px 12px; flex: 1; }
-        .doc-no { font-size: 13.5px; font-weight: 700; color: var(--primary); }
-        .doc-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-        .doc-amount { font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 5px; }
-        .doc-card-actions {
+        .form-icon-remove {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--danger-color);
+            color: #fff;
+            border: none;
+            font-size: 11px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Filter Bar aligned with attached screenshot */
+        .filter-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .quick-company-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .chip-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .chip-btn:hover { border-color: #6366f1; color: #4338ca; }
+        .chip-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.22);
+        }
+
+        .filter-controls-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+        .search-input-wrap {
+            position: relative;
+            min-width: 210px;
+            flex: 1;
+            max-width: 280px;
+        }
+        .search-input-wrap .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13px;
+            pointer-events: none;
+        }
+        .search-input-wrap .form-control {
+            padding-left: 32px;
+            padding-right: 28px;
+        }
+        .clear-search-x {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 2px;
+            display: none;
+        }
+        .clear-search-x.visible { display: inline-flex; }
+        .clear-search-x:hover { color: #475569; }
+
+        .filter-select {
+            max-width: 190px;
+            min-width: 135px;
+        }
+
+        /* Empty Document Box (matches screenshot center area) */
+        .empty-doc-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            padding: 48px 20px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .empty-folder-icon {
+            font-size: 36px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        /* Info / Note Cards Row (matches screenshot bottom row) */
+        .info-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 14px;
+        }
+        @media (max-width: 720px) {
+            .info-cards-grid { grid-template-columns: 1fr; }
+        }
+        .info-box-blue {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 12.5px;
+            color: #1e3a8a;
+        }
+        .info-box-blue ul {
+            margin: 6px 0 0;
+            padding-left: 18px;
+        }
+        .info-box-blue li { margin-bottom: 3px; }
+        .info-box-green {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 12.5px;
+            color: #065f46;
+        }
+        .info-box-green p { margin: 6px 0 0; }
+
+        /* Company Groups */
+        .company-group {
+            border: 1px solid #dbeafe;
+            background: #f8faff;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+        .company-group-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid #c7d2fe;
+        }
+        .company-group-name { font-size: 14.5px; font-weight: 700; color: var(--primary-dark); }
+        .company-meta-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .company-count-badge {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 2px 10px;
+            border-radius: 99px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .company-filter-link {
+            border: 1px solid #c7d2fe;
+            background: #ffffff;
+            color: var(--primary-dark);
+            border-radius: 99px;
+            padding: 2px 9px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .company-filter-link:hover { background: var(--primary-light); }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+            gap: 10px;
+        }
+        .doc-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 11px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        }
+        .doc-icon-bar {
             padding: 8px 10px;
-            background: #f8fafc;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .img-icon-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 1.5px solid #94a3b8;
+            background: #ffffff;
+            padding: 0;
+            overflow: hidden;
+            cursor: zoom-in;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .img-icon-btn:hover {
+            transform: scale(1.06);
+            border-color: var(--primary-color);
+        }
+        .img-icon-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .img-icon-index {
+            position: absolute;
+            bottom: 1px;
+            right: 2px;
+            background: rgba(15, 23, 42, 0.78);
+            color: #fff;
+            font-size: 9.5px;
+            font-weight: 700;
+            line-height: 1;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        .doc-icon-hint {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .doc-card-body { padding: 8px 10px; flex: 1; }
+        .doc-no { font-size: 13px; font-weight: 700; color: var(--primary-color); }
+        .doc-company-sub { font-size: 11.5px; font-weight: 600; color: #334155; margin-top: 2px; }
+        .doc-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        .doc-amount { font-size: 12.5px; font-weight: 700; color: #0f172a; margin-top: 4px; }
+
+        .doc-card-actions {
+            padding: 6px 8px;
+            background: var(--bg-light);
             border-top: 1px solid #e2e8f0;
             display: flex;
-            gap: 5px;
+            gap: 4px;
             justify-content: space-between;
         }
         .btn-xs {
-            padding: 5px 8px;
-            font-size: 11.5px;
+            padding: 5px 7px;
+            font-size: 11px;
             border-radius: 7px;
             flex: 1;
             justify-content: center;
@@ -297,7 +564,7 @@
             position: fixed;
             inset: 0;
             z-index: 2000;
-            background: rgba(15, 23, 42, 0.72);
+            background: rgba(15, 23, 42, 0.75);
             display: none;
             align-items: center;
             justify-content: center;
@@ -308,7 +575,7 @@
             background: #fff;
             border-radius: 16px;
             width: 100%;
-            max-width: 860px;
+            max-width: 900px;
             max-height: 92vh;
             display: flex;
             flex-direction: column;
@@ -317,7 +584,7 @@
         }
         .viewer-header {
             padding: 12px 18px;
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
             color: #fff;
             display: flex;
             justify-content: space-between;
@@ -325,12 +592,35 @@
             gap: 10px;
         }
         .viewer-body {
-            padding: 16px;
+            padding: 14px 16px;
             overflow: auto;
             background: #f1f5f9;
             text-align: center;
         }
-        .viewer-body img {
+        .viewer-thumbs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .viewer-thumb-pill {
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .viewer-thumb-pill.active {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-dark);
+        }
+        .viewer-body img#viewer-img {
             max-width: 100%;
             height: auto;
             border-radius: 6px;
@@ -338,13 +628,12 @@
             background: #fff;
         }
 
-        /* Printable Sheet Mode */
         #print-sheet-area { display: none; }
 
         @media print {
             @page { size: A4 portrait; margin: 5mm; }
             body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
-            .app-shell, #viewer-modal, #loading-overlay, .swal2-container { display: none !important; }
+            .app-shell, #viewer-modal, #cloud-loading-overlay, #toast-container, .swal2-container { display: none !important; }
             #print-sheet-area {
                 display: block !important;
                 width: 100%;
@@ -362,48 +651,51 @@
 </head>
 <body>
 
-<div id="loading-overlay">
-    <div class="loading-box">
-        <div class="spinner"></div>
-        <span id="loading-text">กำลังเชื่อมต่อฐานข้อมูล...</span>
+<div id="toast-container"></div>
+
+<div id="cloud-loading-overlay" class="no-print">
+    <div class="cloud-loading-card">
+        <div class="cloud-spinner"></div>
+        <span id="cloud-loading-text">กำลังเชื่อมต่อฐานข้อมูล...</span>
     </div>
 </div>
 
-<!-- Print Area (ใช้พิมพ์รูปใบเสนอราคาเต็มหน้า A4) -->
 <div id="print-sheet-area">
     <img id="print-target-img" src="" alt="พิมพ์ใบเสนอราคา">
 </div>
 
-<!-- Viewer Modal -->
 <div id="viewer-modal" onclick="if (event.target === this) closeViewerModal()">
     <div class="viewer-dialog">
         <div class="viewer-header">
             <strong id="viewer-title">ดูรูปภาพใบเสนอราคา</strong>
             <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-success btn-xs" onclick="printCurrentViewerRecord()">🖨️ พิมพ์</button>
+                <button type="button" class="btn btn-success btn-xs" onclick="printCurrentViewerRecord()">🖨️ พิมพ์ภาพนี้</button>
                 <button type="button" class="btn btn-light btn-xs" onclick="closeViewerModal()">✕ ปิด</button>
             </div>
         </div>
         <div class="viewer-body">
-            <div id="viewer-caption" style="font-size:13px; color:#334155; margin-bottom:10px; font-weight:600;"></div>
+            <div id="viewer-caption" style="font-size:12.5px; color:#334155; margin-bottom:8px; font-weight:600;"></div>
+            <div id="viewer-thumbs-bar" class="viewer-thumbs-bar"></div>
             <img id="viewer-img" src="" alt="ตัวอย่างใบเสนอราคา">
         </div>
     </div>
 </div>
 
-<div class="app-shell">
+<div id="main-app-wrapper" class="app-shell" style="display: none;">
     <div class="topbar">
         <div class="brand-wrap">
             <img src="logo.png" alt="KL Logo" onerror="this.style.display='none'">
             <div>
                 <h1 class="brand-title">คลังรูปภาพใบเสนอราคาแยกตามบริษัท</h1>
-                <p class="brand-sub">เก็บรูปใบเสนอราคาตามรูปแบบเอกสาร เรียกดู แก้ไข ลบ และพิมพ์ได้ครบในหน้าเดียว</p>
+                <p class="brand-sub">ดึงรายชื่อบริษัทจากระบบหลัก เลือกและค้นหาบริษัทได้ พร้อมเรียงลำดับรายการรูปภาพแยกบริษัท</p>
             </div>
         </div>
         <div class="toolbar-actions">
-            <span id="user-badge" class="user-pill">กำลังตรวจสอบผู้ใช้...</span>
-            <a href="quotation_3.html" class="btn btn-light">← กลับหน้าใบเสนอราคา</a>
+            <span id="logged-in-user-badge" class="user-badge-pill">👤 ผู้ใช้งาน</span>
+            <a href="index.html" class="btn btn-light">← กลับหน้าหลัก (index)</a>
+            <a href="quotation_3.html" class="btn btn-light">หน้าใบเสนอราคา</a>
             <button type="button" class="btn btn-primary" onclick="resetForm()">+ เพิ่มรายการใหม่</button>
+            <button type="button" class="btn btn-danger" onclick="logoutQuotationSystem()">ออกจากระบบ</button>
         </div>
     </div>
 
@@ -412,16 +704,26 @@
         <div class="panel">
             <div class="panel-title">
                 <span id="form-mode-label">บันทึกใบเสนอราคาแบบรูปภาพ</span>
-                <span id="editing-badge" style="font-size:11.5px; color:#0284c7; font-weight:700;">โหมดสร้างใหม่</span>
+                <span id="editing-badge" style="font-size:11.5px; color:var(--accent-color); font-weight:700;">โหมดสร้างใหม่</span>
             </div>
 
             <form id="archive-form" onsubmit="handleSaveRecord(event)">
                 <input type="hidden" id="record-id" value="">
 
                 <div class="form-group">
-                    <label class="form-label" for="company-name">ชื่อบริษัทลูกค้า (ใช้แยกหมวดหมู่บริษัท) *</label>
-                    <input type="text" id="company-name" class="form-control" list="company-suggestions" placeholder="เช่น บริษัท ซีเอช. เอ็น. พี. เอ็นจิเนียริ่ง จำกัด" required>
+                    <label class="form-label" for="company-name">ชื่อบริษัทลูกค้า (ดึงจาก index / เลือกหรือพิมพ์ได้) *</label>
+                    <div class="company-select-row">
+                        <input type="text" id="company-name" class="form-control" list="company-suggestions"
+                            placeholder="พิมพ์ค้นหาหรือเลือกบริษัท..." required>
+                        <select id="company-picker-select" class="form-control"
+                            onchange="handleFormCompanySelect(this.value)" title="เลือกรายชื่อบริษัททั้งหมดจาก index">
+                            <option value="">-- เลือกจากรายชื่อ --</option>
+                        </select>
+                    </div>
                     <datalist id="company-suggestions"></datalist>
+                    <div id="directory-companies-summary" style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+                        กำลังดึงรายชื่อบริษัททั้งหมด...
+                    </div>
                 </div>
 
                 <div class="form-row-2">
@@ -447,54 +749,96 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">อัปโหลดรูปภาพใบเสนอราคา (JPG / PNG / WebP)</label>
+                    <label class="form-label">อัปโหลดรูปภาพใบเสนอราคา (เลือกได้หลายภาพ)</label>
                     <div class="upload-dropzone" onclick="document.getElementById('image-file-input').click()">
-                        <div style="font-weight:700; color:var(--primary);">📷 คลิกเพื่อเลือกรูปภาพใบเสนอราคา</div>
-                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">ระบบจะปรับขนาดอัตโนมัติให้เหมาะสมกับการจัดเก็บ</div>
+                        <div style="font-weight:700; color:var(--primary-color);">🖼️ คลิกเพื่อเลือกรูปภาพ (JPG / PNG / WebP)</div>
+                        <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">คลิกไอคอนด้านล่างเพื่อขยายดู หรือกด ✕ เพื่อลบภาพที่เลือก</div>
                     </div>
-                    <input type="file" id="image-file-input" accept="image/*" style="display:none;" onchange="handleImageFileChange(event)">
+                    <input type="file" id="image-file-input" accept="image/*" multiple style="display:none;" onchange="handleImageFileChange(event)">
 
-                    <div class="preview-box">
-                        <div id="preview-placeholder" class="preview-placeholder">ยังไม่ได้เลือกรูปภาพ</div>
-                        <img id="form-image-preview" src="" alt="พรีวิวรูปใบเสนอราคา">
+                    <div id="form-icon-strip" class="form-icon-strip">
+                        <span id="preview-placeholder" style="font-size:12px; color:var(--text-muted);">ยังไม่ได้เลือกรูปภาพ</span>
                     </div>
                 </div>
 
-                <div style="display:flex; gap:8px; margin-top:14px;">
+                <div style="display:flex; gap:8px; margin-top:12px;">
                     <button type="submit" class="btn btn-success" style="flex:1; justify-content:center;">💾 บันทึกข้อมูล</button>
                     <button type="button" class="btn btn-light" onclick="resetForm()">ล้างค่า</button>
                 </div>
             </form>
         </div>
 
-        <!-- รายการแยกตามบริษัท -->
+        <!-- รายการรูปภาพแยกตามบริษัท -->
         <div class="panel">
             <div class="panel-title">
-                <span>รายการใบเสนอราคาแยกตามบริษัท</span>
-                <span id="total-records-count" style="font-size:12.5px; color:var(--text-muted);">0 รายการ</span>
+                <span>🗂️ รูปภาพใบเสนอราคาแยกตามบริษัท</span>
+                <span id="total-records-count" class="total-pill-badge">0 รายการ</span>
             </div>
 
-            <div class="filter-bar">
-                <input type="text" id="search-keyword" class="form-control" placeholder="🔍 ค้นหาชื่อบริษัท เลขที่บิล หรือผู้ติดต่อ..." oninput="renderGroupedList()">
-                <select id="filter-company" class="form-control" onchange="renderGroupedList()">
-                    <option value="">ทุกบริษัท</option>
-                </select>
+            <div class="filter-top-row">
+                <div class="quick-company-tabs" id="quick-company-tabs">
+                    <button type="button" id="btn-tab-all" class="chip-btn active" onclick="selectCompanyFilter('')">ทั้งหมด</button>
+                </div>
+
+                <div class="filter-controls-right">
+                    <div class="search-input-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-keyword" class="form-control"
+                            placeholder="ค้นหารายชื่อบริษัทหรือเลขที่..." oninput="handleSearchKeywordInput()">
+                        <button type="button" id="btn-clear-search-x" class="clear-search-x"
+                            onclick="clearKeywordSearch()" title="ล้างคำค้นหา">✕</button>
+                    </div>
+
+                    <select id="filter-company" class="form-control filter-select"
+                        onchange="selectCompanyFilter(this.value)" title="เลือกรายชื่อบริษัททั้งหมดจาก index">
+                        <option value="">ทุกบริษัท</option>
+                    </select>
+
+                    <select id="sort-order" class="form-control filter-select"
+                        onchange="renderGroupedList()" title="เรียงลำดับรายการรูปภาพแยกบริษัท">
+                        <option value="company-asc">เรียง: ชื่อบริษัท (ก-ฮ)</option>
+                        <option value="company-desc">เรียง: ชื่อบริษัท (ฮ-ก)</option>
+                        <option value="count-desc">เรียง: จำนวนรายการมากสุด</option>
+                        <option value="quote-desc">เรียง: เลขที่/วันที่ล่าสุด</option>
+                        <option value="amount-desc">เรียง: ยอดสุทธิมากสุด</option>
+                    </select>
+
+                    <button type="button" class="btn btn-light" onclick="resetAllFilters()">✕ ล้าง</button>
+                </div>
             </div>
 
             <div id="grouped-list-container">
-                <div style="text-align:center; padding:30px; color:var(--text-muted);">กำลังโหลดข้อมูล...</div>
+                <div class="empty-doc-box">
+                    <div class="empty-folder-icon">📁</div>
+                    <div style="color:var(--text-muted); font-size:13.5px;">กำลังโหลดข้อมูล...</div>
+                </div>
+            </div>
+
+            <div class="info-cards-grid">
+                <div class="info-box-blue">
+                    <div style="font-weight:700;">ℹ️ หมายเหตุ</div>
+                    <ul>
+                        <li>ดึงรายชื่อบริษัททั้งหมดจาก <code>companies</code>, <code>deliveries</code> และ <code>companyProducts</code> (โครงสร้างเดียวกับ <code>index.html</code>)</li>
+                        <li>สามารถเลือกบริษัทได้ทั้งจากช่องเลือกบริษัท ชิปทางลัด หรือช่องค้นหา แล้วเรียงลำดับแยกตามบริษัทได้ทันที</li>
+                        <li>คลิกที่ไอคอนรูปภาพเพื่อขยายดูเต็มจอ หรือกดพิมพ์หน้า A4 ได้ทันที</li>
+                    </ul>
+                </div>
+                <div class="info-box-green">
+                    <div style="font-weight:700;">✓ การจัดเก็บตามบริษัท</div>
+                    <p>ช่วยให้ค้นหาชื่อบริษัทและรูปภาพใบเสนอราคาได้ง่ายขึ้น แยกเป็นสัดส่วนตามบริษัท และเรียงลำดับตามต้องการได้สะดวก</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Firebase SDK (ใช้โปรเจกต์เดียวกับระบบหลัก) -->
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<!-- Firebase SDK (Compat v10 matching index.html) -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
 <script>
-    const firebaseConfig = {
+    const quotationFirebaseConfig = {
         apiKey: "AIzaSyBAQ347hnwb3a30uOCkyHK1QWV9eUEMiWE",
         authDomain: "delivery-tracking-2313a.firebaseapp.com",
         projectId: "delivery-tracking-2313a",
@@ -503,31 +847,158 @@
         appId: "1:631670801383:web:e720570af97bad7011f342",
         measurementId: "G-BB2D5DJH3F"
     };
+    const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
+    const ARCHIVE_COLLECTION = "quotationImageArchive";
 
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-    const COLLECTION_NAME = "quotationImageArchive";
+    if (!firebase.apps.length) firebase.initializeApp(quotationFirebaseConfig);
+    const quotationAuth = firebase.auth();
+    const quotationDb = firebase.firestore();
 
-    let currentUser = null;
+    let quotationCurrentUser = null;
+    let quotationAuthResolved = false;
+    let isRedirectingToLogin = false;
     let allRecords = [];
-    let currentImageBase64 = "";
+    let indexCompaniesList = [];
+    let currentImagesBase64 = [];
     let activeViewerRecord = null;
+    let activeViewerImageIndex = 0;
 
-    function setLoading(show, text = "กำลังดำเนินการ...") {
-        const el = document.getElementById("loading-overlay");
-        const txt = document.getElementById("loading-text");
-        if (txt) txt.textContent = text;
-        if (el) el.classList.toggle("active", Boolean(show));
+    function getRecordImages(rec) {
+        if (!rec) return [];
+        if (Array.isArray(rec.imagesBase64) && rec.imagesBase64.length > 0) {
+            return rec.imagesBase64.filter(Boolean);
+        }
+        if (rec.imageBase64) return [rec.imageBase64];
+        return [];
     }
 
-    function normalizeCompanyKey(name) {
+    function showToast(message, isError = false) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const toast = document.createElement("div");
+        toast.className = `toast-notification ${isError ? "error" : ""}`;
+        toast.innerHTML = `<span style="font-size:16px;">${isError ? "❌" : "✅"}</span><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function showCloudLoading(text = "กำลังประมวลผล...") {
+        const overlay = document.getElementById("cloud-loading-overlay");
+        const label = document.getElementById("cloud-loading-text");
+        if (label) label.textContent = text;
+        if (overlay) overlay.classList.add("active");
+    }
+
+    function hideCloudLoading() {
+        const overlay = document.getElementById("cloud-loading-overlay");
+        if (overlay) overlay.classList.remove("active");
+    }
+
+    function archiveCacheKey(uid) {
+        return `quotation_image_archive_${uid}`;
+    }
+
+    function redirectToLoginPage() {
+        if (isRedirectingToLogin) return;
+        isRedirectingToLogin = true;
+        const mainWrapper = document.getElementById("main-app-wrapper");
+        if (mainWrapper) mainWrapper.style.display = "none";
+
+        const currentRelativeUrl = window.location.pathname.split("/").pop() + window.location.search;
+        const targetLoginUrl = currentRelativeUrl
+            ? `login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`
+            : "login.html";
+        window.location.replace(targetLoginUrl);
+    }
+
+    function updateAuthUIState(user) {
+        const mainWrapper = document.getElementById("main-app-wrapper");
+        const userBadge = document.getElementById("logged-in-user-badge");
+        if (user) {
+            if (mainWrapper) mainWrapper.style.display = "block";
+            if (userBadge) {
+                const email = user.email || "";
+                const shortName = email.endsWith(AUTH_DOMAIN_SUFFIX)
+                    ? email.replace(AUTH_DOMAIN_SUFFIX, "")
+                    : email;
+                userBadge.textContent = `👤 ${shortName || "ผู้ใช้งาน"}`;
+                userBadge.title = email;
+            }
+        } else {
+            if (mainWrapper) mainWrapper.style.display = "none";
+            redirectToLoginPage();
+        }
+    }
+
+    window.quotationAuthReady = new Promise(resolve => {
+        quotationAuth.onAuthStateChanged(async (user) => {
+            quotationCurrentUser = user || null;
+            quotationAuthResolved = true;
+            updateAuthUIState(quotationCurrentUser);
+            resolve(user || null);
+
+            if (user) {
+                document.getElementById("quote-date").value = getDefaultThaiDate();
+                await Promise.all([
+                    loadIndexCompaniesFromCloud(user),
+                    loadRecordsFromCloud(user)
+                ]);
+                updateCompanySelectors();
+                renderGroupedList();
+            }
+        }, (err) => {
+            console.error("ตรวจสอบสถานะ Login ไม่สำเร็จ:", err);
+            quotationAuthResolved = true;
+            updateAuthUIState(null);
+            resolve(null);
+        });
+    });
+
+    async function requireQuotationUser() {
+        if (!quotationAuthResolved) await window.quotationAuthReady;
+        if (!quotationCurrentUser) {
+            redirectToLoginPage();
+            return null;
+        }
+        return quotationCurrentUser;
+    }
+
+    async function logoutQuotationSystem() {
+        const confirmLogout = await Swal.fire({
+            title: "ออกจากระบบ?",
+            text: "ต้องการออกจากระบบใช่หรือไม่?",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "ออกจากระบบ",
+            cancelButtonText: "ยกเลิก",
+            confirmButtonColor: "#dc2626"
+        });
+        if (!confirmLogout.isConfirmed) return;
+
+        try {
+            await quotationAuth.signOut();
+            showToast("ออกจากระบบเรียบร้อยแล้ว");
+        } catch (err) {
+            console.error("Logout error:", err);
+            showToast("ออกจากระบบไม่สำเร็จ", true);
+        }
+    }
+
+    function cleanCompanyName(name) {
         return String(name || "")
             .normalize("NFKC")
             .replace(/[\u200B-\u200D\uFEFF]/g, "")
             .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
+            .trim();
+    }
+
+    // คีย์เทียบชื่อบริษัทให้ตรงกับ index.html (ตัดคำนำหน้า "บริษัท " และเทียบแบบ case-insensitive)
+    function normalizeCompanyKey(name) {
+        return cleanCompanyName(name)
+            .toLocaleLowerCase("th-TH")
+            .replace(/^บริษัท\s+/u, "")
+            .replace(/\s+/g, " ")
+            .trim();
     }
 
     function getDefaultThaiDate() {
@@ -538,26 +1009,87 @@
         return `${dd}/${mm}/${yyyy}`;
     }
 
-    auth.onAuthStateChanged(async (user) => {
-        if (!user) {
-            const returnUrl = window.location.pathname.split("/").pop() || "quotation-image-archive.html";
-            window.location.replace(`login.html?redirect=${encodeURIComponent(returnUrl)}`);
-            return;
+    // ดึงรายชื่อบริษัททั้งหมดจากคอลเลกชันเดียวกับ index.html (companies, deliveries, companyProducts)
+    async function loadIndexCompaniesFromCloud(user) {
+        const currentUserObj = user || await requireQuotationUser();
+        if (!currentUserObj) return;
+
+        const nameMap = new Map();
+        function addCompanyCandidate(rawName) {
+            const cleaned = cleanCompanyName(rawName);
+            const key = normalizeCompanyKey(cleaned);
+            if (!cleaned || !key) return;
+            // ให้ชื่อจากทะเบียนบริษัทหลัก (companies) มีลำดับความสำคัญก่อน
+            if (!nameMap.has(key)) {
+                nameMap.set(key, cleaned);
+            } else if (cleaned.startsWith("บริษัท") && !nameMap.get(key).startsWith("บริษัท")) {
+                nameMap.set(key, cleaned);
+            }
         }
-        currentUser = user;
-        const badge = document.getElementById("user-badge");
-        if (badge) badge.textContent = `👤 ${user.email || "ผู้ใช้งาน"}`;
 
-        document.getElementById("quote-date").value = getDefaultThaiDate();
-        await loadRecordsFromCloud();
-    });
-
-    async function loadRecordsFromCloud() {
-        if (!currentUser) return;
-        setLoading(true, "กำลังโหลดข้อมูลรูปภาพใบเสนอราคา...");
         try {
-            const snap = await db.collection(COLLECTION_NAME)
-                .where("ownerUid", "==", currentUser.uid)
+            let role = "user";
+            try {
+                const userDoc = await quotationDb.collection("users").doc(currentUserObj.uid).get();
+                if (userDoc.exists) {
+                    role = String(userDoc.data()?.role || "user").toLowerCase();
+                }
+            } catch (_) {}
+
+            const isAdmin = role === "admin";
+            const compQuery = isAdmin
+                ? quotationDb.collection("companies").get()
+                : quotationDb.collection("companies").where("ownerUid", "==", currentUserObj.uid).get();
+
+            const delQuery = isAdmin
+                ? quotationDb.collection("deliveries").get()
+                : quotationDb.collection("deliveries").where("ownerUid", "==", currentUserObj.uid).get();
+
+            const prodQuery = quotationDb.collection("companyProducts").get();
+
+            const [compSnap, delSnap, prodSnap] = await Promise.allSettled([compQuery, delQuery, prodQuery]);
+
+            if (compSnap.status === "fulfilled") {
+                compSnap.value.forEach(doc => {
+                    const d = doc.data() || {};
+                    addCompanyCandidate(d.companyName || d.name || "");
+                });
+            }
+
+            if (delSnap.status === "fulfilled") {
+                delSnap.value.forEach(doc => {
+                    const d = doc.data() || {};
+                    if (d.companyDetached === true) return;
+                    addCompanyCandidate(d.companyName || d.company || "");
+                });
+            }
+
+            if (prodSnap.status === "fulfilled") {
+                prodSnap.value.forEach(doc => {
+                    const d = doc.data() || {};
+                    if (isAdmin || !d.ownerUid || d.ownerUid === currentUserObj.uid) {
+                        addCompanyCandidate(d.companyName || d.company || "");
+                    }
+                });
+            }
+        } catch (err) {
+            console.warn("ดึงรายชื่อบริษัทจาก index ไม่ครบถ้วน:", err);
+        }
+
+        // รวมรายชื่อบริษัทที่มีอยู่ในคลังรูปภาพใบเสนอราคาด้วย
+        allRecords.forEach(r => addCompanyCandidate(r.companyName || ""));
+
+        indexCompaniesList = Array.from(nameMap.values()).sort((a, b) => a.localeCompare(b, "th"));
+    }
+
+    async function loadRecordsFromCloud(user) {
+        const currentUserObj = user || await requireQuotationUser();
+        if (!currentUserObj) return;
+
+        showCloudLoading("กำลังโหลดข้อมูลรูปภาพใบเสนอราคาและรายชื่อบริษัท...");
+        try {
+            const snap = await quotationDb.collection(ARCHIVE_COLLECTION)
+                .where("ownerUid", "==", currentUserObj.uid)
                 .get();
 
             const list = [];
@@ -565,38 +1097,135 @@
             list.sort((a, b) => String(b.quoteNo || "").localeCompare(String(a.quoteNo || ""), "en", { numeric: true }));
 
             allRecords = list;
-            updateCompanyFilterAndDatalist();
-            renderGroupedList();
+            try {
+                localStorage.setItem(archiveCacheKey(currentUserObj.uid), JSON.stringify(list));
+            } catch (e) {
+                console.warn("ไม่สามารถอัปเดต Cache คลังรูปภาพได้:", e);
+            }
         } catch (err) {
             console.error("โหลดข้อมูลล้มเหลว:", err);
-            Swal.fire({ icon: "error", title: "โหลดข้อมูลไม่สำเร็จ", text: err.message || "โปรดตรวจสอบสิทธิ์ Firestore" });
+            showToast(`โหลดข้อมูลไม่สำเร็จ: ${err.message || err.code || "โปรดตรวจสอบ Firestore Rules"}`, true);
         } finally {
-            setLoading(false);
+            hideCloudLoading();
         }
     }
 
-    function updateCompanyFilterAndDatalist() {
+    function updateCompanySelectors() {
         const filterSelect = document.getElementById("filter-company");
+        const pickerSelect = document.getElementById("company-picker-select");
         const datalist = document.getElementById("company-suggestions");
-        const prevFilter = filterSelect.value;
+        const summaryEl = document.getElementById("directory-companies-summary");
+        const tabsContainer = document.getElementById("quick-company-tabs");
 
-        const map = new Map();
+        const prevFilterKey = normalizeCompanyKey(filterSelect.value || "");
+        const currentFormVal = cleanCompanyName(document.getElementById("company-name").value || "");
+        const currentFormKey = normalizeCompanyKey(currentFormVal);
+
+        // นับจำนวนรายการต่อบริษัทจาก allRecords
+        const countByKey = new Map();
         allRecords.forEach(r => {
-            const raw = String(r.companyName || "").trim();
-            const key = normalizeCompanyKey(raw);
-            if (key && !map.has(key)) map.set(key, raw);
+            const k = normalizeCompanyKey(r.companyName || "");
+            if (k) countByKey.set(k, (countByKey.get(k) || 0) + 1);
         });
 
-        const companies = Array.from(map.values()).sort((a, b) => a.localeCompare(b, "th"));
+        // 1. Dropdown เลือกบริษัททั้งหมด (ฝั่งรายการ)
+        let filterOptionsHtml = `<option value="">ทุกบริษัท (${indexCompaniesList.length} บริษัท)</option>`;
+        let matchedFilterValue = "";
+        indexCompaniesList.forEach(c => {
+            const cKey = normalizeCompanyKey(c);
+            const cnt = countByKey.get(cKey) || 0;
+            const selectedAttr = (prevFilterKey && cKey === prevFilterKey) ? "selected" : "";
+            if (selectedAttr) matchedFilterValue = c;
+            filterOptionsHtml += `<option value="${escapeHtml(c)}" ${selectedAttr}>${escapeHtml(c)}${cnt > 0 ? ` (${cnt})` : ""}</option>`;
+        });
+        filterSelect.innerHTML = filterOptionsHtml;
+        if (!matchedFilterValue && prevFilterKey) {
+            filterSelect.value = "";
+        }
 
-        filterSelect.innerHTML = `<option value="">ทุกบริษัท (${companies.length} บริษัท)</option>` +
-            companies.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-        if (prevFilter) filterSelect.value = prevFilter;
+        // 2. Dropdown เลือกบริษัทในฟอร์มบันทึก
+        let pickerOptionsHtml = `<option value="">-- เลือกจากรายชื่อ (${indexCompaniesList.length}) --</option>`;
+        let matchedFormCompany = "";
+        indexCompaniesList.forEach(c => {
+            const cKey = normalizeCompanyKey(c);
+            const isMatch = currentFormKey && cKey === currentFormKey;
+            if (isMatch) matchedFormCompany = c;
+            pickerOptionsHtml += `<option value="${escapeHtml(c)}" ${isMatch ? "selected" : ""}>${escapeHtml(c)}</option>`;
+        });
+        pickerSelect.innerHTML = pickerOptionsHtml;
 
-        datalist.innerHTML = companies.map(c => `<option value="${escapeHtml(c)}"></option>`).join("");
+        // 3. Datalist สำหรับพิมพ์ค้นหา/เลือกในฟอร์ม
+        datalist.innerHTML = indexCompaniesList.map(c => `<option value="${escapeHtml(c)}"></option>`).join("");
+
+        if (summaryEl) {
+            summaryEl.textContent = indexCompaniesList.length > 0
+                ? `ดึงรายชื่อจากระบบหลักแล้ว ${indexCompaniesList.length} บริษัท — เลือกจากเมนูหรือพิมพ์ค้นหาได้`
+                : `ยังไม่พบรายชื่อบริษัทในระบบหลัก สามารถพิมพ์ชื่อบริษัทใหม่ได้ทันที`;
+        }
+
+        // 4. ปุ่มชิปเลือกบริษัทด่วน (แสดงปุ่ม "ทั้งหมด" + บริษัทที่มีรายการรูปภาพ หรือบริษัทสูงสุด 6 รายแรก)
+        const activeFilterKey = normalizeCompanyKey(filterSelect.value || "");
+        const companiesWithDocs = indexCompaniesList.filter(c => (countByKey.get(normalizeCompanyKey(c)) || 0) > 0);
+        const quickChips = (companiesWithDocs.length > 0 ? companiesWithDocs : indexCompaniesList).slice(0, 6);
+
+        let tabsHtml = `<button type="button" id="btn-tab-all" class="chip-btn ${!activeFilterKey ? "active" : ""}" onclick="selectCompanyFilter('')">ทั้งหมด</button>`;
+        quickChips.forEach(c => {
+            const cKey = normalizeCompanyKey(c);
+            const cnt = countByKey.get(cKey) || 0;
+            const isAct = activeFilterKey && cKey === activeFilterKey;
+            const shortLabel = c.length > 22 ? `${c.slice(0, 22)}…` : c;
+            tabsHtml += `
+                <button type="button" class="chip-btn ${isAct ? "active" : ""}"
+                    title="${escapeHtml(c)}" onclick="selectCompanyFilter('${escapeJsAttr(c)}')">
+                    ${escapeHtml(shortLabel)}${cnt > 0 ? ` (${cnt})` : ""}
+                </button>
+            `;
+        });
+        tabsContainer.innerHTML = tabsHtml;
+
+        return matchedFormCompany;
     }
 
-    function compressImageFileToDataUrl(file, maxWidth = 1400, quality = 0.82) {
+    function handleFormCompanySelect(companyName) {
+        if (!companyName) return;
+        document.getElementById("company-name").value = companyName;
+    }
+
+    function selectCompanyFilter(companyName) {
+        const filterSelect = document.getElementById("filter-company");
+        filterSelect.value = companyName || "";
+        updateCompanySelectors();
+        renderGroupedList();
+    }
+
+    function handleSearchKeywordInput() {
+        const kw = String(document.getElementById("search-keyword").value || "").trim();
+        const clearBtn = document.getElementById("btn-clear-search-x");
+        if (clearBtn) {
+            clearBtn.classList.toggle("visible", kw.length > 0);
+        }
+        renderGroupedList();
+    }
+
+    function clearKeywordSearch() {
+        const input = document.getElementById("search-keyword");
+        if (input) input.value = "";
+        handleSearchKeywordInput();
+    }
+
+    function resetAllFilters() {
+        const input = document.getElementById("search-keyword");
+        const filterSelect = document.getElementById("filter-company");
+        const sortSelect = document.getElementById("sort-order");
+        if (input) input.value = "";
+        if (filterSelect) filterSelect.value = "";
+        if (sortSelect) sortSelect.value = "company-asc";
+        handleSearchKeywordInput();
+        updateCompanySelectors();
+        renderGroupedList();
+    }
+
+    function compressImageFileToDataUrl(file, maxWidth = 1100, quality = 0.72) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = (ev) => {
@@ -626,39 +1255,63 @@
     }
 
     async function handleImageFileChange(event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-        setLoading(true, "กำลังเตรียมรูปภาพ...");
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+        showCloudLoading("กำลังแปลงรูปภาพเป็นไอคอน...");
         try {
-            currentImageBase64 = await compressImageFileToDataUrl(file);
-            updateFormImagePreview(currentImageBase64);
+            for (const file of files) {
+                const compressed = await compressImageFileToDataUrl(file);
+                currentImagesBase64.push(compressed);
+            }
+            renderFormIconStrip();
         } catch (err) {
-            Swal.fire({ icon: "error", title: "อ่านไฟล์รูปไม่สำเร็จ", text: err.message || "กรุณาเลือกรูปภาพใหม่" });
+            showToast(`อ่านไฟล์รูปไม่สำเร็จ: ${err.message || "กรุณาเลือกรูปภาพใหม่"}`, true);
         } finally {
-            setLoading(false);
+            event.target.value = "";
+            hideCloudLoading();
         }
     }
 
-    function updateFormImagePreview(dataUrl) {
-        const img = document.getElementById("form-image-preview");
-        const ph = document.getElementById("preview-placeholder");
-        if (dataUrl) {
-            img.src = dataUrl;
-            img.style.display = "block";
-            ph.style.display = "none";
-        } else {
-            img.src = "";
-            img.style.display = "none";
-            ph.style.display = "block";
+    function removeFormImageAt(index) {
+        currentImagesBase64.splice(index, 1);
+        renderFormIconStrip();
+    }
+
+    function previewFormImageAt(index) {
+        const dataUrl = currentImagesBase64[index];
+        if (!dataUrl) return;
+        const tempRec = {
+            companyName: document.getElementById("company-name").value.trim() || "ตัวอย่างก่อนบันทึก",
+            quoteNo: document.getElementById("quote-no").value.trim() || "DRAFT",
+            quoteDate: document.getElementById("quote-date").value.trim() || "-",
+            contactPerson: document.getElementById("contact-person").value.trim() || "-",
+            grandTotal: parseFloat(document.getElementById("grand-total").value) || 0,
+            imagesBase64: currentImagesBase64
+        };
+        openViewerModalWithData(tempRec, index);
+    }
+
+    function renderFormIconStrip() {
+        const strip = document.getElementById("form-icon-strip");
+        if (!currentImagesBase64.length) {
+            strip.innerHTML = `<span id="preview-placeholder" style="font-size:12px; color:var(--text-muted);">ยังไม่ได้เลือกรูปภาพ</span>`;
+            return;
         }
+        strip.innerHTML = currentImagesBase64.map((src, idx) => `
+            <div class="form-icon-chip" onclick="previewFormImageAt(${idx})" title="คลิกเพื่อขยายดูภาพที่ ${idx + 1}">
+                <img src="${src}" alt="ภาพที่ ${idx + 1}">
+                <button type="button" class="form-icon-remove" onclick="event.stopPropagation(); removeFormImageAt(${idx})" title="ลบรูปนี้">✕</button>
+            </div>
+        `).join("") + `<span style="font-size:11.5px; color:var(--text-muted); margin-left:4px;">${currentImagesBase64.length} รูป</span>`;
     }
 
     async function handleSaveRecord(event) {
         event.preventDefault();
-        if (!currentUser) return;
+        const user = await requireQuotationUser();
+        if (!user) return;
 
         const id = document.getElementById("record-id").value.trim();
-        const companyName = document.getElementById("company-name").value.replace(/\s+/g, " ").trim();
+        const companyName = cleanCompanyName(document.getElementById("company-name").value);
         const quoteNo = document.getElementById("quote-no").value.trim();
         const quoteDate = document.getElementById("quote-date").value.trim() || getDefaultThaiDate();
         const grandTotal = parseFloat(document.getElementById("grand-total").value) || 0;
@@ -668,41 +1321,48 @@
             Swal.fire({ icon: "warning", title: "กรอกข้อมูลไม่ครบ", text: "กรุณาระบุชื่อบริษัทและเลขที่ใบเสนอราคา" });
             return;
         }
-        if (!currentImageBase64) {
+        if (!currentImagesBase64.length) {
             Swal.fire({ icon: "warning", title: "ยังไม่มีรูปภาพ", text: "กรุณาเลือกรูปภาพใบเสนอราคาก่อนบันทึก" });
             return;
         }
 
+        const nowIso = new Date().toISOString();
         const payload = {
-            ownerUid: currentUser.uid,
-            ownerEmail: currentUser.email || "",
+            ownerUid: user.uid,
+            ownerEmail: user.email || "",
             companyName,
             companyKey: normalizeCompanyKey(companyName),
             quoteNo,
             quoteDate,
             grandTotal,
             contactPerson,
-            imageBase64: currentImageBase64,
-            updatedAt: new Date().toISOString()
+            imageBase64: currentImagesBase64[0],
+            imagesBase64: currentImagesBase64,
+            updatedAt: nowIso
         };
 
-        setLoading(true, id ? "กำลังบันทึกการแก้ไข..." : "กำลังบันทึกรูปภาพใบเสนอราคา...");
+        showCloudLoading(id ? "กำลังบันทึกการแก้ไข..." : "กำลังบันทึกรูปภาพใบเสนอราคา...");
         try {
             if (id) {
-                await db.collection(COLLECTION_NAME).doc(id).update(payload);
-                Swal.fire({ icon: "success", title: "แก้ไขข้อมูลสำเร็จ", timer: 1300, showConfirmButton: false });
+                await quotationDb.collection(ARCHIVE_COLLECTION).doc(id).update(payload);
+                showToast(`แก้ไขใบเสนอราคา ${quoteNo} สำเร็จ`);
             } else {
-                payload.createdAt = new Date().toISOString();
-                await db.collection(COLLECTION_NAME).add(payload);
-                Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1300, showConfirmButton: false });
+                payload.createdAt = nowIso;
+                await quotationDb.collection(ARCHIVE_COLLECTION).add(payload);
+                showToast(`บันทึกรูปภาพใบเสนอราคา ${quoteNo} สำเร็จ`);
             }
             resetForm();
-            await loadRecordsFromCloud();
+            await Promise.all([
+                loadIndexCompaniesFromCloud(user),
+                loadRecordsFromCloud(user)
+            ]);
+            updateCompanySelectors();
+            renderGroupedList();
         } catch (err) {
             console.error("บันทึกข้อมูลล้มเหลว:", err);
-            Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", text: err.message || "ขนาดรูปอาจใหญ่เกินไปหรือสิทธิ์ Firestore ไม่ถูกต้อง" });
+            showToast(`บันทึกไม่สำเร็จ: ${err.message || err.code || "โปรดตรวจสอบ Firestore Rules หรือขนาดรูปภาพ"}`, true);
         } finally {
-            setLoading(false);
+            hideCloudLoading();
         }
     }
 
@@ -716,8 +1376,9 @@
         document.getElementById("quote-date").value = rec.quoteDate || "";
         document.getElementById("grand-total").value = rec.grandTotal ?? "";
         document.getElementById("contact-person").value = rec.contactPerson || "";
-        currentImageBase64 = rec.imageBase64 || "";
-        updateFormImagePreview(currentImageBase64);
+        currentImagesBase64 = getRecordImages(rec).slice();
+        renderFormIconStrip();
+        updateCompanySelectors();
 
         document.getElementById("form-mode-label").textContent = "แก้ไขใบเสนอราคาแบบรูปภาพ";
         document.getElementById("editing-badge").textContent = `กำลังแก้ไข: ${rec.quoteNo || ""}`;
@@ -725,6 +1386,9 @@
     }
 
     async function deleteRecordById(id) {
+        const user = await requireQuotationUser();
+        if (!user) return;
+
         const rec = allRecords.find(r => r.id === id);
         if (!rec) return;
 
@@ -740,47 +1404,83 @@
 
         if (!confirmRes.isConfirmed) return;
 
-        setLoading(true, "กำลังลบข้อมูล...");
+        showCloudLoading("กำลังลบข้อมูล...");
         try {
-            await db.collection(COLLECTION_NAME).doc(id).delete();
+            await quotationDb.collection(ARCHIVE_COLLECTION).doc(id).delete();
             if (document.getElementById("record-id").value === id) resetForm();
-            await loadRecordsFromCloud();
-            Swal.fire({ icon: "success", title: "ลบเรียบร้อยแล้ว", timer: 1200, showConfirmButton: false });
+            await Promise.all([
+                loadIndexCompaniesFromCloud(user),
+                loadRecordsFromCloud(user)
+            ]);
+            updateCompanySelectors();
+            renderGroupedList();
+            showToast(`ลบใบเสนอราคา ${rec.quoteNo || ""} เรียบร้อยแล้ว`);
         } catch (err) {
-            Swal.fire({ icon: "error", title: "ลบไม่สำเร็จ", text: err.message || "เกิดข้อผิดพลาด" });
+            console.error("ลบข้อมูลล้มเหลว:", err);
+            showToast(`ลบไม่สำเร็จ: ${err.message || err.code || "เกิดข้อผิดพลาด"}`, true);
         } finally {
-            setLoading(false);
+            hideCloudLoading();
         }
     }
 
-    function openViewerModal(id) {
-        const rec = allRecords.find(r => r.id === id);
-        if (!rec || !rec.imageBase64) return;
+    function openViewerModalWithData(rec, imgIndex = 0) {
+        const imgs = getRecordImages(rec);
+        if (!imgs.length) return;
         activeViewerRecord = rec;
+        activeViewerImageIndex = Math.max(0, Math.min(imgIndex, imgs.length - 1));
 
         document.getElementById("viewer-title").textContent = `${rec.companyName || ""} - ${rec.quoteNo || ""}`;
         document.getElementById("viewer-caption").textContent =
-            `วันที่: ${rec.quoteDate || "-"} | ผู้ติดต่อ: ${rec.contactPerson || "-"} | ยอดรวม: ${Number(rec.grandTotal || 0).toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท`;
-        document.getElementById("viewer-img").src = rec.imageBase64;
+            `วันที่: ${rec.quoteDate || "-"} | ผู้ติดต่อ: ${rec.contactPerson || "-"} | ยอดรวม: ${Number(rec.grandTotal || 0).toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท | ภาพที่ ${activeViewerImageIndex + 1}/${imgs.length}`;
+
+        const thumbsBar = document.getElementById("viewer-thumbs-bar");
+        if (imgs.length > 1) {
+            thumbsBar.style.display = "flex";
+            thumbsBar.innerHTML = imgs.map((_, i) => `
+                <button type="button" class="viewer-thumb-pill ${i === activeViewerImageIndex ? "active" : ""}" onclick="selectViewerImage(${i})">
+                    🖼️ ภาพที่ ${i + 1}
+                </button>
+            `).join("");
+        } else {
+            thumbsBar.style.display = "none";
+            thumbsBar.innerHTML = "";
+        }
+
+        document.getElementById("viewer-img").src = imgs[activeViewerImageIndex];
         document.getElementById("viewer-modal").classList.add("active");
+    }
+
+    function selectViewerImage(index) {
+        if (!activeViewerRecord) return;
+        openViewerModalWithData(activeViewerRecord, index);
+    }
+
+    function openViewerModal(id, imgIndex = 0) {
+        const rec = allRecords.find(r => r.id === id);
+        if (!rec) return;
+        openViewerModalWithData(rec, imgIndex);
     }
 
     function closeViewerModal() {
         document.getElementById("viewer-modal").classList.remove("active");
         activeViewerRecord = null;
+        activeViewerImageIndex = 0;
     }
 
-    function printRecordById(id) {
+    function printRecordById(id, imgIndex = 0) {
         const rec = allRecords.find(r => r.id === id);
-        if (!rec || !rec.imageBase64) return;
+        const imgs = getRecordImages(rec);
+        const targetSrc = imgs[imgIndex] || imgs[0];
+        if (!rec || !targetSrc) return;
 
         const printImg = document.getElementById("print-target-img");
         const originalTitle = document.title;
         const safeCompany = String(rec.companyName || "ใบเสนอราคา").replace(/[\/\\?%*:|"<>]/g, "_");
         const safeNo = String(rec.quoteNo || "").replace(/[\/\\?%*:|"<>]/g, "_");
+        const suffix = imgs.length > 1 ? `_หน้า${imgIndex + 1}` : "";
 
-        printImg.src = rec.imageBase64;
-        document.title = safeNo ? `${safeCompany}_${safeNo}` : safeCompany;
+        printImg.src = targetSrc;
+        document.title = safeNo ? `${safeCompany}_${safeNo}${suffix}` : `${safeCompany}${suffix}`;
 
         const restore = () => {
             document.title = originalTitle;
@@ -792,15 +1492,35 @@
     }
 
     function printCurrentViewerRecord() {
-        if (activeViewerRecord) printRecordById(activeViewerRecord.id);
+        if (!activeViewerRecord) return;
+        const imgs = getRecordImages(activeViewerRecord);
+        const targetSrc = imgs[activeViewerImageIndex] || imgs[0];
+        if (!targetSrc) return;
+
+        const printImg = document.getElementById("print-target-img");
+        const originalTitle = document.title;
+        const safeCompany = String(activeViewerRecord.companyName || "ใบเสนอราคา").replace(/[\/\\?%*:|"<>]/g, "_");
+        const safeNo = String(activeViewerRecord.quoteNo || "").replace(/[\/\\?%*:|"<>]/g, "_");
+
+        printImg.src = targetSrc;
+        document.title = safeNo ? `${safeCompany}_${safeNo}_ภาพ${activeViewerImageIndex + 1}` : safeCompany;
+
+        const restore = () => {
+            document.title = originalTitle;
+            window.removeEventListener("afterprint", restore);
+        };
+        window.addEventListener("afterprint", restore);
+        window.print();
+        setTimeout(() => { document.title = originalTitle; }, 2500);
     }
 
     function resetForm() {
         document.getElementById("archive-form").reset();
         document.getElementById("record-id").value = "";
+        document.getElementById("company-picker-select").value = "";
         document.getElementById("quote-date").value = getDefaultThaiDate();
-        currentImageBase64 = "";
-        updateFormImagePreview("");
+        currentImagesBase64 = [];
+        renderFormIconStrip();
         document.getElementById("form-mode-label").textContent = "บันทึกใบเสนอราคาแบบรูปภาพ";
         document.getElementById("editing-badge").textContent = "โหมดสร้างใหม่";
     }
@@ -813,11 +1533,35 @@
             .replace(/"/g, "&quot;");
     }
 
+    function escapeJsAttr(str) {
+        return String(str || "")
+            .replace(/\\/g, "\\\\")
+            .replace(/'/g, "\\'");
+    }
+
+    function sortItemsInsideCompany(items, sortMode) {
+        const copy = items.slice();
+        if (sortMode === "amount-desc") {
+            copy.sort((a, b) => Number(b.grandTotal || 0) - Number(a.grandTotal || 0));
+        } else if (sortMode === "quote-desc") {
+            copy.sort((a, b) => {
+                const cmp = String(b.quoteNo || "").localeCompare(String(a.quoteNo || ""), "en", { numeric: true });
+                if (cmp !== 0) return cmp;
+                return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+            });
+        } else {
+            copy.sort((a, b) => String(b.quoteNo || "").localeCompare(String(a.quoteNo || ""), "en", { numeric: true }));
+        }
+        return copy;
+    }
+
     function renderGroupedList() {
         const container = document.getElementById("grouped-list-container");
         const countLabel = document.getElementById("total-records-count");
         const kw = String(document.getElementById("search-keyword").value || "").trim().toLowerCase();
-        const selectedCompanyKey = normalizeCompanyKey(document.getElementById("filter-company").value || "");
+        const selectedCompanyValue = String(document.getElementById("filter-company").value || "").trim();
+        const selectedCompanyKey = normalizeCompanyKey(selectedCompanyValue);
+        const sortMode = document.getElementById("sort-order").value || "company-asc";
 
         const filtered = allRecords.filter(r => {
             if (selectedCompanyKey && normalizeCompanyKey(r.companyName) !== selectedCompanyKey) return false;
@@ -829,46 +1573,133 @@
         countLabel.textContent = `${filtered.length} รายการ`;
 
         if (filtered.length === 0) {
-            container.innerHTML = `<div style="text-align:center; padding:32px; color:var(--text-muted);">ไม่พบข้อมูลรูปภาพใบเสนอราคา</div>`;
+            const hasActiveFilter = Boolean(selectedCompanyKey || kw);
+            const emptyMsg = selectedCompanyValue && !kw
+                ? `ยังไม่มีรูปภาพใบเสนอราคาของบริษัท "${escapeHtml(selectedCompanyValue)}"`
+                : "ไม่พบข้อมูลรูปภาพใบเสนอราคา";
+
+            container.innerHTML = `
+                <div class="empty-doc-box">
+                    <div class="empty-folder-icon">📁</div>
+                    <div style="color:#475569; font-weight:600; font-size:14px;">${emptyMsg}</div>
+                    <div style="color:var(--text-muted); font-size:12.5px; margin-top:4px;">
+                        ${hasActiveFilter ? "ลองเปลี่ยนตัวกรองบริษัทหรือคำค้นหา หรือกดปุ่มล้างตัวกรอง" : "อัปโหลดรูปภาพใบเสนอราคาแรกได้เลย"}
+                    </div>
+                    ${hasActiveFilter ? `
+                        <button type="button" class="btn btn-light" style="margin-top:12px;" onclick="resetAllFilters()">
+                            แสดงทั้งหมด
+                        </button>
+                    ` : ""}
+                </div>
+            `;
             return;
         }
 
-        const groups = new Map();
+        const groupsMap = new Map();
         filtered.forEach(r => {
-            const label = String(r.companyName || "ไม่ระบุชื่อบริษัท").trim();
-            const key = normalizeCompanyKey(label);
-            if (!groups.has(key)) groups.set(key, { companyName: label, items: [] });
-            groups.get(key).items.push(r);
+            const rawLabel = cleanCompanyName(r.companyName || "ไม่ระบุชื่อบริษัท");
+            const key = normalizeCompanyKey(rawLabel) || "__unspecified__";
+            // จับคู่ชื่อทางการจาก indexCompaniesList หากมี
+            const canonicalName = indexCompaniesList.find(c => normalizeCompanyKey(c) === key) || rawLabel;
+
+            if (!groupsMap.has(key)) {
+                groupsMap.set(key, {
+                    companyKey: key,
+                    companyName: canonicalName,
+                    items: [],
+                    totalImages: 0,
+                    totalAmount: 0
+                });
+            }
+            const grp = groupsMap.get(key);
+            grp.items.push(r);
+            grp.totalImages += getRecordImages(r).length;
+            grp.totalAmount += Number(r.grandTotal || 0);
+        });
+
+        const groupsList = Array.from(groupsMap.values()).map(grp => ({
+            ...grp,
+            items: sortItemsInsideCompany(grp.items, sortMode)
+        }));
+
+        groupsList.sort((a, b) => {
+            if (sortMode === "company-desc") {
+                return b.companyName.localeCompare(a.companyName, "th");
+            }
+            if (sortMode === "count-desc") {
+                const diff = b.items.length - a.items.length;
+                if (diff !== 0) return diff;
+                return a.companyName.localeCompare(b.companyName, "th");
+            }
+            if (sortMode === "amount-desc") {
+                const diff = b.totalAmount - a.totalAmount;
+                if (diff !== 0) return diff;
+                return a.companyName.localeCompare(b.companyName, "th");
+            }
+            if (sortMode === "quote-desc") {
+                const topA = String(a.items[0]?.quoteNo || "");
+                const topB = String(b.items[0]?.quoteNo || "");
+                const diff = topB.localeCompare(topA, "en", { numeric: true });
+                if (diff !== 0) return diff;
+                return a.companyName.localeCompare(b.companyName, "th");
+            }
+            // default: company-asc
+            return a.companyName.localeCompare(b.companyName, "th");
         });
 
         let html = "";
-        groups.forEach(group => {
+        groupsList.forEach(group => {
+            const isFocusedCompany = selectedCompanyKey === group.companyKey;
             html += `
                 <div class="company-group">
                     <div class="company-group-header">
                         <div class="company-group-name">🏢 ${escapeHtml(group.companyName)}</div>
-                        <span class="company-count-badge">${group.items.length} ฉบับ</span>
+                        <div class="company-meta-badges">
+                            <span class="company-count-badge">${group.items.length} ฉบับ</span>
+                            <span class="company-count-badge">🖼️ ${group.totalImages} ภาพ</span>
+                            ${!isFocusedCompany ? `
+                                <button type="button" class="company-filter-link"
+                                    onclick="selectCompanyFilter('${escapeJsAttr(group.companyName)}')">
+                                    ดูเฉพาะบริษัทนี้
+                                </button>
+                            ` : `
+                                <button type="button" class="company-filter-link"
+                                    onclick="selectCompanyFilter('')">
+                                    แสดงทุกบริษัท
+                                </button>
+                            `}
+                        </div>
                     </div>
                     <div class="cards-grid">
             `;
 
             group.items.forEach(rec => {
+                const imgs = getRecordImages(rec);
                 const amt = Number(rec.grandTotal || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const iconsHtml = imgs.map((src, idx) => `
+                    <button type="button" class="img-icon-btn" onclick="openViewerModal('${rec.id}', ${idx})" title="คลิกเพื่อขยายภาพที่ ${idx + 1}">
+                        <img src="${src}" alt="${escapeHtml(rec.quoteNo || "ใบเสนอราคา")} ภาพที่ ${idx + 1}">
+                        ${imgs.length > 1 ? `<span class="img-icon-index">${idx + 1}</span>` : ""}
+                    </button>
+                `).join("");
+
                 html += `
                     <div class="doc-card">
-                        <div class="doc-thumb-wrap" onclick="openViewerModal('${rec.id}')" title="คลิกเพื่อขยายดู">
-                            <img src="${rec.imageBase64 || ""}" alt="${escapeHtml(rec.quoteNo || "ใบเสนอราคา")}">
+                        <div class="doc-icon-bar">
+                            ${iconsHtml}
+                            <span class="doc-icon-hint">🔍 คลิกไอคอนขยาย</span>
                         </div>
                         <div class="doc-card-body">
                             <div class="doc-no">${escapeHtml(rec.quoteNo || "-")}</div>
+                            <div class="doc-company-sub">${escapeHtml(group.companyName)}</div>
                             <div class="doc-meta">วันที่: ${escapeHtml(rec.quoteDate || "-")}</div>
                             ${rec.contactPerson ? `<div class="doc-meta">ติดต่อ: ${escapeHtml(rec.contactPerson)}</div>` : ""}
                             <div class="doc-amount">ยอดสุทธิ: ${amt} บาท</div>
                         </div>
                         <div class="doc-card-actions">
-                            <button type="button" class="btn btn-sky btn-xs" onclick="openViewerModal('${rec.id}')">ดู</button>
+                            <button type="button" class="btn btn-sky btn-xs" onclick="openViewerModal('${rec.id}', 0)">ขยาย</button>
                             <button type="button" class="btn btn-primary btn-xs" onclick="editRecordById('${rec.id}')">แก้ไข</button>
-                            <button type="button" class="btn btn-success btn-xs" onclick="printRecordById('${rec.id}')">พิมพ์</button>
+                            <button type="button" class="btn btn-success btn-xs" onclick="printRecordById('${rec.id}', 0)">พิมพ์</button>
                             <button type="button" class="btn btn-danger btn-xs" onclick="deleteRecordById('${rec.id}')">ลบ</button>
                         </div>
                     </div>
