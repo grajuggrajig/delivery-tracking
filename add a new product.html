@@ -960,7 +960,7 @@
             deleteGroupCompaniesCheckbox.checked = true;
             const updateGroupDeletePreview = () => {
                 if (deleteGroupCompaniesCheckbox.checked) {
-                    deleteGroupCompaniesPreview.textContent = `กลุ่ม "${info.groupName}" — จะลบพร้อมกัน ${info.items.length} บริษัท: ${info.companyNames.join(', ')}`;
+                    deleteGroupCompaniesPreview.textContent = `กลุ่ม "${info.groupName}" — จะลบสินค้า ${info.items.length} รายการ จาก ${info.companyNames.length} บริษัท: ${info.companyNames.join(', ')}`;
                 } else {
                     deleteGroupCompaniesPreview.textContent = `ไม่ได้ติ๊กเลือก (จะลบเฉพาะของบริษัท "${info.primaryCompany}" เท่านั้น)`;
                 }
@@ -1013,10 +1013,18 @@
             const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
             await user.reauthenticateWithCredential(credential);
 
+            // เก็บสถานะการลบทั้งกลุ่มไว้ก่อนปิด Modal
+            // เนื่องจาก closePasswordModal() จะรีเซ็ต checkbox เป็นค่าเริ่มต้น
+            const deleteAllInGroupConfirmed = Boolean(
+                deleteGroupOptionContainer &&
+                !deleteGroupOptionContainer.classList.contains('hidden') &&
+                deleteGroupCompaniesCheckbox &&
+                deleteGroupCompaniesCheckbox.checked
+            );
             const callback = pendingPasswordCallback;
             closePasswordModal();
             if (typeof callback === 'function') {
-                await callback();
+                await callback({ deleteAllInGroup: deleteAllInGroupConfirmed });
             }
         } catch (error) {
             console.error("Password verification failed:", error);
@@ -2975,16 +2983,17 @@ function normalizeLooseProductName(name) {
 
     const hasGroupMatches = groupMatchingItems.length > 1;
     const promptDesc = hasGroupMatches
-        ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบรายการสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" รวม ${groupMatchingItems.length} รายการ (${groupCompanyNames.join(', ')})\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
+        ? `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n💡 พบสินค้าชื่อเดียวกันในกลุ่มเครือ "${rawGroupName}" จำนวน ${groupMatchingItems.length} รายการ จาก ${groupCompanyNames.length} บริษัท (${groupCompanyNames.join(', ')})\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`
         : `คุณกำลังจะลบสินค้า ${prodTitle} ออกจากฐานข้อมูลอย่างถาวร\n\nกรุณากรอกรหัสผ่านเข้าสู่ระบบเพื่อยืนยัน:`;
 
     requestPasswordVerification(
         promptDesc,
-        async () => {
+        async (verificationOptions = {}) => {
+            // รับสถานะ checkbox ที่บันทึกไว้ก่อนปิดหน้าต่างยืนยันรหัสผ่าน
             const deleteAllInGroup = Boolean(
                 hasGroupMatches &&
-                deleteGroupCompaniesCheckbox &&
-                deleteGroupCompaniesCheckbox.checked
+                verificationOptions &&
+                verificationOptions.deleteAllInGroup === true
             );
             const itemsToDelete = deleteAllInGroup ? groupMatchingItems : [targetProduct];
             const deletedIds = new Set();
