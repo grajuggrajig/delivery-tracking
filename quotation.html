@@ -3236,6 +3236,22 @@ function renderDocument() {
         renderDocument();
     }
 
+    function normalizeCatalogProductKey(str) {
+        return String(str || '')
+            .normalize('NFKC')
+            .replace(/[\u200B-\u200D\uFEFF]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+    }
+
+    function normalizeCatalogBaseKey(str) {
+        return normalizeCatalogProductKey(str)
+            .replace(/\s*(มล\.?|ml|กรัม|g|กก\.?|kg|ชิ้น|กล่อง|ขวด|แผง|ซอง|แพ็ค|pack)\s*$/iu, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
     async function saveItemToCompanyCatalog(index, btnEl) {
         const user = await requireQuotationUser();
         if (!user) return;
@@ -3276,7 +3292,9 @@ function renderDocument() {
             item.price = parseFloat(String(domPrice).replace(/,/g, '')) || 0;
         }
 
-        const productName = String(item.desc || item.name || '').trim();
+        const productName = String(item.desc || item.name || '')
+            .replace(/\s+/g, ' ')
+            .trim();
         if (!productName) {
             Swal.fire({
                 icon: 'warning',
@@ -3294,9 +3312,14 @@ function renderDocument() {
         showCloudLoading(`กำลังตรวจสอบรายการสินค้าของ "${rawCustName}"...`);
         try {
             const targetStrictKey = rawCustName.toLowerCase().replace(/\s+/g, '');
+            const targetFullKey = normalizeCatalogProductKey(productName);
+            const targetBaseKey = normalizeCatalogBaseKey(productName);
+
             const existingSnap = await quotationDb.collection('companyProducts').get();
 
-            let duplicateItem = null;
+            let exactMatch = null;
+            let nearMatch = null;
+
             existingSnap.forEach(doc => {
                 const d = doc.data();
                 const dComp = String(d.companyName || d.company || '')
@@ -3306,45 +3329,56 @@ function renderDocument() {
                     .replace(/[.]+$/, '')
                     .toLowerCase()
                     .replace(/\s+/g, '');
-                const dName = String(d.name || '').trim().toLowerCase();
-                if (dComp === targetStrictKey && dName === productName.toLowerCase()) {
-                    duplicateItem = { id: doc.id, ...d };
+
+                if (dComp !== targetStrictKey) return;
+
+                const dRawName = String(d.name || '').trim();
+                const dFullKey = normalizeCatalogProductKey(dRawName);
+                const dBaseKey = normalizeCatalogBaseKey(dRawName);
+
+                if (dFullKey === targetFullKey) {
+                    exactMatch = { id: doc.id, ...d };
+                } else if (!nearMatch && (dBaseKey === targetBaseKey || dFullKey.startsWith(targetFullKey) || targetFullKey.startsWith(dFullKey))) {
+                    nearMatch = { id: doc.id, ...d };
                 }
             });
 
+            const matchedItem = exactMatch || nearMatch;
             hideCloudLoading();
 
-            if (duplicateItem) {
-                const confirmDup = await Swal.fire({
-                    title: 'พบสินค้าชื่อนี้ในบริษัทแล้ว',
-                    html: `<div style="font-size:13px;color:#334155;line-height:1.6;">
-                            บริษัท <b>${rawCustName}</b> มีสินค้านี้อยู่ในฐานข้อมูลแล้ว:<br>
-                            • <b>${duplicateItem.name}</b> (ราคาขาย: ${Number(duplicateItem.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท / ${duplicateItem.unit || '-'})<br><br>
-                            ต้องการบันทึกเพิ่มเป็นรายการใหม่ หรืออัปเดตราคา/หน่วยของรายการเดิม?
+            if (matchedItem) {
+                const confirmUpdate = await Swal.fire({
+                    title: 'พบรายการสินค้าเดิมในบริษัทนี้',
+                    html: `<div style="font-size:13px;color:#334155;line-height:1.65;text-align:left;">
+                            บริษัท: <b>${rawCustName}</b><br>
+                            รายการเดิม: <b>${matchedItem.name}</b><br>
+                            ชื่อใหม่ที่แก้: <b>${productName}</b><br>
+                            ราคาเดิม: ${Number(matchedItem.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท → ราคาใหม่: <b>${productPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</b> บาท<br>
+                            หน่วยเดิม: ${matchedItem.unit || '-'} → หน่วยใหม่: <b>${productUnit || matchedItem.unit || '-'}</b><br><br>
+                            ต้องการอัปเดตทับรายการเดิมใช่หรือไม่?
                            </div>`,
-                    icon: 'question',
-                    showDenyButton: true,
+                    icon: 'info',
                     showCancelButton: true,
-                    confirmButtonText: 'อัปเดตราคา/หน่วยเดิม',
-                    denyButtonText: 'เพิ่มเป็นรายการใหม่',
+                    confirmButtonText: 'อัปเดตรายการเดิม',
                     cancelButtonText: 'ยกเลิก',
                     confirmButtonColor: '#0284c7',
-                    denyButtonColor: '#059669'
+                    cancelButtonColor: '#64748b'
                 });
 
-                if (confirmDup.isConfirmed) {
-                    showCloudLoading('กำลังอัปเดตข้อมูลสินค้าในฐานข้อมูลบริษัท...');
-                    await quotationDb.collection('companyProducts').doc(duplicateItem.id).update({
-                        price: productPrice,
-                        unit: productUnit || duplicateItem.unit || '',
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                    hideCloudLoading();
-                    showToast(`อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`);
-                    return;
-                } else if (!confirmDup.isDenied) {
+                if (!confirmUpdate.isConfirmed) {
                     return;
                 }
+
+                showCloudLoading('กำลังอัปเดตข้อมูลสินค้าในฐานข้อมูลบริษัท...');
+                await quotationDb.collection('companyProducts').doc(matchedItem.id).update({
+                    name: productName,
+                    price: productPrice,
+                    unit: productUnit || matchedItem.unit || '',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                hideCloudLoading();
+                showToast(`อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`);
+                return;
             }
 
             showCloudLoading(`กำลังเพิ่มสินค้าเข้า "${rawCustName}"...`);
@@ -3362,8 +3396,8 @@ function renderDocument() {
             showToast(`เพิ่ม "${productName}" ลงในบริษัท ${rawCustName} เรียบร้อยแล้ว`);
         } catch (err) {
             hideCloudLoading();
-            console.error('เพิ่มสินค้าลงฐานข้อมูลบริษัทไม่สำเร็จ:', err);
-            showToast(`เพิ่มสินค้าไม่สำเร็จ: ${err.message || err.code || 'กรุณาลองใหม่อีกครั้ง'}`, true);
+            console.error('เพิ่ม/อัปเดตสินค้าในฐานข้อมูลบริษัทไม่สำเร็จ:', err);
+            showToast(`บันทึกสินค้าไม่สำเร็จ: ${err.message || err.code || 'กรุณาลองใหม่อีกครั้ง'}`, true);
         }
     }
 
