@@ -3063,6 +3063,11 @@ function renderDocument() {
             pageEntries.forEach((entry) => {
                 const item = entry.item;
                 const actualIndex = entry.actualIndex;
+				
+				// เก็บชื่อเริ่มต้นของแถวไว้ถ้ายังไม่มี เพื่อใช้เช็กเมื่อมีการแก้ไขชื่อสินค้า
+                if (item && item._originDesc === undefined) {
+                    item._originDesc = String(item.desc || item.name || '').trim();
+                }
                 const itemPrice = Number(item.price || item.unitPrice || 0);
                 const itemQty = Number(item.qty || 0);
                 const itemAmount = itemQty * itemPrice;
@@ -3315,9 +3320,14 @@ function renderDocument() {
             const targetFullKey = normalizeCatalogProductKey(productName);
             const targetBaseKey = normalizeCatalogBaseKey(productName);
 
+            const originName = String(item._originDesc || '').replace(/\s+/g, ' ').trim();
+            const targetOriginKey = normalizeCatalogProductKey(originName);
+            const targetOriginBaseKey = normalizeCatalogBaseKey(originName);
+
             const existingSnap = await quotationDb.collection('companyProducts').get();
 
             let exactMatch = null;
+            let originMatch = null;
             let nearMatch = null;
 
             existingSnap.forEach(doc => {
@@ -3338,28 +3348,40 @@ function renderDocument() {
 
                 if (dFullKey === targetFullKey) {
                     exactMatch = { id: doc.id, ...d };
-                } else if (!nearMatch && (dBaseKey === targetBaseKey || dFullKey.startsWith(targetFullKey) || targetFullKey.startsWith(dFullKey))) {
+                } else if (
+                    targetOriginKey &&
+                    (dFullKey === targetOriginKey || (targetOriginBaseKey && dBaseKey === targetOriginBaseKey))
+                ) {
+                    originMatch = { id: doc.id, ...d };
+                } else if (
+                    !nearMatch &&
+                    (dBaseKey === targetBaseKey || dFullKey.startsWith(targetFullKey) || targetFullKey.startsWith(dFullKey))
+                ) {
                     nearMatch = { id: doc.id, ...d };
                 }
             });
 
-            const matchedItem = exactMatch || nearMatch;
+            const matchedItem = exactMatch || originMatch || nearMatch;
+            const isEditingExistingItem = Boolean(
+                originMatch || (!exactMatch && nearMatch && originName && originName !== productName)
+            );
             hideCloudLoading();
 
             if (matchedItem) {
                 const confirmUpdate = await Swal.fire({
-                    title: 'พบรายการสินค้าเดิมในบริษัทนี้',
+                    title: isEditingExistingItem ? 'ยืนยันการแก้ไขรายการสินค้าเดิม' : 'พบรายการสินค้าเดิมในบริษัทนี้',
                     html: `<div style="font-size:13px;color:#334155;line-height:1.65;text-align:left;">
                             บริษัท: <b>${rawCustName}</b><br>
-                            รายการเดิม: <b>${matchedItem.name}</b><br>
-                            ชื่อใหม่ที่แก้: <b>${productName}</b><br>
+                            รายการเดิมในฐานข้อมูล: <b>${matchedItem.name}</b><br>
+                            ${originName && originName !== matchedItem.name ? `ชื่อเดิมก่อนแก้ในแถว: <b>${originName}</b><br>` : ''}
+                            ชื่อใหม่ที่กำลังบันทึก: <b>${productName}</b><br>
                             ราคาเดิม: ${Number(matchedItem.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท → ราคาใหม่: <b>${productPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</b> บาท<br>
                             หน่วยเดิม: ${matchedItem.unit || '-'} → หน่วยใหม่: <b>${productUnit || matchedItem.unit || '-'}</b><br><br>
                             ต้องการอัปเดตทับรายการเดิมใช่หรือไม่?
                            </div>`,
                     icon: 'info',
                     showCancelButton: true,
-                    confirmButtonText: 'อัปเดตรายการเดิม',
+                    confirmButtonText: isEditingExistingItem ? 'บันทึกการแก้ไขรายการเดิม' : 'อัปเดตรายการเดิม',
                     cancelButtonText: 'ยกเลิก',
                     confirmButtonColor: '#0284c7',
                     cancelButtonColor: '#64748b'
@@ -3376,8 +3398,13 @@ function renderDocument() {
                     unit: productUnit || matchedItem.unit || '',
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
+                item._originDesc = productName;
                 hideCloudLoading();
-                showToast(`อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`);
+                showToast(
+                    isEditingExistingItem
+                        ? `แก้ไขรายการ "${productName}" ของบริษัท ${rawCustName} สำเร็จ`
+                        : `อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`
+                );
                 return;
             }
 
@@ -3391,6 +3418,7 @@ function renderDocument() {
                 unit: productUnit,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
+            item._originDesc = productName;
             hideCloudLoading();
 
             showToast(`เพิ่ม "${productName}" ลงในบริษัท ${rawCustName} เรียบร้อยแล้ว`);
