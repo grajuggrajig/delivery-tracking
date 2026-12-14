@@ -1480,12 +1480,22 @@ const uid = state.currentUser?.uid || null;
             link.click();
         };
 
-        window.printReport = () => {
-            const itemsToPrint = state.filteredItems || [];
-            if (itemsToPrint.length === 0) {
+        window.printReport = (mode = 'current') => {
+            const allFiltered = state.filteredItems || [];
+            if (allFiltered.length === 0) {
                 showToast('ไม่มีรายการสินค้าสำหรับพิมพ์รายงาน', 'warning');
                 return;
             }
+
+            // คำนวณรายการเฉพาะหน้าปัจจุบัน (ทีละหน้า) หรือทั้งหมด
+            const totalPages = Math.ceil(allFiltered.length / state.itemsPerPage) || 1;
+            const currentPage = Math.min(Math.max(1, state.currentPage || 1), totalPages);
+            const startIdx = (currentPage - 1) * state.itemsPerPage;
+            const endIdx = Math.min(startIdx + state.itemsPerPage, allFiltered.length);
+
+            const itemsToPrint = (mode === 'all')
+                ? allFiltered
+                : allFiltered.slice(startIdx, endIdx);
 
             const printArea = document.getElementById('print-report-area');
             const printBody = document.getElementById('print-report-body');
@@ -1496,14 +1506,18 @@ const uid = state.currentUser?.uid || null;
             const searchKw = document.getElementById('search-input')?.value.trim() || '';
             const filterParts = [`บริษัท: ${companyLabel}`];
             if (searchKw) filterParts.push(`คำค้นหา: "${searchKw}"`);
+            if (mode !== 'all') {
+                filterParts.push(`หน้าที่ ${currentPage} / ${totalPages} (รายการที่ ${startIdx + 1} - ${endIdx})`);
+            } else {
+                filterParts.push('พิมพ์ทั้งหมด');
+            }
 
             printSubtitle.textContent = filterParts.join(' • ');
             printMeta.innerHTML = `
-                <div>จำนวนทั้งหมด: <strong>${formatNumber(itemsToPrint.length)}</strong> รายการ</div>
+                <div>จำนวนหน้านี้: <strong>${formatNumber(itemsToPrint.length)}</strong> รายการ (จากทั้งหมด ${formatNumber(allFiltered.length)})</div>
                 <div>วันที่พิมพ์: ${formatThaiDate(new Date(), true)}</div>
             `;
 
-            // ซ่อนตารางหน้าจอปกติชั่วคราวขณะพิมพ์ เพื่อไม่ให้ซ้ำกับรายงานเต็มชุด
             const tableContainer = document.getElementById('view-table-container');
             const groupedContainer = document.getElementById('view-grouped-container');
             const wasTableVisible = tableContainer && !tableContainer.classList.contains('hidden');
@@ -1520,10 +1534,11 @@ const uid = state.currentUser?.uid || null;
                 totalCost += item._cost || 0;
                 totalPrice += item._price || 0;
                 totalProfit += item._profit || 0;
+                const displayNo = (mode === 'all') ? (idx + 1) : (startIdx + idx + 1);
 
                 return `
                     <tr>
-                        <td class="text-center">${idx + 1}</td>
+                        <td class="text-center">${displayNo}</td>
                         <td>
                             <div class="font-semibold">${escapeHtml(item._plainName)}</div>
                             <div class="text-[10px] text-slate-600">${escapeHtml(item._companyName)}</div>
@@ -1553,7 +1568,7 @@ const uid = state.currentUser?.uid || null;
                     </tbody>
                     <tfoot>
                         <tr class="font-bold bg-slate-100">
-                            <td colspan="3" class="text-right">รวมทั้งหมด (${formatNumber(itemsToPrint.length)} รายการ)</td>
+                            <td colspan="3" class="text-right">รวมหน้านี้ (${formatNumber(itemsToPrint.length)} รายการ)</td>
                             <td class="text-right font-mono">${formatCurrency(totalCost)}</td>
                             <td class="text-right font-mono">${formatCurrency(totalPrice)}</td>
                             <td class="text-right font-mono">${formatCurrency(totalProfit)}</td>
@@ -1564,17 +1579,35 @@ const uid = state.currentUser?.uid || null;
 
             printArea.classList.remove('hidden');
 
+            const mql = window.matchMedia ? window.matchMedia('print') : null;
+            let cleaned = false;
+
             const cleanupPrint = () => {
+                if (cleaned) return;
+                cleaned = true;
                 printArea.classList.add('hidden');
                 printBody.innerHTML = '';
                 if (wasTableVisible && tableContainer) tableContainer.classList.remove('hidden');
                 if (wasGroupedVisible && groupedContainer) groupedContainer.classList.remove('hidden');
                 window.removeEventListener('afterprint', cleanupPrint);
+                if (mql && mql.removeEventListener) {
+                    mql.removeEventListener('change', handlePrintChange);
+                }
+            };
+
+            const handlePrintChange = (e) => {
+                if (!e.matches) {
+                    cleanupPrint();
+                }
             };
 
             window.addEventListener('afterprint', cleanupPrint);
+            if (mql && mql.addEventListener) {
+                mql.addEventListener('change', handlePrintChange);
+            }
+
             window.print();
-            setTimeout(cleanupPrint, 1000);
+            setTimeout(cleanupPrint, 8000);
         };
 
         document.addEventListener('click', (e) => {
