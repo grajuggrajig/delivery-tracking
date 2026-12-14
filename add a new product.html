@@ -1013,15 +1013,10 @@
             const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
             await user.reauthenticateWithCredential(credential);
 
-            // เก็บสถานะตัวเลือกก่อนปิด Modal เพราะ closePasswordModal()
-            // จะรีเซ็ต checkbox เพื่อป้องกันค่าค้างไปยังการลบครั้งถัดไป
-            const deleteAllInGroupConfirmed = Boolean(
-                deleteGroupCompaniesCheckbox && deleteGroupCompaniesCheckbox.checked
-            );
             const callback = pendingPasswordCallback;
             closePasswordModal();
             if (typeof callback === 'function') {
-                await callback(deleteAllInGroupConfirmed);
+                await callback();
             }
         } catch (error) {
             console.error("Password verification failed:", error);
@@ -2985,9 +2980,12 @@ function normalizeLooseProductName(name) {
 
     requestPasswordVerification(
         promptDesc,
-        async (deleteAllInGroupConfirmed = false) => {
-            // ใช้ค่าที่บันทึกไว้ก่อนปิดหน้าต่างยืนยันรหัสผ่าน
-            const deleteAllInGroup = Boolean(hasGroupMatches && deleteAllInGroupConfirmed);
+        async () => {
+            const deleteAllInGroup = Boolean(
+                hasGroupMatches &&
+                deleteGroupCompaniesCheckbox &&
+                deleteGroupCompaniesCheckbox.checked
+            );
             const itemsToDelete = deleteAllInGroup ? groupMatchingItems : [targetProduct];
             const deletedIds = new Set();
             let deletedCount = 0;
