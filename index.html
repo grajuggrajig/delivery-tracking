@@ -3000,18 +3000,18 @@ spList.innerHTML = filtered.map((sp, idx) => {
                     <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-teal-700' : 'text-slate-900'}">฿${priceNum.toLocaleString()}</span>
                     <span class="text-[10px] text-slate-500">/${escapeHtml(unitText)}</span>
                 </div>
-                ${sp.id ? `
-                    <div class="flex items-center gap-1" onclick="event.stopPropagation();">
-                        <button type="button" onclick="openEditSpecialProductModal('${encodedSpId}')" title="แก้ไขรายการสินค้า"
-                            class="w-6 h-6 rounded-lg bg-white/85 hover:bg-amber-100 text-slate-600 hover:text-amber-700 border border-slate-200/80 flex items-center justify-center text-[10px] transition-colors">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button type="button" onclick="confirmDeleteSpecialProduct('${encodedSpId}')" title="ลบรายการสินค้า"
-                            class="w-6 h-6 rounded-lg bg-white/85 hover:bg-rose-100 text-slate-600 hover:text-rose-600 border border-slate-200/80 flex items-center justify-center text-[10px] transition-colors">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
-                ` : ''}
+${sp.id ? `
+    <div class="flex items-center gap-1.5" onclick="event.stopPropagation();">
+        <button type="button" onclick="openEditSpecialProductModal('${encodedSpId}')" title="แก้ไขรายการสินค้า"
+            class="w-7 h-7 rounded-lg bg-transparent hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-400/80 hover:border-amber-500 flex items-center justify-center text-[11px] transition-colors cursor-pointer">
+            <i class="fa-solid fa-pen"></i>
+        </button>
+        <button type="button" onclick="confirmDeleteSpecialProduct('${encodedSpId}')" title="ลบรายการสินค้า"
+            class="w-7 h-7 rounded-lg bg-transparent hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-400/80 hover:border-rose-600 flex items-center justify-center text-[11px] transition-colors cursor-pointer">
+            <i class="fa-solid fa-trash-can"></i>
+        </button>
+    </div>
+` : ''}
             </div>
         </div>
         `;
