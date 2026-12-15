@@ -3565,6 +3565,123 @@ function renderDocument() {
             .trim();
     }
 
+	function normalizeGroupCompanyKey(name) {
+        return String(name || '')
+            .normalize('NFKC')
+            .replace(/[\u200B-\u200D\uFEFF]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .replace(/[.]+$/, '')
+            .toLowerCase()
+            .replace(/\s+/g, '')
+            .replace(/^(บริษัท|บจก\.?|หจก\.?|จำกัด\(มหาชน\)|บมจ\.?)/u, '')
+            .replace(/(จำกัด\(มหาชน\)|จำกัด)$/u, '');
+    }
+
+    async function resolveGroupCompanyStrictKeys(rawCustName) {
+        const cleanRawName = String(rawCustName || '')
+            .split('\n')[0]
+            .replace(/[\u200B-\u200D\uFEFF]/g, '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .replace(/[.]+$/, '');
+
+        const rawStrictKey = cleanRawName.toLowerCase().replace(/\s+/g, '');
+        const rawGroupKey = normalizeGroupCompanyKey(cleanRawName);
+
+        const strictKeySet = new Set([rawStrictKey].filter(Boolean));
+        const displayNameMap = new Map();
+        if (cleanRawName) {
+            displayNameMap.set(rawStrictKey, cleanRawName);
+        }
+
+        try {
+            const compSnap = await quotationDb.collection('companies').get();
+            const allCompanies = [];
+            const matchedGroupNames = new Set();
+
+            compSnap.forEach(doc => {
+                const d = doc.data() || {};
+                const compLabel = String(d.companyName || d.name || d.company || '')
+                    .split('\n')[0]
+                    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                    .trim()
+                    .replace(/\s+/g, ' ')
+                    .replace(/[.]+$/, '');
+                const compStrict = compLabel.toLowerCase().replace(/\s+/g, '');
+                const compGroupKey = normalizeGroupCompanyKey(compLabel);
+
+                const groupTag = String(
+                    d.groupName || d.priceGroup || d.priceGroupId || d.companyGroup || ''
+                ).trim();
+
+                const linkedList = [
+                    ...(Array.isArray(d.linkedCompanyKeys) ? d.linkedCompanyKeys : []),
+                    ...(Array.isArray(d.linkedCompanies) ? d.linkedCompanies : [])
+                ]
+                    .map(v => String(v || '').trim())
+                    .filter(Boolean);
+
+                allCompanies.push({
+                    compLabel,
+                    compStrict,
+                    compGroupKey,
+                    groupTag,
+                    linkedList
+                });
+
+                const isDirectMatch =
+                    (rawStrictKey && compStrict === rawStrictKey) ||
+                    (rawGroupKey && compGroupKey && compGroupKey === rawGroupKey) ||
+                    linkedList.some(k => {
+                        const lkStrict = k.toLowerCase().replace(/\s+/g, '');
+                        const lkGroup = normalizeGroupCompanyKey(k);
+                        return (rawStrictKey && lkStrict === rawStrictKey) ||
+                               (rawGroupKey && lkGroup && lkGroup === rawGroupKey);
+                    });
+
+                if (isDirectMatch) {
+                    if (compStrict) {
+                        strictKeySet.add(compStrict);
+                        if (compLabel && !displayNameMap.has(compStrict)) {
+                            displayNameMap.set(compStrict, compLabel);
+                        }
+                    }
+                    if (groupTag) matchedGroupNames.add(groupTag);
+                    linkedList.forEach(k => {
+                        const lkStrict = k.toLowerCase().replace(/\s+/g, '');
+                        if (lkStrict) {
+                            strictKeySet.add(lkStrict);
+                            if (!displayNameMap.has(lkStrict)) {
+                                displayNameMap.set(lkStrict, k);
+                            }
+                        }
+                    });
+                }
+            });
+
+            if (matchedGroupNames.size > 0 || rawGroupKey) {
+                allCompanies.forEach(c => {
+                    const sameGroupTag = c.groupTag && matchedGroupNames.has(c.groupTag);
+                    const sameNormalizedName = rawGroupKey && c.compGroupKey && c.compGroupKey === rawGroupKey;
+                    if ((sameGroupTag || sameNormalizedName) && c.compStrict) {
+                        strictKeySet.add(c.compStrict);
+                        if (c.compLabel && !displayNameMap.has(c.compStrict)) {
+                            displayNameMap.set(c.compStrict, c.compLabel);
+                        }
+                    }
+                });
+            }
+        } catch (err) {
+            console.warn('ไม่สามารถดึงข้อมูลกลุ่มบริษัทจาก collection companies ได้:', err);
+        }
+
+        return {
+            groupStrictKeys: Array.from(strictKeySet),
+            groupDisplayNames: Array.from(displayNameMap.values())
+        };
+    }
+
     async function saveItemToCompanyCatalog(index, btnEl) {
         const user = await requireQuotationUser();
         if (!user) return;
@@ -3622,9 +3739,11 @@ function renderDocument() {
         const productPrice = parseFloat(String(item.price || 0).replace(/,/g, '')) || 0;
         const productUnit = String(item.unit || '').trim();
 
-        showCloudLoading(`กำลังตรวจสอบรายการสินค้าของ "${rawCustName}"...`);
+        showCloudLoading(`กำลังตรวจสอบรายการสินค้าของ "${rawCustName}" และกลุ่มบริษัท...`);
         try {
-            const targetStrictKey = rawCustName.toLowerCase().replace(/\s+/g, '');
+            const { groupStrictKeys, groupDisplayNames } = await resolveGroupCompanyStrictKeys(rawCustName);
+            const groupKeySet = new Set(groupStrictKeys);
+
             const targetFullKey = normalizeCatalogProductKey(productName);
             const targetBaseKey = normalizeCatalogBaseKey(productName);
 
@@ -3634,58 +3753,90 @@ function renderDocument() {
 
             const existingSnap = await quotationDb.collection('companyProducts').get();
 
-            let exactMatch = null;
-            let originMatch = null;
-            let nearMatch = null;
+            const matchedDocs = [];
+            const matchedCompanyStrictKeys = new Set();
 
             existingSnap.forEach(doc => {
-                const d = doc.data();
-                const dComp = String(d.companyName || d.company || '')
+                const d = doc.data() || {};
+                const rawComp = String(d.companyName || d.company || '')
                     .replace(/[\u200B-\u200D\uFEFF]/g, '')
                     .trim()
                     .replace(/\s+/g, ' ')
-                    .replace(/[.]+$/, '')
-                    .toLowerCase()
-                    .replace(/\s+/g, '');
+                    .replace(/[.]+$/, '');
+                const dCompStrict = rawComp.toLowerCase().replace(/\s+/g, '');
 
-                if (dComp !== targetStrictKey) return;
+                if (!groupKeySet.has(dCompStrict)) return;
 
                 const dRawName = String(d.name || '').trim();
                 const dFullKey = normalizeCatalogProductKey(dRawName);
                 const dBaseKey = normalizeCatalogBaseKey(dRawName);
 
+                let matchType = null;
                 if (dFullKey === targetFullKey) {
-                    exactMatch = { id: doc.id, ...d };
+                    matchType = 'exact';
                 } else if (
                     targetOriginKey &&
                     (dFullKey === targetOriginKey || (targetOriginBaseKey && dBaseKey === targetOriginBaseKey))
                 ) {
-                    originMatch = { id: doc.id, ...d };
+                    matchType = 'origin';
                 } else if (
-                    !nearMatch &&
-                    (dBaseKey === targetBaseKey || dFullKey.startsWith(targetFullKey) || targetFullKey.startsWith(dFullKey))
+                    dBaseKey === targetBaseKey ||
+                    dFullKey.startsWith(targetFullKey) ||
+                    targetFullKey.startsWith(dFullKey)
                 ) {
-                    nearMatch = { id: doc.id, ...d };
+                    matchType = 'near';
+                }
+
+                if (matchType) {
+                    matchedDocs.push({
+                        id: doc.id,
+                        matchType,
+                        compStrict: dCompStrict,
+                        ...d
+                    });
+                    matchedCompanyStrictKeys.add(dCompStrict);
                 }
             });
 
-            const matchedItem = exactMatch || originMatch || nearMatch;
+            const exactMatches = matchedDocs.filter(m => m.matchType === 'exact');
+            const originMatches = matchedDocs.filter(m => m.matchType === 'origin');
+            const nearMatches = matchedDocs.filter(m => m.matchType === 'near');
+
+            const primaryMatch = exactMatches[0] || originMatches[0] || nearMatches[0] || null;
             const isEditingExistingItem = Boolean(
-                originMatch || (!exactMatch && nearMatch && originName && originName !== productName)
+                originMatches.length > 0 ||
+                (exactMatches.length === 0 && nearMatches.length > 0 && originName && originName !== productName)
             );
+
             hideCloudLoading();
 
-            if (matchedItem) {
+            const groupSummaryText = groupDisplayNames.length > 1
+                ? `${rawCustName} (กลุ่ม ${groupDisplayNames.length} บริษัท: ${groupDisplayNames.join(', ')})`
+                : rawCustName;
+
+            if (primaryMatch) {
+                const targetUpdateList =
+                    exactMatches.length > 0
+                        ? [...exactMatches, ...originMatches]
+                        : originMatches.length > 0
+                            ? [...originMatches, ...nearMatches]
+                            : nearMatches;
+
+                const uniqueUpdateMap = new Map();
+                targetUpdateList.forEach(m => uniqueUpdateMap.set(m.id, m));
+                const docsToUpdate = Array.from(uniqueUpdateMap.values());
+
                 const confirmUpdate = await Swal.fire({
-                    title: isEditingExistingItem ? 'ยืนยันการแก้ไขรายการสินค้าเดิม' : 'พบรายการสินค้าเดิมในบริษัทนี้',
+                    title: isEditingExistingItem ? 'ยืนยันการแก้ไขรายการสินค้าเดิม' : 'พบรายการสินค้าเดิมในกลุ่มบริษัท',
                     html: `<div style="font-size:13px;color:#334155;line-height:1.65;text-align:left;">
-                            บริษัท: <b>${rawCustName}</b><br>
-                            รายการเดิมในฐานข้อมูล: <b>${matchedItem.name}</b><br>
-                            ${originName && originName !== matchedItem.name ? `ชื่อเดิมก่อนแก้ในแถว: <b>${originName}</b><br>` : ''}
+                            ขอบเขต: <b>${groupSummaryText}</b><br>
+                            จำนวนเอกสารที่จะอัปเดต: <b>${docsToUpdate.length}</b> รายการ<br>
+                            รายการเดิมในฐานข้อมูล: <b>${primaryMatch.name}</b><br>
+                            ${originName && originName !== primaryMatch.name ? `ชื่อเดิมก่อนแก้ในแถว: <b>${originName}</b><br>` : ''}
                             ชื่อใหม่ที่กำลังบันทึก: <b>${productName}</b><br>
-                            ราคาเดิม: ${Number(matchedItem.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท → ราคาใหม่: <b>${productPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</b> บาท<br>
-                            หน่วยเดิม: ${matchedItem.unit || '-'} → หน่วยใหม่: <b>${productUnit || matchedItem.unit || '-'}</b><br><br>
-                            ต้องการอัปเดตทับรายการเดิมใช่หรือไม่?
+                            ราคาเดิม: ${Number(primaryMatch.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท → ราคาใหม่: <b>${productPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</b> บาท<br>
+                            หน่วยเดิม: ${primaryMatch.unit || '-'} → หน่วยใหม่: <b>${productUnit || primaryMatch.unit || '-'}</b><br><br>
+                            ต้องการอัปเดตทับรายการเดิมในกลุ่มบริษัทนี้ใช่หรือไม่?
                            </div>`,
                     icon: 'info',
                     showCancelButton: true,
@@ -3699,40 +3850,60 @@ function renderDocument() {
                     return;
                 }
 
-                showCloudLoading('กำลังอัปเดตข้อมูลสินค้าในฐานข้อมูลบริษัท...');
-                await quotationDb.collection('companyProducts').doc(matchedItem.id).update({
-                    name: productName,
-                    price: productPrice,
-                    unit: productUnit || matchedItem.unit || '',
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                showCloudLoading(`กำลังอัปเดตข้อมูลสินค้าในกลุ่มบริษัท (${docsToUpdate.length} รายการ)...`);
+                const batch = quotationDb.batch();
+                docsToUpdate.forEach(m => {
+                    const ref = quotationDb.collection('companyProducts').doc(m.id);
+                    batch.update(ref, {
+                        name: productName,
+                        price: productPrice,
+                        unit: productUnit || m.unit || '',
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
                 });
+                await batch.commit();
+
                 item._originDesc = productName;
                 hideCloudLoading();
                 showToast(
                     isEditingExistingItem
-                        ? `แก้ไขรายการ "${productName}" ของบริษัท ${rawCustName} สำเร็จ`
-                        : `อัปเดต "${productName}" ของบริษัท ${rawCustName} สำเร็จ`
+                        ? `แก้ไขรายการ "${productName}" ของกลุ่ม ${rawCustName} (${docsToUpdate.length} รายการ) สำเร็จ`
+                        : `อัปเดต "${productName}" ของกลุ่ม ${rawCustName} (${docsToUpdate.length} รายการ) สำเร็จ`
                 );
                 return;
             }
 
-            showCloudLoading(`กำลังเพิ่มสินค้าเข้า "${rawCustName}"...`);
-            await quotationDb.collection('companyProducts').add({
-                companyName: rawCustName,
-                company: rawCustName,
-                name: productName,
-                cost: 0,
-                price: productPrice,
-                unit: productUnit,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            const targetCompaniesToAdd = groupDisplayNames.length > 0 ? groupDisplayNames : [rawCustName];
+            showCloudLoading(`กำลังเพิ่มสินค้าเข้า "${groupSummaryText}"...`);
+
+            const batch = quotationDb.batch();
+            targetCompaniesToAdd.forEach(compLabel => {
+                const cleanLabel = String(compLabel || '').trim();
+                if (!cleanLabel) return;
+                const newDocRef = quotationDb.collection('companyProducts').doc();
+                batch.set(newDocRef, {
+                    companyName: cleanLabel,
+                    company: cleanLabel,
+                    name: productName,
+                    cost: 0,
+                    price: productPrice,
+                    unit: productUnit,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
             });
+            await batch.commit();
+
             item._originDesc = productName;
             hideCloudLoading();
 
-            showToast(`เพิ่ม "${productName}" ลงในบริษัท ${rawCustName} เรียบร้อยแล้ว`);
+            showToast(
+                targetCompaniesToAdd.length > 1
+                    ? `เพิ่ม "${productName}" ลงในกลุ่มบริษัท (${targetCompaniesToAdd.length} บริษัท) เรียบร้อยแล้ว`
+                    : `เพิ่ม "${productName}" ลงในบริษัท ${rawCustName} เรียบร้อยแล้ว`
+            );
         } catch (err) {
             hideCloudLoading();
-            console.error('เพิ่ม/อัปเดตสินค้าในฐานข้อมูลบริษัทไม่สำเร็จ:', err);
+            console.error('เพิ่ม/อัปเดตสินค้าในฐานข้อมูลกลุ่มบริษัทไม่สำเร็จ:', err);
             showToast(`บันทึกสินค้าไม่สำเร็จ: ${err.message || err.code || 'กรุณาลองใหม่อีกครั้ง'}`, true);
         }
     }
@@ -4863,6 +5034,7 @@ document.addEventListener('click', function (e) {
     dropdown.classList.remove('open');
   }
 });
+
 </script>
 
 </body>
