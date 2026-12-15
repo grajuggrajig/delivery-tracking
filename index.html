@@ -481,9 +481,9 @@
         </div>
     </div>
 
-   <!-- MODAL 2: Company Details, Purchase History & Special Prices -->
-    <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white/95 backdrop-blur-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white w-full max-w-4xl overflow-hidden modal-animate sm:my-8 max-h-[92vh] flex flex-col">
+<!-- MODAL 2: Company Details, Purchase History & Special Prices -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-1 sm:p-3 lg:p-5">
+        <div class="bg-white/95 backdrop-blur-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white w-full max-w-6xl overflow-hidden modal-animate sm:my-4 max-h-[94vh] flex flex-col">
             <div class="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 text-white flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
                     <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shrink-0">
@@ -514,7 +514,7 @@
                 </div>
             </div>
 
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 flex-1">
+            <div class="p-4 sm:p-6 lg:px-8 lg:py-6 overflow-y-auto space-y-5 flex-1">
                 <!-- ปุ่มซ่อน/แสดง รายชื่อผู้ติดต่อ (ค่าเริ่มต้น: ซ่อน) -->
                 <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-hidden">
                     <div class="px-4 py-2.5 flex items-center justify-between gap-2">
@@ -593,39 +593,16 @@
         </div>
     </div>
 </div>
-                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
-    <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2 flex-wrap pt-0.5">
-        <i class="fa-solid fa-tags text-amber-500"></i>
-        <span>ราคาสินค้าเฉพาะบริษัท (คลิกเลือกรายการที่ต้องการเพื่อเพิ่มลงบิลจัดส่ง)</span>
-        <span id="detail-special-prices-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
-    </h3>
+<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
+    <!-- คอลัมน์ซ้าย: หัวข้อและจำนวนรายการอยู่บรรทัดบน, ช่องค้นหาอยู่บรรทัดล่างชิดซ้าย -->
+    <div class="flex flex-col items-start gap-2 min-w-0 flex-1">
+        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2 flex-wrap pt-0.5">
+            <i class="fa-solid fa-tags text-amber-500"></i>
+            <span>ราคาสินค้าเฉพาะบริษัท (คลิกเลือกรายการที่ต้องการเพื่อเพิ่มลงบิลจัดส่ง)</span>
+            <span id="detail-special-prices-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
+        </h3>
 
-    <!-- คอลัมน์ขวา: แถวบนมี [เลือกทั้งหมด | ล้าง] และ [ออกใบเสนอราคา] ชิดขวาตรงกับปุ่ม + เพิ่ม, แถวล่างเป็นช่องค้นหา -->
-    <div class="flex flex-col items-stretch sm:items-end gap-1.5 w-full sm:w-auto shrink-0">
-        <div class="flex items-center justify-end gap-1.5">
-            <div class="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80">
-                <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
-                    class="px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/80 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-check-double text-[10px] text-amber-600"></i>
-                    <span>เลือกทั้งหมด</span>
-                </button>
-                <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
-                <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
-                    class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-rose-600 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-xmark text-[10px]"></i>
-                    <span>ล้าง</span>
-                </button>
-            </div>
-
-            <button type="button" onclick="sendSpecialPricesToQuotation()"
-                class="px-3 py-1.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
-                <i class="fa-solid fa-file-contract text-[10px]"></i>
-                <span>ออกใบเสนอราคา</span>
-                <span id="quot-selected-badge" class="hidden bg-white/25 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold leading-none">0</span>
-            </button>
-        </div>
-
-        <div class="relative w-full sm:w-56">
+        <div class="relative w-full sm:w-64">
             <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-600 text-[10px] pointer-events-none"></i>
             <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..."
                 class="w-full pl-7 pr-7 py-1 bg-white border border-amber-400 rounded-lg text-[11px] font-medium text-slate-800 placeholder:text-slate-400 shadow-xs hover:border-amber-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
@@ -633,6 +610,30 @@
                 <i class="fa-solid fa-circle-xmark"></i>
             </button>
         </div>
+    </div>
+
+    <!-- คอลัมน์ขวา: ปุ่ม [เลือกทั้งหมด | ล้าง] และ [ออกใบเสนอราคา] -->
+    <div class="flex items-center justify-end gap-1.5 shrink-0">
+        <div class="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80">
+            <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
+                class="px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/80 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+                <i class="fa-solid fa-check-double text-[10px] text-amber-600"></i>
+                <span>เลือกทั้งหมด</span>
+            </button>
+            <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
+            <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
+                class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-rose-600 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+                <i class="fa-solid fa-xmark text-[10px]"></i>
+                <span>ล้าง</span>
+            </button>
+        </div>
+
+        <button type="button" onclick="sendSpecialPricesToQuotation()"
+            class="px-3 py-1.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-file-contract text-[10px]"></i>
+            <span>ออกใบเสนอราคา</span>
+            <span id="quot-selected-badge" class="hidden bg-white/25 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold leading-none">0</span>
+        </button>
     </div>
 </div>
                     <div id="detail-special-prices-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3"></div>
@@ -2949,14 +2950,15 @@ return normalizeKey(sp.productName).includes(query) || normalizeKey(String(costV
         return;
     }
 
-    spList.className = 'grid grid-cols-1 md:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1 py-0.5';
+// แสดงเป็น 2 คอลัมน์ (ซ้าย-ขวา) ตามภาพตัวอย่าง เพื่อให้ชื่อสินค้ายาวๆ มีพื้นที่กว้างขึ้น
+    spList.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-none overflow-y-auto pr-1.5 py-0.5';
 
-    spList.innerHTML = filtered.map((sp, idx) => {
-        const productId = sp.id || sp.sku || `${sp.productName}__${idx}`;
-        const selectedItem = selectedSpecialProducts[productId];
-        const isSelected = !!selectedItem;
-        const orderNum = isSelected ? selectedItem.order : '';
-        const unitText = sp.unit || 'ชิ้น';
+spList.innerHTML = filtered.map((sp, idx) => {
+    const productId = sp.id || sp.sku || `${sp.productName}__${idx}`;
+    const selectedItem = selectedSpecialProducts[productId];
+    const isSelected = !!selectedItem;
+    const orderNum = isSelected ? selectedItem.order : '';
+    const unitText = sp.unit || 'ชิ้น';
     const priceNum = Number(sp.specialPrice) || 0;
     const rawCost = sp.cost ?? sp.sku ?? '';
     const costLabel = formatCostText(rawCost);
@@ -2970,24 +2972,24 @@ return normalizeKey(sp.productName).includes(query) || normalizeKey(String(costV
         data-product-unit="${escapeHtml(unitText)}"
         data-product-cost="${escapeHtml(String(rawCost ?? ''))}"
         data-product-sku="${escapeHtml(sp.sku || '')}"
-            class="px-3 py-2 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2 shadow-2xs ${
+        class="px-4 py-2.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-4 shadow-2xs ${
+            isSelected
+                ? 'bg-teal-100/80 border-teal-500 ring-1 ring-teal-500/50'
+                : 'bg-teal-50/45 border-teal-200/80 hover:border-teal-400 hover:bg-teal-50/85'
+        }">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 border text-[11px] font-bold transition-colors ${
                 isSelected
-                    ? 'bg-teal-100/80 border-teal-500 ring-1 ring-teal-500/50'
-                    : 'bg-teal-50/45 border-teal-200/80 hover:border-teal-400 hover:bg-teal-50/85'
+                    ? 'bg-teal-600 border-teal-600 text-white'
+                    : 'bg-white/90 border-teal-300/80 text-transparent'
             }">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-                <div class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 border text-[11px] font-bold transition-colors ${
-                    isSelected
-                        ? 'bg-teal-600 border-teal-600 text-white'
-                        : 'bg-white/90 border-teal-300/80 text-transparent'
-                }">
-                    ${orderNum}
-                </div>
-                <div class="min-w-0 flex-1">
-                    <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(sp.productName)}">${escapeHtml(sp.productName)}</p>
-                    ${costLabel ? `<span class="text-[10px] text-teal-700/80 font-medium">${escapeHtml(costLabel)}</span>` : ''}
-                </div>
+                ${orderNum}
             </div>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs sm:text-sm font-semibold text-slate-800 break-words leading-snug">${escapeHtml(sp.productName)}</p>
+                ${costLabel ? `<span class="text-[11px] text-teal-700/80 font-medium">${escapeHtml(costLabel)}</span>` : ''}
+            </div>
+        </div>
             <div class="flex items-center gap-2 shrink-0 pl-2 border-l border-teal-200/70">
                 <div class="text-right whitespace-nowrap">
                     <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-teal-700' : 'text-slate-900'}">฿${priceNum.toLocaleString()}</span>
