@@ -579,12 +579,12 @@
     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
         <input type="text" id="quick-sp-name" placeholder="ชื่อสินค้า / รายละเอียด *"
             class="sm:col-span-5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
-        <input type="text" id="quick-sp-sku" placeholder="รหัส/SKU (ถ้ามี)"
+        <input type="number" id="quick-sp-sku" min="0" step="0.01" placeholder="ต้นทุน (ถ้ามี)"
             class="sm:col-span-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
         <input type="number" id="quick-sp-price" min="0" step="0.01" placeholder="ราคา *"
             class="sm:col-span-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
         <div class="sm:col-span-3 flex items-center gap-1.5">
-            <input type="text" id="quick-sp-unit" value="ชิ้น" placeholder="หน่วย"
+            <input type="text" id="quick-sp-unit" value="Pcs" placeholder="หน่วย"
                 class="w-16 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
 <button type="button" id="btn-quick-add-sp" onclick="quickAddSpecialProduct()"
     class="flex-1 px-2.5 py-1.5 bg-transparent hover:bg-amber-500/10 text-amber-700 hover:text-amber-800 border border-amber-400/80 text-xs font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap">
@@ -742,6 +742,62 @@
                     </button>
                     <button type="submit" id="btn-save-bill" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition-colors flex items-center gap-2">
                         <i class="fa-solid fa-floppy-disk"></i> บันทึกบิลจัดส่ง
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+	
+	<!-- MODAL 3.5: Edit Special Product -->
+    <div id="edit-special-product-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white/95 backdrop-blur-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white w-full max-w-md overflow-hidden modal-animate sm:my-8 flex flex-col">
+            <div class="px-5 py-4 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-2xs shrink-0">
+                        <i class="fa-solid fa-pen-to-square text-sm"></i>
+                    </div>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate">แก้ไขรายการสินค้าเฉพาะบริษัท</h2>
+                </div>
+                <button type="button" onclick="closeEditSpecialProductModal()" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 flex items-center justify-center transition-colors shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="edit-special-product-form" class="p-4 sm:p-5 space-y-3.5" onsubmit="event.preventDefault(); saveEditedSpecialProduct();">
+                <input type="hidden" id="edit-sp-doc-id">
+                <input type="hidden" id="edit-sp-orig-name">
+                <input type="hidden" id="edit-sp-orig-sku">
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อสินค้า / รายละเอียด <span class="text-rose-500">*</span></label>
+                    <input type="text" id="edit-sp-name" required
+                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:border-teal-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ต้นทุน</label>
+                        <input type="number" id="edit-sp-sku" min="0" step="0.01" placeholder="0.00"
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:border-teal-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ราคา <span class="text-rose-500">*</span></label>
+                        <input type="number" id="edit-sp-price" min="0" step="0.01" required
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:border-teal-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">หน่วย</label>
+                        <input type="text" id="edit-sp-unit" placeholder="Pcs"
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:border-teal-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeEditSpecialProductModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" id="btn-save-edit-sp" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition-colors inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไข
                     </button>
                 </div>
             </form>
@@ -1467,11 +1523,13 @@
                 const entry = ensureCompanyEntry(cName);
                 if (!entry) return;
 
+                const rawCost = cp.cost ?? cp.sku ?? cp.code ?? '';
                 entry.specialProducts.push({
                     id: cp.id,
                     productName: cp.productName || cp.name || 'สินค้า',
                     specialPrice: Number(cp.price || cp.specialPrice || 0),
                     unit: cp.unit || 'ชิ้น',
+                    cost: cp.cost ?? cp.sku ?? cp.code ?? '',
                     sku: cp.sku || cp.code || ''
                 });
             });
@@ -2868,7 +2926,8 @@ function renderDetailSpecialPrices() {
     const filtered = allProducts
         .filter(sp => {
             if (!query) return true;
-            return normalizeKey(sp.productName).includes(query) || normalizeKey(sp.sku).includes(query);
+            const costVal = sp.cost ?? sp.sku ?? '';
+return normalizeKey(sp.productName).includes(query) || normalizeKey(String(costVal)).includes(query);
         })
         .sort((a, b) =>
             (a.productName || '').localeCompare(b.productName || '', 'th', { numeric: true, sensitivity: 'base' })
@@ -2898,16 +2957,20 @@ function renderDetailSpecialPrices() {
         const isSelected = !!selectedItem;
         const orderNum = isSelected ? selectedItem.order : '';
         const unitText = sp.unit || 'ชิ้น';
-        const priceNum = Number(sp.specialPrice) || 0;
+    const priceNum = Number(sp.specialPrice) || 0;
+    const rawCost = sp.cost ?? sp.sku ?? '';
+    const costLabel = formatCostText(rawCost);
+    const encodedSpId = encodeURIComponent(sp.id || '');
 
-        return `
-        <div onclick="handleSpecialProductCardClick(this)"
-            data-product-id="${escapeHtml(productId)}"
-            data-product-name="${escapeHtml(sp.productName)}"
-            data-product-price="${priceNum}"
-            data-product-unit="${escapeHtml(unitText)}"
-            data-product-sku="${escapeHtml(sp.sku || '')}"
-            class="px-3 py-2 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2.5 shadow-2xs ${
+    return `
+    <div onclick="handleSpecialProductCardClick(this)"
+        data-product-id="${escapeHtml(productId)}"
+        data-product-name="${escapeHtml(sp.productName)}"
+        data-product-price="${priceNum}"
+        data-product-unit="${escapeHtml(unitText)}"
+        data-product-cost="${escapeHtml(String(rawCost ?? ''))}"
+        data-product-sku="${escapeHtml(sp.sku || '')}"
+            class="px-3 py-2 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2 shadow-2xs ${
                 isSelected
                     ? 'bg-teal-100/80 border-teal-500 ring-1 ring-teal-500/50'
                     : 'bg-teal-50/45 border-teal-200/80 hover:border-teal-400 hover:bg-teal-50/85'
@@ -2922,12 +2985,26 @@ function renderDetailSpecialPrices() {
                 </div>
                 <div class="min-w-0 flex-1">
                     <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(sp.productName)}">${escapeHtml(sp.productName)}</p>
-                    ${sp.sku ? `<span class="text-[10px] text-teal-700/70">${escapeHtml(sp.sku)}</span>` : ''}
+                    ${costLabel ? `<span class="text-[10px] text-teal-700/80 font-medium">${escapeHtml(costLabel)}</span>` : ''}
                 </div>
             </div>
-            <div class="text-right shrink-0 whitespace-nowrap pl-2 border-l border-teal-200/70">
-                <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-teal-700' : 'text-slate-900'}">฿${priceNum.toLocaleString()}</span>
-                <span class="text-[10px] text-slate-500">/${escapeHtml(unitText)}</span>
+            <div class="flex items-center gap-2 shrink-0 pl-2 border-l border-teal-200/70">
+                <div class="text-right whitespace-nowrap">
+                    <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-teal-700' : 'text-slate-900'}">฿${priceNum.toLocaleString()}</span>
+                    <span class="text-[10px] text-slate-500">/${escapeHtml(unitText)}</span>
+                </div>
+                ${sp.id ? `
+                    <div class="flex items-center gap-1" onclick="event.stopPropagation();">
+                        <button type="button" onclick="openEditSpecialProductModal('${encodedSpId}')" title="แก้ไขรายการสินค้า"
+                            class="w-6 h-6 rounded-lg bg-white/85 hover:bg-amber-100 text-slate-600 hover:text-amber-700 border border-slate-200/80 flex items-center justify-center text-[10px] transition-colors">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" onclick="confirmDeleteSpecialProduct('${encodedSpId}')" title="ลบรายการสินค้า"
+                            class="w-6 h-6 rounded-lg bg-white/85 hover:bg-rose-100 text-slate-600 hover:text-rose-600 border border-slate-200/80 flex items-center justify-center text-[10px] transition-colors">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                ` : ''}
             </div>
         </div>
         `;
@@ -3224,8 +3301,11 @@ function renderDetailSpecialPrices() {
     const submitBtn = document.getElementById('btn-quick-add-sp');
 
     const productName = cleanCompanyText(nameInput?.value || '');
-    const sku = (skuInput?.value || '').trim();
-    const price = Number(priceInput?.value);
+    const costInput = (skuInput?.value ?? '').trim();
+    const costNum = parseCostValue(costInput);
+    const sku = costInput;
+    const rawPrice = (priceInput?.value ?? '').trim();
+    const price = Number(rawPrice);
     const unit = (unitInput?.value || 'ชิ้น').trim() || 'ชิ้น';
 
     if (!productName) {
@@ -3233,20 +3313,15 @@ function renderDetailSpecialPrices() {
         nameInput?.focus();
         return;
     }
-    if (isNaN(price) || price < 0) {
+    if (!rawPrice || Number.isNaN(price) || price < 0) {
         showToast('กรุณากรอกราคาสินค้าให้ถูกต้อง', 'error');
         priceInput?.focus();
         return;
     }
 
     const compName = cleanCompanyText(currentOpenCompany.companyName || '');
-    const compKey = compName
-        .normalize('NFKC')
-        .trim()
-        .toLocaleLowerCase('th-TH')
-        .replace(/^บริษัท\s*/u, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+    const compKey = getCompanyKeyStandard(compName);
+    const groupTargets = getCompaniesInSameGroup(compName);
 
     if (submitBtn) {
         submitBtn.disabled = true;
@@ -3254,38 +3329,57 @@ function renderDetailSpecialPrices() {
     }
 
     try {
-        const docRef = await db.collection('companyProducts').add({
-            companyName: compName,
-            company: compName,
-            companyKey: compKey,
-            productName: productName,
-            name: productName,
-            price: price,
-            specialPrice: price,
-            unit: unit,
-            sku: sku,
-            ownerUid: currentUser.uid,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        const batch = db.batch();
+        let activeDocId = null;
+
+        groupTargets.forEach((target) => {
+            const docRef = db.collection('companyProducts').doc();
+            if (target.companyKey === compKey) {
+                activeDocId = docRef.id;
+            }
+            batch.set(docRef, {
+                companyName: target.companyName,
+                company: target.companyName,
+                companyKey: target.companyKey,
+                groupName: target.groupName || '',
+                productName: productName,
+                name: productName,
+                price: price,
+                specialPrice: price,
+                unit: unit,
+                cost: costNum !== null ? costNum : costInput,
+                sku: sku,
+                ownerUid: currentUser.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
         });
 
-        // เลือกสินค้าที่เพิ่งเพิ่มให้อัตโนมัติ พร้อมให้กด "ออกใบเสนอราคา" ได้ทันที
-        const nextOrder = Object.keys(selectedSpecialProducts).length + 1;
-        selectedSpecialProducts[docRef.id] = {
-            name: productName,
-            price: price,
-            unit: unit,
-            sku: sku,
-            order: nextOrder
-        };
-        updateSelectedBadgeCount();
+        await batch.commit();
+
+        if (activeDocId) {
+            const nextOrder = Object.keys(selectedSpecialProducts).length + 1;
+            selectedSpecialProducts[activeDocId] = {
+                name: productName,
+                price: price,
+                unit: unit,
+                cost: costNum !== null ? costNum : costInput,
+                sku: sku,
+                order: nextOrder
+            };
+            updateSelectedBadgeCount();
+        }
 
         if (nameInput) nameInput.value = '';
         if (skuInput) skuInput.value = '';
         if (priceInput) priceInput.value = '';
         if (unitInput) unitInput.value = 'ชิ้น';
 
-        showToast(`เพิ่ม "${productName}" ลงรายการราคาของบริษัทแล้ว`);
+        if (groupTargets.length > 1) {
+            showToast(`เพิ่ม "${productName}" ให้กลุ่มเดียวกัน ${groupTargets.length} บริษัทเรียบร้อยแล้ว`);
+        } else {
+            showToast(`เพิ่ม "${productName}" ลงรายการราคาของบริษัทแล้ว`);
+        }
     } catch (err) {
         console.error('Quick add special product error:', err);
         showToast('เพิ่มสินค้าไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
@@ -3364,107 +3458,230 @@ function getCompaniesInSameGroup(baseCompanyName) {
     return Array.from(resultMap.values());
 }
 
-async function quickAddSpecialProduct() {
-    if (!currentOpenCompany) {
-        showToast('กรุณาเลือกบริษัทก่อนเพิ่มสินค้า', 'error');
-        return;
-    }
-    if (!db || !currentUser) {
-        showToast('กรุณาเข้าสู่ระบบก่อนเพิ่มสินค้า', 'error');
+function openEditSpecialProductModal(encodedProductId) {
+    if (!currentOpenCompany) return;
+    const targetId = decodeURIComponent(encodedProductId || '');
+    const sp = (currentOpenCompany.specialProducts || []).find(item => item.id === targetId);
+    if (!sp) {
+        showToast('ไม่พบรายการสินค้าที่ต้องการแก้ไข', 'error');
         return;
     }
 
-    const nameInput = document.getElementById('quick-sp-name');
-    const skuInput = document.getElementById('quick-sp-sku');
-    const priceInput = document.getElementById('quick-sp-price');
-    const unitInput = document.getElementById('quick-sp-unit');
-    const submitBtn = document.getElementById('btn-quick-add-sp');
+    const currentCost = sp.cost ?? sp.sku ?? '';
+    document.getElementById('edit-sp-doc-id').value = sp.id || '';
+    document.getElementById('edit-sp-orig-name').value = sp.productName || '';
+    document.getElementById('edit-sp-orig-sku').value = String(currentCost ?? '');
+    document.getElementById('edit-sp-name').value = sp.productName || '';
+    document.getElementById('edit-sp-sku').value = currentCost === '' ? '' : String(currentCost);
+    document.getElementById('edit-sp-price').value = Number(sp.specialPrice) || 0;
+    document.getElementById('edit-sp-unit').value = sp.unit || 'ชิ้น';
 
-    const productName = cleanCompanyText(nameInput?.value || '');
-    const sku = (skuInput?.value || '').trim();
-    const rawPrice = (priceInput?.value ?? '').trim();
+    document.getElementById('edit-special-product-modal').classList.remove('hidden');
+    document.getElementById('edit-sp-name').focus();
+}
+
+function closeEditSpecialProductModal() {
+    document.getElementById('edit-special-product-modal').classList.add('hidden');
+}
+
+async function saveEditedSpecialProduct() {
+    if (!db || !currentUser || !currentOpenCompany) {
+        showToast('กรุณาเข้าสู่ระบบและเลือกบริษัทก่อนบันทึก', 'error');
+        return;
+    }
+
+    const docId = document.getElementById('edit-sp-doc-id').value.trim();
+    const origName = cleanCompanyText(document.getElementById('edit-sp-orig-name').value || '');
+    const origCost = (document.getElementById('edit-sp-orig-sku').value || '').trim();
+    const productName = cleanCompanyText(document.getElementById('edit-sp-name').value || '');
+    const costInput = (document.getElementById('edit-sp-sku').value || '').trim();
+    const costNum = parseCostValue(costInput);
+    const costFieldValue = costNum !== null ? costNum : costInput;
+    const sku = costInput;
+    const rawPrice = (document.getElementById('edit-sp-price').value ?? '').trim();
     const price = Number(rawPrice);
-    const unit = (unitInput?.value || 'ชิ้น').trim() || 'ชิ้น';
+    const unit = (document.getElementById('edit-sp-unit').value || 'ชิ้น').trim() || 'ชิ้น';
 
+    if (!docId) {
+        showToast('ไม่พบรหัสรายการสินค้าในฐานข้อมูล', 'error');
+        return;
+    }
     if (!productName) {
         showToast('กรุณากรอกชื่อสินค้า', 'error');
-        nameInput?.focus();
         return;
     }
     if (!rawPrice || Number.isNaN(price) || price < 0) {
         showToast('กรุณากรอกราคาสินค้าให้ถูกต้อง', 'error');
-        priceInput?.focus();
         return;
     }
 
-    const compName = cleanCompanyText(currentOpenCompany.companyName || '');
-    const compKey = getCompanyKeyStandard(compName);
-    const groupTargets = getCompaniesInSameGroup(compName);
-
+    const submitBtn = document.getElementById('btn-save-edit-sp');
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
     }
 
     try {
+        const compName = cleanCompanyText(currentOpenCompany.companyName || '');
+        const groupTargets = getCompaniesInSameGroup(compName);
+        const targetKeys = new Set(groupTargets.map(g => g.companyKey));
         const batch = db.batch();
-        let activeDocId = null;
+        const updatedDocIds = new Set();
 
-        groupTargets.forEach((target) => {
-            const docRef = db.collection('companyProducts').doc();
-            if (target.companyKey === compKey) {
-                activeDocId = docRef.id;
-            }
-            batch.set(docRef, {
-                companyName: target.companyName,
-                company: target.companyName,
-                companyKey: target.companyKey,
-                groupName: target.groupName || '',
-                productName: productName,
-                name: productName,
-                price: price,
-                specialPrice: price,
-                unit: unit,
-                sku: sku,
-                ownerUid: currentUser.uid,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        const updatePayload = {
+            productName,
+            name: productName,
+            price,
+            specialPrice: price,
+            unit,
+            cost: costFieldValue,
+            sku,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        batch.update(db.collection('companyProducts').doc(docId), updatePayload);
+        updatedDocIds.add(docId);
+
+        if (groupTargets.length > 1 && origName) {
+            rawCompanyProducts.forEach(cp => {
+                if (!cp.id || updatedDocIds.has(cp.id)) return;
+                const cpKey = getCompanyKeyStandard(cp.companyKey || cp.companyName || cp.company || '');
+                const sameName = cleanCompanyText(cp.productName || cp.name || '') === origName;
+                const cpCostStr = String(cp.cost ?? cp.sku ?? cp.code ?? '').trim();
+                const sameCost = cpCostStr === origCost;
+                if (targetKeys.has(cpKey) && sameName && sameCost) {
+                    batch.update(db.collection('companyProducts').doc(cp.id), updatePayload);
+                    updatedDocIds.add(cp.id);
+                }
             });
-        });
+        }
 
         await batch.commit();
 
-        if (activeDocId) {
-            const nextOrder = Object.keys(selectedSpecialProducts).length + 1;
-            selectedSpecialProducts[activeDocId] = {
+        rawCompanyProducts = rawCompanyProducts.map(cp =>
+            updatedDocIds.has(cp.id)
+                ? { ...cp, productName, name: productName, price, specialPrice: price, unit, cost: costFieldValue, sku }
+                : cp
+        );
+
+        if (selectedSpecialProducts[docId]) {
+            selectedSpecialProducts[docId] = {
+                ...selectedSpecialProducts[docId],
                 name: productName,
-                price: price,
-                unit: unit,
-                sku: sku,
-                order: nextOrder
+                price,
+                unit,
+                sku
             };
             updateSelectedBadgeCount();
         }
 
-        if (nameInput) nameInput.value = '';
-        if (skuInput) skuInput.value = '';
-        if (priceInput) priceInput.value = '';
-        if (unitInput) unitInput.value = 'ชิ้น';
-
-        if (groupTargets.length > 1) {
-            showToast(`เพิ่ม "${productName}" ให้กลุ่มเดียวกัน ${groupTargets.length} บริษัทเรียบร้อยแล้ว`);
-        } else {
-            showToast(`เพิ่ม "${productName}" ลงรายการราคาของบริษัทแล้ว`);
-        }
+        closeEditSpecialProductModal();
+        rebuildDirectoryFromSources();
+        showToast(`แก้ไข "${productName}" เรียบร้อยแล้ว`);
     } catch (err) {
-        console.error('Quick add special product error:', err);
-        showToast('เพิ่มสินค้าไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
+        console.error('Edit special product error:', err);
+        showToast('แก้ไขรายการสินค้าไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fa-solid fa-plus"></i> <span>เพิ่ม</span>';
+            submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไข';
         }
     }
+}
+
+function confirmDeleteSpecialProduct(encodedProductId) {
+    if (!currentOpenCompany) return;
+    const targetId = decodeURIComponent(encodedProductId || '');
+    const sp = (currentOpenCompany.specialProducts || []).find(item => item.id === targetId);
+    if (!sp || !sp.id) {
+        showToast('ไม่พบรายการสินค้าที่ต้องการลบ', 'error');
+        return;
+    }
+
+    const compName = cleanCompanyText(currentOpenCompany.companyName || '');
+    const groupTargets = getCompaniesInSameGroup(compName);
+    const hasGroup = groupTargets.length > 1;
+
+    document.getElementById('confirm-title').textContent = `ลบรายการ "${sp.productName}"?`;
+    document.getElementById('confirm-message').textContent = hasGroup
+        ? `ต้องการลบรายการราคาสินค้า "${sp.productName}" ออกจากบริษัทนี้และกลุ่มบริษัทที่ผูกกัน (${groupTargets.length} บริษัท) ใช่หรือไม่`
+        : `ต้องการลบรายการราคาสินค้า "${sp.productName}" ออกจากฐานข้อมูลใช่หรือไม่`;
+
+    const yesBtn = document.getElementById('confirm-yes-btn');
+    yesBtn.onclick = async () => {
+        closeConfirmModal();
+        yesBtn.disabled = true;
+        try {
+            if (!db || !currentUser) throw new Error('กรุณาเข้าสู่ระบบใหม่');
+
+            const targetKeys = new Set(groupTargets.map(g => g.companyKey));
+            const origName = cleanCompanyText(sp.productName || '');
+            const origSku = (sp.sku || '').trim();
+            const batch = db.batch();
+            const deletedDocIds = new Set();
+
+            batch.delete(db.collection('companyProducts').doc(sp.id));
+            deletedDocIds.add(sp.id);
+
+            if (hasGroup && origName) {
+                rawCompanyProducts.forEach(cp => {
+                    if (!cp.id || deletedDocIds.has(cp.id)) return;
+                    const permitted = currentUserRole === 'admin' || cp.ownerUid === currentUser.uid || !cp.ownerUid;
+                    if (!permitted) return;
+
+                    const cpKey = getCompanyKeyStandard(cp.companyKey || cp.companyName || cp.company || '');
+                    const sameName = cleanCompanyText(cp.productName || cp.name || '') === origName;
+                    const sameSku = ((cp.sku || cp.code || '').trim()) === origSku;
+                    if (targetKeys.has(cpKey) && sameName && sameSku) {
+                        batch.delete(db.collection('companyProducts').doc(cp.id));
+                        deletedDocIds.add(cp.id);
+                    }
+                });
+            }
+
+            await batch.commit();
+
+            rawCompanyProducts = rawCompanyProducts.filter(cp => !deletedDocIds.has(cp.id));
+
+            let selectionChanged = false;
+            deletedDocIds.forEach(id => {
+                if (selectedSpecialProducts[id]) {
+                    delete selectedSpecialProducts[id];
+                    selectionChanged = true;
+                }
+            });
+            if (selectionChanged) {
+                reorderSelectedSpecialProducts();
+                updateSelectedBadgeCount();
+            }
+
+            rebuildDirectoryFromSources();
+            showToast(
+                deletedDocIds.size > 1
+                    ? `ลบ "${sp.productName}" ออกจากกลุ่มบริษัทที่ผูกกัน ${deletedDocIds.size} รายการแล้ว`
+                    : `ลบ "${sp.productName}" เรียบร้อยแล้ว`
+            );
+        } catch (err) {
+            console.error('Delete special product error:', err);
+            showToast('ลบรายการสินค้าไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
+        } finally {
+            yesBtn.disabled = false;
+        }
+    };
+
+    document.getElementById('confirm-modal').classList.remove('hidden');
+}
+
+function parseCostValue(val) {
+    if (val === null || val === undefined || String(val).trim() === '') return null;
+    const num = Number(String(val).replace(/,/g, '').trim());
+    return Number.isNaN(num) ? null : num;
+}
+
+function formatCostText(val) {
+    const num = parseCostValue(val);
+    if (num === null) return '';
+    return `ต้นทุน ฿${num.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 }
     </script>
 </body>
