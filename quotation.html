@@ -1944,6 +1944,76 @@
     font-weight: 600;
     color: #334155;
   }
+  
+  .user-badge-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(240, 253, 250, 0.85));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(94, 234, 212, 0.75);
+  box-shadow:
+    0 6px 16px -6px rgba(15, 118, 110, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #0f766e;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  cursor: default;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.user-badge-pill:hover {
+  transform: translateY(-1px);
+  border-color: #2dd4bf;
+  background: linear-gradient(135deg, #ffffff, #ccfbf1);
+  box-shadow: 0 10px 20px -8px rgba(13, 148, 136, 0.26);
+}
+
+.user-badge-avatar {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0d9488, #10b981);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(16, 185, 129, 0.35);
+}
+
+.user-badge-avatar svg {
+  width: 12.5px;
+  height: 12.5px;
+}
+
+.user-badge-status-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #22c55e;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+}
+
+.user-badge-label {
+  display: inline-block;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
   .icon-btn {
     position: relative;
@@ -2417,9 +2487,18 @@
 
 <div id="main-app-wrapper" style="display: none;">
 <div class="modern-toolbar no-print">
-  <div class="toolbar-group">
-    <span id="logged-in-user-badge" class="user-badge-pill">👤 ผู้ใช้งาน</span>
-  </div>
+<div class="toolbar-group">
+  <span id="logged-in-user-badge" class="user-badge-pill">
+    <span class="user-badge-avatar" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+      <span class="user-badge-status-dot"></span>
+    </span>
+    <span class="user-badge-label">ผู้ใช้งาน</span>
+  </span>
+</div>
   
   <div class="toolbar-group">
     <button class="icon-btn btn-save" onclick="saveQuotationData(false)" data-tooltip="บันทึก (Save)">
@@ -2678,8 +2757,15 @@
                 const shortName = email.endsWith(AUTH_DOMAIN_SUFFIX)
                     ? email.replace(AUTH_DOMAIN_SUFFIX, '')
                     : email;
-                userBadge.textContent = `👤 ${shortName || 'ผู้ใช้งาน'}`;
-                userBadge.title = email;
+                const displayName = shortName || 'ผู้ใช้งาน';
+                const labelEl = userBadge.querySelector('.user-badge-label');
+
+                if (labelEl) {
+                    labelEl.textContent = displayName;
+                } else {
+                    userBadge.textContent = displayName;
+                }
+                userBadge.title = email || displayName;
             }
             requestAnimationFrame(() => {
                 if (typeof adjustAllItemDescriptions === 'function') adjustAllItemDescriptions();
