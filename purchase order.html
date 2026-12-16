@@ -936,13 +936,15 @@
   </span>
 </div>
   <div class="toolbar-group">
-    <button class="icon-btn btn-add" onclick="savePurchaseOrderOnline()" data-tooltip="บันทึกใบสั่งซื้อออนไลน์" aria-label="บันทึกใบสั่งซื้อออนไลน์">
+    <button class="icon-btn btn-add" onclick="savePurchaseOrderOnline()" data-tooltip="บันทึก (Save)" aria-label="บันทึก (Save)">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4.5h12l2.5 2.5v12.5H4.5v-15H5Z M8 4.5v5h8v-5 M8 19.5v-6h8v6" /></svg>
     </button>
-    <button class="icon-btn" style="background:#7c3aed;color:#fff;" onclick="savePurchaseOrderOnline(true)" data-tooltip="Save New - บันทึกเป็นใบสั่งซื้อใหม่" aria-label="Save New">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" /></svg>
+    <button class="icon-btn" style="background:#7c3aed;color:#fff;" onclick="savePurchaseOrderOnline(true)" data-tooltip="บันทึกเป็น (Save As)" aria-label="Save As">
+     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+      </svg>
     </button>
-    <button class="icon-btn" style="background:#2563eb;color:#fff;" onclick="openSavedPurchaseOrders()" data-tooltip="เรียกดู / แก้ไขใบสั่งซื้อที่บันทึกไว้" aria-label="เรียกดูใบสั่งซื้อ">
+    <button class="icon-btn" style="background:#2563eb;color:#fff;" onclick="openSavedPurchaseOrders()" data-tooltip="เรียกดู / แก้ไข" aria-label="เรียกดูใบสั่งซื้อ">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5h16M4 12h16M4 18.5h16" /></svg>
     </button>
     <button class="icon-btn btn-clear" onclick="clearPurchaseOrder(true)" data-tooltip="เคลียร์รายการทั้งหมด" aria-label="เคลียร์รายการ">
