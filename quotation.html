@@ -1029,7 +1029,7 @@
                 -webkit-text-fill-color: transparent !important;
             }
         }
-				.add-item-bar {
+.add-item-bar {
     display: flex;
     justify-content: flex-end;
     margin-top: 8px;
@@ -1040,24 +1040,23 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 18px;
-    border: 2px solid #581c87;
+    padding: 8px 16px;
+    border: none;
     border-radius: 999px;
-    background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-    color: #3b0764;
+    background: linear-gradient(135deg, #e11d48, #be123c);
+    color: #ffffff;
     font-family: inherit;
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 6px 16px -4px rgba(88, 28, 135, 0.45);
+    box-shadow: 0 6px 14px -4px rgba(225, 29, 72, 0.4);
     transition: all 0.2s ease;
 }
 
 .btn-add-item-bottom:hover {
-    background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
-    border-color: #3b0764;
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px -4px rgba(59, 7, 100, 0.55);
+    box-shadow: 0 8px 18px -4px rgba(225, 29, 72, 0.5);
+    filter: brightness(1.05);
 }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -2565,6 +2564,13 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
       </svg>
     </button>
+	
+<button class="icon-btn btn-print" onclick="printCustomPDF()" data-tooltip="พิมพ์ / บันทึก PDF">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
+  </svg>
+</button>
+	
 <div class="quick-menu-wrapper">
   <button type="button" id="btn-quick-menu" class="btn-quick-menu" onclick="toggleQuickMenu(event)">
     <span class="btn-quick-menu-icon" aria-hidden="true">
@@ -2668,12 +2674,6 @@
     </a>
   </div>
 </div>
-
-<button class="icon-btn btn-print" onclick="printCustomPDF()" data-tooltip="พิมพ์ / บันทึก PDF">
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-    <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
-  </svg>
-</button>
 
     <a href="index.html" class="icon-btn btn-home" data-tooltip="หน้าแรก">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
