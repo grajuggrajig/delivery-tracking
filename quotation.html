@@ -1179,12 +1179,12 @@
         white-space: normal !important;
         word-break: keep-all !important;
     }
-    .data-table td {
-        padding: 2.5px 6px !important;
-        line-height: 1.28 !important;
-        font-size: 12px !important;
-        vertical-align: middle !important;
-    }
+.data-table td {
+    padding: 2px 6px !important;
+    line-height: 1.25 !important;
+    font-size: 12px !important;
+    vertical-align: middle !important;
+}
     .item-row > td:nth-child(2) {
         vertical-align: middle !important;
     }
@@ -3163,23 +3163,29 @@ async function logoutQuotationSystem() {
 		{ desc: "", qty: 1, unit: "", price: 0.00 },        
     ];
 
-    const ITEMS_PER_PAGE = 12; 
-const MAX_LINE_UNITS_PER_PAGE = 20;
+const ITEMS_PER_PAGE = 12; 
+const MAX_LINE_UNITS_PER_PAGE = 22.5; // ขยับเพดานรวมให้สัมพันธ์กับน้ำหนักแถว
 
 function estimateItemLineWeight(item) {
     const rawText = String((item && (item.desc || item.name)) || '');
-    if (!rawText.trim()) return 1;
+    const ROW_BASE_OVERHEAD = 0.55; // ค่าน้ำหนักคงที่ของขอบตารางและ Padding ต่อ 1 แถว
+
+    if (!rawText.trim()) {
+        return 1 + ROW_BASE_OVERHEAD; // แถวว่าง 1 บรรทัด = 1.55 หน่วย
+    }
 
     const lines = rawText.split('\n');
-    let units = 0;
+    let textLines = 0;
 
     lines.forEach(line => {
         const cleanLine = line.trim();
-        const wrappedLines = Math.max(1, Math.ceil(cleanLine.length / 50));
-        units += wrappedLines;
+        // ความกว้างคอลัมน์ Description ตอนพิมพ์ (53.5%) รองรับตัวอักษรไทย/อังกฤษได้ ~52 ตัวต่อบรรทัด
+        const wrappedLines = Math.max(1, Math.ceil(cleanLine.length / 52));
+        textLines += wrappedLines;
     });
 
-    return Math.max(1, units);
+    // น้ำหนักรวม = จำนวนบรรทัดข้อความจริง + ค่าเผื่อความสูงขอบตาราง (0.55)
+    return textLines + ROW_BASE_OVERHEAD;
 }
 
 function buildPaginatedItems(items) {
