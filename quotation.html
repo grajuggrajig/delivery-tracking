@@ -3626,7 +3626,14 @@ function renderDocument() {
         });
     }
 
-    function removeRow(index) {
+   function removeRow(index) {
+        if (!Array.isArray(itemsData) || itemsData.length <= 1) {
+            showToast('ต้องมีรายการสินค้าอย่างน้อย 1 รายการ ไม่สามารถลบจนหมดได้', true);
+            return;
+        }
+        if (!Number.isInteger(index) || index < 0 || index >= itemsData.length) {
+            return;
+        }
         itemsData.splice(index, 1);
         renderDocument();
     }
