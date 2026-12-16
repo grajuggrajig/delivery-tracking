@@ -908,7 +908,7 @@
         // Session Password Confirmation Handler (ใส่รหัสผ่านครั้งเดียวต่อเซสชัน)
         // =========================================================================
         let pendingActionCallback = null;
-        const PASSWORD_UNLOCK_DURATION_MS = 30 * 60 * 1000; // 30 นาที (เปลี่ยนหรือตั้งเป็น null หากต้องการให้จำจนกว่าจะปิดแท็บ)
+        const PASSWORD_UNLOCK_DURATION_MS = 5 * 60 * 1000; // 5 นาที (เปลี่ยนหรือตั้งเป็น null หากต้องการให้จำจนกว่าจะปิดแท็บ)
 
         function getPasswordSessionKey() {
             const uid = currentUser?.uid || 'guest';
