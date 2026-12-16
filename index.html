@@ -908,36 +908,18 @@
         // =========================================================================
         let pendingActionCallback = null;
 
-        function resetConfirmPasswordModalState() {
-            const pwdInput = document.getElementById('confirm-action-password');
-            const eyeIcon = document.getElementById('toggle-confirm-password-icon');
-            const errBox = document.getElementById('password-confirm-error');
-
-            if (pwdInput) {
-                pwdInput.value = '';
-                pwdInput.setAttribute('type', 'password');
-            }
-            if (eyeIcon) {
-                eyeIcon.classList.remove('fa-eye-slash');
-                eyeIcon.classList.add('fa-eye');
-            }
-            if (errBox) {
-                errBox.classList.add('hidden');
-            }
-        }
-
         function requestPasswordAndConfirm(callback) {
             pendingActionCallback = callback;
-            resetConfirmPasswordModalState();
-            document.getElementById('password-confirm-modal').classList.remove('hidden');
             const pwdInput = document.getElementById('confirm-action-password');
+            const errBox = document.getElementById('password-confirm-error');
+            if (pwdInput) pwdInput.value = '';
+            if (errBox) errBox.classList.add('hidden');
+            document.getElementById('password-confirm-modal').classList.remove('hidden');
             if (pwdInput) pwdInput.focus();
         }
 
         function closePasswordConfirmModal() {
-            resetConfirmPasswordModalState();
             document.getElementById('password-confirm-modal').classList.add('hidden');
-            pendingActionCallback = null;
         }
 
         async function submitPasswordConfirmation() {
@@ -995,16 +977,6 @@
         }
     }
 }
-
-const confirmPwdInputEl = document.getElementById('confirm-action-password');
-        if (confirmPwdInputEl) {
-            confirmPwdInputEl.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    submitPasswordConfirmation();
-                }
-            });
-        }
 
         // =========================================================================
         // 1. Firebase Configuration & Initialization
@@ -3030,11 +3002,11 @@ spList.innerHTML = filtered.map((sp, idx) => {
                 </div>
 ${sp.id ? `
     <div class="flex items-center gap-1.5" onclick="event.stopPropagation();">
-        <button type="button" onclick="requestPasswordAndConfirm(() => openEditSpecialProductModal('${encodedSpId}'))" title="แก้ไขรายการสินค้า (ต้องใส่รหัสผ่าน)"
+        <button type="button" onclick="openEditSpecialProductModal('${encodedSpId}')" title="แก้ไขรายการสินค้า"
             class="w-7 h-7 rounded-lg bg-transparent hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-400/80 hover:border-amber-500 flex items-center justify-center text-[11px] transition-colors cursor-pointer">
             <i class="fa-solid fa-pen"></i>
         </button>
-        <button type="button" onclick="requestPasswordAndConfirm(() => confirmDeleteSpecialProduct('${encodedSpId}'))" title="ลบรายการสินค้า (ต้องใส่รหัสผ่าน)"
+        <button type="button" onclick="confirmDeleteSpecialProduct('${encodedSpId}')" title="ลบรายการสินค้า"
             class="w-7 h-7 rounded-lg bg-transparent hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-400/80 hover:border-rose-600 flex items-center justify-center text-[11px] transition-colors cursor-pointer">
             <i class="fa-solid fa-trash-can"></i>
         </button>
