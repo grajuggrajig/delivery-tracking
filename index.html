@@ -3466,25 +3466,27 @@ function getCompaniesInSameGroup(baseCompanyName) {
 }
 
 function openEditSpecialProductModal(encodedProductId) {
-    if (!currentOpenCompany) return;
-    const targetId = decodeURIComponent(encodedProductId || '');
-    const sp = (currentOpenCompany.specialProducts || []).find(item => item.id === targetId);
-    if (!sp) {
-        showToast('ไม่พบรายการสินค้าที่ต้องการแก้ไข', 'error');
-        return;
-    }
+    requestPasswordAndConfirm(() => {
+        if (!currentOpenCompany) return;
+        const targetId = decodeURIComponent(encodedProductId || '');
+        const sp = (currentOpenCompany.specialProducts || []).find(item => item.id === targetId);
+        if (!sp) {
+            showToast('ไม่พบรายการสินค้าที่ต้องการแก้ไข', 'error');
+            return;
+        }
 
-    const currentCost = sp.cost ?? sp.sku ?? '';
-    document.getElementById('edit-sp-doc-id').value = sp.id || '';
-    document.getElementById('edit-sp-orig-name').value = sp.productName || '';
-    document.getElementById('edit-sp-orig-sku').value = String(currentCost ?? '');
-    document.getElementById('edit-sp-name').value = sp.productName || '';
-    document.getElementById('edit-sp-sku').value = currentCost === '' ? '' : String(currentCost);
-    document.getElementById('edit-sp-price').value = Number(sp.specialPrice) || 0;
-    document.getElementById('edit-sp-unit').value = sp.unit || 'ชิ้น';
+        const currentCost = sp.cost ?? sp.sku ?? '';
+        document.getElementById('edit-sp-doc-id').value = sp.id || '';
+        document.getElementById('edit-sp-orig-name').value = sp.productName || '';
+        document.getElementById('edit-sp-orig-sku').value = String(currentCost ?? '');
+        document.getElementById('edit-sp-name').value = sp.productName || '';
+        document.getElementById('edit-sp-sku').value = currentCost === '' ? '' : String(currentCost);
+        document.getElementById('edit-sp-price').value = Number(sp.specialPrice) || 0;
+        document.getElementById('edit-sp-unit').value = sp.unit || 'ชิ้น';
 
-    document.getElementById('edit-special-product-modal').classList.remove('hidden');
-    document.getElementById('edit-sp-name').focus();
+        document.getElementById('edit-special-product-modal').classList.remove('hidden');
+        document.getElementById('edit-sp-name').focus();
+    });
 }
 
 function closeEditSpecialProductModal() {
@@ -3621,86 +3623,88 @@ async function saveEditedSpecialProduct() {
 }
 
 function confirmDeleteSpecialProduct(encodedProductId) {
-    if (!currentOpenCompany) return;
-    const targetId = decodeURIComponent(encodedProductId || '');
-    const sp = (currentOpenCompany.specialProducts || []).find(item => item.id === targetId);
-    if (!sp || !sp.id) {
-        showToast('ไม่พบรายการสินค้าที่ต้องการลบ', 'error');
-        return;
-    }
+    requestPasswordAndConfirm(() => {
+        if (!currentOpenCompany) return;
+        const targetId = decodeURIComponent(encodedProductId || '');
+        const sp = (currentOpenCompany.specialProducts || []).find(item => item.id === targetId);
+        if (!sp || !sp.id) {
+            showToast('ไม่พบรายการสินค้าที่ต้องการลบ', 'error');
+            return;
+        }
 
-    const compName = cleanCompanyText(currentOpenCompany.companyName || '');
-    const groupTargets = getCompaniesInSameGroup(compName);
-    const hasGroup = groupTargets.length > 1;
+        const compName = cleanCompanyText(currentOpenCompany.companyName || '');
+        const groupTargets = getCompaniesInSameGroup(compName);
+        const hasGroup = groupTargets.length > 1;
 
-    document.getElementById('confirm-title').textContent = `ลบรายการ "${sp.productName}"?`;
-    document.getElementById('confirm-message').textContent = hasGroup
-        ? `ต้องการลบรายการราคาสินค้า "${sp.productName}" ออกจากบริษัทนี้และกลุ่มบริษัทที่ผูกกัน (${groupTargets.length} บริษัท) ใช่หรือไม่`
-        : `ต้องการลบรายการราคาสินค้า "${sp.productName}" ออกจากฐานข้อมูลใช่หรือไม่`;
+        document.getElementById('confirm-title').textContent = `ลบรายการ "${sp.productName}"?`;
+        document.getElementById('confirm-message').textContent = hasGroup
+            ? `ต้องการลบรายการราคาสินค้า "${sp.productName}" ออกจากบริษัทนี้และกลุ่มบริษัทที่ผูกกัน (${groupTargets.length} บริษัท) ใช่หรือไม่`
+            : `ต้องการลบรายการราคาสินค้า "${sp.productName}" ออกจากฐานข้อมูลใช่หรือไม่`;
 
-    const yesBtn = document.getElementById('confirm-yes-btn');
-    yesBtn.onclick = async () => {
-        closeConfirmModal();
-        yesBtn.disabled = true;
-        try {
-            if (!db || !currentUser) throw new Error('กรุณาเข้าสู่ระบบใหม่');
+        const yesBtn = document.getElementById('confirm-yes-btn');
+        yesBtn.onclick = async () => {
+            closeConfirmModal();
+            yesBtn.disabled = true;
+            try {
+                if (!db || !currentUser) throw new Error('กรุณาเข้าสู่ระบบใหม่');
 
-            const targetKeys = new Set(groupTargets.map(g => g.companyKey));
-            const origName = cleanCompanyText(sp.productName || '');
-            const origSku = (sp.sku || '').trim();
-            const batch = db.batch();
-            const deletedDocIds = new Set();
+                const targetKeys = new Set(groupTargets.map(g => g.companyKey));
+                const origName = cleanCompanyText(sp.productName || '');
+                const origSku = (sp.sku || '').trim();
+                const batch = db.batch();
+                const deletedDocIds = new Set();
 
-            batch.delete(db.collection('companyProducts').doc(sp.id));
-            deletedDocIds.add(sp.id);
+                batch.delete(db.collection('companyProducts').doc(sp.id));
+                deletedDocIds.add(sp.id);
 
-            if (hasGroup && origName) {
-                rawCompanyProducts.forEach(cp => {
-                    if (!cp.id || deletedDocIds.has(cp.id)) return;
-                    const permitted = currentUserRole === 'admin' || cp.ownerUid === currentUser.uid || !cp.ownerUid;
-                    if (!permitted) return;
+                if (hasGroup && origName) {
+                    rawCompanyProducts.forEach(cp => {
+                        if (!cp.id || deletedDocIds.has(cp.id)) return;
+                        const permitted = currentUserRole === 'admin' || cp.ownerUid === currentUser.uid || !cp.ownerUid;
+                        if (!permitted) return;
 
-                    const cpKey = getCompanyKeyStandard(cp.companyKey || cp.companyName || cp.company || '');
-                    const sameName = cleanCompanyText(cp.productName || cp.name || '') === origName;
-                    const sameSku = ((cp.sku || cp.code || '').trim()) === origSku;
-                    if (targetKeys.has(cpKey) && sameName && sameSku) {
-                        batch.delete(db.collection('companyProducts').doc(cp.id));
-                        deletedDocIds.add(cp.id);
+                        const cpKey = getCompanyKeyStandard(cp.companyKey || cp.companyName || cp.company || '');
+                        const sameName = cleanCompanyText(cp.productName || cp.name || '') === origName;
+                        const sameSku = ((cp.sku || cp.code || '').trim()) === origSku;
+                        if (targetKeys.has(cpKey) && sameName && sameSku) {
+                            batch.delete(db.collection('companyProducts').doc(cp.id));
+                            deletedDocIds.add(cp.id);
+                        }
+                    });
+                }
+
+                await batch.commit();
+
+                rawCompanyProducts = rawCompanyProducts.filter(cp => !deletedDocIds.has(cp.id));
+
+                let selectionChanged = false;
+                deletedDocIds.forEach(id => {
+                    if (selectedSpecialProducts[id]) {
+                        delete selectedSpecialProducts[id];
+                        selectionChanged = true;
                     }
                 });
-            }
-
-            await batch.commit();
-
-            rawCompanyProducts = rawCompanyProducts.filter(cp => !deletedDocIds.has(cp.id));
-
-            let selectionChanged = false;
-            deletedDocIds.forEach(id => {
-                if (selectedSpecialProducts[id]) {
-                    delete selectedSpecialProducts[id];
-                    selectionChanged = true;
+                if (selectionChanged) {
+                    reorderSelectedSpecialProducts();
+                    updateSelectedBadgeCount();
                 }
-            });
-            if (selectionChanged) {
-                reorderSelectedSpecialProducts();
-                updateSelectedBadgeCount();
+
+                rebuildDirectoryFromSources();
+                showToast(
+                    deletedDocIds.size > 1
+                        ? `ลบ "${sp.productName}" ออกจากกลุ่มบริษัทที่ผูกกัน ${deletedDocIds.size} รายการแล้ว`
+                        : `ลบ "${sp.productName}" เรียบร้อยแล้ว`
+                );
+            } catch (err) {
+                console.error('Delete special product error:', err);
+                showToast('ลบรายการสินค้าไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
+            } finally {
+                yesBtn.disabled = false;
             }
+        };
 
-            rebuildDirectoryFromSources();
-            showToast(
-                deletedDocIds.size > 1
-                    ? `ลบ "${sp.productName}" ออกจากกลุ่มบริษัทที่ผูกกัน ${deletedDocIds.size} รายการแล้ว`
-                    : `ลบ "${sp.productName}" เรียบร้อยแล้ว`
-            );
-        } catch (err) {
-            console.error('Delete special product error:', err);
-            showToast('ลบรายการสินค้าไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
-        } finally {
-            yesBtn.disabled = false;
-        }
-    };
-
-    document.getElementById('confirm-modal').classList.remove('hidden');
+        document.getElementById('confirm-modal').classList.remove('hidden');
+    });
 }
 
 function parseCostValue(val) {
