@@ -885,12 +885,16 @@
         </div>
 
         <form id="confirm-password-form" style="display: flex; flex-direction: column; gap: 12px;">
-            <div>
+			<div>
                 <label style="display: block; font-size: 11.5px; font-weight: 600; color: #334155; margin-bottom: 5px;">รหัสผ่านของคุณ</label>
-                <div style="position: relative;">
-                    <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 11px; color: #94a3b8; font-size: 12px;"></i>
+                <div style="position: relative; display: flex; align-items: center;">
+                    <i class="fa-solid fa-lock" style="position: absolute; left: 14px; color: #94a3b8; font-size: 12px; pointer-events: none;"></i>
                     <input type="password" id="confirm-password-input" required placeholder="••••••••"
-                        style="width: 100%; padding: 9px 14px 9px 36px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; outline: none; font-family: inherit;">
+                        style="width: 100%; padding: 9px 40px 9px 36px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; outline: none; font-family: inherit;">
+                    <button type="button" id="btn-toggle-confirm-pwd" onclick="toggleConfirmPasswordVisibility()" title="แสดง/ซ่อนรหัสผ่าน" aria-label="แสดง/ซ่อนรหัสผ่าน"
+                        style="position: absolute; right: 10px; background: none; border: none; color: #64748b; cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center;">
+                        <i id="confirm-pwd-eye-icon" class="fa-regular fa-eye" style="font-size: 14px;"></i>
+                    </button>
                 </div>
             </div>
 
@@ -1226,7 +1230,33 @@ let poCurrentUser = null;
 
     function closePasswordConfirmModal() {
         document.getElementById('password-confirm-modal').classList.add('hidden');
+        resetConfirmPasswordVisibility();
         pendingActionCallback = null;
+    }
+
+function resetConfirmPasswordVisibility() {
+        const pwdInput = document.getElementById('confirm-password-input');
+        const eyeIcon = document.getElementById('confirm-pwd-eye-icon');
+        if (pwdInput) pwdInput.type = 'password';
+        if (eyeIcon) {
+            eyeIcon.classList.remove('fa-eye-slash');
+            eyeIcon.classList.add('fa-eye');
+        }
+    }
+
+    function toggleConfirmPasswordVisibility() {
+        const pwdInput = document.getElementById('confirm-password-input');
+        const eyeIcon = document.getElementById('confirm-pwd-eye-icon');
+        if (!pwdInput) return;
+
+        const isHidden = pwdInput.type === 'password';
+        pwdInput.type = isHidden ? 'text' : 'password';
+
+        if (eyeIcon) {
+            eyeIcon.classList.toggle('fa-eye', !isHidden);
+            eyeIcon.classList.toggle('fa-eye-slash', isHidden);
+        }
+        pwdInput.focus();
     }
 
     const confirmPasswordForm = document.getElementById('confirm-password-form');
