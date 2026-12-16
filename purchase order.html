@@ -949,7 +949,7 @@
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
     </button>
     
-    <button class="icon-btn btn-print" onclick="window.print()" data-tooltip="พิมพ์ / บันทึก PDF">
+    <button class="icon-btn btn-print" onclick="printPurchaseOrderPdf()" data-tooltip="พิมพ์ / บันทึก PDF">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
       </svg>
@@ -1201,174 +1201,103 @@ let poCurrentUser = null;
         };
         return map[code] || 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
     }
-async function handleLogout() {
+
+    async function handleLogout() {
         if (!confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) return;
         try {
-            clearPasswordVerifiedInSession();
             await poAuth.signOut();
             redirectToLoginPage();
         } catch (error) {
             showToast('ออกจากระบบไม่สำเร็จ', true);
         }
     }
-// =========================================================================
-        // Session Password Confirmation Handler (ใส่รหัสผ่านครั้งเดียวต่อเซสชัน)
-        // =========================================================================
-        let pendingActionCallback = null;
-        const PASSWORD_UNLOCK_DURATION_MS = 30 * 60 * 1000; // 30 นาที (เปลี่ยนหรือตั้งเป็น null หากต้องการให้จำจนกว่าจะปิดแท็บ)
 
-        function getPasswordSessionKey() {
-            const uid = poCurrentUser?.uid || 'guest';
-            return `pwd_verified_${uid}`;
+    // ระบบยืนยันรหัสผ่านก่อนแก้ไขหรือลบ
+    let pendingActionCallback = null;
+
+    function requestPasswordConfirmation(actionName, callback) {
+        if (!poCurrentUser || !poCurrentUser.email) {
+            showToast('กรุณาเข้าสู่ระบบก่อนทำรายการ', true);
+            return;
         }
+        pendingActionCallback = callback;
+        document.getElementById('confirm-modal-title').textContent = `ยืนยันรหัสผ่านเพื่อ "${actionName}"`;
+        document.getElementById('confirm-password-input').value = '';
+        document.getElementById('confirm-error-box').style.display = 'none';
+        document.getElementById('password-confirm-modal').classList.remove('hidden');
+        document.getElementById('confirm-password-input').focus();
+    }
 
-        function isPasswordVerifiedInSession() {
-            if (!poCurrentUser) return false;
-            try {
-                const raw = sessionStorage.getItem(getPasswordSessionKey());
-                if (!raw) return false;
-                const parsed = JSON.parse(raw);
-                if (!parsed || !parsed.verifiedAt) return false;
-                if (PASSWORD_UNLOCK_DURATION_MS && (Date.now() - parsed.verifiedAt > PASSWORD_UNLOCK_DURATION_MS)) {
-                    sessionStorage.removeItem(getPasswordSessionKey());
-                    return false;
-                }
-                return true;
-            } catch (e) {
-                return false;
-            }
+    function closePasswordConfirmModal() {
+        document.getElementById('password-confirm-modal').classList.add('hidden');
+        resetConfirmPasswordVisibility();
+        pendingActionCallback = null;
+    }
+
+function resetConfirmPasswordVisibility() {
+        const pwdInput = document.getElementById('confirm-password-input');
+        const eyeIcon = document.getElementById('confirm-pwd-eye-icon');
+        if (pwdInput) pwdInput.type = 'password';
+        if (eyeIcon) {
+            eyeIcon.classList.remove('fa-eye-slash');
+            eyeIcon.classList.add('fa-eye');
         }
+    }
 
-        function markPasswordVerifiedInSession() {
-            if (!poCurrentUser) return;
-            try {
-                sessionStorage.setItem(getPasswordSessionKey(), JSON.stringify({
-                    verifiedAt: Date.now()
-                }));
-            } catch (e) {
-                console.warn('Cannot save password session state:', e);
-            }
+    function toggleConfirmPasswordVisibility() {
+        const pwdInput = document.getElementById('confirm-password-input');
+        const eyeIcon = document.getElementById('confirm-pwd-eye-icon');
+        if (!pwdInput) return;
+
+        const isHidden = pwdInput.type === 'password';
+        pwdInput.type = isHidden ? 'text' : 'password';
+
+        if (eyeIcon) {
+            eyeIcon.classList.toggle('fa-eye', !isHidden);
+            eyeIcon.classList.toggle('fa-eye-slash', isHidden);
         }
+        pwdInput.focus();
+    }
 
-        function clearPasswordVerifiedInSession() {
-            try {
-                if (poCurrentUser?.uid) {
-                    sessionStorage.removeItem(`pwd_verified_${poCurrentUser.uid}`);
-                }
-            } catch (e) {}
-        }
-
-        async function requestPasswordConfirmation(actionName, callback) {
-            if (!poCurrentUser || !poCurrentUser.email) {
-                showToast('กรุณาเข้าสู่ระบบก่อนทำรายการ', true);
-                return;
-            }
-
-            if (isPasswordVerifiedInSession()) {
-                if (typeof callback === 'function') {
-                    await callback();
-                }
-                return;
-            }
-
-            pendingActionCallback = callback;
-            document.getElementById('confirm-modal-title').textContent = `ยืนยันรหัสผ่านเพื่อ "${actionName}"`;
-            document.getElementById('confirm-password-input').value = '';
-            document.getElementById('confirm-error-box').style.display = 'none';
-            resetConfirmPasswordVisibility();
-            document.getElementById('password-confirm-modal').classList.remove('hidden');
-            document.getElementById('confirm-password-input').focus();
-        }
-
-        function closePasswordConfirmModal() {
-            document.getElementById('password-confirm-modal').classList.add('hidden');
-            resetConfirmPasswordVisibility();
-            pendingActionCallback = null;
-        }
-
-        function resetConfirmPasswordVisibility() {
-            const pwdInput = document.getElementById('confirm-password-input');
-            const eyeIcon = document.getElementById('confirm-pwd-eye-icon');
-            if (pwdInput) pwdInput.type = 'password';
-            if (eyeIcon) {
-                eyeIcon.classList.remove('fa-eye-slash');
-                eyeIcon.classList.add('fa-eye');
-            }
-        }
-
-        function toggleConfirmPasswordVisibility() {
-            const pwdInput = document.getElementById('confirm-password-input');
-            const eyeIcon = document.getElementById('confirm-pwd-eye-icon');
-            if (!pwdInput) return;
-
-            const isHidden = pwdInput.type === 'password';
-            pwdInput.type = isHidden ? 'text' : 'password';
-
-            if (eyeIcon) {
-                eyeIcon.classList.toggle('fa-eye', !isHidden);
-                eyeIcon.classList.toggle('fa-eye-slash', isHidden);
-            }
-            pwdInput.focus();
-        }
-
-        async function submitPasswordConfirmation() {
-            const pwdInput = document.getElementById('confirm-password-input');
+    const confirmPasswordForm = document.getElementById('confirm-password-form');
+    if (confirmPasswordForm) {
+        confirmPasswordForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const password = document.getElementById('confirm-password-input').value;
             const errorBox = document.getElementById('confirm-error-box');
             const errorText = document.getElementById('confirm-error-text');
             const submitBtn = document.getElementById('btn-confirm-submit');
-            const password = pwdInput ? pwdInput.value : '';
 
-            if (!password) {
-                if (errorText) errorText.textContent = 'กรุณากรอกรหัสผ่าน';
-                if (errorBox) errorBox.style.display = 'flex';
-                return;
-            }
+            if (!password) return;
 
-            if (!poCurrentUser || !poCurrentUser.email) {
-                if (errorText) errorText.textContent = 'ไม่พบข้อมูลบัญชีผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่';
-                if (errorBox) errorBox.style.display = 'flex';
-                return;
-            }
-
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...';
-            }
-            if (errorBox) errorBox.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...';
+            errorBox.style.display = 'none';
 
             try {
                 const credential = firebase.auth.EmailAuthProvider.credential(poCurrentUser.email, password);
                 await poCurrentUser.reauthenticateWithCredential(credential);
 
-                markPasswordVerifiedInSession();
-
+                // เก็บ callback ไว้ก่อนปิดหน้าต่าง เนื่องจากฟังก์ชันปิดหน้าต่าง
+                // จะล้าง pendingActionCallback เพื่อป้องกันการทำรายการซ้ำ
                 const actionToRun = pendingActionCallback;
                 closePasswordConfirmModal();
                 showToast('ยืนยันรหัสผ่านสำเร็จ');
 
+                // ทำรายการที่ผู้ใช้เลือกต่อทันทีหลังตรวจสอบรหัสผ่านผ่าน
                 if (typeof actionToRun === 'function') {
                     await actionToRun();
                 }
             } catch (error) {
-                console.error("Password confirmation error:", error);
-                let msg = friendlyAuthError(error.code);
-                if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-                    msg = "รหัสผ่านไม่ถูกต้อง";
-                } else if (error.code === 'auth/too-many-requests') {
-                    msg = "พยายามกรอกรหัสผ่านหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่";
-                } else if (error.code === 'auth/network-request-failed') {
-                    msg = "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้";
-                }
-                if (errorText) errorText.textContent = msg;
-                if (errorBox) errorBox.style.display = 'flex';
+                console.error("Re-authentication error:", error);
+                errorText.textContent = friendlyAuthError(error.code);
+                errorBox.style.display = 'flex';
             } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'ยืนยัน';
-                }
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'ยืนยัน';
             }
-        }
-
+        });
+    }
 
     function getPurchaseOrderDocId(poNo, uid) {
         return `${uid}_${encodeURIComponent(String(poNo || '').trim()).replace(/\./g, '%2E')}`;
@@ -2189,7 +2118,7 @@ async function handleLogout() {
             }
         });
     });
-    window.addEventListener('afterprint', function() {
+window.addEventListener('afterprint', function() {
         poPrintRowState.forEach(state => {
             state.row.style.display = state.display;
             if (state.row.cells[0]) state.row.cells[0].textContent = state.number;
@@ -2200,6 +2129,7 @@ async function handleLogout() {
         });
         poPrintRowState = [];
         clearPurchaseOrder(false);
+        document.title = DEFAULT_PO_TITLE;
     });
 
     window.onload = function() {
@@ -2222,6 +2152,31 @@ document.addEventListener('click', function (e) {
     dropdown.classList.remove('open');
   }
 });
+
+const DEFAULT_PO_TITLE = document.title;
+
+    function sanitizePdfFileNamePart(str) {
+        return String(str || '')
+            .replace(/[\r\n]+/g, ' ')
+            .replace(/[\\/:*?"<>|]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function getPoPdfDocumentTitle() {
+        const vendor = sanitizePdfFileNamePart(docMeta.vendorName);
+        const poNo = sanitizePdfFileNamePart(docMeta.poNo);
+
+        if (vendor && poNo) return `${vendor} - ${poNo}`;
+        if (vendor) return `${vendor} - PO`;
+        if (poNo) return `ใบสั่งซื้อ - ${poNo}`;
+        return DEFAULT_PO_TITLE;
+    }
+
+    function printPurchaseOrderPdf() {
+        document.title = getPoPdfDocumentTitle();
+        window.print();
+    }
 </script>
 
 </body>
