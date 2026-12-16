@@ -1029,7 +1029,36 @@
                 -webkit-text-fill-color: transparent !important;
             }
         }
+				.add-item-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+    margin-bottom: 12px;
+}
 
+.btn-add-item-bottom {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border: 2px solid #581c87;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+    color: #3b0764;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -4px rgba(88, 28, 135, 0.45);
+    transition: all 0.2s ease;
+}
+
+.btn-add-item-bottom:hover {
+    background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+    border-color: #3b0764;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -4px rgba(59, 7, 100, 0.55);
+}
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -3492,7 +3521,11 @@ function renderDocument() {
                     (มีรายการต่อในหน้าถัดไป ➔ หน้า ${pageIdx + 2})
                 </div>
             ` : ''}
-
+            <div class="add-item-bar no-print">
+    <button type="button" class="btn-add-item-bottom" onclick="addRow()">
+        <span>+ เพิ่มรายการสินค้า</span>
+    </button>
+</div>
             <table class="footer-table">
                 <colgroup>
                     <col class="col-text">
