@@ -3500,6 +3500,8 @@ async function saveEditedSpecialProduct() {
     const docId = document.getElementById('edit-sp-doc-id').value.trim();
     const origName = cleanCompanyText(document.getElementById('edit-sp-orig-name').value || '');
     const origCost = (document.getElementById('edit-sp-orig-sku').value || '').trim();
+    const origCostNum = parseCostValue(origCost);
+
     const productName = cleanCompanyText(document.getElementById('edit-sp-name').value || '');
     const costInput = (document.getElementById('edit-sp-sku').value || '').trim();
     const costNum = parseCostValue(costInput);
@@ -3528,12 +3530,20 @@ async function saveEditedSpecialProduct() {
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
     }
 
+    const isSameCost = (cp) => {
+        const cpRawCost = cp.cost ?? cp.sku ?? cp.code ?? '';
+        const cpCostStr = String(cpRawCost ?? '').trim();
+        if (cpCostStr === origCost) return true;
+        const cpCostNum = parseCostValue(cpRawCost);
+        return origCostNum !== null && cpCostNum !== null && cpCostNum === origCostNum;
+    };
+
     try {
         const compName = cleanCompanyText(currentOpenCompany.companyName || '');
         const groupTargets = getCompaniesInSameGroup(compName);
+        const hasGroup = groupTargets.length > 1;
         const targetKeys = new Set(groupTargets.map(g => g.companyKey));
-        const batch = db.batch();
-        const updatedDocIds = new Set();
+        const origNameKey = normalizeKey(origName);
 
         const updatePayload = {
             productName,
@@ -3546,45 +3556,59 @@ async function saveEditedSpecialProduct() {
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
 
-        batch.update(db.collection('companyProducts').doc(docId), updatePayload);
-        updatedDocIds.add(docId);
+        const docIdsToUpdate = new Set([docId]);
 
-        if (groupTargets.length > 1 && origName) {
+        if (hasGroup && origName) {
             rawCompanyProducts.forEach(cp => {
-                if (!cp.id || updatedDocIds.has(cp.id)) return;
+                if (!cp.id) return;
+                const permitted = currentUserRole === 'admin' || cp.ownerUid === currentUser.uid || !cp.ownerUid;
+                if (!permitted) return;
+
                 const cpKey = getCompanyKeyStandard(cp.companyKey || cp.companyName || cp.company || '');
-                const sameName = cleanCompanyText(cp.productName || cp.name || '') === origName;
-                const cpCostStr = String(cp.cost ?? cp.sku ?? cp.code ?? '').trim();
-                const sameCost = cpCostStr === origCost;
-                if (targetKeys.has(cpKey) && sameName && sameCost) {
-                    batch.update(db.collection('companyProducts').doc(cp.id), updatePayload);
-                    updatedDocIds.add(cp.id);
+                const cpName = cleanCompanyText(cp.productName || cp.name || '');
+                const sameName = cpName === origName || (origNameKey && normalizeKey(cpName) === origNameKey);
+                if (targetKeys.has(cpKey) && sameName && isSameCost(cp)) {
+                    docIdsToUpdate.add(cp.id);
                 }
             });
         }
 
-        await batch.commit();
+        const idsArray = Array.from(docIdsToUpdate);
+        for (let i = 0; i < idsArray.length; i += 450) {
+            const batch = db.batch();
+            idsArray.slice(i, i + 450).forEach(id => {
+                batch.update(db.collection('companyProducts').doc(id), updatePayload);
+            });
+            await batch.commit();
+        }
 
         rawCompanyProducts = rawCompanyProducts.map(cp =>
-            updatedDocIds.has(cp.id)
+            docIdsToUpdate.has(cp.id)
                 ? { ...cp, productName, name: productName, price, specialPrice: price, unit, cost: costFieldValue, sku }
                 : cp
         );
 
-        if (selectedSpecialProducts[docId]) {
-            selectedSpecialProducts[docId] = {
-                ...selectedSpecialProducts[docId],
-                name: productName,
-                price,
-                unit,
-                sku
-            };
-            updateSelectedBadgeCount();
-        }
+        docIdsToUpdate.forEach(id => {
+            if (selectedSpecialProducts[id]) {
+                selectedSpecialProducts[id] = {
+                    ...selectedSpecialProducts[id],
+                    name: productName,
+                    price,
+                    unit,
+                    cost: costFieldValue,
+                    sku
+                };
+            }
+        });
+        updateSelectedBadgeCount();
 
         closeEditSpecialProductModal();
         rebuildDirectoryFromSources();
-        showToast(`แก้ไข "${productName}" เรียบร้อยแล้ว`);
+        showToast(
+            docIdsToUpdate.size > 1
+                ? `แก้ไข "${productName}" ในกลุ่มบริษัทที่ผูกกัน ${docIdsToUpdate.size} รายการเรียบร้อยแล้ว`
+                : `แก้ไข "${productName}" เรียบร้อยแล้ว`
+        );
     } catch (err) {
         console.error('Edit special product error:', err);
         showToast('แก้ไขรายการสินค้าไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
