@@ -904,11 +904,61 @@
         }
 
         // =========================================================================
-        // Password Confirmation Handler for Edit & Delete Actions
+        // // =========================================================================
+        // Session Password Confirmation Handler (ใส่รหัสผ่านครั้งเดียวต่อเซสชัน)
         // =========================================================================
         let pendingActionCallback = null;
+        const PASSWORD_UNLOCK_DURATION_MS = 30 * 60 * 1000; // 30 นาที (เปลี่ยนหรือตั้งเป็น null หากต้องการให้จำจนกว่าจะปิดแท็บ)
 
-        function requestPasswordAndConfirm(callback) {
+        function getPasswordSessionKey() {
+            const uid = currentUser?.uid || 'guest';
+            return `pwd_verified_${uid}`;
+        }
+
+        function isPasswordVerifiedInSession() {
+            if (!currentUser) return false;
+            try {
+                const raw = sessionStorage.getItem(getPasswordSessionKey());
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.verifiedAt) return false;
+                if (PASSWORD_UNLOCK_DURATION_MS && (Date.now() - parsed.verifiedAt > PASSWORD_UNLOCK_DURATION_MS)) {
+                    sessionStorage.removeItem(getPasswordSessionKey());
+                    return false;
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function markPasswordVerifiedInSession() {
+            if (!currentUser) return;
+            try {
+                sessionStorage.setItem(getPasswordSessionKey(), JSON.stringify({
+                    verifiedAt: Date.now()
+                }));
+            } catch (e) {
+                console.warn('Cannot save password session state:', e);
+            }
+        }
+
+        function clearPasswordVerifiedInSession() {
+            try {
+                if (currentUser?.uid) {
+                    sessionStorage.removeItem(`pwd_verified_${currentUser.uid}`);
+                }
+            } catch (e) {}
+        }
+
+        async function requestPasswordAndConfirm(callback) {
+            if (isPasswordVerifiedInSession()) {
+                if (typeof callback === 'function') {
+                    await callback();
+                }
+                return;
+            }
+
             pendingActionCallback = callback;
             const pwdInput = document.getElementById('confirm-action-password');
             const errBox = document.getElementById('password-confirm-error');
@@ -923,60 +973,61 @@
         }
 
         async function submitPasswordConfirmation() {
-    const pwdInput = document.getElementById('confirm-action-password');
-    const errBox = document.getElementById('password-confirm-error');
-    const errText = document.getElementById('password-confirm-error-text');
-    const submitBtn = document.getElementById('btn-confirm-action-submit');
-    const password = pwdInput ? pwdInput.value : '';
+            const pwdInput = document.getElementById('confirm-action-password');
+            const errBox = document.getElementById('password-confirm-error');
+            const errText = document.getElementById('password-confirm-error-text');
+            const submitBtn = document.getElementById('btn-confirm-action-submit');
+            const password = pwdInput ? pwdInput.value : '';
 
-    if (!password) {
-        if (errText) errText.textContent = 'กรุณากรอกรหัสผ่าน';
-        if (errBox) errBox.classList.remove('hidden');
-        return;
-    }
+            if (!password) {
+                if (errText) errText.textContent = 'กรุณากรอกรหัสผ่าน';
+                if (errBox) errBox.classList.remove('hidden');
+                return;
+            }
 
-    if (!currentUser || !currentUser.email) {
-        if (errText) errText.textContent = 'ไม่พบข้อมูลบัญชีผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่';
-        if (errBox) errBox.classList.remove('hidden');
-        return;
-    }
+            if (!currentUser || !currentUser.email) {
+                if (errText) errText.textContent = 'ไม่พบข้อมูลบัญชีผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่';
+                if (errBox) errBox.classList.remove('hidden');
+                return;
+            }
 
-    if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...';
-    }
-    if (errBox) errBox.classList.add('hidden');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...';
+            }
+            if (errBox) errBox.classList.add('hidden');
 
-    try {
-        const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, password);
-        await currentUser.reauthenticateWithCredential(credential);
+            try {
+                const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, password);
+                await currentUser.reauthenticateWithCredential(credential);
 
-        closePasswordConfirmModal();
+                markPasswordVerifiedInSession();
+                closePasswordConfirmModal();
 
-        if (pendingActionCallback) {
-            const callbackToRun = pendingActionCallback;
-            pendingActionCallback = null;
-            await callbackToRun();
+                if (pendingActionCallback) {
+                    const callbackToRun = pendingActionCallback;
+                    pendingActionCallback = null;
+                    await callbackToRun();
+                }
+            } catch (error) {
+                console.error("Password confirmation error:", error);
+                let msg = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
+                if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                    msg = "รหัสผ่านไม่ถูกต้อง";
+                } else if (error.code === 'auth/too-many-requests') {
+                    msg = "พยายามกรอกรหัสผ่านหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่";
+                } else if (error.code === 'auth/network-request-failed') {
+                    msg = "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้";
+                }
+                if (errText) errText.textContent = msg;
+                if (errBox) errBox.classList.remove('hidden');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'ยืนยัน';
+                }
+            }
         }
-    } catch (error) {
-        console.error("Password confirmation error:", error);
-        let msg = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
-        if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            msg = "รหัสผ่านไม่ถูกต้อง";
-        } else if (error.code === 'auth/too-many-requests') {
-            msg = "พยายามกรอกรหัสผ่านหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่";
-        } else if (error.code === 'auth/network-request-failed') {
-            msg = "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้";
-        }
-        if (errText) errText.textContent = msg;
-        if (errBox) errBox.classList.remove('hidden');
-    } finally {
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'ยืนยัน';
-        }
-    }
-}
 
         // =========================================================================
         // 1. Firebase Configuration & Initialization
