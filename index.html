@@ -1535,7 +1535,7 @@
                         return {
                             name: sub.productName || sub.itemName || sub.name || 'สินค้า',
                             qty: qty,
-                            unit: sub.unit || 'ชิ้น',
+                            unit: sub.unit || 'Pcs',
                             price: price,
                             total: lineTotal
                         };
@@ -1547,7 +1547,7 @@
                     itemsList.push({
                         name: del.productName || del.item,
                         qty: qty,
-                        unit: del.unit || 'ชิ้น',
+                        unit: del.unit || 'Pcs',
                         price: price,
                         total: orderTotal
                     });
@@ -1585,7 +1585,7 @@
                     id: cp.id,
                     productName: cp.productName || cp.name || 'สินค้า',
                     specialPrice: Number(cp.price || cp.specialPrice || 0),
-                    unit: cp.unit || 'ชิ้น',
+                    unit: cp.unit || 'Pcs',
                     cost: cp.cost ?? cp.sku ?? cp.code ?? '',
                     sku: cp.sku || cp.code || ''
                 });
@@ -2402,7 +2402,7 @@
                 selectedSpecialProducts[productId] = {
                     name: productName,
                     price: price,
-                    unit: unit || 'ชิ้น',
+                    unit: unit || 'Pcs',
                     sku: sku || '',
                     order: nextOrder
                 };
@@ -2416,7 +2416,7 @@
 			const productId = el.getAttribute('data-product-id') || '';
 			const productName = el.getAttribute('data-product-name') || 'สินค้า';
 			const price = Number(el.getAttribute('data-product-price') || 0);
-			const unit = el.getAttribute('data-product-unit') || 'ชิ้น';
+			const unit = el.getAttribute('data-product-unit') || 'Pcs';
 			const sku = el.getAttribute('data-product-sku') || '';
 
 			toggleSpecialProductSelection(productId, productName, price, unit, sku);
@@ -2431,7 +2431,7 @@
                     selectedSpecialProducts[id] = {
                         name: sp.productName,
                         price: sp.specialPrice,
-                        unit: sp.unit || 'ชิ้น',
+                        unit: sp.unit || 'Pcs',
                         sku: sp.sku || '',
                         order: nextOrder
                     };
@@ -2500,7 +2500,7 @@
             desc: item.name,
             model: item.sku || '',
             qty: 1,
-            unit: item.unit || 'ชิ้น',
+            unit: item.unit || 'Pcs',
             price: Number(item.price) || 0
         }))
     };
@@ -2586,7 +2586,7 @@
                             class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
                     </div>
                     <div class="sm:col-span-2">
-                        <input type="text" name="bi_unit" value="${escapeHtml(item.unit || 'ชิ้น')}" placeholder="หน่วย" 
+                        <input type="text" name="bi_unit" value="${escapeHtml(item.unit || 'Pcs')}" placeholder="หน่วย" 
                             class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
                     </div>
                     <div class="sm:col-span-3">
@@ -2625,7 +2625,7 @@
             itemRows.forEach(row => {
                 const name = row.querySelector('input[name="bi_name"]')?.value.trim() || 'สินค้า';
                 const qty = Number(row.querySelector('input[name="bi_qty"]')?.value || 1);
-                const unit = row.querySelector('input[name="bi_unit"]')?.value.trim() || 'ชิ้น';
+                const unit = row.querySelector('input[name="bi_unit"]')?.value.trim() || 'Pcs';
                 const price = Number(row.querySelector('input[name="bi_price"]')?.value || 0);
                 const lineTotal = qty * price;
                 totalAmount += lineTotal;
@@ -3015,7 +3015,7 @@ spList.innerHTML = filtered.map((sp, idx) => {
     const selectedItem = selectedSpecialProducts[productId];
     const isSelected = !!selectedItem;
     const orderNum = isSelected ? selectedItem.order : '';
-    const unitText = sp.unit || 'ชิ้น';
+    const unitText = sp.unit || 'Pcs';
     const priceNum = Number(sp.specialPrice) || 0;
     const rawCost = sp.cost ?? sp.sku ?? '';
     const costLabel = formatCostText(rawCost);
@@ -3088,7 +3088,7 @@ ${sp.id ? `
     if (selectedEntries.length > 0) {
         itemsToPrint = selectedEntries.map(item => ({
             productName: item.name,
-            unit: item.unit || 'ชิ้น',
+            unit: item.unit || 'Pcs',
             specialPrice: Number(item.price) || 0
         }));
     } else {
@@ -3107,7 +3107,7 @@ ${sp.id ? `
         <tr>
             <td style="text-align: center;">${idx + 1}</td>
             <td>${escapeHtml(item.productName)}</td>
-            <td style="text-align: center;">${escapeHtml(item.unit || 'ชิ้น')}</td>
+            <td style="text-align: center;">${escapeHtml(item.unit || 'Pcs')}</td>
             <td style="text-align: right;">${(Number(item.specialPrice) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
         </tr>
     `).join('');
@@ -3382,7 +3382,7 @@ function closeDetailModal() {
     const sku = costInput;
     const rawPrice = (priceInput?.value ?? '').trim();
     const price = Number(rawPrice);
-    const unit = (unitInput?.value || 'ชิ้น').trim() || 'ชิ้น';
+    const unit = (unitInput?.value || 'Pcs').trim() || 'Pcs';
 
     if (!productName) {
         showToast('กรุณากรอกชื่อสินค้า', 'error');
@@ -3449,7 +3449,7 @@ function closeDetailModal() {
         if (nameInput) nameInput.value = '';
         if (skuInput) skuInput.value = '';
         if (priceInput) priceInput.value = '';
-        if (unitInput) unitInput.value = 'ชิ้น';
+        if (unitInput) unitInput.value = 'Pcs';
 
         if (groupTargets.length > 1) {
             showToast(`เพิ่ม "${productName}" ให้กลุ่มเดียวกัน ${groupTargets.length} บริษัทเรียบร้อยแล้ว`);
@@ -3551,7 +3551,7 @@ function openEditSpecialProductModal(encodedProductId) {
         document.getElementById('edit-sp-name').value = sp.productName || '';
         document.getElementById('edit-sp-sku').value = currentCost === '' ? '' : String(currentCost);
         document.getElementById('edit-sp-price').value = Number(sp.specialPrice) || 0;
-        document.getElementById('edit-sp-unit').value = sp.unit || 'ชิ้น';
+        document.getElementById('edit-sp-unit').value = sp.unit || 'Pcs';
 
         document.getElementById('edit-special-product-modal').classList.remove('hidden');
         document.getElementById('edit-sp-name').focus();
@@ -3580,7 +3580,7 @@ async function saveEditedSpecialProduct() {
     const sku = costInput;
     const rawPrice = (document.getElementById('edit-sp-price').value ?? '').trim();
     const price = Number(rawPrice);
-    const unit = (document.getElementById('edit-sp-unit').value || 'ชิ้น').trim() || 'ชิ้น';
+    const unit = (document.getElementById('edit-sp-unit').value || 'Pcs').trim() || 'Pcs';
 
     if (!docId) {
         showToast('ไม่พบรหัสรายการสินค้าในฐานข้อมูล', 'error');
