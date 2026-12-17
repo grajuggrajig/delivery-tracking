@@ -904,6 +904,98 @@
         }
     }
 
+	function bindAutoMarkupPrice(costSelector, priceSelector, markupRate = 0.15, options = {}) {
+    const costEl = document.querySelector(costSelector);
+    const priceEl = document.querySelector(priceSelector);
+    if (!costEl || !priceEl) return;
+
+    const { resetOnSubmitSelector = null, editIdSelector = null } = options;
+    let isPriceManuallyEdited = false;
+    let isProgrammaticUpdate = false;
+
+    const isInEditMode = () => {
+        if (!editIdSelector) return false;
+        const editEl = document.querySelector(editIdSelector);
+        return Boolean(editEl && String(editEl.value || '').trim() !== '');
+    };
+
+    const syncManualFlagFromExistingPrice = () => {
+        const hasExistingPrice = String(priceEl.value || '').trim() !== '';
+        isPriceManuallyEdited = hasExistingPrice;
+    };
+
+    // เมื่อผู้ใช้พิมพ์ในช่องราคาขายเอง ให้ถือว่ากำหนดราคาขายเอง (ไม่ทับซ้ำอัตโนมัติ)
+    priceEl.addEventListener('input', () => {
+        if (isProgrammaticUpdate) return;
+        const hasPrice = String(priceEl.value || '').trim() !== '';
+        isPriceManuallyEdited = hasPrice;
+    });
+
+    // คำนวณราคาขาย (+15%) เฉพาะตอนที่ผู้ใช้พิมพ์ลงช่องต้นทุน
+    costEl.addEventListener('input', () => {
+        const rawCost = String(costEl.value || '').replace(/,/g, '').trim();
+        if (rawCost === '') {
+            if (!isPriceManuallyEdited) {
+                isProgrammaticUpdate = true;
+                priceEl.value = '';
+                isProgrammaticUpdate = false;
+            }
+            return;
+        }
+
+        const costNum = Number(rawCost);
+        if (Number.isNaN(costNum) || costNum < 0) return;
+
+        // คำนวณ +15% เฉพาะเมื่อยังไม่ได้แก้ราคาขายเอง หรือช่องราคาขายยังว่างอยู่
+        if (!isPriceManuallyEdited || String(priceEl.value || '').trim() === '') {
+            const calculatedPrice = Number((costNum * (1 + markupRate)).toFixed(2));
+            isProgrammaticUpdate = true;
+            priceEl.value = calculatedPrice;
+            isProgrammaticUpdate = false;
+            isPriceManuallyEdited = false;
+        }
+    });
+
+    // เมื่อกดปุ่มบันทึก ให้รีเซ็ตสถานะสำหรับรายการถัดไป
+    if (resetOnSubmitSelector) {
+        const submitBtn = document.querySelector(resetOnSubmitSelector);
+        if (submitBtn) {
+            submitBtn.addEventListener('click', () => {
+                isPriceManuallyEdited = false;
+            });
+        }
+    }
+
+    // รองรับกรณีเปิดโหมดแก้ไขสินค้าเก่าที่มีราคาขายอยู่แล้ว
+    if (editIdSelector) {
+        const editEl = document.querySelector(editIdSelector);
+        if (editEl) {
+            const editObserver = new MutationObserver(() => {
+                if (isInEditMode()) {
+                    syncManualFlagFromExistingPrice();
+                } else {
+                    isPriceManuallyEdited = false;
+                }
+            });
+            editObserver.observe(editEl, { attributes: true, attributeFilter: ['value'] });
+        }
+    }
+
+    costEl.addEventListener('focus', () => {
+        if (String(priceEl.value || '').trim() === '') {
+            isPriceManuallyEdited = false;
+        }
+    });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    bindAutoMarkupPrice('#product-cost', '#product-price', 0.15, {
+        resetOnSubmitSelector: '#submit-product-btn',
+        editIdSelector: '#editing-product-id'
+    });
+});
+
+
     // ==========================================
     // ระบบ Toast Notification
     // ==========================================
