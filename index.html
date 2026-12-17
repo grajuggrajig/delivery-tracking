@@ -3769,6 +3769,80 @@ function formatCostText(val) {
     if (num === null) return '';
     return `ต้นทุน ฿${num.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 }
+function bindAutoMarkupPrice(costSelector, priceSelector, markupRate = 0.15, options = {}) {
+    const costEl = document.querySelector(costSelector);
+    const priceEl = document.querySelector(priceSelector);
+    if (!costEl || !priceEl) return;
+
+    const { resetOnSubmitSelector = null } = options;
+    let isPriceManuallyEdited = false;
+    let isProgrammaticUpdate = false;
+
+    const syncManualFlagFromExistingPrice = () => {
+        const hasExistingPrice = String(priceEl.value || '').trim() !== '';
+        isPriceManuallyEdited = hasExistingPrice;
+    };
+
+    // เมื่อผู้ใช้พิมพ์ในช่องราคาขายเอง ให้ถือว่ากำหนดราคาขายเอง (ไม่ทับซ้ำอัตโนมัติ)
+    priceEl.addEventListener('input', () => {
+        if (isProgrammaticUpdate) return;
+        const hasPrice = String(priceEl.value || '').trim() !== '';
+        isPriceManuallyEdited = hasPrice;
+    });
+
+    // คำนวณราคาขาย (+15%) เฉพาะตอนที่ผู้ใช้พิมพ์ลงช่องต้นทุน
+    costEl.addEventListener('input', () => {
+        const rawCost = String(costEl.value || '').replace(/,/g, '').trim();
+        if (rawCost === '') {
+            if (!isPriceManuallyEdited) {
+                isProgrammaticUpdate = true;
+                priceEl.value = '';
+                isProgrammaticUpdate = false;
+            }
+            return;
+        }
+
+        const costNum = Number(rawCost);
+        if (Number.isNaN(costNum) || costNum < 0) return;
+
+        // คำนวณ +15% เฉพาะเมื่อยังไม่ได้แก้ราคาขายเอง หรือช่องราคาขายยังว่างอยู่
+        if (!isPriceManuallyEdited || String(priceEl.value || '').trim() === '') {
+            const calculatedPrice = Number((costNum * (1 + markupRate)).toFixed(2));
+            isProgrammaticUpdate = true;
+            priceEl.value = calculatedPrice;
+            isProgrammaticUpdate = false;
+            isPriceManuallyEdited = false;
+        }
+    });
+
+    // เมื่อกดปุ่มเพิ่มด่วน ให้รีเซ็ตสถานะสำหรับรายการถัดไป
+    if (resetOnSubmitSelector) {
+        const submitBtn = document.querySelector(resetOnSubmitSelector);
+        if (submitBtn) {
+            submitBtn.addEventListener('click', () => {
+                isPriceManuallyEdited = false;
+            });
+        }
+    }
+
+    // รองรับกรณีเปิด Modal แก้ไขที่มีค่าเดิมอยู่แล้ว
+    const observer = new MutationObserver(() => {
+        syncManualFlagFromExistingPrice();
+    });
+    observer.observe(priceEl, { attributes: true, attributeFilter: ['value'] });
+    costEl.addEventListener('focus', () => {
+        if (String(priceEl.value || '').trim() === '') {
+            isPriceManuallyEdited = false;
+        }
+    });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    bindAutoMarkupPrice('#quick-sp-sku', '#quick-sp-price', 0.15, {
+        resetOnSubmitSelector: '#btn-quick-add-sp'
+    });
+    bindAutoMarkupPrice('#edit-sp-sku', '#edit-sp-price', 0.15);
+});
     </script>
 </body>
 </html>
