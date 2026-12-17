@@ -2800,7 +2800,8 @@
             if (!comp) return;
 
             currentOpenCompany = comp;
-            resetDetailSectionsToHidden();
+            resetQuickSpecialProductInputs();
+			resetDetailSectionsToHidden();
 
             const addProductBtn = document.getElementById('btn-goto-add-product');
             if (addProductBtn) {
@@ -3228,10 +3229,27 @@ ${sp.id ? `
             renderDetailSpecialPrices();
         }
 
-        function closeDetailModal() {
-            currentOpenCompany = null;
-            document.getElementById('detail-modal').classList.add('hidden');
-        }
+        function resetQuickSpecialProductInputs() {
+    const nameEl = document.getElementById('quick-sp-name');
+    const skuEl = document.getElementById('quick-sp-sku');
+    const priceEl = document.getElementById('quick-sp-price');
+    const unitEl = document.getElementById('quick-sp-unit');
+
+    if (nameEl) nameEl.value = '';
+    if (skuEl) skuEl.value = '';
+    if (priceEl) priceEl.value = '';
+    if (unitEl) unitEl.value = 'Pcs';
+
+    // ส่ง event input เพื่อให้ bindAutoMarkupPrice รีเซ็ตสถานะการแก้ไขราคาเองด้วย
+    if (skuEl) skuEl.dispatchEvent(new Event('input'));
+    if (priceEl) priceEl.dispatchEvent(new Event('input'));
+}
+
+function closeDetailModal() {
+    resetQuickSpecialProductInputs();
+    currentOpenCompany = null;
+    document.getElementById('detail-modal').classList.add('hidden');
+}
 
         document.getElementById('search-input').addEventListener('input', (e) => {
             const clearBtn = document.getElementById('clear-search');
@@ -3843,6 +3861,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     bindAutoMarkupPrice('#edit-sp-sku', '#edit-sp-price', 0.15);
 });
+
     </script>
 </body>
 </html>
