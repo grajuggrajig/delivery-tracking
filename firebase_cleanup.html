@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Firebase Development Data Cleanup Tool</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // กรองเฉพาะคำเตือน dev ของ Tailwind CDN ในหน้าเว็บนี้
+        (function () {
+            const origWarn = console.warn.bind(console);
+            console.warn = function (...args) {
+                const msg = args.map(a => String(a)).join(' ');
+                if (msg.includes('cdn.tailwindcss.com should not be used in production')) return;
+                origWarn(...args);
+            };
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Firebase App & Firestore / Auth / Storage SDK (Compat v9.22.0) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -12,9 +23,9 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
     <style>
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            background: linear-gradient(135deg, #eafaf1 0%, #fff1f6 100%); 
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #eafaf1 0%, #fff1f6 100%);
         }
     </style>
 </head>
@@ -28,9 +39,9 @@
                     <span>🧹</span>
                     <span>Firebase Development Data Cleanup & Image Purge</span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1">เครื่องมือล้างข้อมูลขยะ ลบรูปภาพลูกค้า/ผู้ติดต่อ และเลือกติ๊กเฉพาะรายการที่ต้องการลบพร้อมระบบยืนยันรหัสผ่าน</p>
+                <p class="text-xs text-slate-400 mt-1">เครื่องมือล้างข้อมูลขยะ ลบรูปภาพลูกค้า/ผู้ติดต่อ รวมชื่อซ้ำ และเลือกติ๊กเฉพาะรายการพร้อมระบบยืนยันรหัสผ่าน</p>
             </div>
-            
+
             <div class="flex items-center gap-2 self-end md:self-auto">
                 <div class="relative">
                     <button onclick="toggleQuickMenu()" id="btn-quick-menu" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50/70 hover:bg-teal-100 border border-teal-200/70 rounded-xl sm:rounded-2xl transition-all shadow-2xs">
@@ -135,10 +146,14 @@
             <div class="bg-white p-5 rounded-3xl shadow-sm border border-teal-100 space-y-4 md:col-span-1">
                 <h3 class="text-sm font-bold text-teal-800">📂 เลือกหมวดหมู่ข้อมูล</h3>
                 <div class="space-y-2 text-xs font-semibold">
-					<label class="flex items-center gap-2 p-2 rounded-xl bg-indigo-50/60 border border-indigo-100 cursor-pointer hover:bg-indigo-100/50 text-xs">
-    <input type="checkbox" id="filter-duplicate-companies" class="accent-indigo-600">
-    <span class="text-indigo-900 font-semibold">🔗 รวมชื่อบริษัทที่สะกดต่างกัน/ช่องว่างซ้ำ</span>
-</label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-amber-50/70 border border-amber-200/80 cursor-pointer hover:bg-amber-100/60 text-xs">
+                        <input type="checkbox" id="filter-duplicate-products" onchange="handleModeCheckboxChange('product')" class="accent-amber-600">
+                        <span class="text-amber-950 font-semibold">📦 ค้นหาสินค้าซ้ำ</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-indigo-50/60 border border-indigo-100 cursor-pointer hover:bg-indigo-100/50 text-xs">
+                        <input type="checkbox" id="filter-duplicate-companies" onchange="handleModeCheckboxChange('company')" class="accent-indigo-600">
+                        <span class="text-indigo-900 font-semibold">🔗 รวมชื่อบริษัทซ้ำ</span>
+                    </label>
                     <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:bg-teal-50/50 transition">
                         <input type="checkbox" name="target-col" value="customers" checked class="accent-teal-600">
                         <span>👥 รายชื่อลูกค้า (customers)</span>
@@ -168,7 +183,7 @@
                 <!-- เงื่อนไขการค้นหาพิเศษเพิ่มเติม -->
                 <div class="space-y-2 pt-2 border-t border-slate-100">
                     <label class="block text-xs font-bold text-teal-800 mb-1">⚙️ เงื่อนไขพิเศษ (Advanced Filters)</label>
-                    
+
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-teal-50/40 border border-teal-100 cursor-pointer hover:bg-teal-50 text-xs">
                         <input type="checkbox" id="filter-no-products" class="accent-teal-600">
                         <span class="text-teal-900 font-semibold">🔍 เฉพาะบริษัทที่ "ไม่มีสินค้า" ผูกอยู่</span>
@@ -197,16 +212,16 @@
 
                 <div>
                     <label class="block text-xs font-bold text-teal-800 mb-1">🔍 ค้นหาเฉพาะคำ (Keyword Filter)</label>
-                    <input type="text" id="filter-keyword" placeholder="เช่น demo, abc (เว้นว่างได้)" class="w-full px-3 py-2 text-xs border border-teal-200 rounded-xl outline-none focus:ring-2 focus:ring-teal-400">
+                    <input type="text" id="filter-keyword" placeholder="เช่น คลิปดำ, 110, demo (เว้นว่างได้)" class="w-full px-3 py-2 text-xs border border-teal-200 rounded-xl outline-none focus:ring-2 focus:ring-teal-400">
                 </div>
-<div class="sticky bottom-4 z-20 pt-2 bg-white/95 backdrop-blur-md rounded-2xl">
-    <button onclick="scanDatabase()" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-md transition">
-        🔍 สแกนหาข้อมูลตามเงื่อนไข
-    </button>
-</div>
+                <div class="sticky bottom-4 z-20 pt-2 bg-white/95 backdrop-blur-md rounded-2xl">
+                    <button onclick="scanDatabase()" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-md transition">
+                        🔍 สแกนหาข้อมูลตามเงื่อนไข
+                    </button>
+                </div>
             </div>
 
-            <!-- ผลการสแกนและรายการที่จะลบ -->
+            <!-- ผลการสแกนและรายการที่จะลบ/รวม -->
             <div class="bg-white p-5 rounded-3xl shadow-sm border border-teal-100 flex flex-col justify-between md:col-span-2">
                 <div>
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
@@ -218,20 +233,20 @@
                             <span id="scan-count-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 font-bold ml-2">0 รายการ</span>
                         </div>
                     </div>
-                    <div id="scan-results-container" class="space-y-2 max-h-[320px] overflow-y-auto pr-1 text-xs border border-teal-50 rounded-2xl p-3 bg-teal-50/20">
+                    <div id="scan-results-container" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1 text-xs border border-teal-50 rounded-2xl p-3 bg-teal-50/20">
                         <div class="text-center py-12 text-slate-400">ยังไม่ได้สแกนข้อมูล กรุณากดปุ่ม "สแกนหาข้อมูลตามเงื่อนไข"</div>
                     </div>
                 </div>
 
-<!-- กล่องลอยมุมขวาล่าง: คำเตือน + ปุ่มลบอยู่คู่กันและลอยตามหน้าจอ -->
-<div class="fixed bottom-4 right-4 md:right-8 z-30 max-w-[calc(100vw-2rem)] sm:max-w-lg bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-xl border border-rose-100 flex items-center justify-between gap-3">
-    <div class="text-[11px] text-slate-500 leading-snug">
-        ⚠️ <span class="font-bold text-rose-500">คำเตือน:</span> จะลบข้อมูลรวมถึงรูปภาพที่เกี่ยวข้องในรายการที่เลือก
-    </div>
-    <button id="delete-btn" onclick="openPasswordModal()" disabled class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
-        🗑️ ลบรายการที่เลือก (0)
-    </button>
-</div>
+                <!-- กล่องลอยมุมขวาล่าง: คำเตือน + ปุ่มดำเนินการอยู่คู่กันและลอยตามหน้าจอ -->
+                <div class="fixed bottom-4 right-4 md:right-8 z-30 max-w-[calc(100vw-2rem)] sm:max-w-lg bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-xl border border-rose-100 flex items-center justify-between gap-3">
+                    <div id="action-warning-text" class="text-[11px] text-slate-500 leading-snug">
+                        ⚠️ <span class="font-bold text-rose-500">คำเตือน:</span> จะลบข้อมูลรวมถึงรูปภาพที่เกี่ยวข้องในรายการที่เลือก
+                    </div>
+                    <button id="delete-btn" onclick="openPasswordModal()" disabled class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+                        🗑️ ลบรายการที่เลือก (0)
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -243,13 +258,13 @@
                 <h3 class="text-sm font-bold text-teal-800">🔐 ยืนยันรหัสผ่านเพื่อความปลอดภัย</h3>
                 <button onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p class="text-xs text-slate-500">กรุณากรอกรหัสผ่านบัญชีปัจจุบันของคุณ (<span id="current-user-email-label" class="font-semibold text-slate-700"></span>) เพื่อยืนยันการลบข้อมูลและรูปภาพ</p>
-            
-            <div id="modal-error-box" class="hidden p-3 rounded-xl bg-pink-50 text-pink-700 text-xs"></div>
+            <p id="password-modal-desc" class="text-xs text-slate-500">กรุณากรอกรหัสผ่านบัญชีปัจจุบันของคุณ (<span id="current-user-email-label" class="font-semibold text-slate-700"></span>) เพื่อยืนยันการลบข้อมูลและรูปภาพ</p>
+
+            <div id="modal-error-box" class="hidden p-3 rounded-xl bg-pink-50 text-pink-700 text-xs space-y-1.5"></div>
 
             <div>
                 <label class="block text-xs font-semibold text-teal-800 mb-1">รหัสผ่าน (Password)</label>
-                <input type="password" id="confirm-password-input" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-teal-200 rounded-xl text-sm outline-none focus:border-teal-500">
+                <input type="password" id="confirm-password-input" onkeydown="if(event.key==='Enter') verifyAndExecuteDelete()" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-teal-200 rounded-xl text-sm outline-none focus:border-teal-500">
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-2">
@@ -290,11 +305,11 @@
             const statusText = document.getElementById('auth-status-text');
             const loginBtn = document.getElementById('quick-login-btn');
             if (user) {
-                statusText.innerHTML = `✅ เข้าสู่ระบบแล้วในนาม: <b>${user.email}</b>`;
+                statusText.innerHTML = `✅ เข้าสู่ระบบแล้วในนาม: <b>${escapeHTML(user.email)}</b>`;
                 loginBtn.classList.add('hidden');
                 document.getElementById('current-user-email-label').textContent = user.email;
             } else {
-                statusText.innerHTML = `❌ ยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบก่อนทำการลบข้อมูล`;
+                statusText.innerHTML = `❌ ยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบก่อนทำการลบหรือแก้ไขข้อมูล`;
                 loginBtn.classList.remove('hidden');
             }
         });
@@ -303,281 +318,736 @@
             window.location.href = 'login.html';
         }
 
-function cleanCompanyName(raw) {
-    if (!raw) return '';
-    return String(raw)
-        .normalize('NFKC')
-        .replace(/\s+/g, ' ')
-        .trim();
-}
-
-function buildCompanyMergeKey(raw) {
-    const cleaned = cleanCompanyName(raw);
-    if (!cleaned) return '';
-    return cleaned
-        .toLocaleLowerCase('th-TH')
-        .replace(/^บริษัท\s+/u, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-}
-
-function pickCanonicalCompanyName(names) {
-    // เลือกชื่อที่ขึ้นต้นด้วย "บริษัท " และยาว/สมบูรณ์ที่สุดเป็นชื่อหลัก
-    const cleanedList = names.map(cleanCompanyName).filter(Boolean);
-    if (!cleanedList.length) return '';
-    return cleanedList.sort((a, b) => {
-        const aHasPrefix = /^บริษัท\s+/u.test(a) ? 1 : 0;
-        const bHasPrefix = /^บริษัท\s+/u.test(b) ? 1 : 0;
-        if (bHasPrefix !== aHasPrefix) return bHasPrefix - aHasPrefix;
-        return b.length - a.length;
-    })[0];
-}
-
-async function scanDuplicateCompanyVariants() {
-    const container = document.getElementById('scan-results-container');
-    const badge = document.getElementById('scan-count-badge');
-    const deleteBtn = document.getElementById('delete-btn');
-    const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
-
-    container.innerHTML = '<div class="text-center py-12 text-indigo-600 animate-pulse">กำลังตรวจสอบชื่อบริษัทที่สะกดต่างกันเล็กน้อยหรือมีช่องว่างซ้ำ...</div>';
-    scannedItemsMap.clear();
-
-    const groupsByKey = new Map();
-
-    function addVariant(colName, docId, data, rawName) {
-        const cleanName = cleanCompanyName(rawName);
-        const key = buildCompanyMergeKey(cleanName);
-        if (!cleanName || !key) return;
-
-        if (!groupsByKey.has(key)) {
-            groupsByKey.set(key, {
-                key,
-                names: new Set(),
-                docs: []
-            });
-        }
-        const grp = groupsByKey.get(key);
-        grp.names.add(cleanName);
-        grp.docs.push({ collection: colName, id: docId, data, rawName: cleanName });
-    }
-
-    const [compSnap, delSnap, prodSnap] = await Promise.all([
-        db.collection('companies').get().catch(() => ({ forEach: () => {} })),
-        db.collection('deliveries').get().catch(() => ({ forEach: () => {} })),
-        db.collection('companyProducts').get().catch(() => ({ forEach: () => {} }))
-    ]);
-
-    compSnap.forEach(doc => {
-        const d = doc.data() || {};
-        addVariant('companies', doc.id, d, d.companyName || d.name || '');
-    });
-    delSnap.forEach(doc => {
-        const d = doc.data() || {};
-        addVariant('deliveries', doc.id, d, d.companyName || d.company || '');
-    });
-    prodSnap.forEach(doc => {
-        const d = doc.data() || {};
-        addVariant('companyProducts', doc.id, d, d.companyName || d.company || '');
-    });
-
-    container.innerHTML = '';
-    let groupCount = 0;
-
-    groupsByKey.forEach((grp, key) => {
-        const distinctNames = Array.from(grp.names);
-        // เลือกเฉพาะกลุ่มที่มีชื่อต่างกันเกิน 1 แบบ หรือมีช่องว่างซ้ำ/ช่องว่างหัวท้ายในชื่อเดิม
-        const hasSpacingOrVariantIssue =
-            distinctNames.length > 1 ||
-            grp.docs.some(item => {
-                const orig = String(item.data.companyName || item.data.name || item.data.company || '');
-                return orig !== cleanCompanyName(orig);
-            });
-
-        if (!hasSpacingOrVariantIssue) return;
-
-        const groupTextLower = `${key} ${distinctNames.join(' ')}`.toLowerCase();
-        if (keyword && !groupTextLower.includes(keyword)) return;
-
-        groupCount++;
-        const canonicalName = pickCanonicalCompanyName(distinctNames);
-        const uniqueKey = `merge_group_${key}`;
-
-        scannedItemsMap.set(uniqueKey, {
-            isMergeGroup: true,
-            mergeKey: key,
-            canonicalName,
-            variants: distinctNames,
-            docs: grp.docs,
-            title: canonicalName,
-            imageUris: []
-        });
-
-        const itemDiv = document.createElement('div');
-        itemDiv.className = 'flex items-center justify-between p-2.5 bg-white rounded-xl border border-indigo-100 hover:border-indigo-300 transition shadow-2xs';
-        itemDiv.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0 pr-2">
-                <input type="checkbox" id="chk_${uniqueKey}" value="${uniqueKey}" onchange="updateSelectedCount()" class="item-checkbox accent-indigo-600 w-4 h-4 cursor-pointer" checked>
-                <div class="min-w-0">
-                    <div class="font-bold text-slate-800 truncate">รวมเป็น: ${escapeHTML(canonicalName)}</div>
-                    <div class="text-[10px] text-slate-500 truncate">ชื่อที่พบ (${grp.docs.length} เอกสาร): ${escapeHTML(distinctNames.join(' | '))}</div>
-                </div>
-            </div>
-            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg font-bold shrink-0 border border-indigo-100">🔗 รวมชื่อซ้ำ</span>
-        `;
-        container.appendChild(itemDiv);
-    });
-
-    badge.textContent = `${groupCount} กลุ่ม`;
-    if (groupCount === 0) {
-        container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบชื่อบริษัทที่สะกดต่างกันหรือมีช่องว่างซ้ำ</div>';
-        deleteBtn.disabled = true;
-        deleteBtn.textContent = '🔗 รวมบริษัทที่เลือก (0)';
-    } else {
-        deleteBtn.textContent = `🔗 รวมบริษัทที่เลือก (${groupCount})`;
-        updateSelectedCount();
-    }
-}
-
-async function executeMergeCompaniesProcess(checkedBoxes) {
-    const deleteBtn = document.getElementById('delete-btn');
-    const confirmDeleteBtn = document.getElementById('btn-confirm-delete');
-    deleteBtn.disabled = true;
-    deleteBtn.textContent = 'กำลังรวมชื่อบริษัทและซิงค์ข้อมูล...';
-
-    try {
-        let mergedGroups = 0;
-        const batches = [];
-        let currentBatch = db.batch();
-        let opCount = 0;
-
-        function queueWrite(fn) {
-            fn(currentBatch);
-            opCount++;
-            if (opCount >= 400) {
-                batches.push(currentBatch.commit());
-                currentBatch = db.batch();
-                opCount = 0;
+        function handleModeCheckboxChange(selectedMode) {
+            const prodChk = document.getElementById('filter-duplicate-products');
+            const compChk = document.getElementById('filter-duplicate-companies');
+            if (selectedMode === 'product' && prodChk?.checked && compChk) {
+                compChk.checked = false;
+            } else if (selectedMode === 'company' && compChk?.checked && prodChk) {
+                prodChk.checked = false;
             }
+            updateActionBarAppearance();
         }
 
-        for (const chk of checkedBoxes) {
-            const item = scannedItemsMap.get(chk.value);
-            if (!item || !item.isMergeGroup) continue;
+        function cleanCompanyName(raw) {
+            if (!raw) return '';
+            return String(raw)
+                .normalize('NFKC')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
 
-            const targetName = item.canonicalName;
-            const targetKey = item.mergeKey;
-            const companyDocs = item.docs.filter(d => d.collection === 'companies');
+        function buildCompanyMergeKey(raw) {
+            const cleaned = cleanCompanyName(raw);
+            if (!cleaned) return '';
+            return cleaned
+                .toLocaleLowerCase('th-TH')
+                .replace(/^บริษัท\s+/u, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
 
-            const mergedContacts = [];
-            const contactSeen = new Set();
-            let bestCompanyData = {};
+        function pickCanonicalCompanyName(names) {
+            const cleanedList = names.map(cleanCompanyName).filter(Boolean);
+            if (!cleanedList.length) return '';
+            return cleanedList.sort((a, b) => {
+                const aHasPrefix = /^บริษัท\s+/u.test(a) ? 1 : 0;
+                const bHasPrefix = /^บริษัท\s+/u.test(b) ? 1 : 0;
+                if (bHasPrefix !== aHasPrefix) return bHasPrefix - aHasPrefix;
+                return b.length - a.length;
+            })[0];
+        }
 
-            companyDocs.forEach(cDoc => {
-                const d = cDoc.data || {};
-                bestCompanyData = {
-                    companyCode: bestCompanyData.companyCode || d.companyCode || d.code || '',
-                    companyDistrict: bestCompanyData.companyDistrict || d.companyDistrict || d.district || '',
-                    taxNo: bestCompanyData.taxNo || d.taxNo || d.taxId || '',
-                    address: bestCompanyData.address || d.address || '',
-                    notes: bestCompanyData.notes || d.notes || '',
-                    ownerUid: bestCompanyData.ownerUid || d.ownerUid || (auth.currentUser ? auth.currentUser.uid : '')
-                };
+        // =========================================================================
+        // ฟังก์ชันค้นหาและรวมชื่อสินค้าที่ซ้ำซ้อน / สะกดต่างกัน
+        // ตัวอย่าง: "คลิปดำ 110", "คลิปดำ #110", "คลิปดำ เบอร์ 110",
+        //           "คลิปดำ ตราม้า NO.110 ขนาด 32 มม. หนา 12 มม."
+        // =========================================================================
+        function cleanProductName(raw) {
+            if (!raw) return '';
+            return String(raw)
+                .normalize('NFKC')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
 
-                if (Array.isArray(d.contacts)) {
-                    d.contacts.forEach(c => {
-                        const phoneKey = (c.phone || '').replace(/[^0-9]/g, '');
-                        const cKey = phoneKey || buildCompanyMergeKey(c.name || c.customerName || c.lineId || '');
-                        if (cKey && !contactSeen.has(cKey)) {
-                            contactSeen.add(cKey);
-                            mergedContacts.push(c);
+        function buildProductMergeKey(raw) {
+            let s = cleanProductName(raw)
+                .toLocaleLowerCase('th-TH');
+
+            if (!s) return '';
+
+            s = s.replace(/\bขนาด\s*[\d.,x*×]+\s*(มม\.?|ซม\.?|cm|mm|นิ้ว|inch)?/giu, ' ');
+            s = s.replace(/\bหนา\s*[\d.,x*×]+\s*(มม\.?|ซม\.?|cm|mm|นิ้ว)?/giu, ' ');
+            s = s.replace(/\bกว้าง\s*[\d.,x*×]+\s*(มม\.?|ซม\.?|cm|mm|นิ้ว)?/giu, ' ');
+            s = s.replace(/\bยาว\s*[\d.,x*×]+\s*(มม\.?|ซม\.?|cm|mm|นิ้ว)?/giu, ' ');
+            s = s.replace(/\bตราม้า\b/giu, ' ');
+            s = s.replace(/\bตรา\s*[^\s]+/giu, ' ');
+
+            s = s.replace(/(?:เบอร์|no\.?|หมายเลข|รหัส)\s*[-:#]?\s*([a-z0-9ก-ฮ]+)/giu, ' $1 ');
+            s = s.replace(/#+/g, ' ');
+
+            s = s.replace(/[^\p{L}\p{N}\s]+/gu, ' ');
+            s = s.replace(/\s+/g, ' ').trim();
+
+            const tokens = s.split(' ').filter(Boolean);
+            const filteredTokens = tokens.filter(tok => {
+                if (/^(มม|ซม|mm|cm)$/iu.test(tok)) return false;
+                return true;
+            });
+
+            return filteredTokens.join(' ').trim();
+        }
+
+        function pickCanonicalProductName(names) {
+            const cleanedList = Array.from(new Set(names.map(cleanProductName).filter(Boolean)));
+            if (!cleanedList.length) return '';
+
+            return cleanedList.sort((a, b) => {
+                const aHasSizeOrBrand = /(ขนาด|หนา|กว้าง|ยาว|มม\.?|ตราม้า)/iu.test(a) ? 1 : 0;
+                const bHasSizeOrBrand = /(ขนาด|หนา|กว้าง|ยาว|มม\.?|ตราม้า)/iu.test(b) ? 1 : 0;
+                if (aHasSizeOrBrand !== bHasSizeOrBrand) return aHasSizeOrBrand - bHasSizeOrBrand;
+                return a.length - b.length;
+            })[0];
+        }
+
+        async function scanDuplicateProducts() {
+            const container = document.getElementById('scan-results-container');
+            const badge = document.getElementById('scan-count-badge');
+            const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
+
+            container.innerHTML = '<div class="text-center py-12 text-amber-700 animate-pulse">กำลังสแกนหาชื่อสินค้าที่ซ้ำซ้อนหรือสะกดต่างกันในระบบ...</div>';
+            scannedItemsMap.clear();
+
+            const groupsByKey = new Map();
+
+            function addProductVariant(colName, docId, data, rawName, fieldPath = 'name', subIndex = null) {
+                const cleaned = cleanProductName(rawName);
+                const key = buildProductMergeKey(cleaned);
+                if (!cleaned || !key || key.length < 2) return;
+
+                if (!groupsByKey.has(key)) {
+                    groupsByKey.set(key, {
+                        key,
+                        names: new Set(),
+                        docs: []
+                    });
+                }
+                const grp = groupsByKey.get(key);
+                grp.names.add(cleaned);
+                grp.docs.push({
+                    collection: colName,
+                    id: docId,
+                    data,
+                    rawName: cleaned,
+                    fieldPath,
+                    subIndex
+                });
+            }
+
+            const [prodSnap, compProdSnap, delSnap] = await Promise.all([
+                db.collection('products').get().catch(() => ({ forEach: () => {} })),
+                db.collection('companyProducts').get().catch(() => ({ forEach: () => {} })),
+                db.collection('deliveries').get().catch(() => ({ forEach: () => {} }))
+            ]);
+
+            prodSnap.forEach(doc => {
+                const d = doc.data() || {};
+                const fieldName = Object.prototype.hasOwnProperty.call(d, 'productName') ? 'productName' : 'name';
+                addProductVariant('products', doc.id, d, d.productName || d.name || d.title || '', fieldName);
+            });
+
+            compProdSnap.forEach(doc => {
+                const d = doc.data() || {};
+                const fieldName = Object.prototype.hasOwnProperty.call(d, 'productName') ? 'productName' : 'name';
+                addProductVariant('companyProducts', doc.id, d, d.productName || d.name || '', fieldName);
+            });
+
+            delSnap.forEach(doc => {
+                const d = doc.data() || {};
+                if (d.productName || d.item) {
+                    const fieldName = Object.prototype.hasOwnProperty.call(d, 'productName') ? 'productName' : 'item';
+                    addProductVariant('deliveries', doc.id, d, d.productName || d.item || '', fieldName);
+                }
+                if (Array.isArray(d.subItems)) {
+                    d.subItems.forEach((sub, idx) => {
+                        if (!sub || typeof sub !== 'object') return;
+                        const subName = sub.productName || sub.itemName || sub.name || sub.text || '';
+                        const subField = Object.prototype.hasOwnProperty.call(sub, 'productName')
+                            ? 'productName'
+                            : (Object.prototype.hasOwnProperty.call(sub, 'itemName')
+                                ? 'itemName'
+                                : (Object.prototype.hasOwnProperty.call(sub, 'name') ? 'name' : 'text'));
+                        if (subName) {
+                            addProductVariant('deliveries', doc.id, d, subName, `subItems.${subField}`, idx);
                         }
                     });
                 }
             });
 
-            if (companyDocs.length > 0) {
-                const primaryRef = db.collection('companies').doc(companyDocs[0].id);
-                queueWrite(b => b.set(primaryRef, {
-                    ...bestCompanyData,
-                    companyName: targetName,
-                    companyKey: targetKey,
-                    contacts: mergedContacts,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true }));
+            container.innerHTML = '';
+            let groupCount = 0;
 
-                for (let i = 1; i < companyDocs.length; i++) {
-                    const dupRef = db.collection('companies').doc(companyDocs[i].id);
-                    queueWrite(b => b.delete(dupRef));
-                }
-            }
+            groupsByKey.forEach((grp, key) => {
+                const distinctNames = Array.from(grp.names);
+                const hasVariants =
+                    distinctNames.length > 1 ||
+                    grp.docs.some(item => {
+                        const orig = String(item.rawName || '');
+                        return orig !== cleanProductName(orig);
+                    });
 
-            item.docs.forEach(docItem => {
-                if (docItem.collection === 'deliveries') {
-                    const delRef = db.collection('deliveries').doc(docItem.id);
-                    const updateObj = {
-                        companyName: targetName,
-                        companyKey: targetKey
-                    };
-                    if (Object.prototype.hasOwnProperty.call(docItem.data || {}, 'company')) {
-                        updateObj.company = targetName;
-                    }
-                    queueWrite(b => b.update(delRef, updateObj));
-                } else if (docItem.collection === 'companyProducts') {
-                    const prodRef = db.collection('companyProducts').doc(docItem.id);
-                    const updateObj = {
-                        companyName: targetName,
-                        companyKey: targetKey
-                    };
-                    if (Object.prototype.hasOwnProperty.call(docItem.data || {}, 'company')) {
-                        updateObj.company = targetName;
-                    }
-                    queueWrite(b => b.update(prodRef, updateObj));
-                }
+                if (!hasVariants) return;
+
+                const groupSearchText = `${key} ${distinctNames.join(' ')}`.toLowerCase();
+                if (keyword && !groupSearchText.includes(keyword)) return;
+
+                groupCount++;
+                const suggestedName = pickCanonicalProductName(distinctNames);
+                const uniqueKey = `prod_merge_${encodeURIComponent(key)}_${groupCount}`;
+
+                scannedItemsMap.set(uniqueKey, {
+                    isProductMergeGroup: true,
+                    mergeKey: key,
+                    canonicalName: suggestedName,
+                    variants: distinctNames,
+                    docs: grp.docs,
+                    title: suggestedName,
+                    imageUris: []
+                });
+
+                const pillsHtml = distinctNames.map(vName => `
+                    <button type="button"
+                        onclick="setProductGroupTargetName('${uniqueKey}', this.dataset.val)"
+                        data-val="${escapeHTML(vName)}"
+                        class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-[10px] font-medium transition cursor-pointer"
+                        title="คลิกเพื่อใช้ชื่อนี้เป็นชื่อหลัก">
+                        ${escapeHTML(vName)}
+                    </button>
+                `).join('');
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'p-3 bg-white rounded-2xl border border-amber-200/80 hover:border-amber-400 transition shadow-2xs space-y-2.5';
+                itemDiv.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <input type="checkbox" id="chk_${uniqueKey}" value="${uniqueKey}" onchange="updateSelectedCount()" class="item-checkbox accent-amber-600 w-4 h-4 mt-1 cursor-pointer shrink-0" checked>
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-bold text-slate-800 text-xs">กลุ่มสินค้า: ${escapeHTML(key)}</span>
+                                    <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">${distinctNames.length} รูปแบบ / ${grp.docs.length} รายการ</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1">
+                                    <span class="text-[10px] text-slate-400 mr-0.5">คลิกเลือกชื่อที่พบ:</span>
+                                    ${pillsHtml}
+                                </div>
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 pt-0.5">
+                                    <label for="target_prod_name_${uniqueKey}" class="text-[11px] font-bold text-teal-800 shrink-0">✏️ ชื่อที่จะใช้รวมทั้งหมด:</label>
+                                    <input type="text"
+                                        id="target_prod_name_${uniqueKey}"
+                                        value="${escapeHTML(suggestedName)}"
+                                        oninput="updateProductGroupTargetName('${uniqueKey}', this.value)"
+                                        placeholder="พิมพ์ชื่อสินค้าที่ต้องการให้เหมือนกันทั้งหมด"
+                                        class="flex-1 px-3 py-1.5 bg-teal-50/50 border border-teal-300 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:border-teal-600 outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
             });
 
-            mergedGroups++;
+            badge.textContent = `${groupCount} กลุ่ม`;
+            if (groupCount === 0) {
+                container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบชื่อสินค้าที่ซ้ำซ้อนหรือสะกดต่างกันตามเงื่อนไข</div>';
+            }
+            updateSelectedCount();
         }
 
-        if (opCount > 0) {
-            batches.push(currentBatch.commit());
+        function setProductGroupTargetName(uniqueKey, newName) {
+            const inputEl = document.getElementById(`target_prod_name_${uniqueKey}`);
+            if (inputEl) {
+                inputEl.value = newName;
+            }
+            updateProductGroupTargetName(uniqueKey, newName);
         }
 
-        await Promise.all(batches);
-
-        alert(`🎉 รวมชื่อบริษัทที่สะกดต่างกัน/ช่องว่างซ้ำสำเร็จ ${mergedGroups} กลุ่มเรียบร้อยแล้ว!`);
-
-        checkedBoxes.forEach(chk => {
-            scannedItemsMap.delete(chk.value);
-            chk.closest('.flex')?.remove();
-        });
-
-        document.getElementById('scan-count-badge').textContent = `${scannedItemsMap.size} กลุ่ม`;
-        if (confirmDeleteBtn) {
-            confirmDeleteBtn.disabled = false;
-            confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและรวมข้อมูล';
+        function updateProductGroupTargetName(uniqueKey, newName) {
+            const item = scannedItemsMap.get(uniqueKey);
+            if (!item) return;
+            item.canonicalName = cleanProductName(newName);
+            item.title = item.canonicalName;
         }
-        updateSelectedCount();
 
-        if (scannedItemsMap.size === 0) {
-            document.getElementById('scan-results-container').innerHTML = '<div class="text-center py-12 text-slate-400">รวมรายการที่เลือกเรียบร้อยแล้ว</div>';
+        async function executeMergeProductsProcess(checkedBoxes) {
+            const deleteBtn = document.getElementById('delete-btn');
+            const confirmDeleteBtn = document.getElementById('btn-confirm-delete');
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = 'กำลังรวมชื่อสินค้าทั้งหมด...';
+
+            try {
+                let updatedGroups = 0;
+                let updatedDocsCount = 0;
+                const batches = [];
+                let currentBatch = db.batch();
+                let opCount = 0;
+                const deliverySubItemMutations = new Map();
+
+                function queueWrite(fn) {
+                    fn(currentBatch);
+                    opCount++;
+                    if (opCount >= 400) {
+                        batches.push(currentBatch.commit());
+                        currentBatch = db.batch();
+                        opCount = 0;
+                    }
+                }
+
+                const [extraProdSnap, extraCompProdSnap, allDelSnap] = await Promise.all([
+                    db.collection('products').get().catch(() => ({ forEach: () => {} })),
+                    db.collection('companyProducts').get().catch(() => ({ forEach: () => {} })),
+                    db.collection('deliveries').get().catch(() => ({ forEach: () => {} }))
+                ]);
+
+                for (const chk of checkedBoxes) {
+                    const item = scannedItemsMap.get(chk.value);
+                    if (!item || !item.isProductMergeGroup) continue;
+
+                    const inputEl = document.getElementById(`target_prod_name_${chk.value}`);
+                    const rawTarget = inputEl ? inputEl.value : item.canonicalName;
+                    const targetName = cleanProductName(rawTarget);
+
+                    if (!targetName) {
+                        throw new Error(`กรุณาระบุชื่อสินค้าที่ต้องการใช้รวมสำหรับกลุ่ม "${item.mergeKey}"`);
+                    }
+
+                    item.canonicalName = targetName;
+                    const variantSet = new Set(item.variants.map(v => buildProductMergeKey(v)));
+
+                    item.docs.forEach(docItem => {
+                        if (docItem.collection === 'products') {
+                            const ref = db.collection('products').doc(docItem.id);
+                            queueWrite(b => b.set(ref, {
+                                name: targetName,
+                                productName: targetName,
+                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                            }, { merge: true }));
+                            updatedDocsCount++;
+                        } else if (docItem.collection === 'companyProducts') {
+                            const ref = db.collection('companyProducts').doc(docItem.id);
+                            queueWrite(b => b.set(ref, {
+                                productName: targetName,
+                                name: targetName,
+                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                            }, { merge: true }));
+                            updatedDocsCount++;
+                        } else if (docItem.collection === 'deliveries') {
+                            if (docItem.fieldPath && docItem.fieldPath.startsWith('subItems.') && typeof docItem.subIndex === 'number') {
+                                const subKey = docItem.fieldPath.replace('subItems.', '');
+                                if (!deliverySubItemMutations.has(docItem.id)) {
+                                    deliverySubItemMutations.set(docItem.id, {
+                                        docId: docItem.id,
+                                        subItems: Array.isArray(docItem.data?.subItems)
+                                            ? docItem.data.subItems.map(s => ({ ...s }))
+                                            : [],
+                                        topLevelField: null
+                                    });
+                                }
+                                const entry = deliverySubItemMutations.get(docItem.id);
+                                if (entry.subItems[docItem.subIndex]) {
+                                    entry.subItems[docItem.subIndex][subKey] = targetName;
+                                    if (Object.prototype.hasOwnProperty.call(entry.subItems[docItem.subIndex], 'name')) {
+                                        entry.subItems[docItem.subIndex].name = targetName;
+                                    }
+                                    if (Object.prototype.hasOwnProperty.call(entry.subItems[docItem.subIndex], 'productName')) {
+                                        entry.subItems[docItem.subIndex].productName = targetName;
+                                    }
+                                    updatedDocsCount++;
+                                }
+                            } else {
+                                if (!deliverySubItemMutations.has(docItem.id)) {
+                                    deliverySubItemMutations.set(docItem.id, {
+                                        docId: docItem.id,
+                                        subItems: null,
+                                        topLevelField: docItem.fieldPath || 'productName'
+                                    });
+                                } else {
+                                    deliverySubItemMutations.get(docItem.id).topLevelField = docItem.fieldPath || 'productName';
+                                }
+                                updatedDocsCount++;
+                            }
+                        }
+                    });
+
+                    extraProdSnap.forEach(doc => {
+                        const d = doc.data() || {};
+                        const pName = d.productName || d.name || '';
+                        if (pName && buildProductMergeKey(pName) === item.mergeKey && cleanProductName(pName) !== targetName) {
+                            const ref = db.collection('products').doc(doc.id);
+                            queueWrite(b => b.set(ref, {
+                                name: targetName,
+                                productName: targetName,
+                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                            }, { merge: true }));
+                            updatedDocsCount++;
+                        }
+                    });
+
+                    extraCompProdSnap.forEach(doc => {
+                        const d = doc.data() || {};
+                        const pName = d.productName || d.name || '';
+                        if (pName && buildProductMergeKey(pName) === item.mergeKey && cleanProductName(pName) !== targetName) {
+                            const ref = db.collection('companyProducts').doc(doc.id);
+                            queueWrite(b => b.set(ref, {
+                                productName: targetName,
+                                name: targetName,
+                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                            }, { merge: true }));
+                            updatedDocsCount++;
+                        }
+                    });
+
+                    allDelSnap.forEach(doc => {
+                        const d = doc.data() || {};
+                        let changed = false;
+                        const updateObj = {};
+
+                        const topName = d.productName || d.item || '';
+                        if (topName && (variantSet.has(buildProductMergeKey(topName)) || buildProductMergeKey(topName) === item.mergeKey) && cleanProductName(topName) !== targetName) {
+                            if (Object.prototype.hasOwnProperty.call(d, 'productName')) updateObj.productName = targetName;
+                            if (Object.prototype.hasOwnProperty.call(d, 'item')) updateObj.item = targetName;
+                            if (!Object.prototype.hasOwnProperty.call(d, 'productName') && !Object.prototype.hasOwnProperty.call(d, 'item')) {
+                                updateObj.productName = targetName;
+                            }
+                            changed = true;
+                        }
+
+                        let nextSubItems = Array.isArray(d.subItems) ? d.subItems.map(s => ({ ...s })) : null;
+                        if (deliverySubItemMutations.has(doc.id)) {
+                            const mut = deliverySubItemMutations.get(doc.id);
+                            if (Array.isArray(mut.subItems)) {
+                                nextSubItems = mut.subItems;
+                                changed = true;
+                            }
+                            if (mut.topLevelField) {
+                                updateObj[mut.topLevelField] = targetName;
+                                changed = true;
+                            }
+                        }
+
+                        if (Array.isArray(nextSubItems)) {
+                            nextSubItems.forEach(sub => {
+                                if (!sub || typeof sub !== 'object') return;
+                                const sName = sub.productName || sub.itemName || sub.name || sub.text || '';
+                                if (sName && (variantSet.has(buildProductMergeKey(sName)) || buildProductMergeKey(sName) === item.mergeKey) && cleanProductName(sName) !== targetName) {
+                                    if (Object.prototype.hasOwnProperty.call(sub, 'productName')) sub.productName = targetName;
+                                    if (Object.prototype.hasOwnProperty.call(sub, 'itemName')) sub.itemName = targetName;
+                                    if (Object.prototype.hasOwnProperty.call(sub, 'name')) sub.name = targetName;
+                                    if (Object.prototype.hasOwnProperty.call(sub, 'text')) sub.text = targetName;
+                                    if (!Object.prototype.hasOwnProperty.call(sub, 'productName') &&
+                                        !Object.prototype.hasOwnProperty.call(sub, 'itemName') &&
+                                        !Object.prototype.hasOwnProperty.call(sub, 'name') &&
+                                        !Object.prototype.hasOwnProperty.call(sub, 'text')) {
+                                        sub.productName = targetName;
+                                    }
+                                    changed = true;
+                                }
+                            });
+                            if (changed) {
+                                updateObj.subItems = nextSubItems;
+                            }
+                        }
+
+                        if (changed && Object.keys(updateObj).length > 0) {
+                            updateObj.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+                            queueWrite(b => b.set(doc.ref, updateObj, { merge: true }));
+                        }
+                    });
+
+                    updatedGroups++;
+                }
+
+                if (opCount > 0) {
+                    batches.push(currentBatch.commit());
+                }
+
+                await Promise.all(batches);
+
+                alert(`🎉 แก้ไขและรวมชื่อสินค้าเป็นชื่อเดียวกันสำเร็จ ${updatedGroups} กลุ่ม (อัปเดต ${updatedDocsCount} รายการ) เรียบร้อยแล้ว!`);
+
+                checkedBoxes.forEach(chk => {
+                    scannedItemsMap.delete(chk.value);
+                    chk.closest('.p-3')?.remove();
+                });
+
+                document.getElementById('scan-count-badge').textContent = `${scannedItemsMap.size} กลุ่ม`;
+                if (confirmDeleteBtn) {
+                    confirmDeleteBtn.disabled = false;
+                }
+                updateSelectedCount();
+
+                if (scannedItemsMap.size === 0) {
+                    document.getElementById('scan-results-container').innerHTML = '<div class="text-center py-12 text-slate-400">รวมชื่อสินค้าที่เลือกเรียบร้อยแล้ว</div>';
+                }
+            } catch (err) {
+                console.error("Product merge error:", err);
+                alert(`เกิดข้อผิดพลาดในการรวมชื่อสินค้า: ${err.message}`);
+                if (confirmDeleteBtn) {
+                    confirmDeleteBtn.disabled = false;
+                }
+                deleteBtn.disabled = false;
+                updateSelectedCount();
+            }
         }
-    } catch (err) {
-        console.error("Merge error:", err);
-        alert(`เกิดข้อผิดพลาดในการรวมชื่อบริษัท: ${err.message}`);
-        if (confirmDeleteBtn) {
-            confirmDeleteBtn.disabled = false;
-            confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและรวมข้อมูล';
+
+        async function scanDuplicateCompanyVariants() {
+            const container = document.getElementById('scan-results-container');
+            const badge = document.getElementById('scan-count-badge');
+            const deleteBtn = document.getElementById('delete-btn');
+            const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
+
+            container.innerHTML = '<div class="text-center py-12 text-indigo-600 animate-pulse">กำลังตรวจสอบชื่อบริษัทที่สะกดต่างกันเล็กน้อยหรือมีช่องว่างซ้ำ...</div>';
+            scannedItemsMap.clear();
+
+            const groupsByKey = new Map();
+
+            function addVariant(colName, docId, data, rawName) {
+                const cleanName = cleanCompanyName(rawName);
+                const key = buildCompanyMergeKey(cleanName);
+                if (!cleanName || !key) return;
+
+                if (!groupsByKey.has(key)) {
+                    groupsByKey.set(key, {
+                        key,
+                        names: new Set(),
+                        docs: []
+                    });
+                }
+                const grp = groupsByKey.get(key);
+                grp.names.add(cleanName);
+                grp.docs.push({ collection: colName, id: docId, data, rawName: cleanName });
+            }
+
+            const [compSnap, delSnap, prodSnap] = await Promise.all([
+                db.collection('companies').get().catch(() => ({ forEach: () => {} })),
+                db.collection('deliveries').get().catch(() => ({ forEach: () => {} })),
+                db.collection('companyProducts').get().catch(() => ({ forEach: () => {} }))
+            ]);
+
+            compSnap.forEach(doc => {
+                const d = doc.data() || {};
+                addVariant('companies', doc.id, d, d.companyName || d.name || '');
+            });
+            delSnap.forEach(doc => {
+                const d = doc.data() || {};
+                addVariant('deliveries', doc.id, d, d.companyName || d.company || '');
+            });
+            prodSnap.forEach(doc => {
+                const d = doc.data() || {};
+                addVariant('companyProducts', doc.id, d, d.companyName || d.company || '');
+            });
+
+            container.innerHTML = '';
+            let groupCount = 0;
+
+            groupsByKey.forEach((grp, key) => {
+                const distinctNames = Array.from(grp.names);
+                const hasSpacingOrVariantIssue =
+                    distinctNames.length > 1 ||
+                    grp.docs.some(item => {
+                        const orig = String(item.data.companyName || item.data.name || item.data.company || '');
+                        return orig !== cleanCompanyName(orig);
+                    });
+
+                if (!hasSpacingOrVariantIssue) return;
+
+                const groupTextLower = `${key} ${distinctNames.join(' ')}`.toLowerCase();
+                if (keyword && !groupTextLower.includes(keyword)) return;
+
+                groupCount++;
+                const canonicalName = pickCanonicalCompanyName(distinctNames);
+                const uniqueKey = `merge_group_${key}`;
+
+                scannedItemsMap.set(uniqueKey, {
+                    isMergeGroup: true,
+                    mergeKey: key,
+                    canonicalName,
+                    variants: distinctNames,
+                    docs: grp.docs,
+                    title: canonicalName,
+                    imageUris: []
+                });
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'flex items-center justify-between p-2.5 bg-white rounded-xl border border-indigo-100 hover:border-indigo-300 transition shadow-2xs';
+                itemDiv.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0 pr-2">
+                        <input type="checkbox" id="chk_${uniqueKey}" value="${uniqueKey}" onchange="updateSelectedCount()" class="item-checkbox accent-indigo-600 w-4 h-4 cursor-pointer" checked>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 truncate">รวมเป็น: ${escapeHTML(canonicalName)}</div>
+                            <div class="text-[10px] text-slate-500 truncate">ชื่อที่พบ (${grp.docs.length} เอกสาร): ${escapeHTML(distinctNames.join(' | '))}</div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg font-bold shrink-0 border border-indigo-100">🔗 รวมชื่อซ้ำ</span>
+                `;
+                container.appendChild(itemDiv);
+            });
+
+            badge.textContent = `${groupCount} กลุ่ม`;
+            if (groupCount === 0) {
+                container.innerHTML = '<div class="text-center py-12 text-slate-400">ไม่พบชื่อบริษัทที่สะกดต่างกันหรือมีช่องว่างซ้ำ</div>';
+                deleteBtn.disabled = true;
+                deleteBtn.textContent = '🔗 รวมบริษัทที่เลือก (0)';
+            } else {
+                deleteBtn.textContent = `🔗 รวมบริษัทที่เลือก (${groupCount})`;
+                updateSelectedCount();
+            }
         }
-        deleteBtn.disabled = false;
-        updateSelectedCount();
-    }
-}
+
+        async function executeMergeCompaniesProcess(checkedBoxes) {
+            const deleteBtn = document.getElementById('delete-btn');
+            const confirmDeleteBtn = document.getElementById('btn-confirm-delete');
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = 'กำลังรวมชื่อบริษัทและซิงค์ข้อมูล...';
+
+            try {
+                let mergedGroups = 0;
+                const batches = [];
+                let currentBatch = db.batch();
+                let opCount = 0;
+
+                function queueWrite(fn) {
+                    fn(currentBatch);
+                    opCount++;
+                    if (opCount >= 400) {
+                        batches.push(currentBatch.commit());
+                        currentBatch = db.batch();
+                        opCount = 0;
+                    }
+                }
+
+                for (const chk of checkedBoxes) {
+                    const item = scannedItemsMap.get(chk.value);
+                    if (!item || !item.isMergeGroup) continue;
+
+                    const targetName = item.canonicalName;
+                    const targetKey = item.mergeKey;
+                    const companyDocs = item.docs.filter(d => d.collection === 'companies');
+
+                    const mergedContacts = [];
+                    const contactSeen = new Set();
+                    let bestCompanyData = {};
+
+                    companyDocs.forEach(cDoc => {
+                        const d = cDoc.data || {};
+                        bestCompanyData = {
+                            companyCode: bestCompanyData.companyCode || d.companyCode || d.code || '',
+                            companyDistrict: bestCompanyData.companyDistrict || d.companyDistrict || d.district || '',
+                            taxNo: bestCompanyData.taxNo || d.taxNo || d.taxId || '',
+                            address: bestCompanyData.address || d.address || '',
+                            notes: bestCompanyData.notes || d.notes || '',
+                            ownerUid: bestCompanyData.ownerUid || d.ownerUid || (auth.currentUser ? auth.currentUser.uid : '')
+                        };
+
+                        if (Array.isArray(d.contacts)) {
+                            d.contacts.forEach(c => {
+                                const phoneKey = (c.phone || '').replace(/[^0-9]/g, '');
+                                const cKey = phoneKey || buildCompanyMergeKey(c.name || c.customerName || c.lineId || '');
+                                if (cKey && !contactSeen.has(cKey)) {
+                                    contactSeen.add(cKey);
+                                    mergedContacts.push(c);
+                                }
+                            });
+                        }
+                    });
+
+                    if (companyDocs.length > 0) {
+                        const primaryRef = db.collection('companies').doc(companyDocs[0].id);
+                        queueWrite(b => b.set(primaryRef, {
+                            ...bestCompanyData,
+                            companyName: targetName,
+                            companyKey: targetKey,
+                            contacts: mergedContacts,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true }));
+
+                        for (let i = 1; i < companyDocs.length; i++) {
+                            const dupRef = db.collection('companies').doc(companyDocs[i].id);
+                            queueWrite(b => b.delete(dupRef));
+                        }
+                    }
+
+                    item.docs.forEach(docItem => {
+                        if (docItem.collection === 'deliveries') {
+                            const delRef = db.collection('deliveries').doc(docItem.id);
+                            const updateObj = {
+                                companyName: targetName,
+                                companyKey: targetKey
+                            };
+                            if (Object.prototype.hasOwnProperty.call(docItem.data || {}, 'company')) {
+                                updateObj.company = targetName;
+                            }
+                            queueWrite(b => b.update(delRef, updateObj));
+                        } else if (docItem.collection === 'companyProducts') {
+                            const prodRef = db.collection('companyProducts').doc(docItem.id);
+                            const updateObj = {
+                                companyName: targetName,
+                                companyKey: targetKey
+                            };
+                            if (Object.prototype.hasOwnProperty.call(docItem.data || {}, 'company')) {
+                                updateObj.company = targetName;
+                            }
+                            queueWrite(b => b.update(prodRef, updateObj));
+                        }
+                    });
+
+                    mergedGroups++;
+                }
+
+                if (opCount > 0) {
+                    batches.push(currentBatch.commit());
+                }
+
+                await Promise.all(batches);
+
+                alert(`🎉 รวมชื่อบริษัทที่สะกดต่างกัน/ช่องว่างซ้ำสำเร็จ ${mergedGroups} กลุ่มเรียบร้อยแล้ว!`);
+
+                checkedBoxes.forEach(chk => {
+                    scannedItemsMap.delete(chk.value);
+                    chk.closest('.flex')?.remove();
+                });
+
+                document.getElementById('scan-count-badge').textContent = `${scannedItemsMap.size} กลุ่ม`;
+                if (confirmDeleteBtn) {
+                    confirmDeleteBtn.disabled = false;
+                }
+                updateSelectedCount();
+
+                if (scannedItemsMap.size === 0) {
+                    document.getElementById('scan-results-container').innerHTML = '<div class="text-center py-12 text-slate-400">รวมรายการที่เลือกเรียบร้อยแล้ว</div>';
+                }
+            } catch (err) {
+                console.error("Merge error:", err);
+                alert(`เกิดข้อผิดพลาดในการรวมชื่อบริษัท: ${err.message}`);
+                if (confirmDeleteBtn) {
+                    confirmDeleteBtn.disabled = false;
+                }
+                deleteBtn.disabled = false;
+                updateSelectedCount();
+            }
+        }
 
         async function scanDatabase() {
-			const filterDuplicateCompanies = document.getElementById('filter-duplicate-companies')?.checked;
-    if (filterDuplicateCompanies) {
-        return await scanDuplicateCompanyVariants();
-    }
+            const filterDuplicateProducts = document.getElementById('filter-duplicate-products')?.checked;
+            if (filterDuplicateProducts) {
+                return await scanDuplicateProducts();
+            }
+
+            const filterDuplicateCompanies = document.getElementById('filter-duplicate-companies')?.checked;
+            if (filterDuplicateCompanies) {
+                return await scanDuplicateCompanyVariants();
+            }
+
             const selectedCols = Array.from(document.querySelectorAll('input[name="target-col"]:checked')).map(el => el.value);
             const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
             const filterNoProducts = document.getElementById('filter-no-products').checked;
@@ -585,7 +1055,7 @@ async function executeMergeCompaniesProcess(checkedBoxes) {
             const filterInvalidDeliveries = document.getElementById('filter-invalid-deliveries').checked;
             const filterInvalidName = document.getElementById('filter-invalid-name').checked;
             const filterHasImages = document.getElementById('filter-has-images').checked;
-            
+
             const container = document.getElementById('scan-results-container');
             const badge = document.getElementById('scan-count-badge');
             const deleteBtn = document.getElementById('delete-btn');
@@ -600,7 +1070,6 @@ async function executeMergeCompaniesProcess(checkedBoxes) {
             let totalFound = 0;
 
             try {
-                // รวบรวมข้อมูลอ้างอิงสำหรับตรวจสอบสินค้าไร้บริษัท หรือบิลไร้บริษัท
                 const companyProductsSnapshot = await db.collection('companyProducts').get().catch(() => ({ forEach: () => {} }));
                 const deliveriesSnapshot = await db.collection('deliveries').get().catch(() => ({ forEach: () => {} }));
 
@@ -629,7 +1098,6 @@ async function executeMergeCompaniesProcess(checkedBoxes) {
                     });
                 });
 
-                // สแกน Firestore Collections ทั้งหมดที่ผู้ใช้เลือก (รวม customers, contacts, deliveries ฯลฯ)
                 for (const colName of selectedCols) {
                     const snapshot = await db.collection(colName).get().catch(() => ({ forEach: () => {} }));
                     snapshot.forEach(doc => {
@@ -638,7 +1106,6 @@ async function executeMergeCompaniesProcess(checkedBoxes) {
                         const titleLower = String(title).toLowerCase();
                         const stringified = JSON.stringify(data).toLowerCase();
 
-                        // ตรวจสอบรูปภาพภายในเอกสาร (รวมรูปภาพลูกค้า ผู้ติดต่อ และสลิปต่างๆ)
                         let hasImages = false;
                         let extractedImageUrls = [];
 
@@ -745,63 +1212,105 @@ async function executeMergeCompaniesProcess(checkedBoxes) {
             }
         }
 
-function toggleSelectAll(select) {
-    const checkboxes = document.querySelectorAll('.item-checkbox');
-    checkboxes.forEach(chk => {
-        chk.checked = Boolean(select);
-    });
-    updateSelectedCount();
-}
+        function toggleSelectAll(select) {
+            const checkboxes = document.querySelectorAll('.item-checkbox');
+            checkboxes.forEach(chk => {
+                chk.checked = Boolean(select);
+            });
+            updateSelectedCount();
+        }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const btns = document.querySelectorAll('button[onclick*="toggleSelectAll"]');
-    btns.forEach(btn => {
-        const attr = btn.getAttribute('onclick') || '';
-        const targetVal = attr.includes('false') ? false : true;
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            toggleSelectAll(targetVal);
+        document.addEventListener('DOMContentLoaded', () => {
+            const btns = document.querySelectorAll('button[onclick*="toggleSelectAll"]');
+            btns.forEach(btn => {
+                const attr = btn.getAttribute('onclick') || '';
+                const targetVal = attr.includes('false') ? false : true;
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    toggleSelectAll(targetVal);
+                });
+            });
+            updateActionBarAppearance();
         });
-    });
-});
 
-        function isMergeModeActive() {
-    return Array.from(scannedItemsMap.values()).some(item => item && item.isMergeGroup);
-}
-
-function updateSelectedCount() {
-    const checkedBoxes = document.querySelectorAll('.item-checkbox:checked');
-    const deleteBtn = document.getElementById('delete-btn');
-    const confirmDeleteBtn = document.getElementById('btn-confirm-delete');
-    const mergeMode = isMergeModeActive();
-
-    if (mergeMode) {
-        deleteBtn.textContent = `🔗 รวมบริษัทที่เลือก (${checkedBoxes.length})`;
-        if (confirmDeleteBtn && !confirmDeleteBtn.disabled) {
-            confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและรวมข้อมูล';
+        function isProductMergeModeActive() {
+            return Array.from(scannedItemsMap.values()).some(item => item && item.isProductMergeGroup) ||
+                Boolean(document.getElementById('filter-duplicate-products')?.checked);
         }
-    } else {
-        deleteBtn.textContent = `🗑️ ลบรายการที่เลือก (${checkedBoxes.length})`;
-        if (confirmDeleteBtn && !confirmDeleteBtn.disabled) {
-            confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและลบข้อมูล';
-        }
-    }
 
-    deleteBtn.disabled = checkedBoxes.length === 0;
-}
+        function isCompanyMergeModeActive() {
+            return Array.from(scannedItemsMap.values()).some(item => item && item.isMergeGroup) ||
+                Boolean(document.getElementById('filter-duplicate-companies')?.checked);
+        }
+
+        function updateActionBarAppearance() {
+            const deleteBtn = document.getElementById('delete-btn');
+            const confirmDeleteBtn = document.getElementById('btn-confirm-delete');
+            const warningText = document.getElementById('action-warning-text');
+            const modalDesc = document.getElementById('password-modal-desc');
+            const checkedCount = document.querySelectorAll('.item-checkbox:checked').length;
+
+            if (isProductMergeModeActive()) {
+                deleteBtn.className = 'px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed shrink-0';
+                deleteBtn.textContent = `✏️ รวมชื่อสินค้าที่เลือก (${checkedCount})`;
+                if (warningText) {
+                    warningText.innerHTML = '✏️ <span class="font-bold text-amber-700">โหมดรวมชื่อสินค้า:</span> จะอัปเดตชื่อสินค้าในกลุ่มที่เลือกให้เป็นชื่อเดียวกันทั้งหมด';
+                }
+                if (confirmDeleteBtn && !confirmDeleteBtn.disabled) {
+                    confirmDeleteBtn.className = 'px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow-sm';
+                    confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและรวมชื่อสินค้า';
+                }
+                if (modalDesc && auth.currentUser?.email) {
+                    modalDesc.innerHTML = `กรุณากรอกรหัสผ่านบัญชีปัจจุบันของคุณ (<span class="font-semibold text-slate-700">${escapeHTML(auth.currentUser.email)}</span>) เพื่อยืนยันการรวมชื่อสินค้า`;
+                }
+            } else if (isCompanyMergeModeActive()) {
+                deleteBtn.className = 'px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed shrink-0';
+                deleteBtn.textContent = `🔗 รวมบริษัทที่เลือก (${checkedCount})`;
+                if (warningText) {
+                    warningText.innerHTML = '🔗 <span class="font-bold text-indigo-700">โหมดรวมชื่อบริษัท:</span> จะรวมข้อมูลและซิงค์ชื่อบริษัทในกลุ่มที่เลือกให้เป็นชื่อเดียวกัน';
+                }
+                if (confirmDeleteBtn && !confirmDeleteBtn.disabled) {
+                    confirmDeleteBtn.className = 'px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-sm';
+                    confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและรวมข้อมูล';
+                }
+            } else {
+                deleteBtn.className = 'px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed shrink-0';
+                deleteBtn.textContent = `🗑️ ลบรายการที่เลือก (${checkedCount})`;
+                if (warningText) {
+                    warningText.innerHTML = '⚠️ <span class="font-bold text-rose-500">คำเตือน:</span> จะลบข้อมูลรวมถึงรูปภาพที่เกี่ยวข้องในรายการที่เลือก';
+                }
+                if (confirmDeleteBtn && !confirmDeleteBtn.disabled) {
+                    confirmDeleteBtn.className = 'px-5 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition shadow-sm';
+                    confirmDeleteBtn.textContent = 'ยืนยันรหัสผ่านและลบข้อมูล';
+                }
+                if (modalDesc && auth.currentUser?.email) {
+                    modalDesc.innerHTML = `กรุณากรอกรหัสผ่านบัญชีปัจจุบันของคุณ (<span class="font-semibold text-slate-700">${escapeHTML(auth.currentUser.email)}</span>) เพื่อยืนยันการลบข้อมูลและรูปภาพ`;
+                }
+            }
+        }
+
+        function updateSelectedCount() {
+            const checkedBoxes = document.querySelectorAll('.item-checkbox:checked');
+            const deleteBtn = document.getElementById('delete-btn');
+            updateActionBarAppearance();
+            deleteBtn.disabled = checkedBoxes.length === 0;
+        }
 
         function openPasswordModal() {
             const checkedBoxes = document.querySelectorAll('.item-checkbox:checked');
             if (checkedBoxes.length === 0) return;
+            updateActionBarAppearance();
             document.getElementById('confirm-password-input').value = '';
             document.getElementById('modal-error-box').classList.add('hidden');
             document.getElementById('password-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('confirm-password-input')?.focus(), 50);
         }
 
-		function toggleQuickMenu() {
+        function toggleQuickMenu() {
             const menu = document.getElementById('quick-menu-dropdown');
             menu.classList.toggle('hidden');
         }
+
         function closePasswordModal() {
             document.getElementById('password-modal').classList.add('hidden');
         }
@@ -812,7 +1321,7 @@ function updateSelectedCount() {
             const user = auth.currentUser;
 
             if (!user || !user.email) {
-                errorBox.textContent = 'กรุณาเข้าสู่ระบบใหม่อีกครั้ง';
+                errorBox.innerHTML = '<div>ไม่พบเซสชันผู้ใช้ กรุณาเข้าสู่ระบบใหม่อีกครั้ง</div><button type="button" onclick="triggerLogin()" class="underline font-bold">ไปที่หน้าเข้าสู่ระบบ</button>';
                 errorBox.classList.remove('hidden');
                 return;
             }
@@ -836,92 +1345,103 @@ function updateSelectedCount() {
                 await executeDeleteProcess();
             } catch (err) {
                 console.error("Re-auth error:", err);
-                errorBox.textContent = 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+                const msg = err?.code === 'auth/invalid-login-credentials' || err?.code === 'auth/wrong-password'
+                    ? `รหัสผ่านของบัญชี ${escapeHTML(user.email)} ไม่ถูกต้อง (ตรวจสอบ Caps Lock หรือลองเข้าสู่ระบบใหม่ที่หน้า login.html)`
+                    : `ยืนยันรหัสผ่านไม่สำเร็จ: ${escapeHTML(err.message || err.code || 'Unknown error')}`;
+                errorBox.innerHTML = `<div>${msg}</div><button type="button" onclick="triggerLogin()" class="underline font-bold">เปิดหน้าเข้าสู่ระบบใหม่</button>`;
                 errorBox.classList.remove('hidden');
                 confirmBtn.disabled = false;
-                confirmBtn.textContent = 'ยืนยันรหัสผ่านและลบข้อมูล';
+                updateActionBarAppearance();
             }
         }
 
         async function executeDeleteProcess() {
-    const checkedBoxes = Array.from(document.querySelectorAll('.item-checkbox:checked'));
-    if (!checkedBoxes.length) return;
+            const checkedBoxes = Array.from(document.querySelectorAll('.item-checkbox:checked'));
+            if (!checkedBoxes.length) return;
 
-    const hasMergeItems = checkedBoxes.some(chk => {
-        const item = scannedItemsMap.get(chk.value);
-        return item && item.isMergeGroup;
-    });
+            const hasProductMergeItems = checkedBoxes.some(chk => {
+                const item = scannedItemsMap.get(chk.value);
+                return item && item.isProductMergeGroup;
+            });
+            if (hasProductMergeItems) {
+                await executeMergeProductsProcess(checkedBoxes);
+                return;
+            }
 
-    if (hasMergeItems) {
-        await executeMergeCompaniesProcess(checkedBoxes);
-        return;
-    }
+            const hasMergeItems = checkedBoxes.some(chk => {
+                const item = scannedItemsMap.get(chk.value);
+                return item && item.isMergeGroup;
+            });
+            if (hasMergeItems) {
+                await executeMergeCompaniesProcess(checkedBoxes);
+                return;
+            }
 
-    const deleteBtn = document.getElementById('delete-btn');
-    deleteBtn.disabled = true;
-    deleteBtn.textContent = 'กำลังลบข้อมูลและรูปภาพ...';
+            const deleteBtn = document.getElementById('delete-btn');
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = 'กำลังลบข้อมูลและรูปภาพ...';
 
-    try {
-        const batches = [];
-        let currentBatch = db.batch();
-        let operationCount = 0;
-        let deletedImagesCount = 0;
+            try {
+                const batches = [];
+                let currentBatch = db.batch();
+                let operationCount = 0;
+                let deletedImagesCount = 0;
 
-        for (const chk of checkedBoxes) {
-            const item = scannedItemsMap.get(chk.value);
-            if (item) {
-                if (item.imageUris && item.imageUris.length > 0) {
-                    for (const imgUrl of item.imageUris) {
-                        try {
-                            const storageRef = storage.refFromURL(imgUrl);
-                            await storageRef.delete();
-                            deletedImagesCount++;
-                        } catch (storageErr) {
-                            console.warn("ไม่สามารถลบไฟล์ภาพจาก Storage ได้:", storageErr);
+                for (const chk of checkedBoxes) {
+                    const item = scannedItemsMap.get(chk.value);
+                    if (item) {
+                        if (item.imageUris && item.imageUris.length > 0) {
+                            for (const imgUrl of item.imageUris) {
+                                try {
+                                    const storageRef = storage.refFromURL(imgUrl);
+                                    await storageRef.delete();
+                                    deletedImagesCount++;
+                                } catch (storageErr) {
+                                    console.warn("ไม่สามารถลบไฟล์ภาพจาก Storage ได้:", storageErr);
+                                }
+                            }
+                        }
+
+                        const docRef = db.collection(item.collection).doc(item.id);
+                        currentBatch.delete(docRef);
+                        operationCount++;
+
+                        if (operationCount >= 400) {
+                            batches.push(currentBatch.commit());
+                            currentBatch = db.batch();
+                            operationCount = 0;
                         }
                     }
                 }
-
-                const docRef = db.collection(item.collection).doc(item.id);
-                currentBatch.delete(docRef);
-                operationCount++;
-
-                if (operationCount >= 400) {
+                if (operationCount > 0) {
                     batches.push(currentBatch.commit());
-                    currentBatch = db.batch();
-                    operationCount = 0;
                 }
+
+                await Promise.all(batches);
+
+                alert(`🎉 ลบข้อมูลสำเร็จ ${checkedBoxes.length} รายการ และลบรูปภาพที่เกี่ยวข้องในระบบ Storage จำนวน ${deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
+
+                checkedBoxes.forEach(chk => {
+                    scannedItemsMap.delete(chk.value);
+                    chk.closest('.flex')?.remove();
+                });
+
+                document.getElementById('scan-count-badge').textContent = `${scannedItemsMap.size} รายการ`;
+                updateSelectedCount();
+
+                if (scannedItemsMap.size === 0) {
+                    document.getElementById('scan-results-container').innerHTML = '<div class="text-center py-12 text-slate-400">รายการทั้งหมดถูกลบเรียบร้อยแล้ว</div>';
+                }
+            } catch (err) {
+                console.error("Delete error:", err);
+                alert(`เกิดข้อผิดพลาดในการลบ: ${err.message}`);
+                deleteBtn.disabled = false;
+                updateSelectedCount();
             }
         }
-        if (operationCount > 0) {
-            batches.push(currentBatch.commit());
-        }
-
-        await Promise.all(batches);
-
-        alert(`🎉 ลบข้อมูลสำเร็จ ${checkedBoxes.length} รายการ และลบรูปภาพที่เกี่ยวข้องในระบบ Storage จำนวน ${deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
-
-        checkedBoxes.forEach(chk => {
-            scannedItemsMap.delete(chk.value);
-            chk.closest('.flex')?.remove();
-        });
-
-        document.getElementById('scan-count-badge').textContent = `${scannedItemsMap.size} รายการ`;
-        updateSelectedCount();
-
-        if (scannedItemsMap.size === 0) {
-            document.getElementById('scan-results-container').innerHTML = '<div class="text-center py-12 text-slate-400">รายการทั้งหมดถูกลบเรียบร้อยแล้ว</div>';
-        }
-    } catch (err) {
-        console.error("Delete error:", err);
-        alert(`เกิดข้อผิดพลาดในการลบ: ${err.message}`);
-        deleteBtn.disabled = false;
-        updateSelectedCount();
-    }
-}
 
         function escapeHTML(str) {
-            return String(str).replace(/[&<>'"]/g, 
+            return String(str).replace(/[&<>'"]/g,
                 tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
             );
         }
