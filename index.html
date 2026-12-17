@@ -586,7 +586,7 @@
                 <input type="number" id="quick-sp-price" min="0" step="0.01" placeholder="ราคา *"
                     class="sm:col-span-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
                 <div class="sm:col-span-3 flex items-center gap-1.5">
-                    <input type="text" id="quick-sp-unit" value="Pcs" placeholder="หน่วย"
+                    <input type="text" id="quick-sp-unit" placeholder="หน่วย"
                         class="w-16 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
                     <button type="button" id="btn-quick-add-sp" onclick="quickAddSpecialProduct()"
                         class="flex-1 px-2.5 py-1.5 bg-transparent hover:bg-amber-500/10 text-amber-700 hover:text-amber-800 border border-amber-400/80 text-xs font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap">
@@ -3238,7 +3238,7 @@ ${sp.id ? `
     if (nameEl) nameEl.value = '';
     if (skuEl) skuEl.value = '';
     if (priceEl) priceEl.value = '';
-    if (unitEl) unitEl.value = 'Pcs';
+    if (unitEl) unitEl.value = '';
 
     // ส่ง event input เพื่อให้ bindAutoMarkupPrice รีเซ็ตสถานะการแก้ไขราคาเองด้วย
     if (skuEl) skuEl.dispatchEvent(new Event('input'));
@@ -3382,7 +3382,7 @@ function closeDetailModal() {
     const sku = costInput;
     const rawPrice = (priceInput?.value ?? '').trim();
     const price = Number(rawPrice);
-    const unit = (unitInput?.value || 'Pcs').trim() || 'Pcs';
+    const unit = (unitInput?.value || '').trim() || 'Pcs';
 
     if (!productName) {
         showToast('กรุณากรอกชื่อสินค้า', 'error');
@@ -3449,7 +3449,7 @@ function closeDetailModal() {
         if (nameInput) nameInput.value = '';
         if (skuInput) skuInput.value = '';
         if (priceInput) priceInput.value = '';
-        if (unitInput) unitInput.value = 'Pcs';
+        if (unitInput) unitInput.value = '';
 
         if (groupTargets.length > 1) {
             showToast(`เพิ่ม "${productName}" ให้กลุ่มเดียวกัน ${groupTargets.length} บริษัทเรียบร้อยแล้ว`);
