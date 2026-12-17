@@ -829,6 +829,107 @@
       round2.classList.toggle('hidden', !isMonthly || count.value !== '2');
     }
 
+    function getReminderDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMonthDate(year, monthIndex, dayOfMonth) {
+      const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+      const safeDay = Math.min(Math.max(Number(dayOfMonth) || 1, 1), lastDay);
+      return new Date(year, monthIndex, safeDay);
+    }
+
+    function getReminderCandidates(reminder, round, roundNumber, now) {
+      const candidates = [];
+      const baseMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      for (let monthOffset = 0; monthOffset <= 1; monthOffset++) {
+        const monthDate = new Date(baseMonth.getFullYear(), baseMonth.getMonth() + monthOffset, 1);
+        const dueDate = getMonthDate(monthDate.getFullYear(), monthDate.getMonth(), round.dayOfMonth);
+        const notifyDate = new Date(dueDate);
+        notifyDate.setDate(notifyDate.getDate() - Number(round.beforeDays || 0));
+        candidates.push({ reminder, round, roundNumber, dueDate, notifyDate });
+      }
+      return candidates;
+    }
+
+    function getReminderCandidateForNow(reminder, round, roundNumber, now) {
+      if (reminder.repeat === 'monthly') return getReminderCandidates(reminder, round, roundNumber, now);
+      const dueDate = getMonthDate(now.getFullYear(), now.getMonth(), round.dayOfMonth);
+      const notifyDate = new Date(dueDate);
+      notifyDate.setDate(notifyDate.getDate() - Number(round.beforeDays || 0));
+      return [{ reminder, round, roundNumber, dueDate, notifyDate }];
+    }
+
+    function getReminderCycleKey(reminder, round, roundNumber, dueDate, notifyDate) {
+      return [
+        reminder.id || 'new',
+        roundNumber,
+        getReminderDateKey(dueDate),
+        getReminderDateKey(notifyDate),
+        String(round.notifyTime || '08:00'),
+        Number(round.beforeDays || 0)
+      ].join('|');
+    }
+
+    function buildCycleKeysForReminder(reminder) {
+      const now = new Date();
+      const rounds = getReminderRounds(reminder);
+      const keys = [];
+      rounds.forEach((round, index) => {
+        const roundNumber = index + 1;
+        if (!round.dayOfMonth) return;
+        const candidates = getReminderCandidateForNow(reminder, round, roundNumber, now);
+        candidates.forEach(c => {
+          keys.push(getReminderCycleKey(reminder, round, roundNumber, c.dueDate, c.notifyDate));
+        });
+      });
+      return keys;
+    }
+
+    function pruneStaleCycleEntriesOnEdit(existingReminder, updatedReminderDoc, newRounds, newRepeat) {
+      const currentHistory = Array.isArray(existingReminder.notificationHistory)
+        ? existingReminder.notificationHistory.filter(x => x && typeof x === 'object')
+        : [];
+      const tempObj = {
+        ...existingReminder,
+        repeat: newRepeat,
+        billingRounds: newRounds,
+        billingRoundsCount: newRounds.length,
+        dayOfMonth: newRounds[0].dayOfMonth,
+        notifyTime: newRounds[0].notifyTime,
+        beforeDays: newRounds[0].beforeDays
+      };
+      const validCycleKeys = new Set(buildCycleKeysForReminder(tempObj));
+
+      // Keep historical entries that do not match the edited reminder's active/upcoming schedule keys
+      // so the background worker re-evaluates and sends notifications for the updated schedule.
+      const filteredHistory = currentHistory.filter(entry => {
+        const key = String(entry.cycleKey || '');
+        if (!key) return true;
+        return !validCycleKeys.has(key);
+      });
+
+      updatedReminderDoc.notificationHistory = filteredHistory;
+
+      // Clear legacy per-round sent date markers for rounds that changed or belong to current/upcoming cycle
+      [1, 2].forEach(roundNum => {
+        const legacyField = `lastSentDate_round_${roundNum}`;
+        const prevRound = getReminderRounds(existingReminder)[roundNum - 1];
+        const nextRound = newRounds[roundNum - 1];
+        const prevLegacy = String(existingReminder[legacyField] || '').trim();
+        const changedSchedule =
+          !prevRound ||
+          !nextRound ||
+          Number(prevRound.dayOfMonth) !== Number(nextRound.dayOfMonth) ||
+          String(prevRound.notifyTime || '08:00') !== String(nextRound.notifyTime || '08:00') ||
+          Number(prevRound.beforeDays || 0) !== Number(nextRound.beforeDays || 0);
+
+        if (changedSchedule && prevLegacy) {
+          updatedReminderDoc[legacyField] = firebase.firestore.FieldValue.delete();
+        }
+      });
+    }
+
     async function saveReminder() {
       const companyName = document.getElementById('reminder-company').value.trim();
       const title = document.getElementById('reminder-title').value.trim();
@@ -868,6 +969,10 @@
         return;
       }
 
+      const existingReminder = editingReminderId
+        ? allReminders.find(r => r.id === editingReminderId)
+        : null;
+
       const reminderData = {
         companyName,
         title,
@@ -878,19 +983,20 @@
         dayOfMonth: rounds[0].dayOfMonth,
         notifyTime: rounds[0].notifyTime,
         beforeDays: rounds[0].beforeDays,
-        active: editingReminderId
-          ? (allReminders.find(r => r.id === editingReminderId)?.active !== false)
-          : true,
+        active: existingReminder ? (existingReminder.active !== false) : true,
         backgroundWorker: 'google-apps-script',
-        notificationHistory: editingReminderId ? undefined : [],
+        notificationHistory: [],
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
-      if (editingReminderId) delete reminderData.notificationHistory;
+
+      if (editingReminderId && existingReminder) {
+        pruneStaleCycleEntriesOnEdit(existingReminder, reminderData, rounds, repeat);
+      }
 
       try {
         if (editingReminderId) {
           await db.collection('reminders').doc(editingReminderId).update(reminderData);
-          showToast('แก้ไขการแจ้งเตือนเรียบร้อยแล้ว', 'success');
+          showToast('แก้ไขการแจ้งเตือนเรียบร้อยแล้ว (รีเซ็ตสถานะรอบใหม่ให้ระบบส่งซ้ำ)', 'success');
         } else {
           reminderData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
           reminderData.ownerUid = currentAuthUser.uid;
@@ -1107,49 +1213,6 @@
         }
       });
     };
-
-    /* Reminder Engine */
-    function getReminderDateKey(date) {
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    }
-
-    function getMonthDate(year, monthIndex, dayOfMonth) {
-      const lastDay = new Date(year, monthIndex + 1, 0).getDate();
-      const safeDay = Math.min(Math.max(Number(dayOfMonth) || 1, 1), lastDay);
-      return new Date(year, monthIndex, safeDay);
-    }
-
-    function getReminderCandidates(reminder, round, roundNumber, now) {
-      const candidates = [];
-      const baseMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      for (let monthOffset = 0; monthOffset <= 1; monthOffset++) {
-        const monthDate = new Date(baseMonth.getFullYear(), baseMonth.getMonth() + monthOffset, 1);
-        const dueDate = getMonthDate(monthDate.getFullYear(), monthDate.getMonth(), round.dayOfMonth);
-        const notifyDate = new Date(dueDate);
-        notifyDate.setDate(notifyDate.getDate() - Number(round.beforeDays || 0));
-        candidates.push({ reminder, round, roundNumber, dueDate, notifyDate });
-      }
-      return candidates;
-    }
-
-    function getReminderCandidateForNow(reminder, round, roundNumber, now) {
-      if (reminder.repeat === 'monthly') return getReminderCandidates(reminder, round, roundNumber, now);
-      const dueDate = getMonthDate(now.getFullYear(), now.getMonth(), round.dayOfMonth);
-      const notifyDate = new Date(dueDate);
-      notifyDate.setDate(notifyDate.getDate() - Number(round.beforeDays || 0));
-      return [{ reminder, round, roundNumber, dueDate, notifyDate }];
-    }
-
-    function getReminderCycleKey(reminder, round, roundNumber, dueDate, notifyDate) {
-      return [
-        reminder.id || 'new',
-        roundNumber,
-        getReminderDateKey(dueDate),
-        getReminderDateKey(notifyDate),
-        String(round.notifyTime || '08:00'),
-        Number(round.beforeDays || 0)
-      ].join('|');
-    }
 
     function getReminderHistoryForCycle(reminder, cycleKey) {
       const direct = getReminderHistory(reminder).find(x => String(x.cycleKey || '') === cycleKey);
