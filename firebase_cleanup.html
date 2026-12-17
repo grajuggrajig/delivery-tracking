@@ -27,9 +27,41 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: linear-gradient(135deg, #eafaf1 0%, #fff1f6 100%);
         }
+
+        @keyframes toastSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-14px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes toastProgress {
+            from {
+                transform: scaleX(1);
+            }
+            to {
+                transform: scaleX(0);
+            }
+        }
+
+        .toast-enter {
+            animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .toast-progress-bar {
+            transform-origin: left center;
+            animation: toastProgress var(--toast-duration, 4200ms) linear forwards;
+        }
     </style>
 </head>
 <body class="min-h-screen pb-24 text-slate-800 p-4 md:p-8 flex flex-col justify-between">
+
+    <!-- กล่องแจ้งเตือนแบบสวยงาม (Toast Container) -->
+    <div id="toast-container" aria-live="polite" class="fixed top-4 right-4 left-4 sm:left-auto z-[70] flex flex-col gap-2.5 w-auto sm:w-[390px] pointer-events-none"></div>
 
     <div class="max-w-4xl mx-auto w-full space-y-6">
         <!-- ส่วนหัว (ปรับให้ลอยอยู่ด้านบนเสมอ โทนมิ้นต์-ชมพูพาสเทล) -->
@@ -300,6 +332,84 @@
         const storage = firebase.storage();
 
         let scannedItemsMap = new Map();
+
+        function showToast(message, type = 'info', options = {}) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const duration = typeof options.duration === 'number' ? options.duration : 4500;
+            const themes = {
+                success: {
+                    card: 'bg-white/95 border-teal-200 text-slate-800 shadow-teal-900/10',
+                    iconWrap: 'bg-teal-100 text-teal-600',
+                    icon: 'fa-circle-check',
+                    title: options.title || 'ดำเนินการสำเร็จ',
+                    titleColor: 'text-teal-800',
+                    bar: 'bg-teal-500'
+                },
+                error: {
+                    card: 'bg-white/95 border-rose-200 text-slate-800 shadow-rose-900/10',
+                    iconWrap: 'bg-rose-100 text-rose-600',
+                    icon: 'fa-circle-exclamation',
+                    title: options.title || 'เกิดข้อผิดพลาด',
+                    titleColor: 'text-rose-700',
+                    bar: 'bg-rose-500'
+                },
+                warning: {
+                    card: 'bg-white/95 border-amber-200 text-slate-800 shadow-amber-900/10',
+                    iconWrap: 'bg-amber-100 text-amber-600',
+                    icon: 'fa-triangle-exclamation',
+                    title: options.title || 'แจ้งเตือน',
+                    titleColor: 'text-amber-800',
+                    bar: 'bg-amber-500'
+                },
+                info: {
+                    card: 'bg-white/95 border-pink-200 text-slate-800 shadow-pink-900/10',
+                    iconWrap: 'bg-pink-100 text-pink-600',
+                    icon: 'fa-circle-info',
+                    title: options.title || 'ข้อมูลระบบ',
+                    titleColor: 'text-pink-800',
+                    bar: 'bg-pink-400'
+                }
+            };
+
+            const theme = themes[type] || themes.info;
+            const toast = document.createElement('div');
+            toast.setAttribute('role', 'status');
+            toast.style.setProperty('--toast-duration', `${duration}ms`);
+            toast.className = `pointer-events-auto relative overflow-hidden rounded-2xl border backdrop-blur-xl shadow-xl p-3.5 toast-enter transition-all duration-200 ${theme.card}`;
+
+            toast.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl ${theme.iconWrap} flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                        <i class="fa-solid ${theme.icon}"></i>
+                    </div>
+                    <div class="min-w-0 flex-1 pr-1">
+                        <div class="text-xs font-extrabold ${theme.titleColor}">${escapeHTML(theme.title)}</div>
+                        <div class="text-xs text-slate-600 leading-relaxed mt-0.5 break-words">${escapeHTML(String(message || ''))}</div>
+                    </div>
+                    <button type="button" aria-label="ปิดการแจ้งเตือน" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg transition shrink-0">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-slate-100/80">
+                    <div class="h-full w-full ${theme.bar} toast-progress-bar"></div>
+                </div>
+            `;
+
+            const removeToast = () => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px) scale(0.97)';
+                setTimeout(() => toast.remove(), 180);
+            };
+
+            toast.querySelector('button')?.addEventListener('click', removeToast);
+            container.appendChild(toast);
+
+            if (duration > 0) {
+                setTimeout(removeToast, duration);
+            }
+        }
 
         auth.onAuthStateChanged(user => {
             const statusText = document.getElementById('auth-status-text');
@@ -773,7 +883,11 @@
 
                 await Promise.all(batches);
 
-                alert(`🎉 แก้ไขและรวมชื่อสินค้าเป็นชื่อเดียวกันสำเร็จ ${updatedGroups} กลุ่ม (อัปเดต ${updatedDocsCount} รายการ) เรียบร้อยแล้ว!`);
+                showToast(
+                    `แก้ไขและรวมชื่อสินค้าเป็นชื่อเดียวกันสำเร็จ ${updatedGroups} กลุ่ม (อัปเดต ${updatedDocsCount} รายการ)`,
+                    'success',
+                    { title: 'รวมชื่อสินค้าสำเร็จ' }
+                );
 
                 checkedBoxes.forEach(chk => {
                     scannedItemsMap.delete(chk.value);
@@ -791,7 +905,7 @@
                 }
             } catch (err) {
                 console.error("Product merge error:", err);
-                alert(`เกิดข้อผิดพลาดในการรวมชื่อสินค้า: ${err.message}`);
+                showToast(`เกิดข้อผิดพลาดในการรวมชื่อสินค้า: ${err.message}`, 'error', { title: 'รวมชื่อสินค้าไม่สำเร็จ' });
                 if (confirmDeleteBtn) {
                     confirmDeleteBtn.disabled = false;
                 }
@@ -1010,7 +1124,11 @@
 
                 await Promise.all(batches);
 
-                alert(`🎉 รวมชื่อบริษัทที่สะกดต่างกัน/ช่องว่างซ้ำสำเร็จ ${mergedGroups} กลุ่มเรียบร้อยแล้ว!`);
+                showToast(
+                    `รวมชื่อบริษัทที่สะกดต่างกันหรือมีช่องว่างซ้ำสำเร็จ ${mergedGroups} กลุ่ม`,
+                    'success',
+                    { title: 'รวมชื่อบริษัทสำเร็จ' }
+                );
 
                 checkedBoxes.forEach(chk => {
                     scannedItemsMap.delete(chk.value);
@@ -1028,7 +1146,7 @@
                 }
             } catch (err) {
                 console.error("Merge error:", err);
-                alert(`เกิดข้อผิดพลาดในการรวมชื่อบริษัท: ${err.message}`);
+                showToast(`เกิดข้อผิดพลาดในการรวมชื่อบริษัท: ${err.message}`, 'error', { title: 'รวมชื่อบริษัทไม่สำเร็จ' });
                 if (confirmDeleteBtn) {
                     confirmDeleteBtn.disabled = false;
                 }
@@ -1061,7 +1179,7 @@
             const deleteBtn = document.getElementById('delete-btn');
 
             if (!selectedCols.length) {
-                alert('กรุณาเลือกหมวดหมู่อย่างน้อย 1 หมวด');
+                showToast('กรุณาเลือกหมวดหมู่ข้อมูลอย่างน้อย 1 หมวดก่อนสแกน', 'warning', { title: 'ยังไม่ได้เลือกหมวดหมู่' });
                 return;
             }
 
@@ -1209,6 +1327,7 @@
             } catch (err) {
                 console.error("Scan error:", err);
                 container.innerHTML = `<div class="text-center py-12 text-rose-500 font-bold">เกิดข้อผิดพลาดในการสแกน: ${err.message}</div>`;
+                showToast(`เกิดข้อผิดพลาดในการสแกน: ${err.message}`, 'error', { title: 'สแกนไม่สำเร็จ' });
             }
         }
 
@@ -1419,7 +1538,11 @@
 
                 await Promise.all(batches);
 
-                alert(`🎉 ลบข้อมูลสำเร็จ ${checkedBoxes.length} รายการ และลบรูปภาพที่เกี่ยวข้องในระบบ Storage จำนวน ${deletedImagesCount} ไฟล์เรียบร้อยแล้ว!`);
+                showToast(
+                    `ลบข้อมูลสำเร็จ ${checkedBoxes.length} รายการ และลบรูปภาพใน Storage จำนวน ${deletedImagesCount} ไฟล์`,
+                    'success',
+                    { title: 'ลบข้อมูลเรียบร้อย' }
+                );
 
                 checkedBoxes.forEach(chk => {
                     scannedItemsMap.delete(chk.value);
@@ -1434,7 +1557,7 @@
                 }
             } catch (err) {
                 console.error("Delete error:", err);
-                alert(`เกิดข้อผิดพลาดในการลบ: ${err.message}`);
+                showToast(`เกิดข้อผิดพลาดในการลบ: ${err.message}`, 'error', { title: 'ลบข้อมูลไม่สำเร็จ' });
                 deleteBtn.disabled = false;
                 updateSelectedCount();
             }
