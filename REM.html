@@ -6,6 +6,7 @@
   <title>REM — ระบบจัดการแจ้งเตือน | Delivery Tracking</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     :root {
       --bg-page: #eef7f5;
@@ -267,8 +268,93 @@
           <span id="rem-user">กำลังตรวจสอบ…</span>
           <span class="role-badge hidden" id="rem-role">USER</span>
         </div>
+
+        <div class="relative">
+          <button type="button" onclick="toggleQuickMenu(event)" id="btn-quick-menu" aria-expanded="false" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-white/80 hover:bg-white border border-teal-200/70 rounded-xl sm:rounded-2xl transition-colors shadow-2xs">
+            <span class="w-5 h-5 rounded-lg bg-teal-600 text-white flex items-center justify-center text-[10px] sm:text-xs shrink-0">
+              <i class="fa-solid fa-compass"></i>
+            </span>
+            <span class="hidden md:inline">เมนูระบบอื่นๆ</span>
+            <span class="md:hidden">เมนู</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-teal-600"></i>
+          </button>
+
+          <div id="quick-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 py-2 z-50">
+            <div class="px-4 py-1.5 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              ทางลัดระบบงาน
+            </div>
+            <div class="py-1 space-y-0.5 max-h-[70vh] overflow-y-auto custom-scroll">
+              <a href="index.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                <div class="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 shadow-2xs">
+                  <i class="fa-solid fa-city text-xs"></i>
+                </div>
+                <span>หน้าหลัก ฐานข้อมูลบริษัท (Company)</span>
+              </a>
+              <a href="customer.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                <div class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-users"></i>
+                </div>
+                <span>รายชื่อผู้ติดต่อ (Customer)</span>
+              </a>
+              <a href="stock management.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                <div class="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <span>ฐานข้อมูลสินค้า (StockManagement)</span>
+              </a>
+              <a href="employee.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                <div class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-id-badge"></i>
+                </div>
+                <span>จัดการพนักงาน (Employee)</span>
+              </a>
+              <a href="purchase order.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+                <span>ใบสั่งซื้อ (Purchase Order)</span>
+              </a>
+              <a href="quotation.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                <div class="w-7 h-7 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-file-contract"></i>
+                </div>
+                <span>ใบเสนอราคา (Quotation)</span>
+              </a>
+              <a href="temporary-bill.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-receipt"></i>
+                </div>
+                <span>บิลชั่วคราว (Temporary Bill)</span>
+              </a>
+              <a href="temporary_delivery.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-file-invoice"></i>
+                </div>
+                <span>ใบส่งของชั่วคราว (temporary_delivery)</span>
+              </a>
+              <a href="pdf_manager_ready.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                <div class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <span>จัดการเอกสาร PDF</span>
+              </a>
+              <a href="user management.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                <div class="w-7 h-7 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <span>ระบบตรวจสอบสิทธิ์ Admin</span>
+              </a>
+              <a href="firebase_cleanup.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                <div class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-broom"></i>
+                </div>
+                <span>ล้างข้อมูล cleanup</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
         <a href="index.html" class="btn-ghost">🏠 กลับหน้าหลัก</a>
-        <button id="rem-logout" type="button" class="btn-ghost">ออกจากระบบ</button>
       </div>
     </header>
 
@@ -715,11 +801,6 @@
         alert(e.message || 'ไม่สามารถตรวจสอบสิทธิ์ได้');
         window.location.replace('login.html');
       }
-    });
-
-    document.getElementById('rem-logout').addEventListener('click', async () => {
-      await auth.signOut();
-      window.location.replace('login.html');
     });
 
     function getReminderRounds(reminder) {
@@ -1308,6 +1389,36 @@
       if (e.target === document.getElementById('reminder-modal')) e.preventDefault();
     });
     document.getElementById('save-reminder-btn').addEventListener('click', saveReminder);
+
+    window.toggleQuickMenu = function(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('quick-menu-dropdown');
+      const btn = document.getElementById('btn-quick-menu');
+      if (!menu) return;
+      const isHidden = menu.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+    };
+
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('quick-menu-dropdown');
+      const btn = document.getElementById('btn-quick-menu');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        menu.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        const menu = document.getElementById('quick-menu-dropdown');
+        const btn = document.getElementById('btn-quick-menu');
+        if (menu && !menu.classList.contains('hidden')) {
+          menu.classList.add('hidden');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
   </script>
 </body>
 </html>
