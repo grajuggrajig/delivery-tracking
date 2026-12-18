@@ -2,14 +2,14 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ระบบจัดการและค้นหารายการสินค้าของบริษัท | Delivery Tracking</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+
     <!-- Google Fonts: Prompt & Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
@@ -19,6 +19,9 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
     <style>
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
         body {
             font-family: 'Prompt', 'Inter', sans-serif;
             background: linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 45%, #ecfdf5 100%);
@@ -41,17 +44,22 @@
         }
         /* Glassmorphism */
         .glass-card {
-            background: rgba(255, 255, 255, 0.48);
+            background: rgba(255, 255, 255, 0.56);
             backdrop-filter: blur(18px) saturate(160%);
             -webkit-backdrop-filter: blur(18px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.82);
             box-shadow: 0 8px 32px -8px rgba(13, 148, 136, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .glass-card:hover {
-            background: rgba(255, 255, 255, 0.65);
-            border-color: rgba(45, 212, 191, 0.75);
-            box-shadow: 0 16px 36px -10px rgba(13, 148, 136, 0.2);
+        @media (hover: hover) {
+            .glass-card:hover {
+                background: rgba(255, 255, 255, 0.68);
+                border-color: rgba(45, 212, 191, 0.75);
+                box-shadow: 0 16px 36px -10px rgba(13, 148, 136, 0.2);
+            }
+        }
+        .table-scroll {
+            -webkit-overflow-scrolling: touch;
         }
         @media print {
             @page {
@@ -68,7 +76,6 @@
             .no-print { display: none !important; }
             .print-only { display: block !important; }
 
-            /* ปลดล็อกความสูงและ scrollbar เพื่อให้พิมพ์ได้เต็มหน้า A4 */
             #view-table-container,
             #view-table-container > div,
             #view-grouped-container {
@@ -117,248 +124,221 @@
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+    <div id="toast-container" class="fixed top-3 left-3 right-3 sm:left-auto sm:right-4 sm:top-4 z-50 flex flex-col gap-2 sm:max-w-sm w-auto sm:w-full pointer-events-none no-print"></div>
 
     <!-- Top Navigation Bar -->
-    <header style="display: none;" class="bg-white/60 backdrop-blur-xl border-b border-white/70 sticky top-0 z-30 shadow-2xs no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-600 via-emerald-600 to-cyan-600 flex items-center justify-center text-white shadow-md shadow-teal-500/25 shrink-0">
-                    <i class="fa-solid fa-boxes-packing text-lg"></i>
+    <header style="display: none;" class="bg-white/75 backdrop-blur-xl border-b border-white/80 sticky top-0 z-30 shadow-2xs no-print">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-teal-600 via-emerald-600 to-cyan-600 flex items-center justify-center text-white shadow-md shadow-teal-500/25 shrink-0">
+                    <i class="fa-solid fa-boxes-packing text-base sm:text-lg"></i>
                 </div>
-                <div>
-                    <h1 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">ฐานข้อมูลสินค้าแยกตามบริษัท (Global Search)</h1>
-                    <p class="text-[11px] text-slate-500 hidden sm:block">Company Products & Pricing Intelligence • <span class="text-teal-700 font-medium">delivery-tracking-2313a</span></p>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-slate-900 text-xs sm:text-base leading-tight truncate">ฐานข้อมูลสินค้าแยกตามบริษัท (Global Search)</h1>
+                    <p class="text-[11px] text-slate-500 hidden sm:block truncate">Company Products & Pricing Intelligence • <span class="text-teal-700 font-medium">delivery-tracking-2313a</span></p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 <div id="db-status-badge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                     <span>กำลังเชื่อมต่อ...</span>
                 </div>
 
-                <div id="user-profile-pill" class="hidden items-center gap-2 bg-white/70 border border-white/90 rounded-2xl px-3 py-1.5 shadow-2xs">
-                    <div class="w-7 h-7 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs" id="user-avatar-initial">U</div>
-                    <div class="hidden sm:block text-left">
+                <div id="user-profile-pill" class="hidden items-center gap-2 bg-white/80 border border-white/90 rounded-2xl px-2.5 py-1.5 shadow-2xs">
+                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs shrink-0" id="user-avatar-initial">U</div>
+                    <div class="hidden lg:block text-left">
                         <div class="text-xs font-semibold text-slate-800 leading-none" id="user-display-name">ผู้ใช้งาน</div>
                         <div class="text-[11px] text-slate-500 mt-0.5">
                             <span id="user-role-badge" class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-teal-600 text-white tracking-wider">USER</span>
                         </div>
                     </div>
                 </div>
-				<div class="relative">
-                        <button onclick="toggleQuickMenu()" id="btn-quick-menu" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-white/70 hover:bg-white border border-teal-200/70 rounded-xl sm:rounded-2xl transition-all shadow-2xs">
-                            <span class="w-5 h-5 rounded-lg bg-teal-600 text-white flex items-center justify-center text-[10px] sm:text-xs shrink-0">
-                                <i class="fa-solid fa-compass"></i>
-                            </span>
-                            <span class="hidden md:inline">เมนูระบบอื่นๆ</span>
-                            <span class="md:hidden">เมนู</span>
-                            <i class="fa-solid fa-chevron-down text-[10px] text-teal-600"></i>
-                        </button>
 
-                        <div id="quick-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 py-2 z-50 modal-animate">
-                            <div class="px-4 py-1.5 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                                ทางลัดระบบงาน
-                            </div>
-                            <div class="py-1 space-y-0.5 max-h-[70vh] overflow-y-auto">
-                                <a href="customer.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-users"></i>
-                                    </div>
-                                    <span>รายชื่อผู้ติดต่อ (Customer)</span>
-                                </a>
-                                <a href="add a new product.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-square-plus"></i>
-                                    </div>
-                                    <span>เพิ่มสินค้าใหม่ (Add Product)</span>
-                                </a>
-                                <a href="employee.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-id-badge"></i>
-                                    </div>
-                                    <span>จัดการพนักงาน (Employee)</span>
-                                </a>
-                                <a href="purchase order.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-file-invoice-dollar"></i>
-                                    </div>
-                                    <span>ใบสั่งซื้อ (Purchase Order)</span>
-                                </a>
-                                <a href="quotation.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-file-contract"></i>
-                                    </div>
-                                    <span>ใบเสนอราคา (Quotation)</span>
-                                </a>
-<a href="temporary-bill.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
-    <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-receipt"></i>
-    </div>
-    <span>บิลชั่วคราว (Temporary Bill)</span>
-</a>
-								<a href="temporary_delivery.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
-    <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-file-invoice"></i>
-    </div>
-    <span>ใบส่งของชั่วคราว (temporary_delivery)</span>
-</a>
-                                <a href="pdf_manager_ready.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
-                                    <div class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-file-pdf"></i>
-                                    </div>
-                                    <span>จัดการเอกสาร PDF</span>
-                                </a>
-                                <a href="REM.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors border-t border-slate-100 mt-1 pt-2">
-                                    <div class="w-7 h-7 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-bell"></i>
-                                    </div>
-                                    <span>ระบบแจ้งเตือน / REM</span>
-                                </a>
-<a href="user management.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
-    <div class="w-7 h-7 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-user-shield"></i>
-    </div>
-    <span>ระบบตรวจสอบสิทธิ์ Admin</span>
-</a>
-								<a href="firebase_cleanup.html" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
-									<div class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-									<i class="fa-solid fa-broom"></i>
-									</div>
-									<span>ล้างข้อมูล cleanup</span>
-								</a>
-                            </div>
+                <div class="relative">
+                    <button type="button" onclick="toggleQuickMenu()" id="btn-quick-menu" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-white/80 hover:bg-white border border-teal-200/70 rounded-xl sm:rounded-2xl transition-all shadow-2xs">
+                        <span class="w-5 h-5 rounded-lg bg-teal-600 text-white flex items-center justify-center text-[10px] sm:text-xs shrink-0">
+                            <i class="fa-solid fa-compass"></i>
+                        </span>
+                        <span class="hidden md:inline">เมนูระบบอื่นๆ</span>
+                        <span class="md:hidden">เมนู</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-teal-600"></i>
+                    </button>
+
+                    <div id="quick-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 py-2 z-50">
+                        <div class="px-4 py-1.5 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                            ทางลัดระบบงาน
+                        </div>
+                        <div class="py-1 space-y-0.5 max-h-[70vh] overflow-y-auto">
+                            <a href="customer.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-users"></i></div>
+                                <span>รายชื่อผู้ติดต่อ (Customer)</span>
+                            </a>
+                            <a href="add a new product.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-square-plus"></i></div>
+                                <span>เพิ่มสินค้าใหม่ (Add Product)</span>
+                            </a>
+                            <a href="employee.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-id-badge"></i></div>
+                                <span>จัดการพนักงาน (Employee)</span>
+                            </a>
+                            <a href="purchase order.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                                <span>ใบสั่งซื้อ (Purchase Order)</span>
+                            </a>
+                            <a href="quotation.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-contract"></i></div>
+                                <span>ใบเสนอราคา (Quotation)</span>
+                            </a>
+                            <a href="temporary-bill.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                                <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-receipt"></i></div>
+                                <span>บิลชั่วคราว (Temporary Bill)</span>
+                            </a>
+                            <a href="temporary_delivery.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                                <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-invoice"></i></div>
+                                <span>ใบส่งของชั่วคราว (temporary_delivery)</span>
+                            </a>
+                            <a href="pdf_manager_ready.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <div class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-pdf"></i></div>
+                                <span>จัดการเอกสาร PDF</span>
+                            </a>
+                            <a href="REM.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors border-t border-slate-100 mt-1 pt-2">
+                                <div class="w-7 h-7 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-bell"></i></div>
+                                <span>ระบบแจ้งเตือน / REM</span>
+                            </a>
+                            <a href="user management.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                                <div class="w-7 h-7 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-user-shield"></i></div>
+                                <span>ระบบตรวจสอบสิทธิ์ Admin</span>
+                            </a>
+                            <a href="firebase_cleanup.html" class="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors rounded-xl">
+                                <div class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-broom"></i></div>
+                                <span>ล้างข้อมูล cleanup</span>
+                            </a>
                         </div>
                     </div>
+                </div>
 
-                <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl border border-white/80 bg-white/70 hover:bg-white text-slate-700 text-xs sm:text-sm font-semibold transition-all shadow-2xs">
+                <a href="index.html" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl sm:rounded-2xl border border-white/80 bg-white/80 hover:bg-white text-slate-700 text-xs sm:text-sm font-semibold transition-all shadow-2xs shrink-0">
                     <i class="fa-solid fa-house"></i>
                     <span class="hidden sm:inline">กลับหน้าหลัก</span>
                 </a>
             </div>
-		  <!--	<button id="btn-logout-stock" onclick="handleLogout()" class="hidden inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl sm:rounded-2xl bg-rose-50/90 hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200/80 hover:border-rose-500 text-xs font-semibold transition-all duration-200 shadow-2xs active:scale-95 shrink-0" title="ออกจากระบบ">
-    <i class="fa-solid fa-right-from-bracket text-[11px] sm:text-xs transition-transform group-hover:translate-x-0.5"></i>
-    <span class="hidden md:inline whitespace-nowrap"></span>
-</button>  -->
         </div>
     </header>
 
     <!-- Main Content Area -->
-<!-- Main Content Area -->
-    <main style="display: none;" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main style="display: none;" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <!-- KPI Summary Cards -->
-		<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 hidden">
-            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group">
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 hidden">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden group">
                 <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-teal-500/10 rounded-full flex items-center justify-center text-teal-700 opacity-60 group-hover:scale-110 transition-transform">
                     <i class="fa-solid fa-boxes-stacked text-2xl"></i>
                 </div>
                 <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">รายการสินค้าที่บันทึก</p>
-                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-items">0</h3>
-                <p class="text-xs text-teal-700 font-semibold mt-1.5 flex items-center gap-1">
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5" id="kpi-total-items">0</h3>
+                <p class="text-xs text-teal-700 font-semibold mt-1 flex items-center gap-1">
                     <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> <span id="kpi-items-sub">ทั้งหมดในระบบ</span>
                 </p>
             </div>
-            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden group">
                 <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center text-emerald-700 opacity-60 group-hover:scale-110 transition-transform">
                     <i class="fa-solid fa-building text-2xl"></i>
                 </div>
                 <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">จำนวนบริษัท / ร้านค้า</p>
-                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-companies">0</h3>
-                <p class="text-xs text-slate-500 mt-1.5">เฉลี่ย <span class="font-bold text-slate-700" id="kpi-avg-per-company">0</span> รายการ/บริษัท</p>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5" id="kpi-total-companies">0</h3>
+                <p class="text-xs text-slate-500 mt-1">เฉลี่ย <span class="font-bold text-slate-700" id="kpi-avg-per-company">0</span> รายการ/บริษัท</p>
             </div>
-            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden group">
                 <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-cyan-500/10 rounded-full flex items-center justify-center text-cyan-700 opacity-60 group-hover:scale-110 transition-transform">
                     <i class="fa-solid fa-tags text-2xl"></i>
                 </div>
                 <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">ราคาขายเฉลี่ยต่อรายการ</p>
-                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2" id="kpi-avg-price">฿0.00</h3>
-                <p class="text-xs text-slate-500 mt-1.5">รวมทั้งหมด <span class="font-bold text-slate-700" id="kpi-sum-price">฿0.00</span></p>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5" id="kpi-avg-price">฿0.00</h3>
+                <p class="text-xs text-slate-500 mt-1">รวมทั้งหมด <span class="font-bold text-slate-700" id="kpi-sum-price">฿0.00</span></p>
             </div>
-            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden group">
                 <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-500/10 rounded-full flex items-center justify-center text-amber-700 opacity-60 group-hover:scale-110 transition-transform">
                     <i class="fa-solid fa-chart-line text-2xl"></i>
                 </div>
                 <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">กำไรเฉลี่ย (Margin)</p>
-                <div class="flex items-baseline gap-2 mt-2">
+                <div class="flex items-baseline gap-2 mt-1.5">
                     <h3 class="text-2xl sm:text-3xl font-extrabold text-emerald-700" id="kpi-avg-profit">฿0.00</h3>
                     <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200" id="kpi-avg-margin-pct">0%</span>
                 </div>
-                <p class="text-xs text-slate-500 mt-1.5">เชื่อมสต็อกกลาง <span class="font-bold text-teal-700" id="kpi-linked-count">0</span> รายการ</p>
+                <p class="text-xs text-slate-500 mt-1">เชื่อมสต็อกกลาง <span class="font-bold text-teal-700" id="kpi-linked-count">0</span> รายการ</p>
             </div>
         </section>
 
         <!-- Search, Filters & Actions -->
-        <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-4 no-print relative z-20">
+        <section class="glass-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 no-print relative z-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
                 <div class="lg:col-span-5 relative">
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Global Search (ค้นหาข้ามทุกบริษัทและทุกฟิลด์พร้อมกัน)</label>
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-600 text-sm"></i>
-                        <input type="text" id="search-input" placeholder="พิมพ์คำค้นหาข้ามบริษัท, ชื่อสินค้า, หน่วย, ราคา..." 
-                            class="w-full pl-10 pr-9 py-2.5 bg-white/85 border border-teal-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-teal-500 transition-all">
-                        <button id="btn-clear-search" onclick="clearSearchInput()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                        <input type="text" id="search-input" placeholder="พิมพ์คำค้นหาข้ามบริษัท, ชื่อสินค้า, หน่วย, ราคา..."
+                            class="w-full pl-10 pr-9 py-2.5 bg-white/90 border border-teal-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-teal-500 transition-all">
+                        <button type="button" id="btn-clear-search" onclick="clearSearchInput()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1.5">
                             <i class="fa-solid fa-circle-xmark text-sm"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- ปรับ z-index และโครงสร้างให้ดรอปดาวน์อยู่ชั้นบนสุดเสมอ ไม่ถูกบัง -->
                 <div class="lg:col-span-4 relative z-40" id="company-dropdown-container">
                     <label class="block text-xs font-semibold text-slate-600 mb-1">กรองตามบริษัท / ร้านค้า</label>
-                    <button type="button" id="company-dropdown-btn" onclick="toggleCompanyDropdown()" 
-                        class="w-full px-3.5 py-2.5 bg-white/75 hover:bg-white border border-white/90 rounded-2xl text-sm text-left flex items-center justify-between gap-2 focus:outline-none focus:border-teal-500 transition-all shadow-sm">
-                        <div class="flex items-center gap-2 truncate">
-                            <i class="fa-solid fa-building text-teal-600 text-xs"></i>
+                    <button type="button" id="company-dropdown-btn" onclick="toggleCompanyDropdown()"
+                        class="w-full px-3.5 py-2.5 bg-white/85 hover:bg-white border border-white/90 rounded-2xl text-sm text-left flex items-center justify-between gap-2 focus:outline-none focus:border-teal-500 transition-all shadow-sm">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fa-solid fa-building text-teal-600 text-xs shrink-0"></i>
                             <span id="selected-company-label" class="font-medium text-slate-700 truncate">ทุกบริษัท / ร้านค้า (ทั้งหมด)</span>
                         </div>
-                        <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" id="company-dropdown-arrow"></i>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform shrink-0" id="company-dropdown-arrow"></i>
                     </button>
 
                     <div id="company-dropdown-menu" class="hidden absolute left-0 right-0 mt-1.5 bg-white backdrop-blur-2xl border border-teal-200 rounded-2xl shadow-2xl z-[100] overflow-hidden">
                         <div class="p-2.5 border-b border-slate-100 bg-slate-50">
-                            <input type="text" id="company-search-filter" placeholder="พิมพ์ค้นหาชื่อบริษัท..." 
-                                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-teal-500">
+                            <input type="text" id="company-search-filter" placeholder="พิมพ์ค้นหาชื่อบริษัท..."
+                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-teal-500">
                         </div>
-                        <div id="company-options-list" class="max-h-64 overflow-y-auto divide-y divide-slate-50 p-1"></div>
+                        <div id="company-options-list" class="max-h-60 overflow-y-auto divide-y divide-slate-50 p-1"></div>
                     </div>
                 </div>
 
-                <div class="lg:col-span-3 flex items-end gap-2">
-                    <button onclick="refreshAllData()" title="รีเฟรชข้อมูล" class="px-3 py-2.5 rounded-2xl border border-white/80 bg-white/70 hover:bg-white text-slate-700 text-sm font-medium shadow-2xs">
+                <div class="lg:col-span-3 flex items-stretch sm:items-end gap-2">
+                    <button type="button" onclick="refreshAllData()" title="รีเฟรชข้อมูล" class="px-3.5 py-2.5 rounded-2xl border border-white/80 bg-white/80 hover:bg-white text-slate-700 text-sm font-medium shadow-2xs shrink-0">
                         <i id="refresh-icon" class="fa-solid fa-rotate"></i>
                     </button>
-                    <button onclick="exportToCSV()" class="flex-1 px-3 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium flex items-center justify-center gap-1.5 shadow-sm">
+                    <button type="button" onclick="exportToCSV()" class="flex-1 px-3 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
                         <i class="fa-solid fa-file-excel"></i>
                         <span>ส่งออก CSV</span>
                     </button>
-                    <button onclick="printReport()" class="px-3 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium shadow-sm" title="พิมพ์รายงาน">
+                    <button type="button" onclick="printReport()" class="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium shadow-sm shrink-0" title="พิมพ์รายงาน">
                         <i class="fa-solid fa-print"></i>
                     </button>
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-white/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs font-medium text-slate-500">สถานะกำไร:</label>
-                        <select id="filter-profit" onchange="applyFiltersAndRender()" class="px-2.5 py-1.5 bg-white/75 border border-white/90 rounded-xl text-xs font-medium text-slate-700">
+            <div class="pt-3 border-t border-white/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[200px]">
+                        <label class="text-xs font-medium text-slate-500 shrink-0">สถานะกำไร:</label>
+                        <select id="filter-profit" onchange="applyFiltersAndRender()" class="w-full sm:w-auto px-2.5 py-2 bg-white/85 border border-white/90 rounded-xl text-xs font-medium text-slate-700">
                             <option value="all">ทั้งหมด</option>
-                            <option value="profit_positive">มีกำไร (> 0 บาท)</option>
-                            <option value="profit_high">กำไรสูง (>= 20%)</option>
-                            <option value="profit_zero_or_loss">ไม่มีกำไร / ขาดทุน (<= 0)</option>
+                            <option value="profit_positive">มีกำไร (&gt; 0 บาท)</option>
+                            <option value="profit_high">กำไรสูง (&gt;= 20%)</option>
+                            <option value="profit_zero_or_loss">ไม่มีกำไร / ขาดทุน (&lt;= 0)</option>
                         </select>
                     </div>
 
-                    <div class="flex items-center gap-1 bg-white/60 p-1 rounded-2xl border border-white/80 shadow-2xs">
-                        <button type="button" onclick="setSourceFilter('all')" id="tab-source-all" class="px-3 py-1 rounded-xl text-xs font-semibold bg-teal-600 text-white shadow-sm">ทั้งหมด (<span id="count-source-all">0</span>)</button>
+                    <div class="flex items-center gap-1 bg-white/70 p-1 rounded-2xl border border-white/80 shadow-2xs">
+                        <button type="button" onclick="setSourceFilter('all')" id="tab-source-all" class="px-3 py-1 rounded-xl text-xs font-semibold bg-teal-600 text-white shadow-sm whitespace-nowrap">ทั้งหมด (<span id="count-source-all">0</span>)</button>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
                     <div class="flex items-center gap-1.5">
-                        <label class="text-xs font-medium text-slate-500">เรียงตาม:</label>
-                        <select id="sort-by" onchange="applyFiltersAndRender()" class="px-2.5 py-1.5 bg-white/75 border border-white/90 rounded-xl text-xs font-medium text-slate-700">
+                        <label class="text-xs font-medium text-slate-500 shrink-0">เรียงตาม:</label>
+                        <select id="sort-by" onchange="applyFiltersAndRender()" class="flex-1 sm:flex-initial px-2.5 py-2 bg-white/85 border border-white/90 rounded-xl text-xs font-medium text-slate-700">
                             <option value="updated_desc">อัปเดตล่าสุด</option>
                             <option value="name_asc">ชื่อสินค้า ก - ฮ (A-Z)</option>
                             <option value="company_asc">ชื่อบริษัท ก - ฮ (A-Z)</option>
@@ -367,17 +347,16 @@
                         </select>
                     </div>
 
-                    <!-- View Mode Toggle Buttons -->
-                    <div class="inline-flex rounded-2xl bg-white/60 p-1 border border-white/80 shadow-2xs">
-                        <button id="btn-view-table" onclick="switchViewMode('table')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-teal-600 text-white shadow-sm">
+                    <div class="grid grid-cols-2 sm:inline-flex rounded-2xl bg-white/70 p-1 border border-white/80 shadow-2xs">
+                        <button type="button" id="btn-view-table" onclick="switchViewMode('table')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-teal-600 text-white shadow-sm">
                             <i class="fa-solid fa-table-cells text-xs"></i><span>ตาราง</span>
                         </button>
-                        <button id="btn-view-grouped" onclick="switchViewMode('grouped')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                        <button type="button" id="btn-view-grouped" onclick="switchViewMode('grouped')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
                             <i class="fa-solid fa-layer-group text-xs"></i><span>จัดกลุ่มบริษัท</span>
                         </button>
                     </div>
 
-                    <button type="button" onclick="openAddEditModal()" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-xs font-semibold shadow-md shadow-teal-600/20 flex items-center gap-1.5 transition-all">
+                    <button type="button" onclick="openAddEditModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-xs font-semibold shadow-md shadow-teal-600/20 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
                         <i class="fa-solid fa-plus"></i><span>เพิ่มสินค้าบริษัท</span>
                     </button>
                 </div>
@@ -385,8 +364,8 @@
         </section>
 
         <!-- Sync Status Bar -->
-        <div id="sync-status-bar" class="bg-slate-900/90 backdrop-blur-md text-slate-200 rounded-2xl px-4 py-2.5 text-xs flex items-center justify-between shadow-lg no-print border border-slate-800 relative z-10">
-            <div class="flex items-center gap-3">
+        <div id="sync-status-bar" class="bg-slate-900/90 backdrop-blur-md text-slate-200 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-lg no-print border border-slate-800 relative z-10">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span class="font-semibold text-white flex items-center gap-1.5">
                     <span id="live-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     สถานะ Firestore:
@@ -395,7 +374,7 @@
                 <span class="text-slate-600">|</span>
                 <span>บริษัททั้งหมดในระบบ: <strong id="stat-total-companies-dir" class="text-emerald-300">0</strong> บริษัท</span>
             </div>
-            <div id="firestore-error-banner" class="hidden text-rose-300 font-medium"></div>
+            <div id="firestore-error-banner" class="hidden text-rose-300 font-medium break-all"></div>
         </div>
 
         <!-- Showing info -->
@@ -404,55 +383,56 @@
         </div>
 
         <!-- Loading & Empty States -->
-        <div id="loading-state" class="glass-card rounded-3xl p-12 text-center space-y-3">
+        <div id="loading-state" class="glass-card rounded-3xl p-8 sm:p-12 text-center space-y-3">
             <div class="w-12 h-12 rounded-2xl bg-teal-500/15 text-teal-700 flex items-center justify-center mx-auto">
                 <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
             </div>
-            <h3 class="font-bold text-slate-800 text-base">กำลังโหลดข้อมูลสินค้าและบริษัทจาก Firestore...</h3>
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base">กำลังโหลดข้อมูลสินค้าและบริษัทจาก Firestore...</h3>
         </div>
 
-        <div id="empty-state" class="hidden glass-card rounded-3xl p-12 text-center space-y-3">
+        <div id="empty-state" class="hidden glass-card rounded-3xl p-8 sm:p-12 text-center space-y-3">
             <div class="w-14 h-14 rounded-2xl bg-white/70 text-slate-400 flex items-center justify-center mx-auto border border-white">
                 <i class="fa-solid fa-folder-open text-2xl"></i>
             </div>
-            <h3 class="font-bold text-slate-800 text-base">ไม่พบรายการสินค้าที่ตรงกับเงื่อนไขการค้นหา</h3>
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base">ไม่พบรายการสินค้าที่ตรงกับเงื่อนไขการค้นหา</h3>
         </div>
 
         <!-- VIEW 1: TABLE VIEW -->
-        <section id="view-table-container" class="hidden glass-card rounded-3xl overflow-hidden shadow-xl">
-            <div class="overflow-x-auto max-h-[640px] overflow-y-auto">
+        <section id="view-table-container" class="hidden glass-card rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl">
+            <div class="overflow-x-auto table-scroll max-h-[62dvh] sm:max-h-[640px] overflow-y-auto">
                 <table class="w-full text-left border-collapse relative">
                     <thead>
-                        <tr class="bg-white/80 border-b border-teal-100 text-[11px] font-bold text-teal-800 uppercase tracking-wider sticky top-0 z-10 backdrop-blur-md">
-                            <th class="py-3 px-4 w-12 text-center">#</th>
-                            <th class="py-3 px-4 min-w-[320px]">ชื่อสินค้า / รายละเอียดบริษัท</th>
-                            <th class="py-3 px-4 w-24 text-center">หน่วย</th>
-                            <th class="py-3 px-4 w-28 text-right">ต้นทุน</th>
-                            <th class="py-3 px-4 w-32 text-right">ราคาขาย</th>
-                            <th class="py-3 px-4 w-36 text-right">กำไร (บาท / %)</th>
-                            <th class="py-3 px-4 w-32 text-right">อัปเดตล่าสุด</th>
-                            <th class="py-3 px-4 w-20 text-center no-print">จัดการ</th>
+                        <tr class="bg-white/90 border-b border-teal-100 text-[11px] font-bold text-teal-800 uppercase tracking-wider sticky top-0 z-10 backdrop-blur-md">
+                            <th class="py-3 px-3 sm:px-4 w-12 text-center">#</th>
+                            <th class="py-3 px-3 sm:px-4 min-w-[210px] sm:min-w-[320px]">ชื่อสินค้า / รายละเอียดบริษัท</th>
+                            <th class="py-3 px-3 sm:px-4 w-20 sm:w-24 text-center">หน่วย</th>
+                            <th class="py-3 px-3 sm:px-4 w-24 sm:w-28 text-right">ต้นทุน</th>
+                            <th class="py-3 px-3 sm:px-4 w-28 sm:w-32 text-right">ราคาขาย</th>
+                            <th class="py-3 px-3 sm:px-4 w-32 sm:w-36 text-right">กำไร (บาท / %)</th>
+                            <th class="py-3 px-3 sm:px-4 w-28 sm:w-32 text-right">อัปเดตล่าสุด</th>
+                            <th class="py-3 px-3 sm:px-4 w-16 sm:w-20 text-center no-print">จัดการ</th>
                         </tr>
                     </thead>
-                    <tbody id="products-table-body" class="divide-y divide-teal-50/80 text-sm"></tbody>
+                    <tbody id="products-table-body" class="divide-y divide-teal-50/80 text-xs sm:text-sm"></tbody>
                 </table>
             </div>
-            <div id="pagination-bar" class="bg-white/50 border-t border-white/80 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 no-print">
+            <div id="pagination-bar" class="bg-white/65 border-t border-white/80 px-3 sm:px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 no-print">
                 <div class="flex items-center gap-2">
                     <span>แสดงหน้า <span id="page-current" class="font-semibold text-slate-900">1</span> จาก <span id="page-total" class="font-semibold text-slate-900">1</span></span>
-                    <select id="items-per-page-select" onchange="changeItemsPerPage(this.value)" class="px-2 py-1 bg-white border border-slate-200 rounded-xl text-xs text-slate-700">
+                    <select id="items-per-page-select" onchange="changeItemsPerPage(this.value)" class="px-2 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700">
                         <option value="25">25 รายการ/หน้า</option>
                         <option value="50" selected>50 รายการ/หน้า</option>
                         <option value="100">100 รายการ/หน้า</option>
                     </select>
                 </div>
-                <div class="flex items-center gap-1.5" id="pagination-buttons"></div>
+                <div class="flex flex-wrap items-center justify-center gap-1.5" id="pagination-buttons"></div>
             </div>
         </section>
 
         <!-- VIEW 2: GROUPED VIEW -->
-        <section id="view-grouped-container" class="hidden space-y-4 max-h-[700px] overflow-y-auto pr-1"></section>
-		<!-- พื้นที่รายงานสำหรับพิมพ์เต็มหน้า A4 (แสดงเฉพาะตอนสั่งพิมพ์) -->
+        <section id="view-grouped-container" class="hidden space-y-3 sm:space-y-4 max-h-[70dvh] sm:max-h-[700px] overflow-y-auto pr-0.5 sm:pr-1"></section>
+
+        <!-- พื้นที่รายงานสำหรับพิมพ์เต็มหน้า A4 -->
         <section id="print-report-area" class="hidden print-only bg-white text-slate-900">
             <div class="border-b-2 border-slate-800 pb-2.5 mb-3 flex items-end justify-between">
                 <div>
@@ -465,63 +445,64 @@
         </section>
     </main>
 
-<!-- Footer -->
-    <footer style="display: none;" class="bg-white/60 backdrop-blur-xl border-t border-white/70 py-4 px-4 sm:px-6 lg:px-8 mt-auto no-print">
-        <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-500">
+    <!-- Footer -->
+    <footer style="display: none;" class="bg-white/70 backdrop-blur-xl border-t border-white/80 py-3.5 px-3 sm:px-6 lg:px-8 mt-auto no-print">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs text-slate-500">
             <div>ระบบจัดการและค้นหารายการสินค้าแยกตามบริษัท • Firebase Project: <span class="font-mono text-slate-700">delivery-tracking-2313a</span></div>
             <div id="footer-sync-time">อัปเดตข้อมูลล่าสุด: -</div>
         </div>
     </footer>
-   <!-- MODAL 2: PRODUCT DETAIL MODAL -->
-    <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
-        <div class="bg-white/95 backdrop-blur-xl rounded-3xl max-w-3xl w-full shadow-2xl border border-white overflow-hidden my-auto max-h-[90vh] flex flex-col modal-animate">
-            <div class="px-6 py-4 bg-slate-50/90 border-b border-slate-200 flex items-start justify-between gap-4">
-                <div>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800" id="modal-company-badge">บริษัท</span>
-                    <h3 class="text-base font-bold text-slate-900 mt-1" id="modal-product-title">ชื่อสินค้า</h3>
+
+    <!-- MODAL 2: PRODUCT DETAIL MODAL -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+        <div class="bg-white/95 backdrop-blur-xl rounded-t-3xl sm:rounded-3xl max-w-3xl w-full shadow-2xl border border-white overflow-hidden max-h-[92dvh] flex flex-col">
+            <div class="px-4 sm:px-6 py-4 bg-slate-50/90 border-b border-slate-200 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 max-w-full truncate" id="modal-company-badge">บริษัท</span>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1 break-words" id="modal-product-title">ชื่อสินค้า</h3>
                 </div>
-                <button onclick="closeDetailModal()" class="w-9 h-9 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                <button type="button" onclick="closeDetailModal()" class="w-9 h-9 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div class="p-6 overflow-y-auto space-y-6 flex-1">
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                    <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                         <span class="text-xs text-slate-500 block">ต้นทุน</span>
-                        <span class="text-base font-bold text-slate-800" id="modal-cost">฿0.00</span>
+                        <span class="text-sm sm:text-base font-bold text-slate-800" id="modal-cost">฿0.00</span>
                     </div>
-                    <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200">
+                    <div class="p-3 sm:p-3.5 rounded-2xl bg-teal-50 border border-teal-200">
                         <span class="text-xs text-teal-700 block">ราคาขาย</span>
-                        <span class="text-base font-bold text-teal-700" id="modal-price">฿0.00</span>
+                        <span class="text-sm sm:text-base font-bold text-teal-700" id="modal-price">฿0.00</span>
                     </div>
-                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
                         <span class="text-xs text-emerald-700 block">กำไรสุทธิ</span>
-                        <span class="text-base font-bold text-emerald-700" id="modal-profit-baht">฿0.00</span>
+                        <span class="text-sm sm:text-base font-bold text-emerald-700" id="modal-profit-baht">฿0.00</span>
                     </div>
-                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                    <div class="p-3 sm:p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
                         <span class="text-xs text-amber-700 block">Margin %</span>
-                        <span class="text-base font-bold text-amber-700" id="modal-margin-pct">0.0%</span>
+                        <span class="text-sm sm:text-base font-bold text-amber-700" id="modal-margin-pct">0.0%</span>
                     </div>
                 </div>
             </div>
-            <div class="px-6 py-3.5 bg-slate-50/90 border-t border-slate-200 flex justify-end">
-                <button onclick="closeDetailModal()" class="px-5 py-2 rounded-2xl bg-slate-800 text-white text-xs font-semibold">ปิดหน้าต่าง</button>
+            <div class="px-4 sm:px-6 py-3.5 bg-slate-50/90 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeDetailModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-slate-800 text-white text-xs font-semibold">ปิดหน้าต่าง</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL 3: ADD/EDIT PRODUCT MODAL -->
-    <div id="edit-product-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-        <div class="bg-white/95 backdrop-blur-xl rounded-3xl max-w-lg w-full shadow-2xl border border-white overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 text-white flex items-center justify-between">
-                <h3 class="text-sm font-bold" id="edit-modal-title">เพิ่มรายการสินค้าประจำบริษัท (เลือกได้หลายบริษัท)</h3>
-                <button type="button" onclick="closeAddEditModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white"><i class="fa-solid fa-xmark"></i></button>
+    <div id="edit-product-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+        <div class="bg-white/95 backdrop-blur-xl rounded-t-3xl sm:rounded-3xl max-w-lg w-full shadow-2xl border border-white overflow-hidden max-h-[94dvh] flex flex-col">
+            <div class="px-4 sm:px-6 py-4 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 text-white flex items-center justify-between gap-2 shrink-0">
+                <h3 class="text-xs sm:text-sm font-bold" id="edit-modal-title">เพิ่มรายการสินค้าประจำบริษัท (เลือกได้หลายบริษัท)</h3>
+                <button type="button" onclick="closeAddEditModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white shrink-0"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <form id="edit-product-form" onsubmit="handleSaveCompanyProduct(event)" class="p-6 space-y-4">
+            <form id="edit-product-form" onsubmit="handleSaveCompanyProduct(event)" class="p-4 sm:p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" id="edit-doc-id" value="">
-                
+
                 <div>
-                    <div class="flex items-center justify-between mb-1">
+                    <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                         <label class="block text-xs font-semibold text-slate-700">เลือกบริษัท / ร้านค้าในเครือ (ติ๊กเลือกได้หลายบริษัท) *</label>
                         <div class="space-x-2 text-[11px]">
                             <button type="button" onclick="toggleSelectAllCompanies(true)" class="text-teal-600 hover:underline font-medium">เลือกที่แสดงทั้งหมด</button>
@@ -529,21 +510,19 @@
                             <button type="button" onclick="toggleSelectAllCompanies(false)" class="text-rose-500 hover:underline font-medium">ล้างที่เลือกทั้งหมด</button>
                         </div>
                     </div>
-                    
+
                     <div class="mb-2 relative">
-                        <input type="text" id="modal-company-search" oninput="renderModalCompanyCheckboxes(this.value)" placeholder="🔍 ค้นหาชื่อบริษัทในรายการ..." 
-                            class="w-full pl-3 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-teal-500">
-                        <button type="button" id="btn-clear-modal-search" onclick="clearModalCompanySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <input type="text" id="modal-company-search" oninput="renderModalCompanyCheckboxes(this.value)" placeholder="ค้นหาชื่อบริษัทในรายการ..."
+                            class="w-full pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-teal-500">
+                        <button type="button" id="btn-clear-modal-search" onclick="clearModalCompanySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
                             <i class="fa-solid fa-circle-xmark text-xs"></i>
                         </button>
                     </div>
 
-                    <div id="modal-company-checkboxes" class="max-h-40 overflow-y-auto border border-slate-200 rounded-2xl p-2.5 space-y-1 bg-slate-50/50"></div>
+                    <div id="modal-company-checkboxes" class="max-h-36 sm:max-h-40 overflow-y-auto border border-slate-200 rounded-2xl p-2 space-y-1 bg-slate-50/50"></div>
 
                     <div class="mt-2">
-                        <div class="flex items-center justify-between">
-                            <p class="text-[11px] font-semibold text-teal-700" id="company-selected-count-hint">เลือกแล้ว: 0 บริษัท</p>
-                        </div>
+                        <p class="text-[11px] font-semibold text-teal-700" id="company-selected-count-hint">เลือกแล้ว: 0 บริษัท</p>
                         <div id="selected-companies-badges" class="flex flex-wrap gap-1.5 mt-1.5 max-h-20 overflow-y-auto"></div>
                     </div>
                 </div>
@@ -552,23 +531,23 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อสินค้า *</label>
                     <input type="text" id="edit-product-name" required placeholder="ระบุชื่อสินค้า" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-teal-500">
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">ต้นทุน</label>
-                        <input type="number" step="0.01" min="0" id="edit-cost" value="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-teal-500">
+                        <input type="number" step="0.01" min="0" id="edit-cost" value="0" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-teal-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">ราคาขาย *</label>
-                        <input type="number" step="0.01" min="0" id="edit-price" required value="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-teal-500">
+                        <input type="number" step="0.01" min="0" id="edit-price" required value="0" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-teal-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">หน่วย</label>
-                        <input type="text" id="edit-unit" value="ชิ้น" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-teal-500">
+                        <input type="text" id="edit-unit" value="ชิ้น" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-teal-500">
                     </div>
                 </div>
-                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                    <button type="button" onclick="closeAddEditModal()" class="px-4 py-2.5 rounded-2xl border border-slate-200 text-slate-600 text-xs font-semibold">ยกเลิก</button>
-                    <button type="submit" id="btn-save-company-product" class="px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm">บันทึกข้อมูลสินค้า</button>
+                <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2">
+                    <button type="button" onclick="closeAddEditModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl border border-slate-200 text-slate-600 text-xs font-semibold">ยกเลิก</button>
+                    <button type="submit" id="btn-save-company-product" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm">บันทึกข้อมูลสินค้า</button>
                 </div>
             </form>
         </div>
@@ -600,29 +579,25 @@
             rawDeliveries: [],
             enrichedItems: [],
             filteredItems: [],
-            companyMap: new Map(),      // canonicalKey -> { key, displayName, count }
-            companiesSummary: [],       // sorted array of { key, displayName, count }
-            selectedCompany: 'ALL',     // 'ALL' or canonicalKey
+            companyMap: new Map(),
+            companiesSummary: [],
+            selectedCompany: 'ALL',
             sourceFilter: 'all',
             viewMode: 'table',
             currentPage: 1,
             itemsPerPage: 50,
             selectedModalItem: null,
-            selectedModalCompanies: new Set() // stores canonicalKeys
+            selectedModalCompanies: new Set()
         };
 
         function cleanCompanyDisplay(str) {
             if (!str) return '';
-            return String(str)
-                .normalize('NFKC')
-                .replace(/\s+/g, ' ')
-                .trim();
+            return String(str).normalize('NFKC').replace(/\s+/g, ' ').trim();
         }
 
         function normalizeCompanyKey(str) {
             const cleaned = cleanCompanyDisplay(str);
-            if (!cleaned) return '';
-            return cleaned.toLocaleLowerCase('th-TH');
+            return cleaned ? cleaned.toLocaleLowerCase('th-TH') : '';
         }
 
         function buildShortCompanyKey(str) {
@@ -692,8 +667,8 @@
                 warning: 'bg-amber-500 text-white',
                 info: 'bg-slate-800 text-white'
             };
-            toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium ${styles[type] || styles.info}`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${escapeHtml(message)}</span>`;
+            toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium pointer-events-auto ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info shrink-0"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 3500);
         }
@@ -704,7 +679,7 @@
             badge.innerHTML = `<span class="w-2 h-2 rounded-full ${status === 'connected' ? 'bg-emerald-500' : 'bg-rose-500'}"></span><span>${escapeHtml(text)}</span>`;
         }
 
-let isRedirectingToLogin = false;
+        let isRedirectingToLogin = false;
 
         function setStockPageVisibility(isVisible) {
             const headerEl = document.querySelector('header');
@@ -713,9 +688,8 @@ let isRedirectingToLogin = false;
             const displayValue = isVisible ? '' : 'none';
 
             if (headerEl) headerEl.style.display = displayValue;
-            if (mainEl) mainEl.style.display = isVisible ? '' : 'none';
-            if (footerEl) footerEl.style.display = isVisible ? '' : 'none';
-            if (mainEl && isVisible) mainEl.style.display = 'block';
+            if (mainEl) mainEl.style.display = isVisible ? 'block' : 'none';
+            if (footerEl) footerEl.style.display = displayValue;
         }
 
         function redirectToLoginPage() {
@@ -803,7 +777,7 @@ let isRedirectingToLogin = false;
         };
 
         async function loadAllCollections() {
-const uid = state.currentUser?.uid || null;
+            const uid = state.currentUser?.uid || null;
             if (!uid) {
                 redirectToLoginPage();
                 return;
@@ -815,42 +789,23 @@ const uid = state.currentUser?.uid || null;
 
             try {
                 const isAdmin = (state.userProfile?.role || '').toLowerCase() === 'admin';
-                const uid = state.currentUser?.uid || null;
-
                 let companiesQuery = db.collection('companies');
                 let deliveriesQuery = db.collection('deliveries');
 
-                if (uid && !isAdmin) {
+                if (!isAdmin) {
                     companiesQuery = companiesQuery.where('ownerUid', '==', uid);
                     deliveriesQuery = deliveriesQuery.where('ownerUid', '==', uid);
                 }
 
                 const [cpRes, compRes, delRes] = await Promise.allSettled([
                     db.collection('companyProducts').get(),
-                    uid ? companiesQuery.get() : db.collection('companies').get(),
-                    uid ? deliveriesQuery.get() : db.collection('deliveries').get()
+                    companiesQuery.get(),
+                    deliveriesQuery.get()
                 ]);
 
-                if (cpRes.status === 'fulfilled') {
-                    state.rawCompanyProducts = cpRes.value.docs.map(d => ({ id: d.id, ...d.data() }));
-                } else {
-                    console.warn("companyProducts load warning:", cpRes.reason);
-                    state.rawCompanyProducts = [];
-                }
-
-                if (compRes.status === 'fulfilled') {
-                    state.rawCompanies = compRes.value.docs.map(d => ({ id: d.id, ...d.data() }));
-                } else {
-                    console.warn("companies load warning:", compRes.reason);
-                    state.rawCompanies = [];
-                }
-
-                if (delRes.status === 'fulfilled') {
-                    state.rawDeliveries = delRes.value.docs.map(d => ({ id: d.id, ...d.data() }));
-                } else {
-                    console.warn("deliveries load warning:", delRes.reason);
-                    state.rawDeliveries = [];
-                }
+                state.rawCompanyProducts = cpRes.status === 'fulfilled' ? cpRes.value.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+                state.rawCompanies = compRes.status === 'fulfilled' ? compRes.value.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+                state.rawDeliveries = delRes.status === 'fulfilled' ? delRes.value.docs.map(d => ({ id: d.id, ...d.data() })) : [];
 
                 if (cpRes.status === 'rejected' && compRes.status === 'rejected' && delRes.status === 'rejected') {
                     throw cpRes.reason || new Error('ไม่สามารถโหลดข้อมูลจาก Firestore ได้');
@@ -900,13 +855,7 @@ const uid = state.currentUser?.uid || null;
                 const updatedDate = parseTimestamp(item.updatedAt || item.createdAt) || new Date(0);
 
                 const globalSearchIndex = normalizeText(`
-                    ${plainName}
-                    ${rawCompName}
-                    ${item.unit || ''}
-                    ${cost}
-                    ${price}
-                    ${item.sku || ''}
-                    ${item.code || ''}
+                    ${plainName} ${rawCompName} ${item.unit || ''} ${cost} ${price} ${item.sku || ''} ${item.code || ''}
                 `);
 
                 return {
@@ -939,17 +888,17 @@ const uid = state.currentUser?.uid || null;
             const btnGrouped = document.getElementById('btn-view-grouped');
 
             if (mode === 'table') {
-                btnTable.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-teal-600 text-white shadow-sm';
-                btnGrouped.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                btnTable.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-teal-600 text-white shadow-sm';
+                btnGrouped.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
             } else {
-                btnGrouped.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-teal-600 text-white shadow-sm';
-                btnTable.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                btnGrouped.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-teal-600 text-white shadow-sm';
+                btnTable.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
             }
             renderCurrentView();
         };
 
         function buildCompanyFilterOptions() {
-            const unifiedMap = new Map(); // canonicalKey -> { key, displayName, count }
+            const unifiedMap = new Map();
 
             function registerCompany(rawName) {
                 const displayName = cleanCompanyDisplay(rawName);
@@ -962,23 +911,12 @@ const uid = state.currentUser?.uid || null;
                 return unifiedMap.get(key);
             }
 
-            // 1. ดึงรายชื่อบริษัทหลักจาก collection: companies (ให้ชื่อหลักจากทะเบียนบริษัทเป็นชื่อแสดงผลก่อน)
-            if (Array.isArray(state.rawCompanies)) {
-                state.rawCompanies.forEach(comp => {
-                    registerCompany(comp.companyName || comp.name);
-                });
-            }
-
-            // 2. ดึงรายชื่อบริษัทจาก collection: deliveries (เหมือน index.html เพื่อให้จำนวนบริษัทตรงกัน)
-            if (Array.isArray(state.rawDeliveries)) {
-                state.rawDeliveries.forEach(del => {
-                    if (del.companyDetached === true) return;
-                    const delCompName = del.companyName || del.company || (del.customerName ? `คุณ ${del.customerName}` : 'ลูกค้าทั่วไป');
-                    registerCompany(delCompName);
-                });
-            }
-
-            // 3. นับจำนวนรายการสินค้าจาก companyProducts และรวมชื่อบริษัทให้ใช้ displayName เดียวกันทั้งหมด
+            state.rawCompanies.forEach(comp => registerCompany(comp.companyName || comp.name));
+            state.rawDeliveries.forEach(del => {
+                if (del.companyDetached === true) return;
+                const delCompName = del.companyName || del.company || (del.customerName ? `คุณ ${del.customerName}` : 'ลูกค้าทั่วไป');
+                registerCompany(delCompName);
+            });
             state.enrichedItems.forEach(item => {
                 const entry = registerCompany(item._companyName);
                 if (entry) {
@@ -993,11 +931,8 @@ const uid = state.currentUser?.uid || null;
                 .sort((a, b) => a.displayName.localeCompare(b.displayName, 'th'));
 
             const dirCountEl = document.getElementById('stat-total-companies-dir');
-            if (dirCountEl) {
-                dirCountEl.textContent = formatNumber(state.companiesSummary.length);
-            }
+            if (dirCountEl) dirCountEl.textContent = formatNumber(state.companiesSummary.length);
 
-            // หากบริษัทที่เลือกอยู่เดิมถูกรวม key ให้อัปเดต label ให้เป็นปัจจุบัน
             if (state.selectedCompany !== 'ALL') {
                 const currentEntry = state.companyMap.get(state.selectedCompany);
                 if (currentEntry) {
@@ -1016,7 +951,7 @@ const uid = state.currentUser?.uid || null;
             const kw = normalizeText(keyword);
             const isAllSelected = state.selectedCompany === 'ALL';
 
-            let html = `<button type="button" onclick="selectCompany('ALL')" class="w-full px-3 py-2 text-left text-xs rounded-xl flex justify-between items-center ${isAllSelected ? 'bg-teal-50 text-teal-800 font-bold' : 'text-slate-700 hover:bg-slate-50 font-bold'}">
+            let html = `<button type="button" onclick="selectCompany('ALL')" class="w-full px-3 py-2.5 text-left text-xs rounded-xl flex justify-between items-center ${isAllSelected ? 'bg-teal-50 text-teal-800 font-bold' : 'text-slate-700 hover:bg-slate-50 font-bold'}">
                 <span>ทุกบริษัท (${formatNumber(state.enrichedItems.length)} รายการ)</span>
                 <span class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded text-[10px]">${formatNumber(state.companiesSummary.length)} บริษัท</span>
             </button>`;
@@ -1029,7 +964,7 @@ const uid = state.currentUser?.uid || null;
                 filteredCompanies.forEach(comp => {
                     const isSelected = state.selectedCompany === comp.key;
                     const encodedKey = encodeURIComponent(comp.key);
-                    html += `<button type="button" onclick="selectCompany('${encodedKey}')" class="w-full px-3 py-2 text-left text-xs rounded-xl flex justify-between items-center gap-2 ${isSelected ? 'bg-teal-50 text-teal-800 font-semibold' : 'text-slate-700 hover:bg-slate-50'}">
+                    html += `<button type="button" onclick="selectCompany('${encodedKey}')" class="w-full px-3 py-2.5 text-left text-xs rounded-xl flex justify-between items-center gap-2 ${isSelected ? 'bg-teal-50 text-teal-800 font-semibold' : 'text-slate-700 hover:bg-slate-50'}">
                         <span class="truncate">${escapeHtml(comp.displayName)}</span>
                         <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] shrink-0">${formatNumber(comp.count)}</span>
                     </button>`;
@@ -1043,7 +978,7 @@ const uid = state.currentUser?.uid || null;
             menu.classList.toggle('hidden');
             if (!menu.classList.contains('hidden')) {
                 const searchInput = document.getElementById('company-search-filter');
-                if (searchInput) searchInput.focus();
+                if (searchInput && window.innerWidth >= 640) searchInput.focus();
             }
         };
 
@@ -1070,20 +1005,15 @@ const uid = state.currentUser?.uid || null;
         };
 
         function toggleQuickMenu() {
-            const menu = document.getElementById('quick-menu-dropdown');
-            menu.classList.toggle('hidden');
+            document.getElementById('quick-menu-dropdown').classList.toggle('hidden');
         }
 
         function applyFiltersAndRender() {
             const rawKeyword = document.getElementById('search-input').value;
             const clearBtn = document.getElementById('btn-clear-search');
-            if (rawKeyword.trim().length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
+            clearBtn.classList.toggle('hidden', rawKeyword.trim().length === 0);
 
-            const keywords = normalizeText(rawKeyword).split(' ').filter(k => k.length > 0);
+            const keywords = normalizeText(rawKeyword).split(' ').filter(Boolean);
             const profitFilter = document.getElementById('filter-profit').value;
             const sortBy = document.getElementById('sort-by').value;
 
@@ -1092,11 +1022,7 @@ const uid = state.currentUser?.uid || null;
                 if (profitFilter === 'profit_positive' && item._profit <= 0) return false;
                 if (profitFilter === 'profit_high' && item._marginPct < 20) return false;
                 if (profitFilter === 'profit_zero_or_loss' && item._profit > 0) return false;
-
-                if (keywords.length > 0) {
-                    const matchAll = keywords.every(kw => item._globalSearchIndex.includes(kw));
-                    if (!matchAll) return false;
-                }
+                if (keywords.length > 0 && !keywords.every(kw => item._globalSearchIndex.includes(kw))) return false;
                 return true;
             });
 
@@ -1175,24 +1101,24 @@ const uid = state.currentUser?.uid || null;
             const tbody = document.getElementById('products-table-body');
             tbody.innerHTML = pageItems.map((item, idx) => `
                 <tr class="hover:bg-teal-50/60 transition-colors cursor-pointer border-b border-teal-50" onclick="openDetailModal('${escapeHtmlAttr(item.id)}')">
-                    <td class="py-3 px-4 text-center text-xs text-slate-400 font-mono">${startIdx + idx + 1}</td>
-                    <td class="py-3 px-4">
-                        <div class="font-semibold text-slate-900 leading-snug">${escapeHtml(item._plainName)}</div>
-                        <div class="text-xs text-teal-700 font-medium flex items-center gap-1 mt-0.5">
-                            <i class="fa-solid fa-building text-[10px] text-slate-400"></i>
-                            <span>${escapeHtml(item._companyName)}</span>
+                    <td class="py-3 px-3 sm:px-4 text-center text-xs text-slate-400 font-mono">${startIdx + idx + 1}</td>
+                    <td class="py-3 px-3 sm:px-4">
+                        <div class="font-semibold text-slate-900 leading-snug break-words">${escapeHtml(item._plainName)}</div>
+                        <div class="text-[11px] sm:text-xs text-teal-700 font-medium flex items-center gap-1 mt-0.5">
+                            <i class="fa-solid fa-building text-[10px] text-slate-400 shrink-0"></i>
+                            <span class="truncate max-w-[190px] sm:max-w-none">${escapeHtml(item._companyName)}</span>
                         </div>
                     </td>
-                    <td class="py-3 px-4 text-center text-xs text-slate-600 font-medium">${escapeHtml(item._unit)}</td>
-                    <td class="py-3 px-4 text-right font-mono text-xs text-slate-500">฿${formatCurrency(item._cost)}</td>
-                    <td class="py-3 px-4 text-right font-mono text-sm font-bold text-slate-800">฿${formatCurrency(item._price)}</td>
-                    <td class="py-3 px-4 text-right font-mono text-xs">
+                    <td class="py-3 px-3 sm:px-4 text-center text-xs text-slate-600 font-medium whitespace-nowrap">${escapeHtml(item._unit)}</td>
+                    <td class="py-3 px-3 sm:px-4 text-right font-mono text-xs text-slate-500 whitespace-nowrap">฿${formatCurrency(item._cost)}</td>
+                    <td class="py-3 px-3 sm:px-4 text-right font-mono text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap">฿${formatCurrency(item._price)}</td>
+                    <td class="py-3 px-3 sm:px-4 text-right font-mono text-xs whitespace-nowrap">
                         <span class="text-emerald-700 font-semibold">+฿${formatCurrency(item._profit)}</span>
                         <span class="text-[11px] text-emerald-600 block">(${item._marginPct.toFixed(1)}%)</span>
                     </td>
-                    <td class="py-3 px-4 text-right text-xs text-slate-500">${formatThaiDate(item._updatedDate)}</td>
-                    <td class="py-3 px-4 text-center">
-                        <button onclick="event.stopPropagation(); openDetailModal('${escapeHtmlAttr(item.id)}')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-xl text-xs font-semibold transition-colors">
+                    <td class="py-3 px-3 sm:px-4 text-right text-xs text-slate-500 whitespace-nowrap">${formatThaiDate(item._updatedDate)}</td>
+                    <td class="py-3 px-3 sm:px-4 text-center">
+                        <button type="button" onclick="event.stopPropagation(); openDetailModal('${escapeHtmlAttr(item.id)}')" class="px-2.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-xl text-xs font-semibold transition-colors">
                             ดู
                         </button>
                     </td>
@@ -1204,15 +1130,15 @@ const uid = state.currentUser?.uid || null;
 
             const btnContainer = document.getElementById('pagination-buttons');
             let btnHtml = `
-                <button onclick="changePage(${state.currentPage - 1})" ${state.currentPage === 1 ? 'disabled class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-300 bg-slate-50 cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 font-medium"'}>ก่อนหน้า</button>
+                <button type="button" onclick="changePage(${state.currentPage - 1})" ${state.currentPage === 1 ? 'disabled class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-300 bg-slate-50 cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 font-medium"'}>ก่อนหน้า</button>
             `;
 
             for (let p = Math.max(1, state.currentPage - 2); p <= Math.min(totalPages, state.currentPage + 2); p++) {
-                btnHtml += `<button onclick="changePage(${p})" class="px-3 py-1.5 rounded-xl border ${p === state.currentPage ? 'bg-teal-600 text-white border-teal-600 font-bold' : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50'}">${p}</button>`;
+                btnHtml += `<button type="button" onclick="changePage(${p})" class="px-3 py-1.5 rounded-xl border ${p === state.currentPage ? 'bg-teal-600 text-white border-teal-600 font-bold' : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50'}">${p}</button>`;
             }
 
             btnHtml += `
-                <button onclick="changePage(${state.currentPage + 1})" ${state.currentPage >= totalPages ? 'disabled class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-300 bg-slate-50 cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 font-medium"'}>ถัดไป</button>
+                <button type="button" onclick="changePage(${state.currentPage + 1})" ${state.currentPage >= totalPages ? 'disabled class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-300 bg-slate-50 cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 font-medium"'}>ถัดไป</button>
             `;
             btnContainer.innerHTML = btnHtml;
         }
@@ -1222,26 +1148,23 @@ const uid = state.currentUser?.uid || null;
             if (p < 1 || p > totalPages) return;
             state.currentPage = p;
             renderTableView();
-            window.scrollTo({ top: 300, behavior: 'smooth' });
+            window.scrollTo({ top: 240, behavior: 'smooth' });
         };
 
         window.changeItemsPerPage = (val) => {
-            state.itemsPerPage = parseInt(val) || 50;
+            state.itemsPerPage = parseInt(val, 10) || 50;
             state.currentPage = 1;
             renderTableView();
         };
 
         function renderGroupedView() {
             const container = document.getElementById('view-grouped-container');
-            const groupedMap = new Map(); // canonicalKey -> { displayName, items }
+            const groupedMap = new Map();
 
             state.filteredItems.forEach(item => {
                 const key = item._companyKey || normalizeCompanyKey(item._companyName);
                 if (!groupedMap.has(key)) {
-                    groupedMap.set(key, {
-                        displayName: item._companyName,
-                        items: []
-                    });
+                    groupedMap.set(key, { displayName: item._companyName, items: [] });
                 }
                 groupedMap.get(key).items.push(item);
             });
@@ -1249,21 +1172,21 @@ const uid = state.currentUser?.uid || null;
             let html = '';
             groupedMap.forEach(({ displayName, items }) => {
                 html += `
-                    <div class="glass-card rounded-3xl overflow-hidden shadow-sm">
-                        <div class="px-5 py-3.5 bg-white/70 border-b border-teal-100 font-bold text-slate-800 flex justify-between items-center sticky top-0 z-10 backdrop-blur-md">
-                            <span class="flex items-center gap-2"><i class="fa-solid fa-building text-teal-600"></i> ${escapeHtml(displayName)}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs bg-teal-50 text-teal-700 font-semibold">${formatNumber(items.length)} รายการ</span>
+                    <div class="glass-card rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm">
+                        <div class="px-4 sm:px-5 py-3 bg-white/80 border-b border-teal-100 font-bold text-slate-800 flex justify-between items-center gap-2 sticky top-0 z-10 backdrop-blur-md">
+                            <span class="flex items-center gap-2 min-w-0 truncate text-xs sm:text-sm"><i class="fa-solid fa-building text-teal-600 shrink-0"></i> <span class="truncate">${escapeHtml(displayName)}</span></span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-teal-50 text-teal-700 font-semibold shrink-0">${formatNumber(items.length)} รายการ</span>
                         </div>
-                        <div class="p-3 divide-y divide-teal-50 max-h-[350px] overflow-y-auto">
+                        <div class="p-2 sm:p-3 divide-y divide-teal-50 max-h-[340px] overflow-y-auto">
                             ${items.map(i => `
-                                <div class="py-2.5 px-3 flex items-center justify-between hover:bg-teal-50/60 rounded-xl cursor-pointer" onclick="openDetailModal('${escapeHtmlAttr(i.id)}')">
-                                    <div>
-                                        <div class="font-semibold text-slate-900 text-sm">${escapeHtml(i._plainName)}</div>
-                                        <div class="text-xs text-slate-500">หน่วย: ${escapeHtml(i._unit)} | อัปเดต: ${formatThaiDate(i._updatedDate)}</div>
+                                <div class="py-2.5 px-2.5 sm:px-3 flex items-center justify-between gap-3 hover:bg-teal-50/60 rounded-xl cursor-pointer" onclick="openDetailModal('${escapeHtmlAttr(i.id)}')">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-slate-900 text-xs sm:text-sm break-words">${escapeHtml(i._plainName)}</div>
+                                        <div class="text-[11px] text-slate-500">หน่วย: ${escapeHtml(i._unit)} • อัปเดต: ${formatThaiDate(i._updatedDate)}</div>
                                     </div>
-                                    <div class="text-right font-mono">
-                                        <div class="text-sm font-bold text-slate-900">฿${formatCurrency(i._price)}</div>
-                                        <div class="text-xs text-emerald-600 font-medium">+฿${formatCurrency(i._profit)} (${i._marginPct.toFixed(1)}%)</div>
+                                    <div class="text-right font-mono shrink-0">
+                                        <div class="text-xs sm:text-sm font-bold text-slate-900">฿${formatCurrency(i._price)}</div>
+                                        <div class="text-[11px] text-emerald-600 font-medium">+฿${formatCurrency(i._profit)} (${i._marginPct.toFixed(1)}%)</div>
                                     </div>
                                 </div>
                             `).join('')}
@@ -1320,12 +1243,7 @@ const uid = state.currentUser?.uid || null;
         function renderModalCompanyCheckboxes(filterKeyword = '') {
             const container = document.getElementById('modal-company-checkboxes');
             const clearBtn = document.getElementById('btn-clear-modal-search');
-
-            if (filterKeyword.trim().length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
+            clearBtn.classList.toggle('hidden', filterKeyword.trim().length === 0);
 
             const kw = normalizeText(filterKeyword);
             if (state.companiesSummary.length === 0) {
@@ -1334,7 +1252,6 @@ const uid = state.currentUser?.uid || null;
             }
 
             const filtered = state.companiesSummary.filter(c => normalizeText(c.displayName).includes(kw));
-
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">ไม่พบชื่อบริษัทที่ค้นหา</div>`;
                 return;
@@ -1344,11 +1261,11 @@ const uid = state.currentUser?.uid || null;
                 const isChecked = state.selectedModalCompanies.has(comp.key);
                 const safeKey = escapeHtmlAttr(comp.key);
                 return `
-                    <label class="flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors ${isChecked ? 'bg-teal-50/90 border border-teal-200/70' : 'hover:bg-white border border-transparent'}">
+                    <label class="flex items-center gap-2.5 p-2 rounded-xl cursor-pointer transition-colors ${isChecked ? 'bg-teal-50/90 border border-teal-200/70' : 'hover:bg-white border border-transparent'}">
                         <input type="checkbox" name="modal-company-cb" value="${safeKey}" ${isChecked ? 'checked' : ''}
                             onchange="handleModalCompanyCheckboxChange(this)"
-                            class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
-                        <span class="text-xs font-medium ${isChecked ? 'text-teal-900 font-semibold' : 'text-slate-800'}">${escapeHtml(comp.displayName)}</span>
+                            class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500 shrink-0">
+                        <span class="text-xs font-medium ${isChecked ? 'text-teal-900 font-semibold' : 'text-slate-800'} break-words">${escapeHtml(comp.displayName)}</span>
                     </label>
                 `;
             }).join('');
@@ -1361,35 +1278,29 @@ const uid = state.currentUser?.uid || null;
 
             if (checkbox.checked) {
                 state.selectedModalCompanies.add(companyKey);
-                label.className = 'flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors bg-teal-50/90 border border-teal-200/70';
-                span.className = 'text-xs font-semibold text-teal-900';
+                label.className = 'flex items-center gap-2.5 p-2 rounded-xl cursor-pointer transition-colors bg-teal-50/90 border border-teal-200/70';
+                span.className = 'text-xs font-semibold text-teal-900 break-words';
             } else {
                 state.selectedModalCompanies.delete(companyKey);
-                label.className = 'flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors hover:bg-white border border-transparent';
-                span.className = 'text-xs font-medium text-slate-800';
+                label.className = 'flex items-center gap-2.5 p-2 rounded-xl cursor-pointer transition-colors hover:bg-white border border-transparent';
+                span.className = 'text-xs font-medium text-slate-800 break-words';
             }
             updateSelectedCompanyUI();
         };
 
         window.toggleSelectAllCompanies = (select) => {
             if (select) {
-                const visibleCheckboxes = document.querySelectorAll('input[name="modal-company-cb"]');
-                visibleCheckboxes.forEach(cb => {
-                    state.selectedModalCompanies.add(cb.value);
-                });
+                document.querySelectorAll('input[name="modal-company-cb"]').forEach(cb => state.selectedModalCompanies.add(cb.value));
             } else {
                 state.selectedModalCompanies.clear();
             }
-            const currentSearch = document.getElementById('modal-company-search').value;
-            renderModalCompanyCheckboxes(currentSearch);
+            renderModalCompanyCheckboxes(document.getElementById('modal-company-search').value);
             updateSelectedCompanyUI();
         };
 
         window.removeSelectedModalCompany = (encodedKey) => {
-            const companyKey = decodeURIComponent(encodedKey);
-            state.selectedModalCompanies.delete(companyKey);
-            const currentSearch = document.getElementById('modal-company-search').value;
-            renderModalCompanyCheckboxes(currentSearch);
+            state.selectedModalCompanies.delete(decodeURIComponent(encodedKey));
+            renderModalCompanyCheckboxes(document.getElementById('modal-company-search').value);
             updateSelectedCompanyUI();
         };
 
@@ -1409,7 +1320,7 @@ const uid = state.currentUser?.uid || null;
                 const encoded = encodeURIComponent(key);
                 return `
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-teal-100 text-teal-800 border border-teal-200">
-                        <span class="truncate max-w-[180px]">${escapeHtml(displayName)}</span>
+                        <span class="truncate max-w-[160px]">${escapeHtml(displayName)}</span>
                         <button type="button" onclick="removeSelectedModalCompany('${encoded}')" class="text-teal-600 hover:text-rose-600 ml-0.5 focus:outline-none" title="นำออก">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
@@ -1456,7 +1367,7 @@ const uid = state.currentUser?.uid || null;
                 await Promise.all(batchPromises);
                 closeAddEditModal();
                 showToast(`บันทึกสินค้าให้ ${selectedKeys.length} บริษัทสำเร็จ`, 'success');
-                loadAllCollections();
+                await loadAllCollections();
             } catch (err) {
                 showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
             } finally {
@@ -1487,15 +1398,11 @@ const uid = state.currentUser?.uid || null;
                 return;
             }
 
-            // คำนวณรายการเฉพาะหน้าปัจจุบัน (ทีละหน้า) หรือทั้งหมด
             const totalPages = Math.ceil(allFiltered.length / state.itemsPerPage) || 1;
             const currentPage = Math.min(Math.max(1, state.currentPage || 1), totalPages);
             const startIdx = (currentPage - 1) * state.itemsPerPage;
             const endIdx = Math.min(startIdx + state.itemsPerPage, allFiltered.length);
-
-            const itemsToPrint = (mode === 'all')
-                ? allFiltered
-                : allFiltered.slice(startIdx, endIdx);
+            const itemsToPrint = mode === 'all' ? allFiltered : allFiltered.slice(startIdx, endIdx);
 
             const printArea = document.getElementById('print-report-area');
             const printBody = document.getElementById('print-report-body');
@@ -1506,11 +1413,7 @@ const uid = state.currentUser?.uid || null;
             const searchKw = document.getElementById('search-input')?.value.trim() || '';
             const filterParts = [`บริษัท: ${companyLabel}`];
             if (searchKw) filterParts.push(`คำค้นหา: "${searchKw}"`);
-            if (mode !== 'all') {
-                filterParts.push(`หน้าที่ ${currentPage} / ${totalPages} (รายการที่ ${startIdx + 1} - ${endIdx})`);
-            } else {
-                filterParts.push('พิมพ์ทั้งหมด');
-            }
+            filterParts.push(mode !== 'all' ? `หน้าที่ ${currentPage} / ${totalPages} (รายการที่ ${startIdx + 1} - ${endIdx})` : 'พิมพ์ทั้งหมด');
 
             printSubtitle.textContent = filterParts.join(' • ');
             printMeta.innerHTML = `
@@ -1526,15 +1429,12 @@ const uid = state.currentUser?.uid || null;
             if (tableContainer) tableContainer.classList.add('hidden');
             if (groupedContainer) groupedContainer.classList.add('hidden');
 
-            let totalCost = 0;
-            let totalPrice = 0;
-            let totalProfit = 0;
-
+            let totalCost = 0, totalPrice = 0, totalProfit = 0;
             const rowsHtml = itemsToPrint.map((item, idx) => {
                 totalCost += item._cost || 0;
                 totalPrice += item._price || 0;
                 totalProfit += item._profit || 0;
-                const displayNo = (mode === 'all') ? (idx + 1) : (startIdx + idx + 1);
+                const displayNo = mode === 'all' ? idx + 1 : startIdx + idx + 1;
 
                 return `
                     <tr>
@@ -1563,9 +1463,7 @@ const uid = state.currentUser?.uid || null;
                             <th class="w-28 text-right">กำไร (บาท / %)</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        ${rowsHtml}
-                    </tbody>
+                    <tbody>${rowsHtml}</tbody>
                     <tfoot>
                         <tr class="font-bold bg-slate-100">
                             <td colspan="3" class="text-right">รวมหน้านี้ (${formatNumber(itemsToPrint.length)} รายการ)</td>
@@ -1590,21 +1488,13 @@ const uid = state.currentUser?.uid || null;
                 if (wasTableVisible && tableContainer) tableContainer.classList.remove('hidden');
                 if (wasGroupedVisible && groupedContainer) groupedContainer.classList.remove('hidden');
                 window.removeEventListener('afterprint', cleanupPrint);
-                if (mql && mql.removeEventListener) {
-                    mql.removeEventListener('change', handlePrintChange);
-                }
+                if (mql && mql.removeEventListener) mql.removeEventListener('change', handlePrintChange);
             };
 
-            const handlePrintChange = (e) => {
-                if (!e.matches) {
-                    cleanupPrint();
-                }
-            };
+            const handlePrintChange = (e) => { if (!e.matches) cleanupPrint(); };
 
             window.addEventListener('afterprint', cleanupPrint);
-            if (mql && mql.addEventListener) {
-                mql.addEventListener('change', handlePrintChange);
-            }
+            if (mql && mql.addEventListener) mql.addEventListener('change', handlePrintChange);
 
             window.print();
             setTimeout(cleanupPrint, 8000);
