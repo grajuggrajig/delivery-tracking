@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ระบบจัดการฐานข้อมูลลูกค้าและบริษัท (Customer & Company Directory)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -65,6 +65,8 @@
         .modal-animate {
             animation: fadeIn 0.2s ease-out forwards;
         }
+		
+
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col relative selection:bg-teal-500 selection:text-white">
@@ -360,7 +362,7 @@
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                         <input type="text" id="search-input" placeholder="รหัส, ชื่อบริษัท, ชื่อลูกค้า, เบอร์โทร..." 
                             class="w-full pl-8 pr-8 py-2 bg-white/75 border border-white/90 rounded-xl text-xs focus:bg-white focus:border-teal-500 outline-none transition-all placeholder:text-slate-400">
-                        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <button type="button" id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
                             <i class="fa-solid fa-circle-xmark"></i>
                         </button>
                     </div>
@@ -609,7 +611,7 @@
                     <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-600 text-[10px] pointer-events-none"></i>
                     <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..."
                         class="w-full pl-7 pr-7 py-1 bg-white border border-amber-400 rounded-lg text-[11px] font-medium text-slate-800 placeholder:text-slate-400 shadow-xs hover:border-amber-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-                    <button id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 text-[11px]">
+                    <button type="button" id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 text-[11px]">
                         <i class="fa-solid fa-circle-xmark"></i>
                     </button>
                 </div>
@@ -639,8 +641,8 @@
     </div>
 
     <!-- Primary CTA Button: ทำใบเสนอราคา -->
-    <button type="button" onclick="sendSpecialPricesToQuotation()"
-        class="group relative px-3.5 py-1.5 text-[11.5px] font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.97] rounded-xl shadow-sm shadow-indigo-500/25 hover:shadow-md hover:shadow-indigo-500/35 ring-1 ring-white/20 transition-all duration-150 inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
+    <button type="button" id="btn-send-special-to-quotation" onclick="sendSpecialPricesToQuotation()"
+        class="hidden group relative px-3.5 py-1.5 text-[11.5px] font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.97] rounded-xl shadow-sm shadow-indigo-500/25 hover:shadow-md hover:shadow-indigo-500/35 ring-1 ring-white/20 transition-all duration-150 items-center gap-2 whitespace-nowrap cursor-pointer">
         <i class="fa-solid fa-file-contract text-[11px] text-indigo-100 group-hover:scale-110 transition-transform"></i>
         <span>ทำใบเสนอราคา</span>
         <span id="quot-selected-badge"
@@ -911,6 +913,15 @@
                 confirmPwdInput.setAttribute('type', type);
                 toggleConfirmPwdIcon.classList.toggle('fa-eye');
                 toggleConfirmPwdIcon.classList.toggle('fa-eye-slash');
+            });
+        }
+
+        if (confirmPwdInput) {
+            confirmPwdInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitPasswordConfirmation();
+                }
             });
         }
 
@@ -1568,7 +1579,9 @@
                     orderTotal = Number(del.totalAmount || del.grandTotal || del.amount || 0);
                 }
 
-                entry.totalSpent += orderTotal;
+                if (del.status !== 'ยกเลิก') {
+                    entry.totalSpent += orderTotal;
+                }
 
                 entry.purchaseHistory.push({
                     deliveryId: del.id,
@@ -2435,8 +2448,8 @@
 
         function selectAllSpecialPrices() {
             if (!currentOpenCompany || !currentOpenCompany.specialProducts) return;
-            currentOpenCompany.specialProducts.forEach(sp => {
-                const id = sp.id || sp.sku || sp.productName;
+            currentOpenCompany.specialProducts.forEach((sp, idx) => {
+                const id = sp.id || sp.sku || `${sp.productName}__${idx}`;
                 if (!selectedSpecialProducts[id]) {
                     const nextOrder = Object.keys(selectedSpecialProducts).length + 1;
                     selectedSpecialProducts[id] = {
@@ -2461,6 +2474,7 @@
         function updateSelectedBadgeCount() {
             const count = Object.keys(selectedSpecialProducts).length;
             const badge = document.getElementById('selected-items-badge');
+            const quotBtn = document.getElementById('btn-send-special-to-quotation');
             const quotBadge = document.getElementById('quot-selected-badge');
 
             if (badge) {
@@ -2469,6 +2483,16 @@
                     badge.classList.remove('hidden');
                 } else {
                     badge.classList.add('hidden');
+                }
+            }
+
+            if (quotBtn) {
+                if (count > 0) {
+                    quotBtn.classList.remove('hidden');
+                    quotBtn.classList.add('inline-flex');
+                } else {
+                    quotBtn.classList.add('hidden');
+                    quotBtn.classList.remove('inline-flex');
                 }
             }
 
@@ -2682,8 +2706,6 @@
 
                 showToast('บันทึกบิลจัดส่งเรียบร้อยแล้ว');
                 closeDeliveryBillModal();
-                
-                openDetailModal(encodeURIComponent(currentOpenCompany.companyName));
             } catch (err) {
                 console.error("Save delivery bill error:", err);
                 showToast('บันทึกบิลไม่สำเร็จ: ' + err.message, 'error');
@@ -2766,6 +2788,7 @@
                         deliveryRefs.slice(i, i + 450).forEach(ref => {
                             batch.update(ref, {
                                 companyName: firebase.firestore.FieldValue.delete(),
+                                company: firebase.firestore.FieldValue.delete(),
                                 companyDistrict: firebase.firestore.FieldValue.delete(),
                                 companyKey: firebase.firestore.FieldValue.delete(),
                                 companyDetached: true
@@ -2783,7 +2806,7 @@
                     );
                     rawDeliveries = rawDeliveries.map(d =>
                         deliveryIds.has(d.id)
-                            ? { ...d, companyName: '', companyDistrict: '', companyKey: '', companyDetached: true }
+                            ? { ...d, companyName: '', company: '', companyDistrict: '', companyKey: '', companyDetached: true }
                             : d
                     );
 
@@ -2996,7 +3019,10 @@ function renderDetailSpecialPrices() {
         .filter(sp => {
             if (!query) return true;
             const costVal = sp.cost ?? sp.sku ?? '';
-return normalizeKey(sp.productName).includes(query) || normalizeKey(String(costVal)).includes(query);
+            return normalizeKey(sp.productName).includes(query) ||
+                   normalizeKey(String(costVal)).includes(query) ||
+                   normalizeKey(sp.unit || '').includes(query) ||
+                   normalizeKey(String(sp.specialPrice ?? '')).includes(query);
         })
         .sort((a, b) =>
             (a.productName || '').localeCompare(b.productName || '', 'th', { numeric: true, sensitivity: 'base' })
@@ -3730,7 +3756,15 @@ function confirmDeleteSpecialProduct(encodedProductId) {
 
                 const targetKeys = new Set(groupTargets.map(g => g.companyKey));
                 const origName = cleanCompanyText(sp.productName || '');
-                const origSku = (sp.sku || '').trim();
+                const origCost = String(sp.cost ?? sp.sku ?? '').trim();
+                const origCostNum = parseCostValue(origCost);
+                const isSameCost = (cp) => {
+                    const cpRawCost = cp.cost ?? cp.sku ?? cp.code ?? '';
+                    const cpCostStr = String(cpRawCost ?? '').trim();
+                    if (cpCostStr === origCost) return true;
+                    const cpCostNum = parseCostValue(cpRawCost);
+                    return origCostNum !== null && cpCostNum !== null && cpCostNum === origCostNum;
+                };
                 const batch = db.batch();
                 const deletedDocIds = new Set();
 
@@ -3745,8 +3779,7 @@ function confirmDeleteSpecialProduct(encodedProductId) {
 
                         const cpKey = getCompanyKeyStandard(cp.companyKey || cp.companyName || cp.company || '');
                         const sameName = cleanCompanyText(cp.productName || cp.name || '') === origName;
-                        const sameSku = ((cp.sku || cp.code || '').trim()) === origSku;
-                        if (targetKeys.has(cpKey) && sameName && sameSku) {
+                        if (targetKeys.has(cpKey) && sameName && isSameCost(cp)) {
                             batch.delete(db.collection('companyProducts').doc(cp.id));
                             deletedDocIds.add(cp.id);
                         }
