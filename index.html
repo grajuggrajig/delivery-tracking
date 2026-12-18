@@ -615,29 +615,40 @@
                 </div>
             </div>
 
-            <!-- คอลัมน์ขวา: ปุ่ม [เลือกทั้งหมด | ล้าง] และ [ออกใบเสนอราคา] -->
-            <div class="flex items-center justify-end gap-1.5 shrink-0">
-                <div class="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/80">
-                    <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
-                        class="px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/80 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-                        <i class="fa-solid fa-check-double text-[10px] text-amber-600"></i>
-                        <span>เลือกทั้งหมด</span>
-                    </button>
-                    <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
-                    <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
-                        class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-rose-600 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-                        <i class="fa-solid fa-xmark text-[10px]"></i>
-                        <span>ล้าง</span>
-                    </button>
-                </div>
+<!-- คอลัมน์ขวา: ปุ่ม [เลือกทั้งหมด | ล้าง] และ [ออกใบเสนอราคา] -->
+<div class="flex items-center justify-end gap-2 shrink-0">
+    <!-- Segmented Control: เลือกทั้งหมด | ล้าง -->
+    <div class="inline-flex items-center bg-slate-100/85 backdrop-blur-xs p-1 rounded-xl border border-slate-200/90 shadow-inner">
+        <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
+            class="group px-2.5 py-1 text-[11px] font-semibold text-amber-900 bg-transparent hover:bg-white hover:text-amber-700 active:scale-[0.96] rounded-lg hover:shadow-xs transition-all duration-150 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <span class="w-4 h-4 rounded-md bg-amber-500/15 group-hover:bg-amber-500 group-hover:text-white text-amber-600 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-check-double text-[9.5px]"></i>
+            </span>
+            <span>เลือกทั้งหมด</span>
+        </button>
 
-                <button type="button" onclick="sendSpecialPricesToQuotation()"
-                    class="px-3 py-1.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <i class="fa-solid fa-file-contract text-[10px]"></i>
-                    <span>ทำใบเสนอราคา</span>
-                    <span id="quot-selected-badge" class="hidden bg-white/25 text-white px-1.5 py-0.2 rounded-full text-[10px] font-bold leading-none">0</span>
-                </button>
-            </div>
+        <div class="w-[1px] h-4 bg-slate-200/90 mx-1"></div>
+
+        <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
+            class="group px-2.5 py-1 text-[11px] font-semibold text-slate-600 bg-transparent hover:bg-white hover:text-rose-600 active:scale-[0.96] rounded-lg hover:shadow-xs transition-all duration-150 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <span class="w-4 h-4 rounded-md bg-slate-200/70 group-hover:bg-rose-500 group-hover:text-white text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark text-[9.5px]"></i>
+            </span>
+            <span>ล้าง</span>
+        </button>
+    </div>
+
+    <!-- Primary CTA Button: ทำใบเสนอราคา -->
+    <button type="button" onclick="sendSpecialPricesToQuotation()"
+        class="group relative px-3.5 py-1.5 text-[11.5px] font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.97] rounded-xl shadow-sm shadow-indigo-500/25 hover:shadow-md hover:shadow-indigo-500/35 ring-1 ring-white/20 transition-all duration-150 inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
+        <i class="fa-solid fa-file-contract text-[11px] text-indigo-100 group-hover:scale-110 transition-transform"></i>
+        <span>ทำใบเสนอราคา</span>
+        <span id="quot-selected-badge"
+            class="hidden bg-white text-indigo-700 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none shadow-2xs tabular-nums">
+            0
+        </span>
+    </button>
+</div>
         </div>
     </div>
 
