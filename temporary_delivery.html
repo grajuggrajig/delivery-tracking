@@ -1134,6 +1134,9 @@
 
             mergedDirectory = Array.from(map.values()).sort((a, b) => a.companyName.localeCompare(b.companyName, 'th'));
             document.getElementById('directory-sync-count').textContent = `${mergedDirectory.length} บริษัท`;
+            if (typeof refreshSpecialPriceAvailability === 'function') {
+                refreshSpecialPriceAvailability();
+            }
         }
 
         function renderCompanyDropdown(keyword = '') {
@@ -2090,21 +2093,180 @@
             showToast('โหลดข้อมูลตัวอย่างเริ่มต้นเรียบร้อยแล้ว', 'info');
         }
 
+        function setSyncedText(stateId, value) {
+            const cleanVal = value !== undefined && value !== null && String(value).trim() !== ''
+                ? String(value).trim()
+                : '-';
+            const stateEl = document.getElementById(stateId);
+            if (stateEl) stateEl.textContent = cleanVal;
+            document.querySelectorAll(`[data-sync-state="${stateId}"]`).forEach(el => {
+                el.textContent = cleanVal;
+            });
+        }
+
+        function normalizeIncomingItems(items) {
+            if (!Array.isArray(items)) return [];
+            return items
+                .map(it => ({
+                    code: String(it.code ?? it.model ?? it.sku ?? it.productCode ?? '').trim(),
+                    desc: String(it.desc ?? it.name ?? it.productName ?? it.itemName ?? '').trim(),
+                    qty: Number(it.qty ?? it.quantity ?? 1) > 0 ? Number(it.qty ?? it.quantity ?? 1) : 1,
+                    unit: String(it.unit || 'ชิ้น').trim() || 'ชิ้น',
+                    price: Number(it.price ?? it.unitPrice ?? it.specialPrice ?? 0) || 0
+                }))
+                .filter(it => it.code !== '' || it.desc !== '' || it.price > 0);
+        }
+
+        function readIncomingDeliveryPayload() {
+            const params = new URLSearchParams(window.location.search);
+            const source = params.get('source');
+            const via = params.get('via');
+            const rawData = params.get('data');
+
+            if (rawData) {
+                try {
+                    return JSON.parse(decodeURIComponent(rawData));
+                } catch (e) {
+                    console.warn('Invalid URL data payload:', e);
+                }
+            }
+
+            try {
+                const sessionRaw =
+                    sessionStorage.getItem('pendingDeliveryNotePayload') ||
+                    sessionStorage.getItem('pendingQuotationPayload');
+                if (sessionRaw) return JSON.parse(sessionRaw);
+            } catch (e) {}
+
+            if (via === 'session' || source === 'company-purchase-history' || source === 'company-directory') {
+                try {
+                    const localRaw = localStorage.getItem('pendingDeliveryNotePayload_v1');
+                    if (localRaw) {
+                        const parsed = JSON.parse(localRaw);
+                        if (parsed?.payload && Date.now() - (parsed.savedAt || 0) < 10 * 60 * 1000) {
+                            return parsed.payload;
+                        }
+                    }
+                } catch (e) {}
+
+                try {
+                    if (window.name && window.name.startsWith('{')) {
+                        const winData = JSON.parse(window.name);
+                        if (winData?.pendingDeliveryNotePayload) {
+                            return winData.pendingDeliveryNotePayload;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return null;
+        }
+
+        function clearIncomingDeliveryPayloadStorage() {
+            try {
+                sessionStorage.removeItem('pendingDeliveryNotePayload');
+                localStorage.removeItem('pendingDeliveryNotePayload_v1');
+                if (window.name && window.name.startsWith('{')) {
+                    const winData = JSON.parse(window.name);
+                    delete winData.pendingDeliveryNotePayload;
+                    window.name = JSON.stringify(winData);
+                }
+            } catch (e) {}
+        }
+
+        function loadIncomingDeliveryPayload() {
+            const payload = readIncomingDeliveryPayload();
+            if (!payload || typeof payload !== 'object') return false;
+
+            const companyName = String(payload.companyName || payload.company || '').trim();
+            const matchedDir = companyName
+                ? mergedDirectory.find(c => normalizeKey(c.companyName) === normalizeKey(companyName))
+                : null;
+
+            const primaryContact = matchedDir?.contactPerson || '';
+            const primaryPhone = matchedDir?.phone || '';
+
+            const address = String(payload.address || payload.deliveryAddress || matchedDir?.address || '').trim();
+            const taxNo = String(payload.taxNo || payload.taxId || matchedDir?.taxId || '').trim();
+            const contactPerson = String(
+                payload.contactPerson ||
+                payload.customerName ||
+                primaryContact ||
+                ''
+            ).trim();
+            const phone = String(payload.phone || payload.customerPhone || primaryPhone || '').trim();
+
+            currentEditingDocId = null;
+            document.getElementById('editing-doc-badge')?.classList.add('hidden');
+
+            setSyncedText('stateDocNo', payload.docNo || generateDocNumber());
+            setSyncedText('stateDocDate', payload.docDate || setTodayThaiDate());
+            setSyncedText('stateDocPoNo', payload.poNo || '-');
+
+            if (companyName) {
+                setSyncedText('stateCustomerName', companyName);
+                const autoInput = document.getElementById('company-autocomplete-input');
+                if (autoInput) autoInput.value = companyName;
+            }
+            setSyncedText('stateCustomerAddress', address || 'ระบุที่อยู่จัดส่งสินค้า');
+            setSyncedText('stateCustomerTax', taxNo || '-');
+            setSyncedText('stateCustomerContact', contactPerson || '-');
+            setSyncedText('stateCustomerPhone', phone || '-');
+
+            if (payload.transportBy) {
+                setSyncedText('stateTransportBy', payload.transportBy);
+            }
+
+            const normalizedItems = normalizeIncomingItems(payload.items);
+            if (normalizedItems.length > 0) {
+                billItems = normalizedItems;
+            }
+
+            if (payload.discountVal !== undefined) {
+                document.getElementById('stateDiscountInput').value = Number(payload.discountVal) || 0;
+            }
+            if (payload.discountType) {
+                document.getElementById('stateDiscountType').value = payload.discountType;
+            }
+            if (payload.vatMode) {
+                document.getElementById('stateVatMode').value = payload.vatMode;
+            }
+
+            clearIncomingDeliveryPayloadStorage();
+            refreshSpecialPriceAvailability();
+            renderAllPages();
+
+            if (window.history?.replaceState) {
+                const cleanUrl = `${window.location.pathname}`;
+                window.history.replaceState({}, '', cleanUrl);
+            }
+
+            showToast(
+                `นำเข้าข้อมูล "${companyName || 'ลูกค้า'}" และสินค้า ${billItems.length} รายการเรียบร้อยแล้ว`,
+                'success'
+            );
+            return true;
+        }
+
         window.onload = function() {
             try {
                 const cachedIssuer = localStorage.getItem(STORAGE_ISSUER_KEY);
                 if (cachedIssuer) issuerInfo = JSON.parse(cachedIssuer);
             } catch (e) {}
 
-            document.getElementById('stateIssuerName').textContent = issuerInfo.name;
-            document.getElementById('stateIssuerAddress').textContent = issuerInfo.address;
-            document.getElementById('stateIssuerTax').textContent = issuerInfo.taxId;
-            document.getElementById('stateIssuerPhone').textContent = issuerInfo.phone;
+            setSyncedText('stateIssuerName', issuerInfo.name);
+            setSyncedText('stateIssuerAddress', issuerInfo.address);
+            setSyncedText('stateIssuerTax', issuerInfo.taxId);
+            setSyncedText('stateIssuerPhone', issuerInfo.phone);
 
-            document.getElementById('stateDocNo').textContent = generateDocNumber();
-            document.getElementById('stateDocDate').textContent = setTodayThaiDate();
+            setSyncedText('stateDocNo', generateDocNumber());
+            setSyncedText('stateDocDate', setTodayThaiDate());
 
-            loadSampleData();
+            const hasIncoming = loadIncomingDeliveryPayload();
+            if (!hasIncoming) {
+                loadSampleData();
+            }
+
             initFirebase();
         };
     </script>
