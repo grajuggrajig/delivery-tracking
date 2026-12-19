@@ -164,7 +164,7 @@
                 <button type="button" onclick="continueOfflineMode()" class="text-slate-600 hover:text-teal-700 font-medium underline cursor-pointer">
                     ทดลองใช้งานแบบ Offline (ยังไม่ล็อกอิน)
                 </button>
-                <a href="index.html" class="text-teal-600 hover:text-teal-700 font-medium inline-flex items-center gap-1">
+                <a href="index_6.html" class="text-teal-600 hover:text-teal-700 font-medium inline-flex items-center gap-1">
                     กลับหน้าหลัก <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
             </div>
@@ -192,7 +192,7 @@
                                 <i class="fa-solid fa-pen mr-1"></i>กำลังแก้ไขเอกสารเดิม
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-400 hidden sm:block">รับที่อยู่และรายการสินค้าจาก index อัตโนมัติ หรือคลิกแก้ไขบนเอกสารได้ทันที</p>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">เลือกบริษัทเพื่อดึงรายการสินค้าเฉพาะบริษัทจาก index อัตโนมัติ หรือคลิกแก้ไขบนเอกสารได้ทันที</p>
                     </div>
                 </div>
 
@@ -239,25 +239,43 @@
                         <span>พิมพ์ / PDF</span>
                     </button>
 
-                    <a href="index.html" class="flex items-center justify-center w-9 h-9 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-teal-400 rounded-xl transition cursor-pointer" title="กลับหน้าหลักฐานข้อมูลบริษัท">
+                    <a href="index_6.html" class="flex items-center justify-center w-9 h-9 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-teal-400 rounded-xl transition cursor-pointer" title="กลับหน้าหลักฐานข้อมูลบริษัท">
                         <i class="fa-solid fa-house text-sm"></i>
                     </a>
                 </div>
             </div>
 
             <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
-                <div class="relative flex-1 min-w-[220px] max-w-sm">
-                    <div class="relative flex items-center">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 text-teal-400 text-xs"></i>
-                        <input type="text" id="company-autocomplete-input"
-                            placeholder="ค้นหาบริษัทลูกค้า (หรือคลิกพิมพ์เองบนบิล)..."
-                            autocomplete="off"
-                            onfocus="renderCompanyDropdown(this.value)"
-                            oninput="renderCompanyDropdown(this.value)"
-                            class="w-full pl-8 pr-20 py-1.5 bg-slate-800/90 focus:bg-slate-800 border border-slate-700 focus:border-teal-500 rounded-xl text-xs text-white placeholder-slate-400 outline-none">
-                        <span id="directory-sync-count" class="absolute right-2 px-1.5 py-0.5 rounded bg-slate-700 text-teal-300 text-[10px] font-semibold">0 บริษัท</span>
+                <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+                    <!-- ค้นหาบริษัทลูกค้า -->
+                    <div class="relative flex-1 min-w-[220px] max-w-sm">
+                        <div class="relative flex items-center">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 text-teal-400 text-xs"></i>
+                            <input type="text" id="company-autocomplete-input"
+                                placeholder="ค้นหาบริษัทลูกค้า (หรือคลิกพิมพ์เองบนบิล)..."
+                                autocomplete="off"
+                                onfocus="renderCompanyDropdown(this.value)"
+                                oninput="renderCompanyDropdown(this.value)"
+                                class="w-full pl-8 pr-20 py-1.5 bg-slate-800/90 focus:bg-slate-800 border border-slate-700 focus:border-teal-500 rounded-xl text-xs text-white placeholder-slate-400 outline-none">
+                            <span id="directory-sync-count" class="absolute right-2 px-1.5 py-0.5 rounded bg-slate-700 text-teal-300 text-[10px] font-semibold">0 บริษัท</span>
+                        </div>
+                        <div id="company-autocomplete-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white text-slate-800 border border-slate-200 rounded-2xl shadow-2xl max-h-64 overflow-y-auto z-50 divide-y divide-slate-100 text-xs"></div>
                     </div>
-                    <div id="company-autocomplete-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white text-slate-800 border border-slate-200 rounded-2xl shadow-2xl max-h-64 overflow-y-auto z-50 divide-y divide-slate-100 text-xs"></div>
+
+                    <!-- ปุ่มเลือกรายการสินค้าเฉพาะบริษัทที่เลือก (แสดงตลอดเมื่อมีบริษัท หรือเมื่อมีรายการสินค้า) -->
+                    <button type="button" id="btn-special-prices" onclick="openSpecialProductPicker()"
+                        class="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0">
+                        <i class="fa-solid fa-tags"></i>
+                        <span id="special-price-btn-label">สินค้าบริษัท (0)</span>
+                    </button>
+
+                    <!-- ปุ่มดึงรายการสินค้าทั้งหมดของบริษัทลงบิลทันที -->
+                    <button type="button" id="btn-import-all-company-products" onclick="importAllCompanyProductsToTable()"
+                        class="hidden items-center gap-1.5 bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition cursor-pointer shrink-0"
+                        title="นำรายการสินค้าทั้งหมดของบริษัทที่เลือกเข้าตาราง">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">ดึงทั้งหมด</span>
+                    </button>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -278,11 +296,6 @@
                             <option value="include">รวมใน (7%)</option>
                         </select>
                     </div>
-
-                    <button type="button" id="btn-special-prices" onclick="openSpecialProductPicker()" class="hidden items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition cursor-pointer">
-                        <i class="fa-solid fa-tags"></i>
-                        <span id="special-price-btn-label">ราคาเฉพาะ (0)</span>
-                    </button>
 
                     <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl cursor-pointer select-none transition">
                         <input type="checkbox" id="togglePriceCheckbox" checked onchange="togglePriceColumns()" class="w-3.5 h-3.5 accent-teal-500 rounded cursor-pointer">
@@ -332,20 +345,36 @@
         </div>
     </div>
 
+    <!-- Modal เลือกรายการสินค้าเฉพาะบริษัท (รองรับ multi-select + เลือกทั้งหมด + เพิ่มเข้าบิล) -->
     <div id="specialProductModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[82vh] modal-animate">
-            <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-white flex items-center justify-between">
-                <div>
-                    <h4 class="font-heading text-sm font-bold">🏷️ เลือกราคาสินค้าเฉพาะบริษัท</h4>
-                    <p id="pickerCompanySubtitle" class="text-[11px] text-white/90 truncate max-w-xs">-</p>
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh] modal-animate">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-white flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h4 class="font-heading text-sm font-bold">🏷️ รายการสินค้าเฉพาะบริษัท (จาก Index / Cloud)</h4>
+                    <p id="pickerCompanySubtitle" class="text-[11px] text-white/90 truncate">-</p>
                 </div>
-                <button type="button" onclick="closeSpecialProductPicker()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+                <button type="button" onclick="closeSpecialProductPicker()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">✕</button>
             </div>
-            <div class="p-3.5 border-b border-slate-100 bg-slate-50">
-                <input type="text" id="pickerSearchInput" oninput="renderSpecialProductList(this.value)" placeholder="🔍 ค้นหาชื่อสินค้า..."
-                    class="w-full px-3.5 py-2 bg-white border border-amber-200 rounded-xl text-xs sm:text-sm outline-none focus:ring-2 focus:ring-amber-500">
+            <div class="p-3.5 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-2">
+                <input type="text" id="pickerSearchInput" oninput="renderSpecialProductList(this.value)" placeholder="🔍 ค้นหาชื่อสินค้า, รหัส หรือหน่วย..."
+                    class="flex-1 min-w-[180px] px-3.5 py-2 bg-white border border-amber-200 rounded-xl text-xs sm:text-sm outline-none focus:ring-2 focus:ring-amber-500">
+                <button type="button" onclick="toggleSelectAllPickerProducts()" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl text-xs font-bold cursor-pointer">
+                    เลือกทั้งหมด
+                </button>
+                <button type="button" onclick="clearPickerSelection()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer">
+                    ล้าง
+                </button>
             </div>
             <div id="pickerProductList" class="p-3.5 overflow-y-auto divide-y divide-slate-100 flex-1 text-xs"></div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span id="pickerSelectedCountLabel" class="font-semibold text-slate-600">เลือกแล้ว 0 รายการ</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeSpecialProductPicker()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold cursor-pointer">ปิด</button>
+                    <button type="button" onclick="addSelectedPickerProductsToTable()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-plus mr-1"></i> เพิ่มรายการที่เลือกเข้าบิล
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -423,11 +452,13 @@
 
         const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
         const STORAGE_ISSUER_KEY = 'temp_bill_issuer_info_v1';
+        const STORAGE_CATALOG_CACHE_KEY = 'index_company_products_cache_v1';
 
         let db = null, auth = null, currentUser = null, currentUserRole = 'user', currentUserData = null, isOfflineMode = false;
         let rawCompanies = [], rawDeliveries = [], rawCompanyProducts = [], mergedDirectory = [], savedDeliveryNotes = [];
         let currentEditingDocId = null;
         let pendingIncomingPayload = null;
+        let selectedPickerKeys = new Set();
         let unsubCompanies = null, unsubDeliveries = null, unsubCompanyProducts = null, unsubDeliveryNotes = null, unsubIssuerSettings = null;
 
         let issuerInfo = {
@@ -468,7 +499,15 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
 
-        function normalizeKey(str) { return (str || '').trim().toLowerCase().replace(/^บริษัท\s+/u, '').replace(/\s+/g, ' '); }
+        function normalizeKey(str) {
+            return (str || '')
+                .normalize('NFKC')
+                .trim()
+                .toLocaleLowerCase('th-TH')
+                .replace(/^บริษัท\s+/u, '')
+                .replace(/\s+/g, ' ');
+        }
+
         function formatCurrency(num) { return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
         function generateDocNumber() {
@@ -527,7 +566,36 @@
         }
 
         // =====================================================================
-        // รับค่าที่อยู่และรายการสินค้าจาก index_4.html
+        // Cache รายการสินค้าจาก index_6.html เพื่อรองรับ Offline / เปิดข้ามหน้าทันที
+        // =====================================================================
+        function loadCachedCompanyProducts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_CATALOG_CACHE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.products) && rawCompanyProducts.length === 0) {
+                    rawCompanyProducts = parsed.products;
+                    refreshSpecialPriceAvailability();
+                }
+                if (parsed && Array.isArray(parsed.companies) && rawCompanies.length === 0) {
+                    rawCompanies = parsed.companies;
+                    rebuildCustomerDirectory();
+                }
+            } catch (_) {}
+        }
+
+        function saveCachedCompanyProducts() {
+            try {
+                localStorage.setItem(STORAGE_CATALOG_CACHE_KEY, JSON.stringify({
+                    updatedAt: Date.now(),
+                    products: rawCompanyProducts.slice(0, 2000),
+                    companies: rawCompanies.slice(0, 500)
+                }));
+            } catch (_) {}
+        }
+
+        // =====================================================================
+        // รับค่าที่อยู่และรายการสินค้าจาก index_6.html
         // =====================================================================
         function normalizeIncomingItems(rawItems) {
             if (!Array.isArray(rawItems)) return [];
@@ -553,6 +621,7 @@
             const params = new URLSearchParams(window.location.search);
             const key = params.get('key');
             const encodedData = params.get('data');
+            const queryCompany = params.get('company');
             let parsed = null;
 
             const tryParse = (raw) => {
@@ -587,13 +656,16 @@
                 } catch (_) {}
             }
 
+            if (!parsed && queryCompany) {
+                parsed = { companyName: decodeURIComponent(queryCompany) };
+            }
+
             if (!parsed) return false;
 
             pendingIncomingPayload = parsed;
             applyIncomingPayloadToDocument(parsed);
 
-            // ล้าง query string ที่ยาวออกหลังรับค่าสำเร็จ (คง path เดิม)
-            if (window.history && window.history.replaceState && (key || encodedData || params.get('via'))) {
+            if (window.history && window.history.replaceState && (key || encodedData || params.get('via') || queryCompany)) {
                 window.history.replaceState({}, document.title, window.location.pathname);
             }
             return true;
@@ -618,10 +690,10 @@
                 document.getElementById('stateCustomerName').textContent = companyName;
                 document.getElementById('company-autocomplete-input').value = companyName;
             }
-            document.getElementById('stateCustomerAddress').textContent = address || '-';
-            document.getElementById('stateCustomerTax').textContent = taxId || '-';
-            document.getElementById('stateCustomerContact').textContent = contactPerson || '-';
-            document.getElementById('stateCustomerPhone').textContent = phone || '-';
+            if (address) document.getElementById('stateCustomerAddress').textContent = address;
+            if (taxId) document.getElementById('stateCustomerTax').textContent = taxId;
+            if (contactPerson) document.getElementById('stateCustomerContact').textContent = contactPerson;
+            if (phone) document.getElementById('stateCustomerPhone').textContent = phone;
             document.getElementById('stateDocPoNo').textContent = poNo || '-';
             document.getElementById('stateTransportBy').textContent = transportBy;
 
@@ -629,7 +701,9 @@
             document.getElementById('stateDocDate').textContent = setTodayThaiDate();
 
             const normalizedItems = normalizeIncomingItems(payload.items || payload.subItems || []);
-            billItems = normalizedItems;
+            if (normalizedItems.length > 0) {
+                billItems = normalizedItems;
+            }
 
             if (payload.discountVal !== undefined) {
                 document.getElementById('stateDiscountInput').value = Number(payload.discountVal) || 0;
@@ -641,7 +715,6 @@
                 document.getElementById('stateVatMode').value = payload.vatMode;
             }
 
-            // เติมข้อมูลที่ขาดจาก mergedDirectory (ถ้ามีในระบบแล้ว) โดยไม่ทับค่าที่ส่งมา
             const matched = mergedDirectory.find(c => normalizeKey(c.companyName) === normalizeKey(companyName));
             if (matched) {
                 if (!address && matched.address) document.getElementById('stateCustomerAddress').textContent = matched.address;
@@ -826,6 +899,7 @@
                 rawCompanies = [];
                 snap.forEach(doc => rawCompanies.push({ id: doc.id, ...doc.data() }));
                 updateConnectionBadge('online', isAdmin ? 'Cloud ออนไลน์ (Admin)' : 'Cloud ออนไลน์');
+                saveCachedCompanyProducts();
                 rebuildCustomerDirectory();
             });
 
@@ -840,6 +914,7 @@
             unsubCompanyProducts = db.collection('companyProducts').onSnapshot((snap) => {
                 rawCompanyProducts = [];
                 snap.forEach(doc => rawCompanyProducts.push({ id: doc.id, ...doc.data() }));
+                saveCachedCompanyProducts();
                 refreshSpecialPriceAvailability();
             });
 
@@ -887,9 +962,22 @@
                 if (!entry.contactPerson && del.customerName) entry.contactPerson = del.customerName.trim();
                 if (!entry.phone && (del.phone || del.customerPhone)) entry.phone = (del.phone || del.customerPhone).trim();
             });
+            rawCompanyProducts.forEach(cp => {
+                const compName = cp.companyName || cp.company || '';
+                if (compName) ensureEntry(compName);
+            });
             mergedDirectory = Array.from(map.values()).sort((a, b) => a.companyName.localeCompare(b.companyName, 'th'));
             document.getElementById('directory-sync-count').textContent = `${mergedDirectory.length} บริษัท`;
             refreshSpecialPriceAvailability();
+        }
+
+        function countSpecialProductsForCompanyName(companyName) {
+            const custKey = normalizeKey(companyName);
+            if (!custKey) return 0;
+            return rawCompanyProducts.filter(cp => {
+                const cpKey = normalizeKey(cp.companyKey || cp.companyName || cp.company || '');
+                return cpKey === custKey;
+            }).length;
         }
 
         function renderCompanyDropdown(keyword = '') {
@@ -908,6 +996,7 @@
             } else {
                 dropdown.innerHTML = matches.map(c => {
                     const contactText = [c.contactPerson, c.phone].filter(Boolean).join(' • ');
+                    const prodCount = countSpecialProductsForCompanyName(c.companyName);
                     return `
                         <div onclick="selectCompanyFromDirectory('${encodeURIComponent(c.companyName)}')" class="px-3.5 py-2.5 hover:bg-teal-50 cursor-pointer transition flex items-start justify-between gap-2">
                             <div class="min-w-0 flex-1">
@@ -915,7 +1004,10 @@
                                 <div class="text-[11px] text-slate-500 truncate">${escapeHtml(c.address || 'ไม่ระบุที่อยู่')}</div>
                                 ${contactText ? `<div class="text-[10px] text-teal-700 font-medium mt-0.5"><i class="fa-solid fa-user mr-1"></i>${escapeHtml(contactText)}</div>` : ''}
                             </div>
-                            <span class="px-2 py-0.5 bg-teal-100 text-teal-800 rounded-lg text-[10px] font-bold shrink-0">เลือก</span>
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                <span class="px-2 py-0.5 bg-teal-100 text-teal-800 rounded-lg text-[10px] font-bold">เลือก</span>
+                                ${prodCount > 0 ? `<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[9px] font-bold">${prodCount} สินค้า</span>` : ''}
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -937,7 +1029,13 @@
             }
             refreshSpecialPriceAvailability();
             renderAllPages();
-            showToast(`ดึงข้อมูลลูกค้า "${name}" ลงในใบส่งของแล้ว`, 'info');
+
+            const specialList = getSpecialProductsForCurrentCustomer();
+            if (specialList.length > 0) {
+                showToast(`ดึงข้อมูล "${name}" และพบ ${specialList.length} รายการสินค้าเฉพาะบริษัท`, 'info');
+            } else {
+                showToast(`ดึงข้อมูลลูกค้า "${name}" ลงในใบส่งของแล้ว`, 'info');
+            }
         }
 
         document.addEventListener('click', (e) => {
@@ -949,26 +1047,58 @@
         function getSpecialProductsForCurrentCustomer() {
             const custKey = normalizeKey(document.getElementById('stateCustomerName').textContent);
             if (!custKey) return [];
-            return rawCompanyProducts.filter(cp => normalizeKey(cp.companyName || cp.company || '') === custKey);
+            const seen = new Set();
+            return rawCompanyProducts
+                .filter(cp => {
+                    const cpKey = normalizeKey(cp.companyKey || cp.companyName || cp.company || '');
+                    return cpKey === custKey;
+                })
+                .filter(cp => {
+                    const dedupKey = `${normalizeKey(cp.productName || cp.name || '')}__${Number(cp.price ?? cp.specialPrice ?? 0)}__${(cp.unit || 'ชิ้น').trim()}`;
+                    if (seen.has(dedupKey)) return false;
+                    seen.add(dedupKey);
+                    return true;
+                })
+                .sort((a, b) => (a.productName || a.name || '').localeCompare(b.productName || b.name || '', 'th', { numeric: true }));
         }
 
         function refreshSpecialPriceAvailability() {
             const specialList = getSpecialProductsForCurrentCustomer();
             const topBtn = document.getElementById('btn-special-prices');
             const topLabel = document.getElementById('special-price-btn-label');
-            if (specialList.length > 0) {
-                topLabel.textContent = `ราคาเฉพาะ (${specialList.length})`;
-                topBtn.classList.remove('hidden'); topBtn.classList.add('flex');
-            } else {
-                topBtn.classList.add('hidden'); topBtn.classList.remove('flex');
+            const importAllBtn = document.getElementById('btn-import-all-company-products');
+
+            if (topLabel) {
+                topLabel.textContent = `สินค้าบริษัท (${specialList.length})`;
+            }
+            if (topBtn) {
+                if (specialList.length > 0) {
+                    topBtn.className = "flex items-center gap-1.5 bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/70 text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0";
+                } else {
+                    topBtn.className = "flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0";
+                }
+            }
+            if (importAllBtn) {
+                if (specialList.length > 0) {
+                    importAllBtn.classList.remove('hidden');
+                    importAllBtn.classList.add('flex');
+                } else {
+                    importAllBtn.classList.add('hidden');
+                    importAllBtn.classList.remove('flex');
+                }
             }
         }
 
+        function getPickerKey(sp, idx) {
+            return sp.id || `${sp.productCode || sp.code || ''}__${sp.productName || sp.name || ''}__${idx}`;
+        }
+
         function openSpecialProductPicker() {
+            const custName = document.getElementById('stateCustomerName').textContent.trim();
             const specialList = getSpecialProductsForCurrentCustomer();
-            if (specialList.length === 0) return showToast('ไม่พบรายการราคาเฉพาะบริษัทสำหรับลูกค้านี้', 'info');
-            document.getElementById('pickerCompanySubtitle').textContent = document.getElementById('stateCustomerName').textContent;
+            document.getElementById('pickerCompanySubtitle').textContent = `${custName || 'ยังไม่ได้เลือกบริษัท'} • พบ ${specialList.length} รายการ`;
             document.getElementById('pickerSearchInput').value = '';
+            selectedPickerKeys.clear();
             renderSpecialProductList('');
             const modal = document.getElementById('specialProductModal');
             modal.classList.remove('hidden'); modal.classList.add('flex');
@@ -979,38 +1109,84 @@
             modal.classList.add('hidden'); modal.classList.remove('flex');
         }
 
+        function updatePickerSelectedLabel() {
+            const el = document.getElementById('pickerSelectedCountLabel');
+            if (el) el.textContent = `เลือกแล้ว ${selectedPickerKeys.size} รายการ`;
+        }
+
+        function togglePickerKey(key) {
+            if (selectedPickerKeys.has(key)) selectedPickerKeys.delete(key);
+            else selectedPickerKeys.add(key);
+            updatePickerSelectedLabel();
+            renderSpecialProductList(document.getElementById('pickerSearchInput').value);
+        }
+
+        function toggleSelectAllPickerProducts() {
+            const q = normalizeKey(document.getElementById('pickerSearchInput').value);
+            const list = getSpecialProductsForCurrentCustomer().filter(sp =>
+                normalizeKey(sp.productName || sp.name || '').includes(q) || normalizeKey(sp.productCode || sp.code || '').includes(q)
+            );
+            list.forEach((sp, idx) => selectedPickerKeys.add(getPickerKey(sp, idx)));
+            updatePickerSelectedLabel();
+            renderSpecialProductList(document.getElementById('pickerSearchInput').value);
+        }
+
+        function clearPickerSelection() {
+            selectedPickerKeys.clear();
+            updatePickerSelectedLabel();
+            renderSpecialProductList(document.getElementById('pickerSearchInput').value);
+        }
+
         function renderSpecialProductList(keyword = '') {
             const container = document.getElementById('pickerProductList');
             const q = normalizeKey(keyword);
             const list = getSpecialProductsForCurrentCustomer().filter(sp =>
                 normalizeKey(sp.productName || sp.name || '').includes(q) || normalizeKey(sp.productCode || sp.code || '').includes(q)
             );
+            updatePickerSelectedLabel();
             if (list.length === 0) {
-                container.innerHTML = '<div class="py-8 text-center text-slate-400">ไม่พบรายการสินค้าที่ค้นหา</div>';
+                container.innerHTML = '<div class="py-8 text-center text-slate-400">ไม่พบรายการสินค้าเฉพาะบริษัทสำหรับลูกค้านี้ (ตรวจสอบในหน้า index_6.html หรือเพิ่มแถวสินค้าเองบนบิลได้)</div>';
                 return;
             }
-            container.innerHTML = list.map(sp => {
+            container.innerHTML = list.map((sp, idx) => {
+                const key = getPickerKey(sp, idx);
+                const checked = selectedPickerKeys.has(key);
                 const pCode = sp.productCode || sp.code || '';
                 const pName = sp.productName || sp.name || 'สินค้า';
-                const pPrice = Number(sp.price || sp.specialPrice || 0);
+                const pPrice = Number(sp.price ?? sp.specialPrice ?? 0);
                 const pUnit = sp.unit || 'ชิ้น';
                 return `
-                    <div onclick="addSpecialProductToTable('${encodeURIComponent(pCode)}', '${encodeURIComponent(pName)}', ${pPrice}, '${encodeURIComponent(pUnit)}')"
-                        class="py-2.5 px-3 hover:bg-amber-50 cursor-pointer rounded-xl transition flex items-center justify-between gap-3">
-                        <div class="min-w-0 flex-1">
-                            <div class="font-bold text-slate-800 break-words">${pCode ? `<span class="text-teal-700 mr-1">[${escapeHtml(pCode)}]</span>` : ''}${escapeHtml(pName)}</div>
-                            <div class="text-[11px] text-slate-500">หน่วย: ${escapeHtml(pUnit)}</div>
+                    <div onclick="togglePickerKey('${encodeURIComponent(key)}')"
+                        class="py-2.5 px-3 hover:bg-amber-50 cursor-pointer rounded-xl transition flex items-center justify-between gap-3 ${checked ? 'bg-teal-50/80 ring-1 ring-teal-400' : ''}">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); togglePickerKey('${encodeURIComponent(key)}');" class="w-4 h-4 accent-teal-600 rounded cursor-pointer shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <div class="font-bold text-slate-800 break-words">${pCode ? `<span class="text-teal-700 mr-1">[${escapeHtml(pCode)}]</span>` : ''}${escapeHtml(pName)}</div>
+                                <div class="text-[11px] text-slate-500">หน่วย: ${escapeHtml(pUnit)}</div>
+                            </div>
                         </div>
                         <div class="text-right shrink-0 flex items-center gap-2">
                             <span class="text-sm font-bold text-amber-700">฿${formatCurrency(pPrice)}</span>
-                            <span class="px-2 py-0.5 bg-teal-600 text-white rounded-lg text-[10px] font-bold">+ เพิ่ม</span>
+                            <button type="button" onclick="event.stopPropagation(); addSingleSpecialProductToTable('${encodeURIComponent(pCode)}', '${encodeURIComponent(pName)}', ${pPrice}, '${encodeURIComponent(pUnit)}');"
+                                class="px-2 py-0.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-[10px] font-bold cursor-pointer">+ เพิ่ม</button>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function addSpecialProductToTable(encodedCode, encodedName, price, encodedUnit) {
+        // Fix decodeURIComponent for togglePickerKey when called from onclick
+        const _origTogglePickerKey = togglePickerKey;
+        togglePickerKey = function(encodedKey) {
+            let key = encodedKey;
+            try { key = decodeURIComponent(encodedKey); } catch (_) {}
+            if (selectedPickerKeys.has(key)) selectedPickerKeys.delete(key);
+            else selectedPickerKeys.add(key);
+            updatePickerSelectedLabel();
+            renderSpecialProductList(document.getElementById('pickerSearchInput').value);
+        };
+
+        function addSingleSpecialProductToTable(encodedCode, encodedName, price, encodedUnit) {
             const code = decodeURIComponent(encodedCode);
             const desc = decodeURIComponent(encodedName);
             const unit = decodeURIComponent(encodedUnit) || 'ชิ้น';
@@ -1019,6 +1195,45 @@
             closeSpecialProductPicker();
             renderAllPages();
             showToast(`เพิ่ม "${desc}" ลงในตารางแล้ว`);
+        }
+
+        function addSelectedPickerProductsToTable() {
+            const specialList = getSpecialProductsForCurrentCustomer();
+            const chosen = specialList.filter((sp, idx) => selectedPickerKeys.has(getPickerKey(sp, idx)));
+            if (chosen.length === 0) {
+                showToast('กรุณาเลือกรายการสินค้าอย่างน้อย 1 รายการ', 'error');
+                return;
+            }
+            billItems = billItems.filter(it => (it.code || '').trim() !== '' || (it.desc || '').trim() !== '' || (parseFloat(it.qty) || 0) > 0 || (parseFloat(it.price) || 0) > 0);
+            chosen.forEach((sp, i) => {
+                billItems.push({
+                    code: sp.productCode || sp.code || `P-${billItems.length + 1}`,
+                    desc: sp.productName || sp.name || 'สินค้า',
+                    qty: 1,
+                    unit: sp.unit || 'ชิ้น',
+                    price: Number(sp.price ?? sp.specialPrice ?? 0) || 0
+                });
+            });
+            closeSpecialProductPicker();
+            renderAllPages();
+            showToast(`เพิ่ม ${chosen.length} รายการสินค้าลงในใบส่งของแล้ว`);
+        }
+
+        function importAllCompanyProductsToTable() {
+            const specialList = getSpecialProductsForCurrentCustomer();
+            if (specialList.length === 0) {
+                showToast('ไม่พบรายการสินค้าเฉพาะบริษัทสำหรับลูกค้านี้', 'info');
+                return;
+            }
+            billItems = specialList.map((sp, i) => ({
+                code: sp.productCode || sp.code || `P-${i + 1}`,
+                desc: sp.productName || sp.name || 'สินค้า',
+                qty: 1,
+                unit: sp.unit || 'ชิ้น',
+                price: Number(sp.price ?? sp.specialPrice ?? 0) || 0
+            }));
+            renderAllPages();
+            showToast(`ดึงรายการสินค้าทั้งหมด ${specialList.length} รายการของบริษัทเข้าตารางแล้ว`);
         }
 
         function addItemRow(item = { code: '', desc: '', qty: 1, unit: 'ชิ้น', price: 0 }) {
@@ -1273,10 +1488,14 @@
                         ` : `
                             <div class="border border-dashed border-slate-300 rounded-lg p-6 text-center bg-slate-50 text-slate-500 text-xs">
                                 <i class="fa-solid fa-box-open text-2xl mb-1 text-slate-400"></i>
-                                <p>ยังไม่มีรายการสินค้าในหน้านี้</p>
+                                <p>ยังไม่มีรายการสินค้าในหน้านี้ — กด "สินค้าบริษัท" เพื่อเลือกจากบริษัท หรือกด "เพิ่มรายการสินค้า"</p>
                             </div>
                         `}
-                        <div class="no-print mt-2 flex justify-end">
+                        <div class="no-print mt-2 flex justify-end gap-2">
+                            <button type="button" onclick="openSpecialProductPicker()" class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer shadow-sm">
+                                <i class="fa-solid fa-tags"></i>
+                                <span>เลือกสินค้าจากบริษัท</span>
+                            </button>
                             <button type="button" onclick="addItemRow()" class="flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer shadow-sm">
                                 <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                                 <span>เพิ่มรายการสินค้า</span>
@@ -1607,6 +1826,8 @@
             document.getElementById('stateIssuerPhone').textContent = issuerInfo.phone;
             document.getElementById('stateDocNo').textContent = generateDocNumber();
             document.getElementById('stateDocDate').textContent = setTodayThaiDate();
+
+            loadCachedCompanyProducts();
 
             const receivedFromIndex = consumeIncomingIndexPayload();
             if (!receivedFromIndex) {
