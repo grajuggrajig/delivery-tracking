@@ -1862,6 +1862,44 @@
     }
 }
 </style>
+<style id="quotation-print-arrow-fix">
+/* ซ่อนปุ่ม spinner / ปุ่มเลื่อนของ input และ textarea บนหน้าจอและตอนพิมพ์ */
+.data-table tbody tr.item-row textarea.item-desc::-webkit-inner-spin-button,
+.data-table tbody tr.item-row textarea.item-desc::-webkit-outer-spin-button,
+.data-table tbody tr.item-row textarea.item-desc::-webkit-scrollbar,
+.data-table tbody tr.item-row input::-webkit-inner-spin-button,
+.data-table tbody tr.item-row input::-webkit-outer-spin-button {
+    display: none !important;
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+}
+
+@media print {
+    .data-table tbody tr.item-row > td:nth-child(2) {
+        overflow: hidden !important;
+        vertical-align: middle !important;
+    }
+
+    .data-table tbody tr.item-row > td:nth-child(2) textarea.item-desc,
+    .data-table tbody tr.item-row > td:nth-child(2) input,
+    .data-table tbody tr.item-row > td:nth-child(2) select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        background-image: none !important;
+        overflow: hidden !important;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+        resize: none !important;
+    }
+
+    .data-table tbody tr.item-row > td:nth-child(2) textarea.item-desc::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+}
+</style>
 </head>
 <body>
 
@@ -2410,7 +2448,7 @@
         padding: 0 4px !important;
         box-shadow: none !important;
     }
-}
+
 /* Modern Signature Boxes (Print) */
 @media print {
     .signature-section {
