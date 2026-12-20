@@ -2415,7 +2415,7 @@
   }
 /* Modern Signature Boxes (Screen) */
 .signature-section {
-    margin-top: 18px !important;   /* เลื่อนลงมาจากช่องหมายเหตุ (เดิม 6px) */
+    margin-top: 18px !important;
     gap: 18px !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
@@ -2430,34 +2430,65 @@
     border-radius: 8px !important;
     padding: 14px 12px 10px 12px !important;
     box-shadow: none !important;
-    min-height: 112px !important;  /* เพิ่มความสูงกล่อง (เดิม 76px) */
+    min-height: 112px !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-end !important;
+    align-items: center !important; /* จัดทุก element ลูกให้อยู่กึ่งกลางกรอบ */
+    text-align: center !important;
 }
 
 .sig-box .sig-line {
+    align-self: stretch !important; /* ให้เส้นประขยายเต็มความกว้างซ้าย-ขวาเท่ากัน */
     border-bottom: 1.5px dotted #818cf8 !important;
-    margin: 42px 18px 8px 18px !important; /* เพิ่มพื้นที่เซ็นชื่อด้านบน (เดิม 24px) */
+    margin: 42px 18px 8px 18px !important;
 }
 
-.sig-box .sig-name-input,
-.sig-box .sig-date-input {
+.sig-box .sig-name-input {
+    width: 100% !important;
+    text-align: center !important;
     background: transparent !important;
     border: none !important;
     border-radius: 0 !important;
     padding: 0 4px !important;
+    margin: 0 auto 4px auto !important;
+    box-shadow: none !important;
+}
+
+.sig-box .sig-text {
+    width: 100% !important;
+    text-align: center !important;
+}
+
+.sig-box .sig-date {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    width: 100% !important;
+    text-align: center !important;
+}
+
+.sig-box .sig-date-input {
+    flex: 0 0 auto !important;
+    width: 90px !important;
+    text-align: center !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
     box-shadow: none !important;
 }
 
 /* Modern Signature Boxes (Print) */
 @media print {
     .remark-box-card {
-        margin-bottom: 12px !important; /* เว้นระยะด้านล่างช่องหมายเหตุตอนพิมพ์เพิ่ม (เดิม 4px) */
+        margin-bottom: 12px !important;
     }
 
     .signature-section {
-        margin-top: 14px !important;    /* เลื่อนกล่องลายเซ็นลงมา (เดิม 6px) */
+        margin-top: 14px !important;
         gap: 16px !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
@@ -2472,23 +2503,54 @@
         border-radius: 8px !important;
         padding: 12px 10px 8px 10px !important;
         box-shadow: none !important;
-        min-height: 120px !important;   /* เพิ่มความสูงกล่องตอนพิมพ์ (เดิม 76px) */
+        min-height: 120px !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-end !important;
+        align-items: center !important;
+        text-align: center !important;
     }
 
     .sig-box .sig-line {
+        align-self: stretch !important;
         border-bottom: 1.5px dotted #818cf8 !important;
-        margin: 38px 16px 6px 16px !important; /* เพิ่มพื้นที่สำหรับเซ็นชื่อจริง (เดิม 24px) */
+        margin: 38px 16px 6px 16px !important;
     }
 
-    .sig-box .sig-name-input,
-    .sig-box .sig-date-input {
+    .sig-box .sig-name-input {
+        width: 100% !important;
+        text-align: center !important;
         background: transparent !important;
         border: none !important;
         border-radius: 0 !important;
         padding: 0 4px !important;
+        margin: 0 auto 2px auto !important;
+        box-shadow: none !important;
+    }
+
+    .sig-box .sig-text {
+        width: 100% !important;
+        text-align: center !important;
+    }
+
+    .sig-box .sig-date {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        width: 100% !important;
+        text-align: center !important;
+    }
+
+    .sig-box .sig-date-input {
+        flex: 0 0 auto !important;
+        width: 78px !important; /* พอดีกับความกว้าง 17/12/2569 ตอนพิมพ์ */
+        text-align: center !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
         box-shadow: none !important;
     }
 }
@@ -3378,7 +3440,7 @@ async function logoutQuotationSystem() {
     ];
 
 const ITEMS_PER_PAGE = 15; 
-const MAX_LINE_UNITS_PER_PAGE = 25.5; // ขยับเพดานรวมให้สัมพันธ์กับน้ำหนักแถว
+const MAX_LINE_UNITS_PER_PAGE = 28.5; // ขยับเพดานรวมให้สัมพันธ์กับน้ำหนักแถว
 
 function estimateItemLineWeight(item) {
     const rawText = String((item && (item.desc || item.name)) || '');
@@ -3694,7 +3756,7 @@ function renderDocument() {
                     <div class="sig-line"></div>
                     <input type="text" class="sig-name-input meta-field" data-field="sigSalesName" placeholder="(ชื่อผู้เสนอราคา)" value="${docMeta.sigSalesName}">
                     <div class="sig-text">ผู้เสนอราคา (Sales Department)</div>
-                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" style="flex:1;" value="${docMeta.sigSalesDate}"></div>
+                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" value="${docMeta.sigSalesDate}"></div>
                 </div>
             </div>
         `;
