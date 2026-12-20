@@ -2413,60 +2413,66 @@
   .footer-table td.footer-total-label {
     white-space: nowrap;
   }
-  /* Modern Signature Boxes (Screen) */
+/* Modern Signature Boxes (Screen) */
 .signature-section {
-        margin-top: 6px !important;
-        gap: 14px !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-    }
+    margin-top: 18px !important;   /* เลื่อนลงมาจากช่องหมายเหตุ (เดิม 6px) */
+    gap: 18px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
 
 .sig-box {
-        background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
-        border: 1px solid #c7d2fe !important;
-        border-top: 4px solid #4338ca !important;
-        border-left: 1px solid #c7d2fe !important;
-        border-radius: 8px !important;
-        padding: 7px 10px 6px 10px !important;
-        box-shadow: none !important;
-        min-height: 76px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: flex-end !important;
-    }
+    overflow: hidden !important;
+    background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
+    border: 1px solid #c7d2fe !important;
+    border-top: 4px solid #4338ca !important;
+    border-left: 1px solid #c7d2fe !important;
+    border-radius: 8px !important;
+    padding: 14px 12px 10px 12px !important;
+    box-shadow: none !important;
+    min-height: 112px !important;  /* เพิ่มความสูงกล่อง (เดิม 76px) */
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+}
 
 .sig-box .sig-line {
-        border-bottom: 1.5px dotted #818cf8 !important;
-        margin: 24px 14px 4px 14px !important;
-    }
+    border-bottom: 1.5px dotted #818cf8 !important;
+    margin: 42px 18px 8px 18px !important; /* เพิ่มพื้นที่เซ็นชื่อด้านบน (เดิม 24px) */
+}
 
 .sig-box .sig-name-input,
-    .sig-box .sig-date-input {
-        background: transparent !important;
-        border: none !important;
-        border-radius: 0 !important;
-        padding: 0 4px !important;
-        box-shadow: none !important;
-    }
+.sig-box .sig-date-input {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 4px !important;
+    box-shadow: none !important;
+}
 
 /* Modern Signature Boxes (Print) */
 @media print {
+    .remark-box-card {
+        margin-bottom: 12px !important; /* เว้นระยะด้านล่างช่องหมายเหตุตอนพิมพ์เพิ่ม (เดิม 4px) */
+    }
+
     .signature-section {
-        margin-top: 6px !important;
-        gap: 14px !important;
+        margin-top: 14px !important;    /* เลื่อนกล่องลายเซ็นลงมา (เดิม 6px) */
+        gap: 16px !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
     }
 
     .sig-box {
+        overflow: hidden !important;
         background: #f8faff !important;
         border: 1px solid #c7d2fe !important;
-        border-top: 1px solid #c7d2fe !important;
-        border-left: 4px solid #4338ca !important;
+        border-top: 4px solid #4338ca !important;
+        border-left: 1px solid #c7d2fe !important;
         border-radius: 8px !important;
-        padding: 7px 10px 6px 10px !important;
+        padding: 12px 10px 8px 10px !important;
         box-shadow: none !important;
-        min-height: 76px !important;
+        min-height: 120px !important;   /* เพิ่มความสูงกล่องตอนพิมพ์ (เดิม 76px) */
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-end !important;
@@ -2474,7 +2480,7 @@
 
     .sig-box .sig-line {
         border-bottom: 1.5px dotted #818cf8 !important;
-        margin: 24px 14px 4px 14px !important;
+        margin: 38px 16px 6px 16px !important; /* เพิ่มพื้นที่สำหรับเซ็นชื่อจริง (เดิม 24px) */
     }
 
     .sig-box .sig-name-input,
