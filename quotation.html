@@ -1800,6 +1800,68 @@
     }
 }
 </style>
+<style id="quotation-desc-align-fix">
+/* ปรับคอลัมน์รายการสินค้าบนหน้าจอ */
+.data-table tbody tr.item-row > td:nth-child(2) {
+    vertical-align: middle !important;
+    padding: 6px 8px !important;
+}
+
+.data-table tbody tr.item-row > td:nth-child(2) textarea.item-desc {
+    display: block !important;
+    width: 100% !important;
+    min-height: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    line-height: 1.4 !important;
+    text-align: left !important;
+    overflow: hidden !important;
+    resize: none !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    box-sizing: border-box !important;
+}
+
+/* ปรับคอลัมน์รายการสินค้าให้กึ่งกลางแนวตั้งพอดีตอนพิมพ์ A4 */
+@media print {
+    .data-table tbody tr.item-row {
+        height: auto !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .data-table tbody tr.item-row > td {
+        vertical-align: middle !important;
+        padding: 4px 6px !important;
+    }
+
+    .data-table tbody tr.item-row > td:nth-child(2) {
+        display: table-cell !important;
+        vertical-align: middle !important;
+        padding: 4px 6px !important;
+        height: auto !important;
+    }
+
+    .data-table tbody tr.item-row > td:nth-child(2) textarea.item-desc {
+        display: block !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        height: 1.35em !important; /* บังคับ 1 บรรทัดให้กึ่งกลางพอดี */
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        text-align: left !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+    }
+}
+</style>
 </head>
 <body>
 
@@ -3265,11 +3327,14 @@ async function logoutQuotationSystem() {
         { desc: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", qty: 1, unit: "", price: 0.00 },
         { desc: "", qty: 1, unit: "", price: 0.00 },
-		{ desc: "", qty: 1, unit: "", price: 0.00 },        
+		{ desc: "", qty: 1, unit: "", price: 0.00 },
+		{ desc: "", qty: 1, unit: "", price: 0.00 },
+        { desc: "", qty: 1, unit: "", price: 0.00 },
+		{ desc: "", qty: 1, unit: "", price: 0.00 }, 
     ];
 
-const ITEMS_PER_PAGE = 12; 
-const MAX_LINE_UNITS_PER_PAGE = 22.5; // ขยับเพดานรวมให้สัมพันธ์กับน้ำหนักแถว
+const ITEMS_PER_PAGE = 15; 
+const MAX_LINE_UNITS_PER_PAGE = 25.5; // ขยับเพดานรวมให้สัมพันธ์กับน้ำหนักแถว
 
 function estimateItemLineWeight(item) {
     const rawText = String((item && (item.desc || item.name)) || '');
@@ -4663,14 +4728,16 @@ async function autoFillContactForCustomer(companyName, forceOverwrite = false) {
         requestAnimationFrame(adjustAllItemDescriptions);
     });
 
-    window.addEventListener('beforeprint', function() {
-        adjustAllItemDescriptions();
-        adjustCustomerAddressHeight();
-        document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
-            const contentHeight = Math.max(22, ta.scrollHeight);
-            ta.style.setProperty('height', contentHeight + 'px', 'important');
-        });
+window.addEventListener('beforeprint', function() {
+    document.querySelectorAll('textarea.item-desc').forEach(function(ta) {
+        ta.style.removeProperty('height');
+        // ปรับความสูงเฉพาะกรณีที่มีข้อความขึ้นบรรทัดใหม่จริงๆ เท่านั้น
+        if (ta.scrollHeight > 22) {
+            ta.style.height = ta.scrollHeight + 'px';
+        }
     });
+    adjustCustomerAddressHeight();
+});
 
     window.addEventListener('afterprint', function() {
         document.querySelectorAll('textarea[data-field="custAddress"]').forEach(function(ta) {
