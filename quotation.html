@@ -1693,7 +1693,94 @@
         border-bottom: none !important;
     }
 }
+/* ปรับความกว้างและแนวขอบส่วนหัวให้เสมอกับตารางและส่วนท้ายกระดาษ */
+.page-sheet .header-section,
+.page-sheet .top-info,
+.page-sheet .table-responsive-wrapper,
+.page-sheet .footer-table,
+.page-sheet .remark-box-card,
+.page-sheet .signature-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+}
 
+/* ปรับสัดส่วนกล่องข้อมูลลูกค้า (ซ้าย) และข้อมูลเอกสาร (ขวา) ให้สมดุลและกว้างพอดีขอบ */
+.top-info {
+    table-layout: fixed !important;
+    border-collapse: separate !important;
+    border-spacing: 12px 0 !important;
+}
+
+.top-info > tbody > tr > td:first-child,
+.top-info td:first-child {
+    width: 60% !important;
+    padding: 0 !important;
+}
+
+.top-info > tbody > tr > td:last-child,
+.top-info td:last-child {
+    width: 40% !important;
+    padding: 0 !important;
+}
+
+.no-date-box .info-row input[data-field="billNo"] {
+    font-size: 12.5px !important;
+    letter-spacing: 0 !important;
+}
+
+/* จัดระยะหายใจให้สวยงามเมื่อมีรายการพอดี 1 หน้า A4 */
+@media print {
+    .page-sheet {
+        padding: 4mm 6mm !important;
+    }
+
+    .header-section {
+        padding-bottom: 6px !important;
+        margin-bottom: 8px !important;
+        border-bottom: 2px solid #cbd5e1 !important;
+    }
+
+    .top-info {
+        border-spacing: 8px 0 !important;
+        margin-bottom: 8px !important;
+    }
+
+    .customer-info-box,
+    .no-date-box {
+        padding: 7px 10px !important;
+    }
+
+    .table-responsive-wrapper {
+        margin-bottom: 8px !important;
+    }
+
+    .footer-table {
+        margin-bottom: 8px !important;
+    }
+
+    .remark-box-card {
+        margin-top: 6px !important;
+        margin-bottom: 8px !important;
+        padding: 6px 10px !important;
+    }
+
+    .signature-section {
+        margin-top: 8px !important;
+        gap: 12px !important;
+    }
+
+    .sig-box {
+        min-height: 92px !important;
+        padding: 8px 10px 6px 10px !important;
+    }
+
+    .sig-line {
+        margin: 26px 16px 5px 16px !important;
+    }
+}
 </style>
 <style id="quotation-table-blue-theme">
 /* ตารางรายการสินค้าโทนเดียวกับกรอบข้อมูลลูกค้า (Screen) */
