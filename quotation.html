@@ -5373,7 +5373,71 @@ document.addEventListener('click', function (e) {
     dropdown.classList.remove('open');
   }
 });
+// 1. บล็อกการกดปุ่ม Enter ในช่องรายการสินค้า (.item-desc)
+document.addEventListener('keydown', function(e) {
+    if (e.target && e.target.matches('textarea.item-desc') && e.key === 'Enter') {
+        e.preventDefault();
+        showToast('ไม่สามารถขึ้นบรรทัดใหม่ได้ กรุณาพิมพ์รายการสินค้าไม่เกิน 1 บรรทัด', true);
+    }
+});
 
+// 2. ตรวจสอบความกว้างข้อความขณะพิมพ์ หรือวางข้อความ (Paste)
+let lastLineWarnTime = 0;
+
+function enforceSingleLineDesc(ta) {
+    if (!ta) return;
+
+    const indexMatch = String(ta.getAttribute('oninput') || '').match(/updateItemData\((\d+),/);
+    const rowIndex = indexMatch ? parseInt(indexMatch[1], 10) : -1;
+
+    let value = ta.value;
+    let wasTruncated = false;
+
+    // ตัดอักขระขึ้นบรรทัดใหม่ (\n, \r) กรณี Copy-Paste มา
+    if (/[\r\n]/.test(value)) {
+        value = value.replace(/[\r\n]+/g, ' ');
+        ta.value = value;
+        wasTruncated = true;
+    }
+
+    // ตรวจสอบว่าข้อความล้นความสูง 1 บรรทัดหรือไม่ (1 บรรทัดของฟอนต์ปัจจุบัน ~22px)
+    ta.style.height = '22px';
+    const maxSingleLineHeight = 26; // เผื่อระยะปลอดภัยเล็กน้อยไม่ให้เพี้ยนข้ามเบราว์เซอร์
+
+    while (ta.scrollHeight > maxSingleLineHeight && value.length > 0) {
+        value = value.slice(0, -1);
+        ta.value = value;
+        wasTruncated = true;
+    }
+
+    // อัปเดตกลับเข้า itemsData
+    if (rowIndex >= 0 && itemsData[rowIndex]) {
+        itemsData[rowIndex].desc = value;
+    }
+
+    // แจ้งเตือน (กันเด้งถี่เกินไปทุกๆ 1.2 วินาที)
+    if (wasTruncated) {
+        const now = Date.now();
+        if (now - lastLineWarnTime > 1200) {
+            lastLineWarnTime = now;
+            showToast('รายการสินค้าเกิน 1 บรรทัด ระบบจะจำกัดข้อความไม่ให้เกิน 1 บรรทัด', true);
+        }
+    }
+}
+
+// 3. แก้ไข Event Listener 'input' เดิมให้เรียก enforceSingleLineDesc
+document.addEventListener('input', function(e) {
+    if (!e.target) return;
+
+    if (e.target.matches('textarea.item-desc')) {
+        enforceSingleLineDesc(e.target);
+    } else if (e.target.matches('textarea[data-field="custAddress"]')) {
+        adjustCustomerAddressHeight();
+    } else if (e.target.matches('textarea.inline-textarea, textarea.meta-field')) {
+        e.target.style.height = 'auto';
+        e.target.style.height = Math.max(22, e.target.scrollHeight) + 'px';
+    }
+});
 </script>
 
 </body>
