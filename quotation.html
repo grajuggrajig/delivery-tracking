@@ -1059,8 +1059,6 @@
     filter: brightness(1.05);
 }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <style id="quotation-print-layout-fix">
 @media print {
     @page {
@@ -3300,7 +3298,7 @@ async function logoutQuotationSystem() {
     const today = new Date();
     const day = String(today.getDate()).padStart(2, '0');
     const month = String(today.getMonth() + 1).padStart(2, '0');
-    const year = today.getFullYear();
+    const year = today.getFullYear() + 543;
     const currentDateFormatted = `${day}/${month}/${year}`;
 
     function showCloudLoading(text = "กำลังประมวลผล...") {
@@ -3629,32 +3627,32 @@ function renderDocument() {
 
                             <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
                                 <span class="info-label">นามลูกค้า (Attention):</span>
-                                <textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${docMeta.custName}</textarea>
+                                <textarea class="inline-textarea meta-field" data-field="custName" placeholder="ชื่อบริษัท/ลูกค้า..." style="min-height: 32px;">${escapeHtml(docMeta.custName)}</textarea>
                             </div>
 							
 							<div class="info-row" style="margin-top: 6px;">
                                 <span class="info-label">ผู้ติดต่อ (Contact):</span>
-                                <input type="text" class="inline-input meta-field" data-field="contactPerson" style="flex:1;" value="${docMeta.contactPerson || ''}" placeholder="ชื่อผู้ติดต่อ / แผนก / เบอร์โทร...">
+                                <input type="text" class="inline-input meta-field" data-field="contactPerson" style="flex:1;" value="${escapeHtml(docMeta.contactPerson || '')}" placeholder="ชื่อผู้ติดต่อ / แผนก / เบอร์โทร...">
                             </div>
 
                             <div class="info-row" style="align-items: flex-start; margin-top: 6px;">
                                 <span class="info-label">ที่อยู่ (Address):</span>
-                                <textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่บริษัท/ลูกค้า..." style="min-height: 45px;">${docMeta.custAddress}</textarea>
+                                <textarea class="inline-textarea meta-field" data-field="custAddress" placeholder="ที่อยู่บริษัท/ลูกค้า..." style="min-height: 45px;">${escapeHtml(docMeta.custAddress)}</textarea>
                             </div>
 
                             <div class="info-row" style="margin-top: 6px;">
                                 <span class="info-label">เลขผู้เสียภาษี:</span>
-                                <input type="text" class="inline-input meta-field" data-field="custTaxNo" style="flex:1;" value="${docMeta.custTaxNo}" placeholder="เลขประจำตัวผู้เสียภาษี...">
+                                <input type="text" class="inline-input meta-field" data-field="custTaxNo" style="flex:1;" value="${escapeHtml(docMeta.custTaxNo)}" placeholder="เลขประจำตัวผู้เสียภาษี...">
                             </div>
 
                             <div class="info-row" style="margin-top: 6px;">
                                 <span class="info-label">เรื่อง (Subject):</span>
-                                <input type="text" class="inline-input meta-field" data-field="quotSubject" style="flex:1;" value="${docMeta.quotSubject}" placeholder="หัวข้อเรื่อง...">
+                                <input type="text" class="inline-input meta-field" data-field="quotSubject" style="flex:1;" value="${escapeHtml(docMeta.quotSubject)}" placeholder="หัวข้อเรื่อง...">
                             </div>
 
                             <div class="info-row" style="margin-top: 6px;">
                                 <span class="info-label">สิ่งที่ส่งมาด้วย:</span>
-                                <input type="text" class="inline-input meta-field" data-field="quotEnclose" style="flex:1;" value="${docMeta.quotEnclose}">
+                                <input type="text" class="inline-input meta-field" data-field="quotEnclose" style="flex:1;" value="${escapeHtml(docMeta.quotEnclose)}">
                             </div>
                         </div>
                     </td>
@@ -3673,15 +3671,15 @@ function renderDocument() {
     </div>
     <div class="info-row">
         <span class="info-label" style="min-width: 95px;">เล่มที่ (Book No.):</span>
-        <input type="text" class="inline-input meta-field" data-field="bookNo" style="flex:1;" value="${docMeta.bookNo}">
+        <input type="text" class="inline-input meta-field" data-field="bookNo" style="flex:1;" value="${escapeHtml(docMeta.bookNo)}">
     </div>
     <div class="info-row" style="margin-top: 6px;">
         <span class="info-label" style="min-width: 95px;">เลขที่ (No.):</span>
-        <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" placeholder="(ออกเลขอัตโนมัติเมื่อบันทึก)" value="${docMeta.billNo}">
+        <input type="text" class="inline-input meta-field" data-field="billNo" style="flex:1; font-weight: 700; color: var(--primary-color);" placeholder="(ออกเลขอัตโนมัติเมื่อบันทึก)" value="${escapeHtml(docMeta.billNo)}">
     </div>
     <div class="info-row" style="margin-top: 6px;">
         <span class="info-label" style="min-width: 95px;">วันที่ (Date):</span>
-        <input type="text" class="inline-input meta-field" data-field="billDate" style="flex:1;" value="${docMeta.billDate}">
+        <input type="text" class="inline-input meta-field" data-field="billDate" style="flex:1;" value="${escapeHtml(docMeta.billDate)}">
     </div>
     <div class="info-row" style="margin-top: 6px; align-items: center;">
         <span class="info-label" style="min-width: 95px;">เงื่อนไขชำระเงิน:</span>
@@ -3698,7 +3696,7 @@ function renderDocument() {
             <option value="แบ่งชำระ 30% / 70%" ${docMeta.paymentTerm === 'แบ่งชำระ 30% / 70%' ? 'selected' : ''}>แบ่งชำระ 30% / 70%</option>
             <option value="แบ่งชำระ 2 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 2 งวด' ? 'selected' : ''}>แบ่งชำระ 2 งวด</option>
             <option value="แบ่งชำระ 3 งวด" ${docMeta.paymentTerm === 'แบ่งชำระ 3 งวด' ? 'selected' : ''}>แบ่งชำระ 3 งวด</option>
-            ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${docMeta.paymentTerm}" selected>${docMeta.paymentTerm}</option>` : ''}
+            ${docMeta.paymentTerm && !['','เงินสด / โอนชำระก่อนส่งสินค้า','โอนชำระเมื่อได้รับสินค้า (COD)','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 45 วัน','เครดิต 60 วัน','แบ่งชำระ 50% / 50%','แบ่งชำระ 30% / 70%','แบ่งชำระ 2 งวด','แบ่งชำระ 3 งวด'].includes(docMeta.paymentTerm) ? `<option value="${escapeHtml(docMeta.paymentTerm)}" selected>${escapeHtml(docMeta.paymentTerm)}</option>` : ''}
         </select>
     </div>
 	<div class="info-row" style="margin-top: 6px; align-items: center;">
@@ -3710,7 +3708,7 @@ function renderDocument() {
             <option value="30 วัน" ${docMeta.priceValidity === '30 วัน' ? 'selected' : ''}>30 วัน</option>
             <option value="45 วัน" ${docMeta.priceValidity === '45 วัน' ? 'selected' : ''}>45 วัน</option>
             <option value="60 วัน" ${docMeta.priceValidity === '60 วัน' ? 'selected' : ''}>60 วัน</option>
-            ${docMeta.priceValidity && !['','7 วัน','15 วัน','30 วัน','45 วัน','60 วัน'].includes(docMeta.priceValidity) ? `<option value="${docMeta.priceValidity}" selected>${docMeta.priceValidity}</option>` : ''}
+            ${docMeta.priceValidity && !['','7 วัน','15 วัน','30 วัน','45 วัน','60 วัน'].includes(docMeta.priceValidity) ? `<option value="${escapeHtml(docMeta.priceValidity)}" selected>${escapeHtml(docMeta.priceValidity)}</option>` : ''}
         </select>
     </div>
 </div>
@@ -3752,9 +3750,9 @@ function renderDocument() {
                 pageHTML += `
                     <tr class="item-row">
                         <td style="text-align: center; font-weight: 600;">${actualIndex + 1}</td>
-                        <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${item.desc || item.name || ""}</textarea></td>
-                        <td><input type="text" class="qty" placeholder="1" value="${item.qty || 1}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
-                        <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${item.unit || ""}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
+                        <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${escapeHtml(item.desc || item.name || "")}</textarea></td>
+                        <td><input type="text" class="qty" placeholder="1" value="${escapeHtml(item.qty ?? 1)}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
+                        <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${escapeHtml(item.unit || "")}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
                         <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}" oninput="updateItemData(${actualIndex}, 'price', this.value)" onblur="formatPriceInput(this, ${actualIndex})"></td>
                         <td class="amount" style="text-align: right; font-weight: 600;">${itemAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td class="no-print" style="text-align: center; white-space: nowrap;">
@@ -3828,22 +3826,22 @@ function renderDocument() {
                         <span class="remark-icon" aria-hidden="true">📌</span>
                         <span>หมายเหตุ :</span>
                     </strong>
-                    <textarea class="inline-textarea meta-field remark-textarea" data-field="remarkText" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${docMeta.remarkText}</textarea>
+                    <textarea class="inline-textarea meta-field remark-textarea" data-field="remarkText" placeholder="ระบุเงื่อนไขหรือหมายเหตุเพิ่มเติม (ถ้ามี)">${escapeHtml(docMeta.remarkText)}</textarea>
                 </div>
             </div>
 
             <div class="signature-section">
                 <div class="sig-box">
                     <div class="sig-line"></div>
-                    <input type="text" class="sig-name-input meta-field" data-field="sigCustomerName" placeholder="(พิมพ์ชื่อ-นามสกุล ลูกค้า)" value="${docMeta.sigCustomerName}">
+                    <input type="text" class="sig-name-input meta-field" data-field="sigCustomerName" placeholder="(พิมพ์ชื่อ-นามสกุล ลูกค้า)" value="${escapeHtml(docMeta.sigCustomerName)}">
                     <div class="sig-text">ผู้อนุมัติสั่งซื้อ / ลูกค้า (Approved)</div>
-                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigCustomerDate" placeholder="วว/ดด/ปปปป" value="${docMeta.sigCustomerDate}"></div>
+                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigCustomerDate" placeholder="วว/ดด/ปปปป" value="${escapeHtml(docMeta.sigCustomerDate)}"></div>
                 </div>
                 <div class="sig-box">
                     <div class="sig-line"></div>
-                    <input type="text" class="sig-name-input meta-field" data-field="sigSalesName" placeholder="(ชื่อผู้เสนอราคา)" value="${docMeta.sigSalesName}">
+                    <input type="text" class="sig-name-input meta-field" data-field="sigSalesName" placeholder="(ชื่อผู้เสนอราคา)" value="${escapeHtml(docMeta.sigSalesName)}">
                     <div class="sig-text">ผู้เสนอราคา (Sales Department)</div>
-                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" value="${docMeta.sigSalesDate}"></div>
+                    <div class="sig-date">วันที่: <input type="text" class="sig-date-input meta-field" data-field="sigSalesDate" value="${escapeHtml(docMeta.sigSalesDate)}"></div>
                 </div>
             </div>
         `;
@@ -4380,7 +4378,7 @@ function escapeHtml(str) {
             const textAmountEl = sheet.querySelector(".textAmount");
 
             if (subTotalEl) subTotalEl.textContent = displaySubTotal;
-            if (discountRateEl) discountRateEl.value = discountRate;
+            if (discountRateEl && document.activeElement !== discountRateEl) discountRateEl.value = discountRate;
             if (discountAmountEl) discountAmountEl.value = displayDiscount;
             if (netTotalEl) netTotalEl.textContent = displayNetTotal;
             if (vatAmountEl) vatAmountEl.textContent = displayVat;
@@ -4402,13 +4400,14 @@ function escapeHtml(str) {
     }
 
     function arabicToThaiText(amount) {
-        if (amount === 0) return "ศูนย์บาทถ้วน";
-        const arabicNumber = amount.toFixed(2);
+        const num = Number(amount);
+        if (!Number.isFinite(num) || num <= 0) return "ศูนย์บาทถ้วน";
+        const arabicNumber = num.toFixed(2);
         const splitNum = arabicNumber.split(".");
-        let integerPart = splitNum[0];
-        let decimalPart = splitNum[1];
+        const integerPart = splitNum[0].replace(/^0+/, '') || '0';
+        const decimalPart = splitNum[1];
 
-        let thaiText = convertIntegerToThai(integerPart) + "บาท";
+        let thaiText = integerPart === '0' ? "ศูนย์บาท" : (convertIntegerToThai(integerPart) + "บาท");
         if (decimalPart === "00") {
             thaiText += "ถ้วน";
         } else {
@@ -4418,24 +4417,32 @@ function escapeHtml(str) {
     }
 
     function convertIntegerToThai(numStr) {
+        const clean = String(numStr || '').replace(/^0+/, '');
+        if (!clean) return "";
+        if (clean.length > 6) {
+            const millionsPart = clean.slice(0, -6);
+            const remainderPart = clean.slice(-6);
+            return convertIntegerToThai(millionsPart) + "ล้าน" + convertIntegerToThai(remainderPart);
+        }
+
         const thaiNums = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-        const thaiUnits = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน", "ล้าน"];
+        const thaiUnits = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
         let result = "";
-        let len = numStr.length;
+        const len = clean.length;
 
         for (let i = 0; i < len; i++) {
-            let digit = parseInt(numStr[i]);
-            let pos = len - i - 1;
+            const digit = parseInt(clean[i], 10);
+            const pos = len - i - 1;
 
             if (digit !== 0) {
                 if (pos === 1 && digit === 1) {
                     result += "สิบ";
                 } else if (pos === 1 && digit === 2) {
                     result += "ยี่สิบ";
-                } else if (pos === 0 && digit === 1 && len > 1 && parseInt(numStr[len - 2]) !== 0) {
+                } else if (pos === 0 && digit === 1 && len > 1) {
                     result += "เอ็ด";
                 } else {
-                    result += thaiNums[digit] + thaiUnits[pos % 6];
+                    result += thaiNums[digit] + thaiUnits[pos];
                 }
             }
         }
@@ -4636,7 +4643,7 @@ async function autoFillContactForCustomer(companyName, forceOverwrite = false) {
         docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
         docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
         docMeta.paymentTerm = foundBill.paymentTerm || "";
-        docMeta.bankDetails = foundBill.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)";
+        docMeta.bankDetails = foundBill.bankDetails || "ธนาคารไทยพาณิชย์ (SCB) สาขาสำโรง\nชื่อบัญชี: บริษัท เค แอล สเตชั่นเนอรี จำกัด\nเลขที่บัญชี: 304-2-59602-3 (กระแสรายวัน)";
         docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
         
         docMeta.sigSalesName = foundBill.sigSalesName || foundBill.salesName || sessionStorage.getItem('temp_sales_name') || "";
@@ -4905,19 +4912,7 @@ window.loadDataByBillNo = loadDataByBillNo;
         adjustCustomerAddressHeight();
     });
 
-    document.addEventListener('input', function(e) {
-        if (!e.target) return;
 
-        if (e.target.matches('textarea.item-desc')) {
-            adjustTextareaHeight(e.target);
-        } else if (e.target.matches('textarea[data-field="custAddress"]')) {
-            adjustCustomerAddressHeight();
-        } else if (e.target.matches('textarea.bank-info-textarea')) {
-            } else if (e.target.matches('textarea.inline-textarea, textarea.meta-field')) {
-            e.target.style.height = 'auto';
-            e.target.style.height = Math.max(22, e.target.scrollHeight) + 'px';
-        }
-    });
 
     window.addEventListener('resize', function() {
         requestAnimationFrame(adjustAllItemDescriptions);
@@ -5189,17 +5184,21 @@ window.addEventListener('beforeprint', function() {
         `;
 
         savedList.forEach(item => {
-            const safeBillNo = String(item.billNo || '').replace(/'/g, "\'");
+            const rawBillNo = String(item.billNo || '');
+            const safeBillNoAttr = escapeHtml(rawBillNo.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+            const safeBillNoText = escapeHtml(rawBillNo || '-');
+            const safeDateText = escapeHtml(item.billDate || '-');
+            const safeCustText = item.custName ? escapeHtml(item.custName) : '<span style="color:#94a3b8;">ไม่ระบุชื่อลูกค้า</span>';
             const total = Number(item.grandTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             html += `
                 <tr>
-                    <td style="font-weight: 700; color: var(--primary-color);">${item.billNo || '-'}</td>
-                    <td>${item.billDate || '-'}</td>
-                    <td>${item.custName || '<span style="color:#94a3b8;">ไม่ระบุชื่อลูกค้า</span>'}</td>
+                    <td style="font-weight: 700; color: var(--primary-color);">${safeBillNoText}</td>
+                    <td>${safeDateText}</td>
+                    <td>${safeCustText}</td>
                     <td style="text-align: right; font-weight: 600;">${total}</td>
                     <td style="text-align: center; white-space: nowrap;">
-                        <button class="btn-mini btn-mini-edit" onclick="editSavedQuotation('${safeBillNo}')">แก้ไข</button>
-                        <button class="btn-mini btn-mini-del" onclick="deleteSavedQuotation('${safeBillNo}')">ลบ</button>
+                        <button class="btn-mini btn-mini-edit" onclick="editSavedQuotation('${safeBillNoAttr}')">แก้ไข</button>
+                        <button class="btn-mini btn-mini-del" onclick="deleteSavedQuotation('${safeBillNoAttr}')">ลบ</button>
                     </td>
                 </tr>
             `;
@@ -5288,7 +5287,7 @@ window.addEventListener('beforeprint', function() {
             billDate: currentDateFormatted,
             paymentTerm: "",
             priceValidity: "7 วัน",
-            bankDetails: docMeta.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)",
+            bankDetails: docMeta.bankDetails || "ธนาคารไทยพาณิชย์ (SCB) สาขาสำโรง\nชื่อบัญชี: บริษัท เค แอล สเตชั่นเนอรี จำกัด\nเลขที่บัญชี: 304-2-59602-3 (กระแสรายวัน)",
             remarkText: "",
             discountRate: 0,
             sigCustomerName: "",
@@ -5674,7 +5673,6 @@ document.addEventListener('input', function(e) {
     // ดักฟังการเปลี่ยนชื่อลูกค้าในช่อง custName
     document.addEventListener('input', (e) => {
         if (e.target && e.target.matches('textarea.meta-field[data-field="custName"]')) {
-            subscribeRealtimeCustomerByName(e.target.value, { forceContact: true });
             const value = e.target.value;
             clearTimeout(custNameDebounceTimer);
             custNameDebounceTimer = setTimeout(() => {
