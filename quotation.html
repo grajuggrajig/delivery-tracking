@@ -1059,7 +1059,7 @@
     filter: brightness(1.05);
 }
     </style>
-    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <style id="quotation-print-layout-fix">
 @media print {
@@ -1936,7 +1936,7 @@
         display: block !important;
         width: 100% !important;
         min-height: 0 !important;
-        height: auto !important; min-height: 1.35em !important;
+        height: 1.35em !important; /* บังคับ 1 บรรทัดให้กึ่งกลางพอดี */
         margin: 0 !important;
         padding: 0 !important;
         border: none !important;
@@ -4348,7 +4348,6 @@ function escapeHtml(str) {
             discountRate = 0;
             discountAmount = 0;
         } else {
-            discountRate = Math.min(discountRate, 100);
             discountAmount = (subTotal * discountRate) / 100;
         }
 
@@ -4637,7 +4636,7 @@ async function autoFillContactForCustomer(companyName, forceOverwrite = false) {
         docMeta.billDate = foundBill.billDate || foundBill.date || currentDateFormatted;
         docMeta.discountRate = foundBill.discountRate || foundBill.discount || 0;
         docMeta.paymentTerm = foundBill.paymentTerm || "";
-        docMeta.bankDetails = foundBill.bankDetails || "ธนาคารไทยพาณิชย์ (SCB) สาขาสำโรง\nชื่อบัญชี: บริษัท เค แอล สเตชั่นเนอรี จำกัด\nเลขที่บัญชี: 304-2-59602-3 (กระแสรายวัน)";
+        docMeta.bankDetails = foundBill.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)";
         docMeta.remarkText = foundBill.remarkText || foundBill.remark || "";
         
         docMeta.sigSalesName = foundBill.sigSalesName || foundBill.salesName || sessionStorage.getItem('temp_sales_name') || "";
@@ -4700,8 +4699,9 @@ window.loadDataByBillNo = loadDataByBillNo;
         if (!hasBillNoParam) {
             if(!dateField || !dateField.value) docMeta.billDate = currentDateStr;
             if(!sigSalesDate || !sigSalesDate.value) docMeta.sigSalesDate = currentDateStr;
-            renderDocument();
         }
+        
+        renderDocument();
     };
     
     function formatToInputDate(dateStr) {
@@ -5193,9 +5193,9 @@ window.addEventListener('beforeprint', function() {
             const total = Number(item.grandTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             html += `
                 <tr>
-                    <td style="font-weight: 700; color: var(--primary-color);">${escapeHtml(item.billNo || '-')}</td>
-                    <td>${escapeHtml(item.billDate || '-')}</td>
-                    <td>${item.custName ? escapeHtml(item.custName) : '<span style="color:#94a3b8;">ไม่ระบุชื่อลูกค้า</span>'}</td>
+                    <td style="font-weight: 700; color: var(--primary-color);">${item.billNo || '-'}</td>
+                    <td>${item.billDate || '-'}</td>
+                    <td>${item.custName || '<span style="color:#94a3b8;">ไม่ระบุชื่อลูกค้า</span>'}</td>
                     <td style="text-align: right; font-weight: 600;">${total}</td>
                     <td style="text-align: center; white-space: nowrap;">
                         <button class="btn-mini btn-mini-edit" onclick="editSavedQuotation('${safeBillNo}')">แก้ไข</button>
@@ -5288,7 +5288,7 @@ window.addEventListener('beforeprint', function() {
             billDate: currentDateFormatted,
             paymentTerm: "",
             priceValidity: "7 วัน",
-            bankDetails: docMeta.bankDetails || "ธนาคารไทยพาณิชย์ (SCB) สาขาสำโรง\nชื่อบัญชี: บริษัท เค แอล สเตชั่นเนอรี จำกัด\nเลขที่บัญชี: 304-2-59602-3 (กระแสรายวัน)",
+            bankDetails: docMeta.bankDetails || "ธนาคารกสิกรไทย (KBANK) สาขาสุขุมวิท 105\nชื่อบัญชี: บจก. เค แอล สเตชั่นเนอรี่\nเลขที่บัญชี: 000-0-00000-0 (กระแสรายวัน)",
             remarkText: "",
             discountRate: 0,
             sigCustomerName: "",
