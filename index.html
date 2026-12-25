@@ -76,6 +76,58 @@
                 top: -1rem;
             }
         }
+		
+		
+		/* แอนิเมชั่นดุ๊กดิ๊กแบบน่ารัก (Wiggle & Jelly Bounce) */
+@keyframes dokdikWiggle {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    20% { transform: rotate(-1.2deg) scale(1.015); }
+    40% { transform: rotate(1.2deg) scale(1.02); }
+    60% { transform: rotate(-0.8deg) scale(1.015); }
+    80% { transform: rotate(0.8deg) scale(1.01); }
+}
+
+@keyframes iconBounce {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    35% { transform: translateY(-68%) scale(1.2) rotate(-10deg); }
+    65% { transform: translateY(-42%) scale(0.95) rotate(6deg); }
+}
+
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(-50%) rotate(0deg); }
+    50% { transform: translateY(-60%) rotate(-8deg); }
+}
+
+/* ใช้งานกับกล่องช่องค้นหาและ dropdown */
+.dokdik-input {
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+}
+
+/* เด้งดุ๊กดิ๊กตอนเอาเมาส์ชี้ */
+.dokdik-input:hover {
+    animation: dokdikWiggle 0.45s ease-in-out;
+    box-shadow: 0 6px 18px -4px rgba(13, 148, 136, 0.22);
+}
+
+/* ขยายดึ๋งนิดๆ ตอนคลิกพิมพ์ (ไม่ส่ายตลอดตอนพิมพ์ จะได้อ่านง่าย) */
+.dokdik-input:focus {
+    transform: scale(1.02);
+    box-shadow: 0 8px 22px -4px rgba(13, 148, 136, 0.3);
+}
+
+/* แอนิเมชั่นไอคอนแว่นขยาย */
+.dokdik-search-icon {
+    animation: iconFloat 2.8s ease-in-out infinite;
+    transition: color 0.2s ease;
+}
+
+.dokdik-wrap:hover .dokdik-search-icon,
+.dokdik-wrap:focus-within .dokdik-search-icon {
+    color: #0d9488;
+    animation: iconBounce 0.5s ease-in-out;
+}
+
+
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col relative selection:bg-teal-500 selection:text-white">
@@ -367,32 +419,34 @@
                         </div>
                     </div>
 
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="search-input" placeholder="รหัส, ชื่อบริษัท, ชื่อลูกค้า, เบอร์โทร..." 
-                            class="w-full pl-8 pr-8 py-2 bg-white/75 border border-white/90 rounded-xl text-xs focus:bg-white focus:border-teal-500 outline-none transition-all placeholder:text-slate-400">
-                        <button type="button" id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
-                            <i class="fa-solid fa-circle-xmark"></i>
-                        </button>
-                    </div>
+                    <!-- ช่องค้นหา -->
+<div class="relative dokdik-wrap">
+    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs dokdik-search-icon pointer-events-none"></i>
+    <input type="text" id="search-input" placeholder="รหัส, ชื่อบริษัท, ชื่อลูกค้า, เบอร์โทร..." 
+        class="dokdik-input w-full pl-8 pr-8 py-2 bg-white/75 border border-white/90 rounded-xl text-xs focus:bg-white focus:border-teal-500 outline-none placeholder:text-slate-400">
+    <button type="button" id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs transition-transform hover:scale-125 active:scale-90">
+        <i class="fa-solid fa-circle-xmark"></i>
+    </button>
+</div>
 
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="relative">
-                            <select id="district-filter" class="w-full pl-2.5 pr-6 py-1.5 bg-white/75 border border-white/90 rounded-xl text-[11px] text-slate-700 focus:bg-white focus:border-teal-500 outline-none appearance-none cursor-pointer truncate">
-                                <option value="">ทุกอำเภอ/เขต</option>
-                            </select>
-                            <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[9px] pointer-events-none"></i>
-                        </div>
-                        <div class="relative">
-                            <select id="sort-select" class="w-full pl-2.5 pr-6 py-1.5 bg-white/75 border border-white/90 rounded-xl text-[11px] text-slate-700 focus:bg-white focus:border-teal-500 outline-none appearance-none cursor-pointer truncate">
-                                <option value="recent">อัปเดตล่าสุด</option>
-                                <option value="name">ชื่อบริษัท (ก-ฮ)</option>
-                                <option value="contacts">ผู้ติดต่อมากสุด</option>
-                                <option value="spent">ยอดซื้อสูงสุด</option>
-                            </select>
-                            <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[9px] pointer-events-none"></i>
-                        </div>
-                    </div>
+<!-- ตัวกรอง 2 ช่อง (อำเภอ/เขต และ การเรียงลำดับ) -->
+<div class="grid grid-cols-2 gap-2">
+    <div class="relative">
+        <select id="district-filter" class="dokdik-input w-full pl-2.5 pr-6 py-1.5 bg-white/75 border border-white/90 rounded-xl text-[11px] text-slate-700 focus:bg-white focus:border-teal-500 outline-none appearance-none cursor-pointer truncate">
+            <option value="">ทุกอำเภอ/เขต</option>
+        </select>
+        <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[9px] pointer-events-none"></i>
+    </div>
+    <div class="relative">
+        <select id="sort-select" class="dokdik-input w-full pl-2.5 pr-6 py-1.5 bg-white/75 border border-white/90 rounded-xl text-[11px] text-slate-700 focus:bg-white focus:border-teal-500 outline-none appearance-none cursor-pointer truncate">
+            <option value="recent">อัปเดตล่าสุด</option>
+            <option value="name">ชื่อบริษัท (ก-ฮ)</option>
+            <option value="contacts">ผู้ติดต่อมากสุด</option>
+            <option value="spent">ยอดซื้อสูงสุด</option>
+        </select>
+        <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[9px] pointer-events-none"></i>
+    </div>
+</div>
                 </div>
 
                 <div id="company-sidebar-list" class="space-y-2 max-h-[calc(100vh-320px)] overflow-y-auto pr-1"></div>
