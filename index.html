@@ -1932,7 +1932,7 @@
             document.getElementById('stat-total-spent').textContent = '฿' + totalSpent.toLocaleString('th-TH', { maximumFractionDigits: 0 });
         }
 
-        function updateDistrictFilterOptions() {
+function updateDistrictFilterOptions() {
     const select = document.getElementById('district-filter');
     if (!select) return;
 
@@ -1946,8 +1946,10 @@
     });
 
     const sortedDistricts = Array.from(districtCounts.entries()).sort((a, b) => {
-        if (a[1] !== b[1]) return a[1] - b[1]; // น้อยไปหามาก (1, 2, 3, 4...)
-        return a[0].localeCompare(b[0], 'th'); // จำนวนเท่ากันเรียง ก-ฮ
+        // เรียงตามชื่ออำเภอ/เขตแบบตัวเลขธรรมชาติ (1, 2, 3, ..., 10)
+        const byName = a[0].localeCompare(b[0], 'th', { numeric: true, sensitivity: 'base' });
+        if (byName !== 0) return byName;
+        return a[1] - b[1];
     });
 
     select.innerHTML = '<option value="">ทุกอำเภอ/เขต</option>';
@@ -1962,7 +1964,6 @@
         select.value = currentVal;
     }
 }
-
         function getFilteredAndSortedData() {
             const query = normalizeKey(document.getElementById('search-input').value);
             const district = document.getElementById('district-filter').value;
