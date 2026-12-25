@@ -1727,26 +1727,35 @@
         }
 
         function updateDistrictFilterOptions() {
-            const select = document.getElementById('district-filter');
-            const currentVal = select.value;
-            const districts = new Set();
+    const select = document.getElementById('district-filter');
+    if (!select) return;
 
-            directoryData.forEach(c => {
-                if (c.companyDistrict) districts.add(c.companyDistrict.trim());
-            });
+    const currentVal = select.value;
+    const districtCounts = new Map();
 
-            const sortedDistricts = Array.from(districts).sort((a, b) => a.localeCompare(b, 'th'));
-            select.innerHTML = '<option value="">ทุกอำเภอ/เขต</option>';
-            sortedDistricts.forEach(d => {
-                const opt = document.createElement('option');
-                opt.value = d;
-                opt.textContent = d;
-                select.appendChild(opt);
-            });
-            if (sortedDistricts.includes(currentVal)) {
-                select.value = currentVal;
-            }
-        }
+    directoryData.forEach(c => {
+        const d = (c.companyDistrict || '').trim();
+        if (!d) return;
+        districtCounts.set(d, (districtCounts.get(d) || 0) + 1);
+    });
+
+    const sortedDistricts = Array.from(districtCounts.entries()).sort((a, b) => {
+        if (a[1] !== b[1]) return a[1] - b[1]; // น้อยไปหามาก (1, 2, 3, 4...)
+        return a[0].localeCompare(b[0], 'th'); // จำนวนเท่ากันเรียง ก-ฮ
+    });
+
+    select.innerHTML = '<option value="">ทุกอำเภอ/เขต</option>';
+    sortedDistricts.forEach(([district, count]) => {
+        const opt = document.createElement('option');
+        opt.value = district;
+        opt.textContent = `${district} (${count})`;
+        select.appendChild(opt);
+    });
+
+    if (districtCounts.has(currentVal)) {
+        select.value = currentVal;
+    }
+}
 
         function getFilteredAndSortedData() {
             const query = normalizeKey(document.getElementById('search-input').value);
@@ -3144,7 +3153,7 @@ spList.innerHTML = filtered.map((sp, idx) => {
         </div>
             <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 sm:pl-3 sm:border-l border-teal-200/70">
                 <div class="text-right whitespace-nowrap">
-                    <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-teal-700' : 'text-slate-900'}">฿${priceNum.toLocaleString()}</span>
+                    <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-teal-700' : 'text-slate-900'}">฿${formatPriceText(priceNum)}</span>
                     <span class="text-[10px] text-slate-500">/${escapeHtml(unitText)}</span>
                 </div>
 ${sp.id ? `
@@ -3887,8 +3896,18 @@ function parseCostValue(val) {
 function formatCostText(val) {
     const num = parseCostValue(val);
     if (num === null) return '';
-    return `ต้นทุน ฿${num.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    return `ต้นทุน ฿${num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
+
+function formatPriceText(val) {
+    const num = Number(val);
+    if (Number.isNaN(num)) return '0.00';
+    return num.toLocaleString('th-TH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
 function bindAutoMarkupPrice(costSelector, priceSelector, markupRate = 0.15, options = {}) {
     const costEl = document.querySelector(costSelector);
     const priceEl = document.querySelector(priceSelector);
