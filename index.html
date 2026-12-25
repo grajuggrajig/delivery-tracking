@@ -127,8 +127,128 @@
     animation: iconBounce 0.5s ease-in-out;
 }
 
+/* ขลังโหมด Teal Glass & Gold ให้กลืนกับโมดอลขาวและหัวสีเขียว-ฟ้า */
+.khalang-sticky {
+    background: linear-gradient(180deg, rgba(240, 253, 250, 0.94) 0%, rgba(236, 253, 245, 0.97) 100%);
+    border-bottom: 1px solid rgba(13, 148, 136, 0.22);
+    box-shadow: 0 10px 26px -14px rgba(15, 118, 110, 0.25), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+}
+.khalang-vault {
+    position: relative;
+    background:
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.14), transparent 46%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 253, 250, 0.95) 100%);
+    border: 1px solid rgba(217, 119, 6, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px -14px rgba(13, 148, 136, 0.22);
+}
+.khalang-input {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(13, 148, 136, 0.24);
+    color: #0f172a;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.khalang-input::placeholder {
+    color: rgba(71, 85, 105, 0.68);
+}
+.khalang-input:focus {
+    background: #ffffff;
+    border-color: #d97706;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+.khalang-cta {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 60%, #fbbf24 100%);
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(120, 53, 15, 0.35);
+    box-shadow: 0 4px 14px -4px rgba(217, 119, 6, 0.45);
+}
+.khalang-cta:hover {
+    filter: brightness(1.05);
+}
 
-    </style>
+/* Luxury Segmented Control: เลือกทั้งหมด / ล้าง */
+.luxury-seg-group {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 253, 250, 0.92) 100%);
+    border: 1px solid rgba(13, 148, 136, 0.24);
+    box-shadow:
+        0 6px 16px -10px rgba(15, 118, 110, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+.luxury-seg-divider {
+    width: 1px;
+    height: 14px;
+    margin: 0 2px;
+    background: linear-gradient(180deg, transparent, rgba(13, 148, 136, 0.28), transparent);
+}
+.luxury-seg-btn {
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.luxury-seg-btn:active {
+    transform: scale(0.96);
+}
+.luxury-seg-select {
+    color: #0f766e;
+}
+.luxury-seg-select i {
+    color: #0d9488;
+}
+.luxury-seg-select:hover {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 10px -4px rgba(13, 148, 136, 0.55);
+}
+.luxury-seg-select:hover i {
+    color: #fde68a;
+}
+.luxury-seg-clear {
+    color: #475569;
+}
+.luxury-seg-clear:hover {
+    background: rgba(254, 242, 242, 0.95);
+    color: #be123c;
+}
+
+/* Luxury Primary CTA: ทำใบเสนอราคา */
+.luxury-quot-btn {
+    position: relative;
+    overflow: hidden;
+    color: #fffbeb;
+    background: linear-gradient(135deg, #92400e 0%, #b45309 36%, #d97706 78%, #f59e0b 100%);
+    border: 1px solid rgba(253, 230, 138, 0.65);
+    box-shadow:
+        0 8px 20px -6px rgba(180, 83, 9, 0.52),
+        inset 0 1px 0 rgba(254, 243, 199, 0.45);
+    text-shadow: 0 1px 1px rgba(69, 26, 3, 0.45);
+    transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s ease, filter 0.18s ease;
+}
+.luxury-quot-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
+    transform: translateX(-130%);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+}
+.luxury-quot-btn:hover {
+    filter: brightness(1.06);
+    box-shadow:
+        0 10px 24px -6px rgba(180, 83, 9, 0.62),
+        inset 0 1px 0 rgba(254, 243, 199, 0.65);
+}
+.luxury-quot-btn:hover::after {
+    transform: translateX(130%);
+}
+.luxury-quot-btn:active {
+    transform: scale(0.97);
+}
+.luxury-quot-badge {
+    background: #0f172a;
+    color: #fcd34d;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+ </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col relative selection:bg-teal-500 selection:text-white">
 
@@ -632,84 +752,85 @@
                     </div>
                 </div>
 
-
 <div id="detail-special-prices-section" class="hidden space-y-3">
-<div class="sticky -top-4 sm:-top-6 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-2.5 pb-2.5 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs space-y-2">
-<div id="quick-add-special-product-box" class="p-2.5 rounded-2xl bg-amber-50/85 border border-amber-200/90 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5 min-w-0">
-                <i class="fa-solid fa-plus-circle text-amber-600 shrink-0"></i>
-                <span class="truncate">เพิ่มรายการสินค้าเฉพาะบริษัทนี้ด่วน</span>
-                <span class="hidden sm:inline font-semibold text-amber-800/80">(เพื่อนำไปออกใบเสนอราคา)</span>
-            </span>
-            <button type="button" id="btn-toggle-quick-add-sp" onclick="toggleQuickAddSpecialBox()"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white hover:bg-amber-100/80 text-amber-900 border border-amber-300/90 transition-colors shrink-0 cursor-pointer">
-                <i id="icon-toggle-quick-add-sp" class="fa-solid fa-eye text-[10px] text-amber-700"></i>
-                <span id="label-toggle-quick-add-sp" class="sm:hidden">แสดง</span>
-                <span id="label-toggle-quick-add-sp-desktop" class="hidden sm:inline">ซ่อน</span>
-            </button>
-        </div>
-
-        <div id="quick-add-special-product-fields" class="hidden sm:grid grid-cols-1 sm:grid-cols-12 gap-2 pt-0.5">
-            <input type="text" id="quick-sp-name" placeholder="ชื่อสินค้า / รายละเอียด *"
-                class="sm:col-span-5 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
-            <input type="number" id="quick-sp-sku" min="0" step="0.01" placeholder="ต้นทุน"
-                class="sm:col-span-2 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
-            <input type="number" id="quick-sp-price" min="0" step="0.01" placeholder="ราคา *"
-                class="sm:col-span-2 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none">
-            <div class="sm:col-span-3 flex items-center gap-1.5">
-                <input type="text" id="quick-sp-unit" placeholder="หน่วย"
-                    class="w-20 sm:w-16 px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:border-teal-500 outline-none shrink-0">
-                <button type="button" id="btn-quick-add-sp" onclick="quickAddSpecialProduct()"
-                    class="flex-1 px-3 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 border border-amber-400/80 text-xs font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-plus"></i> <span>เพิ่ม</span>
+    <div class="sticky -top-4 sm:-top-6 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-3 pb-3 khalang-sticky backdrop-blur-xl space-y-2.5 text-slate-800">
+        <div id="quick-add-special-product-box" class="p-3 rounded-2xl khalang-vault space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-amber-800 tracking-wide flex items-center gap-2 min-w-0">
+                    <span class="w-5 h-5 rounded-lg bg-amber-100 border border-amber-300/80 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-scroll text-amber-700 text-[10px]"></i>
+                    </span>
+                    <span class="truncate">เพิ่มรายการสินค้าเฉพาะบริษัทนี้ด่วน</span>
+                    <span class="hidden sm:inline font-normal text-slate-600">(เพื่อนำไปออกใบเสนอราคา)</span>
+                </span>
+                <button type="button" id="btn-toggle-quick-add-sp" onclick="toggleQuickAddSpecialBox()"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white/95 hover:bg-amber-50 text-amber-900 border border-amber-300/80 shadow-2xs transition-colors shrink-0 cursor-pointer">
+                    <i id="icon-toggle-quick-add-sp" class="fa-solid fa-eye text-[10px] text-amber-700"></i>
+                    <span id="label-toggle-quick-add-sp" class="sm:hidden">แสดง</span>
+                    <span id="label-toggle-quick-add-sp-desktop" class="hidden sm:inline">ซ่อน</span>
                 </button>
             </div>
-        </div>
-    </div>
 
-    <div class="flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5 flex-wrap">
-                <i class="fa-solid fa-tags text-amber-500"></i>
-                <span>ราคาสินค้าเฉพาะบริษัท</span>
-                <span id="detail-special-prices-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
-            </h3>
-
-            <div class="flex items-center gap-1.5 ml-auto">
-                <div class="inline-flex items-center bg-slate-100/85 p-0.5 rounded-xl border border-slate-200/90">
-                    <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
-                        class="px-2 py-1 text-[11px] font-semibold text-amber-900 hover:bg-white rounded-lg inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
-                        <i class="fa-solid fa-check-double text-[9.5px] text-amber-600"></i>
-                        <span>เลือกทั้งหมด</span>
-                    </button>
-                    <div class="w-[1px] h-3.5 bg-slate-200 mx-0.5"></div>
-                    <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
-                        class="px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-white hover:text-rose-600 rounded-lg inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
-                        <i class="fa-solid fa-xmark text-[9.5px]"></i>
-                        <span>ล้าง</span>
+            <div id="quick-add-special-product-fields" class="hidden sm:grid grid-cols-1 sm:grid-cols-12 gap-2 pt-0.5">
+                <input type="text" id="quick-sp-name" placeholder="ชื่อสินค้า / รายละเอียด *"
+                    class="sm:col-span-5 px-3 py-2 khalang-input rounded-xl text-xs outline-none">
+                <input type="number" id="quick-sp-sku" min="0" step="0.01" placeholder="ต้นทุน"
+                    class="sm:col-span-2 px-3 py-2 khalang-input rounded-xl text-xs outline-none">
+                <input type="number" id="quick-sp-price" min="0" step="0.01" placeholder="ราคา *"
+                    class="sm:col-span-2 px-3 py-2 khalang-input rounded-xl text-xs outline-none">
+                <div class="sm:col-span-3 flex items-center gap-1.5">
+                    <input type="text" id="quick-sp-unit" placeholder="หน่วย"
+                        class="w-20 sm:w-16 px-2.5 py-2 khalang-input rounded-xl text-xs outline-none shrink-0">
+                    <button type="button" id="btn-quick-add-sp" onclick="quickAddSpecialProduct()"
+                        class="flex-1 px-3 py-2 khalang-cta text-xs font-bold rounded-xl transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> <span>เพิ่ม</span>
                     </button>
                 </div>
-
-                <button type="button" id="btn-send-special-to-quotation" onclick="sendSpecialPricesToQuotation()"
-                    class="hidden px-3 py-1.5 text-[11.5px] font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 rounded-xl items-center gap-1.5 whitespace-nowrap cursor-pointer">
-                    <i class="fa-solid fa-file-contract text-[11px]"></i>
-                    <span>ทำใบเสนอราคา</span>
-                    <span id="quot-selected-badge" class="hidden bg-white text-indigo-700 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none tabular-nums">0</span>
-                </button>
             </div>
         </div>
 
-        <div class="relative w-full sm:w-64">
-            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-600 text-[10px] pointer-events-none"></i>
-            <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้า..."
-                class="w-full pl-7 pr-7 py-1 bg-white border border-amber-400 rounded-lg text-[11px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-            <button type="button" id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 text-[11px]">
-                <i class="fa-solid fa-circle-xmark"></i>
-            </button>
+        <div class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2 flex-wrap tracking-wide">
+                    <i class="fa-solid fa-crown text-amber-600"></i>
+                    <span>ราคาสินค้าเฉพาะบริษัท</span>
+                    <span id="detail-special-prices-count" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 tabular-nums">0 รายการ</span>
+                </h3>
+
+               <div class="flex items-center gap-2 ml-auto">
+    <div class="luxury-seg-group inline-flex items-center p-0.5 rounded-2xl">
+        <button type="button" onclick="selectAllSpecialPrices()" title="เลือกทั้งหมด"
+            class="luxury-seg-btn luxury-seg-select px-2.5 py-1.5 text-[11px] font-semibold rounded-[13px] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <i class="fa-solid fa-check-double text-[10px]"></i>
+            <span>เลือกทั้งหมด</span>
+        </button>
+        <span class="luxury-seg-divider" aria-hidden="true"></span>
+        <button type="button" onclick="clearAllSpecialPricesSelection()" title="ล้างการเลือก"
+            class="luxury-seg-btn luxury-seg-clear px-2.5 py-1.5 text-[11px] font-semibold rounded-[13px] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <i class="fa-solid fa-xmark text-[10px]"></i>
+            <span>ล้าง</span>
+        </button>
+    </div>
+
+    <button type="button" id="btn-send-special-to-quotation" onclick="sendSpecialPricesToQuotation()"
+        class="hidden luxury-quot-btn px-3.5 py-1.5 text-[11.5px] font-bold rounded-2xl items-center gap-2 whitespace-nowrap cursor-pointer">
+        <i class="fa-solid fa-file-contract text-[11px]"></i>
+        <span>ทำใบเสนอราคา</span>
+        <span id="quot-selected-badge" class="hidden luxury-quot-badge px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none tabular-nums">0</span>
+    </button>
+</div>
+            </div>
+
+            <div class="relative w-full sm:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-teal-700 text-[10px] pointer-events-none"></i>
+                <input type="text" id="special-prices-search" oninput="renderDetailSpecialPrices()" placeholder="ค้นหาสินค้าในทำเนียบ..."
+                    class="w-full pl-7 pr-7 py-1.5 khalang-input rounded-lg text-[11px] font-medium outline-none">
+                <button type="button" id="clear-special-search" onclick="clearSpecialSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-rose-600 hover:text-rose-700 text-[11px]">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
         </div>
     </div>
-</div>
 
     <div id="detail-special-prices-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3"></div>
 </div>
@@ -3065,14 +3186,12 @@ function renderDetailSpecialPrices() {
 
     const query = normalizeKey(searchInput.value);
     if (query) {
-        clearBtn.classList.remove('hidden');
-        searchInput.classList.add('bg-amber-50/40', 'border-teal-500');
-        searchInput.classList.remove('bg-white', 'border-amber-300/90');
-    } else {
-        clearBtn.classList.add('hidden');
-        searchInput.classList.remove('bg-amber-50/40', 'border-teal-500');
-        searchInput.classList.add('bg-white', 'border-amber-300/90');
-    }
+    clearBtn.classList.remove('hidden');
+    searchInput.classList.add('border-amber-400', 'ring-2', 'ring-amber-400/25');
+} else {
+    clearBtn.classList.add('hidden');
+    searchInput.classList.remove('border-amber-400', 'ring-2', 'ring-amber-400/25');
+}
 
     const allProducts = currentOpenCompany.specialProducts || [];
     if (allProducts.length === 0) {
