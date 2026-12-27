@@ -2030,6 +2030,14 @@ function resetConfirmPasswordVisibility() {
         showToast("เคลียร์รายการเรียบร้อยแล้ว");
     }
 
+	function getCurrentThaiDateFormatted() {
+        const now = new Date();
+        const d = String(now.getDate()).padStart(2, '0');
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const yBE = now.getFullYear() + 543;
+        return `${d}/${m}/${yBE}`;
+    }
+
     async function savePurchaseOrderOnline(saveAsNew = false) {
         if (poSaving) return;
         if (!poCurrentUser) { showToast("กรุณาเข้าสู่ระบบก่อนบันทึกออนไลน์", true); return; }
@@ -2042,12 +2050,21 @@ function resetConfirmPasswordVisibility() {
         try {
             poSaving = true;
             let poNo = String(docMeta.poNo || '').trim();
+            const latestDate = getCurrentThaiDateFormatted();
 
-            // หากยังไม่มีเลขที่ PO (กรณีสร้างใหม่) หรือต้องการ Save New ให้สร้างเลขที่ PO สุ่มใหม่ตรงนี้
+            // หากยังไม่มีเลขที่ PO (กรณีสร้างใหม่) หรือต้องการ Save New ให้สร้างเลขที่ PO สุ่มใหม่และใช้วันที่ล่าสุด
             if (saveAsNew || !poCurrentRecordId || !poNo) {
                 poNo = generateRandomPoNo();
                 docMeta.poNo = poNo;
+                docMeta.poDate = latestDate;
+                docMeta.sigPreparedDate = latestDate;
+                if (saveAsNew) {
+                    docMeta.sigCheckedDate = "";
+                    docMeta.sigApprovedDate = "";
+                }
                 document.querySelectorAll('.meta-field[data-field="poNo"]').forEach(el => { el.value = poNo; });
+                document.querySelectorAll('.meta-field[data-field="poDate"]').forEach(el => { el.value = latestDate; });
+                document.querySelectorAll('.meta-field[data-field="sigPreparedDate"]').forEach(el => { el.value = latestDate; });
             }
 
             let docId;
@@ -2071,7 +2088,7 @@ function resetConfirmPasswordVisibility() {
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                     createdAtClient: new Date().toISOString()
                 });
-                showToast(`Save New: สร้างใบสั่งซื้อ ${poNo} เป็นเอกสารใหม่เรียบร้อยแล้ว (ไม่ทับบิลเดิม)`);
+                showToast(`Save New: สร้างใบสั่งซื้อ ${poNo} (วันที่ ${latestDate}) เรียบร้อยแล้ว`);
             } else {
                 await poDb.collection('purchaseOrders').doc(docId).set(payload, { merge: true });
                 showToast(`บันทึกใบสั่งซื้อ ${poNo} ออนไลน์เรียบร้อยแล้ว`);
