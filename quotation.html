@@ -2952,28 +2952,27 @@
 </div>
 
 <!-- Modal แสดงรายการใบเสนอราคาที่บันทึกไว้ (View Data) -->
-<!-- Modal แสดงรายการสินค้าและราคาของบริษัทที่กำลังเสนอราคา -->
-<div id="companyCatalogModal" class="view-modal-overlay no-print" onclick="if(event.target === this) closeCompanyCatalogModal()">
-  <div class="view-modal-box" style="max-width: 820px;">
-    <div class="view-modal-header" style="background: linear-gradient(135deg, #0d9488, #0f766e);">
+<div id="viewDataModal" class="view-modal-overlay no-print" onclick="if(event.target === this) closeViewDataModal()">
+  <div class="view-modal-box">
+    <div class="view-modal-header">
       <div>
-        <h3 style="margin: 0;">🏷️ รายการสินค้าและราคาเสนอของบริษัท</h3>
-        <div id="companyCatalogSubtitle" style="font-size: 12px; opacity: 0.92; margin-top: 2px;">กำลังตรวจสอบบริษัท...</div>
+        <h3 style="margin: 0;">📂 รายการใบเสนอราคาที่บันทึกไว้</h3>
+        <div style="font-size: 12px; opacity: 0.9; margin-top: 2px;">เลือกใบเสนอราคาเพื่อแก้ไขหรือลบข้อมูล</div>
       </div>
-      <button type="button" class="view-modal-close" onclick="closeCompanyCatalogModal()">✕</button>
+      <button type="button" class="view-modal-close" onclick="closeViewDataModal()">✕</button>
     </div>
     <div class="view-modal-body">
       <div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-        <input type="text" id="filterCompanyCatalogInput" class="inline-input"
+        <input type="text" id="filterSavedQuotInput" class="inline-input"
           style="flex: 1; min-width: 220px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 12px; background: #fff;"
-          placeholder="🔍 ค้นหาชื่อสินค้า, หน่วย หรือ ราคา..."
-          oninput="renderCompanyCatalogTable()">
-        <span id="companyCatalogCountBadge"
-          style="white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; padding: 6px 12px; border-radius: 999px;">
+          placeholder="🔍 ค้นหาเลขที่ใบเสนอราคา หรือชื่อลูกค้า..."
+          oninput="renderSavedQuotationsList()">
+        <span id="savedQuotCountBadge"
+          style="white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; padding: 6px 12px; border-radius: 999px;">
           0 รายการ
         </span>
       </div>
-      <div id="companyCatalogTableWrapper"></div>
+      <div id="savedQuotationsTableWrapper"></div>
     </div>
   </div>
 </div>
