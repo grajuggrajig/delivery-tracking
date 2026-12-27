@@ -5974,6 +5974,76 @@ function insertCatalogProductToQuotation(encodedPayload) {
         showToast('เกิดข้อผิดพลาดในการเพิ่มรายการสินค้า', true);
     }
 }
+function validateQuotationForPrint() {
+    const billNoInput = document.querySelector('input.meta-field[data-field="billNo"]');
+    const salesInput = document.querySelector('input.meta-field[data-field="sigSalesName"]');
+
+    const billNo = (billNoInput ? billNoInput.value : (docMeta.billNo || '')).trim();
+    const salesName = (salesInput ? salesInput.value : (docMeta.sigSalesName || '')).trim();
+
+    docMeta.billNo = billNo;
+    docMeta.sigSalesName = salesName;
+
+    const cleanItems = (Array.isArray(itemsData) ? itemsData : []).filter(it => {
+        const desc = String(it?.desc ?? it?.name ?? '').trim();
+        const price = parseFloat(String(it?.price ?? it?.unitPrice ?? 0).replace(/,/g, '')) || 0;
+        return desc !== '' || price > 0;
+    });
+
+    const missing = [];
+    if (!billNo) missing.push('เลขที่ใบเสนอราคา (No.)');
+    if (!salesName) missing.push('ชื่อผู้เสนอราคา');
+    if (cleanItems.length === 0) missing.push('รายการสินค้าอย่างน้อย 1 รายการ');
+
+    if (missing.length > 0) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'ไม่สามารถสั่งพิมพ์ได้',
+            html: `กรุณากรอกข้อมูลให้ครบถ้วนก่อนพิมพ์/บันทึก PDF:<br><br><div style="text-align:left;display:inline-block;">• ${missing.join('<br>• ')}</div>`,
+            confirmButtonText: 'ตกลง',
+            confirmButtonColor: '#f59e0b',
+            didClose: () => {
+                const target = !billNo ? billNoInput : (!salesName ? salesInput : document.querySelector('textarea.item-desc'));
+                if (target) {
+                    target.focus();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
+        return false;
+    }
+    return true;
+}
+
+let allowNativePrint = false;
+
+const originalPrintCustomPDF = printCustomPDF;
+printCustomPDF = function() {
+    if (!validateQuotationForPrint()) return;
+    allowNativePrint = true;
+    originalPrintCustomPDF.apply(this, arguments);
+    setTimeout(() => { allowNativePrint = false; }, 1500);
+};
+
+// กันกรณีผู้ใช้กด Ctrl+P / Cmd+P โดยตรง
+window.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'p') {
+        if (!validateQuotationForPrint()) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        }
+    }
+}, true);
+
+window.addEventListener('beforeprint', function(e) {
+    if (allowNativePrint) return;
+    const billNo = String(document.querySelector('input.meta-field[data-field="billNo"]')?.value || docMeta.billNo || '').trim();
+    const salesName = String(document.querySelector('input.meta-field[data-field="sigSalesName"]')?.value || docMeta.sigSalesName || '').trim();
+    const hasItem = (itemsData || []).some(it => String(it?.desc ?? it?.name ?? '').trim() !== '' || (parseFloat(String(it?.price ?? 0).replace(/,/g, '')) || 0) > 0);
+    if (!billNo || !salesName || !hasItem) {
+        showToast('กรุณาระบุเลขที่ ผู้เสนอราคา และรายการสินค้าก่อนพิมพ์', true);
+    }
+});
 </script>
 </body>
 </html>
