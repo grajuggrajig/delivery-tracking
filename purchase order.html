@@ -2179,7 +2179,82 @@ const DEFAULT_PO_TITLE = document.title;
         document.title = getPoPdfDocumentTitle();
         window.print();
     }
-</script>
+	
+	function validatePurchaseOrderForPrint() {
+    const poNoInput = document.querySelector('input.meta-field[data-field="poNo"]');
+    const preparedInput = document.querySelector('input.meta-field[data-field="sigPreparedName"]');
 
+    const poNo = (poNoInput ? poNoInput.value : (docMeta.poNo || '')).trim();
+    const preparedName = (preparedInput ? preparedInput.value : (docMeta.sigPreparedName || '')).trim();
+
+    docMeta.poNo = poNo;
+    docMeta.sigPreparedName = preparedName;
+
+    const cleanItems = (Array.isArray(itemsData) ? itemsData : []).filter(it => {
+        const desc = String(it?.desc ?? '').trim();
+        const model = String(it?.model ?? '').trim();
+        const unit = String(it?.unit ?? '').trim();
+        const price = parseFloat(String(it?.price ?? 0).replace(/,/g, '')) || 0;
+        return desc !== '' || model !== '' || unit !== '' || price > 0;
+    });
+
+    const missing = [];
+    if (!poNo) missing.push('เลขที่ใบสั่งซื้อ (PO No.)');
+    if (!preparedName) missing.push('ชื่อผู้จัดทำใบสั่งซื้อ');
+    if (cleanItems.length === 0) missing.push('รายการสินค้าอย่างน้อย 1 รายการ');
+
+    if (missing.length > 0) {
+        showToast(`ไม่สามารถพิมพ์ได้: กรุณาระบุ ${missing.join(', ')}`, true);
+        const target = !poNo ? poNoInput : (!preparedName ? preparedInput : document.querySelector('textarea.item-desc'));
+        if (target) {
+            target.focus();
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return false;
+    }
+    return true;
+}
+
+let allowPoNativePrint = false;
+
+const originalPrintPurchaseOrderPdf = printPurchaseOrderPdf;
+printPurchaseOrderPdf = function() {
+    if (!validatePurchaseOrderForPrint()) return;
+    allowPoNativePrint = true;
+    originalPrintPurchaseOrderPdf.apply(this, arguments);
+    setTimeout(() => { allowPoNativePrint = false; }, 1500);
+};
+
+// กันกรณีผู้ใช้กด Ctrl+P / Cmd+P โดยตรง
+window.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'p') {
+        if (!validatePurchaseOrderForPrint()) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        }
+    }
+}, true);
+
+// ดักซ้ำตอน beforeprint เพื่อกันการพิมพ์หากถูกเรียกผ่านช่องทางอื่น
+const originalWindowPrint = window.print.bind(window);
+let poBlockNextPrint = false;
+
+window.addEventListener('beforeprint', function(e) {
+    if (allowPoNativePrint) return;
+    if (!validatePurchaseOrderForPrint()) {
+        poBlockNextPrint = true;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+    }
+}, true);
+
+window.print = function() {
+    if (!allowPoNativePrint && !validatePurchaseOrderForPrint()) return;
+    if (poBlockNextPrint) {
+        poBlockNextPrint = false;
+        return;
+    }
+    return originalWindowPrint();
+};
+</script>
 </body>
 </html>
