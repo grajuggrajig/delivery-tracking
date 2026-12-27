@@ -2292,6 +2292,15 @@
     background: rgba(106, 27, 154, 0.95);
   }
 
+   .btn-company-catalog {
+    background: rgba(13, 148, 136, 0.9);
+    color: #ffffff;
+    border: 1px solid rgba(45, 212, 191, 0.45);
+  }
+  .btn-company-catalog:hover {
+    background: rgba(15, 118, 110, 0.98);
+  }
+
   .btn-save {
     background: rgba(233, 30, 99, 0.88);
     color: #ffffff;
@@ -2781,19 +2790,14 @@
   </span>
 </div>
   
-  <div class="toolbar-group">
-    <button class="icon-btn btn-save" onclick="saveQuotationData(false)" data-tooltip="บันทึก (Save)">
+  <div class="toolbar-group">  
+	<button type="button" class="icon-btn btn-company-catalog" onclick="openCompanyCatalogModal()" data-tooltip="รายการสินค้าและราคาของบริษัทนี้">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
       </svg>
     </button>
-
-    <button class="icon-btn btn-save-as" onclick="saveAsQuotationData()" data-tooltip="บันทึกเป็น (Save As)">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-      </svg>
-    </button>
-
+	
     <button class="icon-btn btn-add" onclick="addRow()" data-tooltip="เพิ่มรายการสินค้า">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -2811,13 +2815,24 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
       </svg>
     </button>
-    
+
     <button class="icon-btn btn-machine-id" onclick="setMachineId()" data-tooltip="ตั้งค่ารหัสประจำเครื่อง">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
       </svg>
     </button>
-	
+
+    <button class="icon-btn btn-save" onclick="saveQuotationData(false)" data-tooltip="บันทึก (Save)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+      </svg>
+    </button>
+
+    <button class="icon-btn btn-save-as" onclick="saveAsQuotationData()" data-tooltip="บันทึกเป็น (Save As)">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+      </svg>
+    </button>	
 <button class="icon-btn btn-print" onclick="printCustomPDF()" data-tooltip="พิมพ์ / บันทึก PDF">
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
     <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231a1.125 1.125 0 01-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-19.163 0C1.837 7.441 1 8.375 1 9.456v6.294A2.25 2.25 0 003.25 18h1.091m16.5 0v-6.75A2.25 2.25 0 0018.591 9H5.409A2.25 2.25 0 003.15 11.25V18" />
@@ -2937,19 +2952,28 @@
 </div>
 
 <!-- Modal แสดงรายการใบเสนอราคาที่บันทึกไว้ (View Data) -->
-<div id="viewDataModal" class="view-modal-overlay no-print" onclick="if(event.target === this) closeViewDataModal()">
-  <div class="view-modal-box">
-    <div class="view-modal-header">
-      <h3>📋 รายการใบเสนอราคาที่บันทึกไว้ (View Data)</h3>
-      <button class="view-modal-close" onclick="closeViewDataModal()">✕</button>
+<!-- Modal แสดงรายการสินค้าและราคาของบริษัทที่กำลังเสนอราคา -->
+<div id="companyCatalogModal" class="view-modal-overlay no-print" onclick="if(event.target === this) closeCompanyCatalogModal()">
+  <div class="view-modal-box" style="max-width: 820px;">
+    <div class="view-modal-header" style="background: linear-gradient(135deg, #0d9488, #0f766e);">
+      <div>
+        <h3 style="margin: 0;">🏷️ รายการสินค้าและราคาเสนอของบริษัท</h3>
+        <div id="companyCatalogSubtitle" style="font-size: 12px; opacity: 0.92; margin-top: 2px;">กำลังตรวจสอบบริษัท...</div>
+      </div>
+      <button type="button" class="view-modal-close" onclick="closeCompanyCatalogModal()">✕</button>
     </div>
     <div class="view-modal-body">
-      <div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center;">
-    <input type="text" id="filterSavedQuotInput" class="inline-input" style="flex:1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px;" placeholder="🔍 ค้นหาเลขที่ใบเสนอราคา หรือ ชื่อลูกค้า..." oninput="renderSavedQuotationsList()">
-    <span id="savedQuotCountBadge" style="white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #3730a3; background: #eef2ff; border: 1px solid #c7d2fe; padding: 6px 12px; border-radius: 999px;">0 รายการ</span>
-</div>
-	  
-      <div id="savedQuotationsTableWrapper"></div>
+      <div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <input type="text" id="filterCompanyCatalogInput" class="inline-input"
+          style="flex: 1; min-width: 220px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 12px; background: #fff;"
+          placeholder="🔍 ค้นหาชื่อสินค้า, หน่วย หรือ ราคา..."
+          oninput="renderCompanyCatalogTable()">
+        <span id="companyCatalogCountBadge"
+          style="white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; padding: 6px 12px; border-radius: 999px;">
+          0 รายการ
+        </span>
+      </div>
+      <div id="companyCatalogTableWrapper"></div>
     </div>
   </div>
 </div>
@@ -5725,6 +5749,232 @@ document.addEventListener('input', function(e) {
         });
     }
 })();
+
+let currentCompanyCatalogItems = [];
+let currentCompanyCatalogTitle = '';
+
+async function openCompanyCatalogModal() {
+    const user = await requireQuotationUser();
+    if (!user) return;
+
+    const domCustInput = document.querySelector('textarea.meta-field[data-field="custName"]');
+    const sourceCustName = domCustInput ? domCustInput.value : (docMeta.custName || '');
+    docMeta.custName = sourceCustName;
+
+    const rawCustName = String(sourceCustName || '')
+        .split('\n')[0]
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/[.]+$/, '');
+
+    if (!rawCustName) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'ยังไม่ได้ระบุชื่อบริษัทลูกค้า',
+            text: 'กรุณากรอกชื่อบริษัทในช่อง "นามลูกค้า (Attention)" ก่อนเรียกดูรายการสินค้าของบริษัท',
+            confirmButtonText: 'ตกลง',
+            confirmButtonColor: '#0d9488'
+        });
+        return;
+    }
+
+    const modal = document.getElementById('companyCatalogModal');
+    const subtitleEl = document.getElementById('companyCatalogSubtitle');
+    const wrapper = document.getElementById('companyCatalogTableWrapper');
+    const searchInput = document.getElementById('filterCompanyCatalogInput');
+    const countBadge = document.getElementById('companyCatalogCountBadge');
+
+    if (searchInput) searchInput.value = '';
+    if (subtitleEl) subtitleEl.textContent = `บริษัท: ${rawCustName}`;
+    if (countBadge) countBadge.textContent = 'กำลังโหลด...';
+    if (wrapper) {
+        wrapper.innerHTML = `<div style="text-align:center; padding: 36px; color: #64748b;">กำลังดึงรายการสินค้าและราคาของ "${escapeHtml(rawCustName)}"...</div>`;
+    }
+    if (modal) modal.classList.add('active');
+
+    try {
+        const { groupStrictKeys, groupDisplayNames } = await resolveGroupCompanyStrictKeys(rawCustName);
+        const groupKeySet = new Set(groupStrictKeys);
+
+        currentCompanyCatalogTitle = groupDisplayNames.length > 1
+            ? `${rawCustName} (รวมกลุ่มบริษัท ${groupDisplayNames.length} แห่ง)`
+            : rawCustName;
+
+        if (subtitleEl) {
+            subtitleEl.textContent = `บริษัท: ${currentCompanyCatalogTitle}`;
+        }
+
+        const snap = await quotationDb.collection('companyProducts').get();
+        const dedupMap = new Map();
+
+        snap.forEach(doc => {
+            const d = doc.data() || {};
+            const rawComp = String(d.companyName || d.company || '')
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .trim()
+                .replace(/\s+/g, ' ')
+                .replace(/[.]+$/, '');
+            const compStrict = rawComp.toLowerCase().replace(/\s+/g, '');
+
+            if (!groupKeySet.has(compStrict)) return;
+
+            const name = String(d.name || d.productName || d.title || '').trim();
+            if (!name) return;
+
+            const price = Number(d.price ?? d.specialPrice ?? 0) || 0;
+            const unit = String(d.unit || '').trim();
+            const itemKey = `${normalizeCatalogProductKey(name)}__${price}__${unit.toLowerCase()}`;
+
+            if (!dedupMap.has(itemKey)) {
+                dedupMap.set(itemKey, {
+                    id: doc.id,
+                    name,
+                    price,
+                    unit,
+                    companyName: rawComp
+                });
+            }
+        });
+
+        currentCompanyCatalogItems = Array.from(dedupMap.values())
+            .sort((a, b) => a.name.localeCompare(b.name, 'th'));
+
+        renderCompanyCatalogTable();
+        setTimeout(() => {
+            if (searchInput) searchInput.focus();
+        }, 80);
+
+    } catch (err) {
+        console.error('โหลดรายการสินค้าของบริษัทไม่สำเร็จ:', err);
+        if (countBadge) countBadge.textContent = '0 รายการ';
+        if (wrapper) {
+            wrapper.innerHTML = `<div style="text-align:center; padding: 30px; color: #dc2626;">ไม่สามารถโหลดข้อมูลสินค้าได้ (${escapeHtml(err.message || err.code || 'Error')})</div>`;
+        }
+    }
+}
+
+function closeCompanyCatalogModal() {
+    const modal = document.getElementById('companyCatalogModal');
+    if (modal) modal.classList.remove('active');
+}
+
+function renderCompanyCatalogTable() {
+    const wrapper = document.getElementById('companyCatalogTableWrapper');
+    const countBadge = document.getElementById('companyCatalogCountBadge');
+    if (!wrapper) return;
+
+    const keyword = (document.getElementById('filterCompanyCatalogInput')?.value || '').trim().toLowerCase();
+    const total = currentCompanyCatalogItems.length;
+
+    const filtered = keyword
+        ? currentCompanyCatalogItems.filter(it => {
+            const priceStr = it.price.toFixed(2);
+            const priceComma = it.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return (
+                it.name.toLowerCase().includes(keyword) ||
+                it.unit.toLowerCase().includes(keyword) ||
+                priceStr.includes(keyword) ||
+                priceComma.includes(keyword)
+            );
+        })
+        : currentCompanyCatalogItems;
+
+    if (countBadge) {
+        countBadge.textContent = keyword
+            ? `พบ ${filtered.length} / ${total} รายการ`
+            : `ทั้งหมด ${total} รายการ`;
+    }
+
+    if (total === 0) {
+        wrapper.innerHTML = `
+            <div style="text-align:center; padding: 36px 16px; color: #64748b;">
+                <div style="font-size: 15px; font-weight: 700; color: #334155; margin-bottom: 6px;">ไม่พบรายการสินค้าที่บันทึกไว้สำหรับบริษัทนี้</div>
+                <div style="font-size: 12.5px; color: #94a3b8;">คุณสามารถเพิ่มรายการสินค้าได้โดยกดปุ่ม <b>"+ ฐานข้อมูล"</b> ท้ายแถวในตารางใบเสนอราคา</div>
+            </div>
+        `;
+        return;
+    }
+
+    if (filtered.length === 0) {
+        wrapper.innerHTML = `<div style="text-align:center; padding: 30px; color: #94a3b8;">ไม่พบสินค้าที่ตรงกับคำค้นหา "${escapeHtml(keyword)}"</div>`;
+        return;
+    }
+
+    let html = `
+        <table class="saved-list-table">
+            <thead>
+                <tr>
+                    <th style="width: 7%; text-align: center;">#</th>
+                    <th style="width: 49%;">รายการสินค้า</th>
+                    <th style="width: 12%; text-align: center;">หน่วย</th>
+                    <th style="width: 16%; text-align: right;">ราคาเสนอ</th>
+                    <th style="width: 16%; text-align: center;">เลือกใช้งาน</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    filtered.forEach((it, idx) => {
+        const priceFormatted = it.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const encodedPayload = encodeURIComponent(JSON.stringify({
+            name: it.name,
+            unit: it.unit,
+            price: it.price
+        }));
+
+        html += `
+            <tr>
+                <td style="text-align: center; color: #64748b; font-weight: 600;">${idx + 1}</td>
+                <td style="font-weight: 600; color: #0f172a;">${escapeHtml(it.name)}</td>
+                <td style="text-align: center; color: #475569;">${escapeHtml(it.unit || '-')}</td>
+                <td style="text-align: right; font-weight: 700; color: #0f766e; font-family: 'Inter', 'Sarabun', sans-serif;">${priceFormatted}</td>
+                <td style="text-align: center; white-space: nowrap;">
+                    <button type="button" class="btn-mini"
+                        style="background: #ccfbf1; color: #0f766e; font-weight: 700;"
+                        onmouseover="this.style.background='#0d9488'; this.style.color='#fff';"
+                        onmouseout="this.style.background='#ccfbf1'; this.style.color='#0f766e';"
+                        onclick="insertCatalogProductToQuotation('${encodedPayload}')">
+                        + ใส่ใบเสนอราคา
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    html += `</tbody></table>`;
+    wrapper.innerHTML = html;
+}
+
+function insertCatalogProductToQuotation(encodedPayload) {
+    try {
+        const prod = JSON.parse(decodeURIComponent(encodedPayload));
+        const newRowObj = {
+            desc: prod.name || '',
+            qty: 1,
+            unit: prod.unit || '',
+            price: Number(prod.price) || 0,
+            _originDesc: prod.name || ''
+        };
+
+        // หาแถวว่างแถวแรกในตารางเพื่อใส่ข้อมูล ถ้าไม่มีให้ต่อท้ายรายการ
+        const emptyIdx = itemsData.findIndex(row =>
+            !String(row.desc || row.name || '').trim() && Number(row.price || 0) === 0
+        );
+
+        if (emptyIdx >= 0) {
+            itemsData[emptyIdx] = newRowObj;
+        } else {
+            itemsData.push(newRowObj);
+        }
+
+        renderDocument();
+        showToast(`เพิ่ม "${prod.name}" (${Number(prod.price).toLocaleString('en-US', { minimumFractionDigits: 2 })} บ.) ลงในใบเสนอราคาแล้ว`);
+    } catch (err) {
+        console.error('ไม่สามารถเพิ่มสินค้าลงใบเสนอราคาได้:', err);
+        showToast('เกิดข้อผิดพลาดในการเพิ่มรายการสินค้า', true);
+    }
+}
 </script>
 </body>
 </html>
