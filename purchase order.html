@@ -864,7 +864,146 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-    </style>
+.po-search-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.po-search-box i {
+  position: absolute;
+  left: 12px;
+  color: #0f766e;
+  font-size: 13px;
+  pointer-events: none;
+}
+.po-search-input {
+  width: 100%;
+  padding: 9px 12px 9px 36px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--secondary-color);
+  background: #f8fafc;
+  outline: none;
+  transition: all 0.2s ease;
+}
+.po-search-input:focus {
+  background: #ffffff;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+.po-toolbar-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 10px;
+  padding: 8px 11px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.18s ease;
+}
+.po-toolbar-btn:hover {
+  background: #f0fdfa;
+  border-color: #5eead4;
+  color: var(--primary-dark);
+}
+.po-filter-chip {
+  border: 1px solid #99f6e4;
+  background: #ffffff;
+  color: #0f766e;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.po-filter-chip.active {
+  background: var(--primary-color);
+  color: #ffffff;
+  border-color: var(--primary-color);
+}
+.po-sort-select {
+  border: 1px solid #99f6e4;
+  background: #ffffff;
+  color: #115e59;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+.po-saved-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  transition: all 0.18s ease;
+}
+.po-saved-row > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.po-saved-row .actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+.po-saved-row button {
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #0f766e;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+}
+.po-saved-row button.btn-danger-row {
+  background: #ef4444;
+  padding: 5px 9px;
+}
+.po-saved-row:hover {
+  border-color: #5eead4;
+  background: #f8fafc;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.06);
+}
+.po-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #475569;
+}
+.po-meta-chip {
+  background: #f1f5f9;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+</style>
 </head>
 <body>
 
@@ -913,11 +1052,56 @@
 <div id="toast-container"></div>
 <div id="po-load-modal" class="po-load-modal no-print" role="dialog" aria-modal="true" aria-labelledby="po-load-title">
   <div class="po-load-panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
-      <h3 id="po-load-title" style="margin:0;color:#115e59;font-size:17px;">📂 ใบสั่งซื้อที่บันทึกออนไลน์</h3>
-      <button type="button" onclick="closeSavedPurchaseOrders()" style="border:0;background:#f1f5f9;border-radius:8px;padding:7px 11px;cursor:pointer;">ปิด ✕</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="width:32px;height:32px;border-radius:10px;background:#ccfbf1;color:#0f766e;display:inline-flex;align-items:center;justify-content:center;font-size:15px;">
+          <i class="fa-solid fa-folder-open"></i>
+        </span>
+        <h3 id="po-load-title" style="margin:0;color:#115e59;font-size:17px;font-weight:700;">ใบสั่งซื้อที่บันทึกออนไลน์</h3>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="po-toolbar-btn" onclick="openSavedPurchaseOrders()" title="รีเฟรชรายการ">
+          <i class="fa-solid fa-rotate-right"></i> รีเฟรช
+        </button>
+        <button type="button" onclick="closeSavedPurchaseOrders()" style="border:0;background:#f1f5f9;color:#334155;border-radius:10px;padding:8px 12px;cursor:pointer;font-family:inherit;font-weight:600;">ปิด ✕</button>
+      </div>
     </div>
-    <div id="po-saved-list"><div style="padding:18px;text-align:center;color:#64748b;">กำลังโหลดข้อมูล...</div></div>
+
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+      <div class="po-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          type="search"
+          id="po-search-input"
+          class="po-search-input"
+          placeholder="ค้นหาเลขที่ PO, ชื่อผู้ขาย, วันที่, รายการสินค้า..."
+          oninput="renderSavedPurchaseOrdersList()"
+        />
+      </div>
+      <button type="button" id="po-search-clear-btn" class="po-toolbar-btn" onclick="clearPoSearch()">
+        <i class="fa-solid fa-xmark"></i> ล้าง
+      </button>
+    </div>
+
+    <div id="po-search-summary" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;margin-bottom:12px;background:linear-gradient(135deg,#f0fdfa,#ccfbf155);border:1px solid #99f6e4;border-radius:12px;font-size:12px;color:#115e59;font-weight:600;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>แสดง <strong id="po-filtered-count">0</strong> / <strong id="po-total-count">0</strong> บิล</span>
+        <button type="button" id="po-filter-vendor-btn" class="po-filter-chip" onclick="toggleVendorOnlyFilter()">
+          มีผู้ขาย
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="po-search-query-label" style="color:#0f766e;font-weight:500;">ทั้งหมด</span>
+        <select id="po-sort-select" class="po-sort-select" onchange="renderSavedPurchaseOrdersList()" aria-label="เรียงลำดับใบสั่งซื้อ">
+          <option value="newest">ล่าสุดก่อน</option>
+          <option value="oldest">เก่าสุดก่อน</option>
+          <option value="po-asc">เลขที่ PO (ก-ฮ / 0-9)</option>
+          <option value="items-desc">จำนวนรายการมากสุด</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="po-saved-list"><div style="padding:20px;text-align:center;color:#64748b;">กำลังโหลดข้อมูล...</div></div>
   </div>
 </div>
 
@@ -1901,54 +2085,194 @@ function resetConfirmPasswordVisibility() {
         } finally { poSaving = false; }
     }
 
-    async function openSavedPurchaseOrders() {
-        const modal = document.getElementById('po-load-modal');
-        const list = document.getElementById('po-saved-list');
-        modal.classList.add('show');
-        list.textContent = 'กำลังโหลดข้อมูลจาก Firebase...';
-        if (!poCurrentUser) { list.textContent = 'กรุณาเข้าสู่ระบบก่อนเรียกดูใบสั่งซื้อ'; return; }
-        try {
-            const snapshot = await poDb.collection('purchaseOrders').where('ownerUid', '==', poCurrentUser.uid).get();
-            const records = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            records.sort((a,b) => String(b.updatedAtClient || '').localeCompare(String(a.updatedAtClient || '')));
-            list.innerHTML = '';
-            if (!records.length) { list.textContent = 'ยังไม่มีใบสั่งซื้อที่บันทึกไว้'; return; }
-            records.forEach(record => {
-                const row = document.createElement('div'); row.className = 'po-saved-row';
-                const info = document.createElement('div');
-                const name = document.createElement('strong'); name.textContent = record.poNo || '(ไม่มีเลขที่ PO)';
-                const detail = document.createElement('div'); detail.style.cssText = 'font-size:11px;color:#64748b;margin-top:3px;';
-                detail.textContent = `ผู้ขาย: ${(record.docMeta && record.docMeta.vendorName) || '-'} · ${(record.itemsData || []).length} รายการ`;
-                info.append(name, detail);
-                
-                const actionsDiv = document.createElement('div');
-                actionsDiv.className = 'actions';
-                
-                // ห่อปุ่มเปิดแก้ไขด้วยระบบยืนยันรหัสผ่าน
-                const btnOpen = document.createElement('button'); btnOpen.type = 'button'; btnOpen.textContent = 'เปิดแก้ไข';
-                btnOpen.addEventListener('click', () => {
-                    requestPasswordConfirmation(`เปิดแก้ไขใบสั่งซื้อ ${record.poNo || ''}`, () => {
-                        loadPurchaseOrderRecord(record);
-                    });
-                });
-                
-                // ห่อปุ่มลบด้วยระบบยืนยันรหัสผ่าน
-                const btnDelete = document.createElement('button'); btnDelete.type = 'button'; btnDelete.className = 'btn-danger-row'; btnDelete.textContent = 'ลบ';
-                btnDelete.addEventListener('click', () => {
-                    requestPasswordConfirmation(`ลบใบสั่งซื้อ ${record.poNo || ''}`, () => {
-                        deletePurchaseOrderRecord(record.id, record.poNo);
-                    });
-                });
-                
-                actionsDiv.append(btnOpen, btnDelete);
-                row.append(info, actionsDiv); 
-                list.appendChild(row);
-            });
-        } catch (error) {
-            console.error('Purchase Order online load failed:', error);
-            list.textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore และการเชื่อมต่อ';
-        }
+    let poSavedRecords = [];
+let poVendorOnlyFilter = false;
+
+function toggleVendorOnlyFilter() {
+    poVendorOnlyFilter = !poVendorOnlyFilter;
+    const btn = document.getElementById('po-filter-vendor-btn');
+    if (btn) btn.classList.toggle('active', poVendorOnlyFilter);
+    renderSavedPurchaseOrdersList();
+}
+
+function updatePoSearchSummary(filteredCount, totalCount, query) {
+    const filteredEl = document.getElementById('po-filtered-count');
+    const totalEl = document.getElementById('po-total-count');
+    const labelEl = document.getElementById('po-search-query-label');
+
+    if (filteredEl) filteredEl.textContent = String(filteredCount);
+    if (totalEl) totalEl.textContent = String(totalCount);
+    if (labelEl) {
+        const parts = [];
+        if (query) parts.push(`คำค้นหา: "${query}"`);
+        if (poVendorOnlyFilter) parts.push('เฉพาะที่มีผู้ขาย');
+        labelEl.textContent = parts.length ? parts.join(' · ') : 'ทั้งหมด';
     }
+}
+
+function clearPoSearch() {
+    const input = document.getElementById('po-search-input');
+    poVendorOnlyFilter = false;
+    const btn = document.getElementById('po-filter-vendor-btn');
+    if (btn) btn.classList.remove('active');
+    if (input) {
+        input.value = '';
+        input.focus();
+    }
+    renderSavedPurchaseOrdersList();
+}
+
+function matchesPoSearch(record, query) {
+    const vendorRaw = String(record.docMeta?.vendorName || '').trim();
+    if (poVendorOnlyFilter && !vendorRaw) return false;
+    if (!query) return true;
+
+    const q = query.toLowerCase();
+    const poNo = String(record.poNo || '').toLowerCase();
+    const vendor = vendorRaw.toLowerCase();
+    const poDate = String(record.docMeta?.poDate || '').toLowerCase();
+    const itemsText = (Array.isArray(record.itemsData) ? record.itemsData : [])
+        .map(it => `${it?.desc || ''} ${it?.model || ''}`)
+        .join(' ')
+        .toLowerCase();
+
+    return poNo.includes(q) || vendor.includes(q) || poDate.includes(q) || itemsText.includes(q);
+}
+
+function sortPoRecords(records, mode) {
+    const copy = records.slice();
+    if (mode === 'oldest') {
+        return copy.sort((a, b) => String(a.updatedAtClient || '').localeCompare(String(b.updatedAtClient || '')));
+    }
+    if (mode === 'po-asc') {
+        return copy.sort((a, b) => String(a.poNo || '').localeCompare(String(b.poNo || ''), 'th'));
+    }
+    if (mode === 'items-desc') {
+        return copy.sort((a, b) => (b.itemsData?.length || 0) - (a.itemsData?.length || 0));
+    }
+    return copy.sort((a, b) => String(b.updatedAtClient || '').localeCompare(String(a.updatedAtClient || '')));
+}
+
+function renderSavedPurchaseOrdersList() {
+    const list = document.getElementById('po-saved-list');
+    const input = document.getElementById('po-search-input');
+    const sortMode = document.getElementById('po-sort-select')?.value || 'newest';
+    if (!list) return;
+
+    const query = String(input?.value || '').trim();
+    const totalCount = poSavedRecords.length;
+    const filtered = sortPoRecords(
+        poSavedRecords.filter(rec => matchesPoSearch(rec, query)),
+        sortMode
+    );
+
+    updatePoSearchSummary(filtered.length, totalCount, query);
+    list.innerHTML = '';
+
+    if (!totalCount) {
+        list.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">ยังไม่มีใบสั่งซื้อที่บันทึกไว้</div>';
+        return;
+    }
+
+    if (!filtered.length) {
+        list.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">ไม่พบใบสั่งซื้อที่ตรงกับเงื่อนไข</div>';
+        return;
+    }
+
+    filtered.forEach(record => {
+        const row = document.createElement('div');
+        row.className = 'po-saved-row';
+
+        const info = document.createElement('div');
+        info.style.cssText = 'min-width:0;flex:1;';
+
+        const name = document.createElement('strong');
+        name.style.color = '#0f766e';
+        name.textContent = record.poNo || '(ไม่มีเลขที่ PO)';
+
+        const chips = document.createElement('div');
+        chips.className = 'po-meta-chips';
+        const vendorName = (record.docMeta && record.docMeta.vendorName) || '-';
+        const poDate = (record.docMeta && record.docMeta.poDate) || '-';
+        const itemCount = (record.itemsData || []).length;
+
+        const vendorChip = document.createElement('span');
+        vendorChip.className = 'po-meta-chip';
+        vendorChip.style.cssText = 'max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        vendorChip.title = vendorName;
+        vendorChip.textContent = `ผู้ขาย: ${vendorName}`;
+
+        const dateChip = document.createElement('span');
+        dateChip.className = 'po-meta-chip';
+        dateChip.textContent = `วันที่: ${poDate}`;
+
+        const countChip = document.createElement('span');
+        countChip.className = 'po-meta-chip';
+        countChip.textContent = `${itemCount} รายการ`;
+
+        chips.append(vendorChip, dateChip, countChip);
+        info.append(name, chips);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'actions';
+        actionsDiv.style.cssText = 'display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:nowrap;';
+
+        const btnOpen = document.createElement('button');
+        btnOpen.type = 'button';
+        btnOpen.textContent = 'เปิดแก้ไข';
+        btnOpen.style.cssText = 'padding:5px 10px;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;flex-shrink:0;';
+        btnOpen.addEventListener('click', () => {
+            requestPasswordConfirmation(`เปิดแก้ไขใบสั่งซื้อ ${record.poNo || ''}`, () => {
+                loadPurchaseOrderRecord(record);
+            });
+        });
+
+        const btnDelete = document.createElement('button');
+        btnDelete.type = 'button';
+        btnDelete.className = 'btn-danger-row';
+        btnDelete.textContent = 'ลบ';
+        btnDelete.style.cssText = 'padding:5px 9px;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;flex-shrink:0;';
+        btnDelete.addEventListener('click', () => {
+            requestPasswordConfirmation(`ลบใบสั่งซื้อ ${record.poNo || ''}`, () => {
+                deletePurchaseOrderRecord(record.id, record.poNo);
+            });
+        });
+
+        actionsDiv.append(btnOpen, btnDelete);
+        row.append(info, actionsDiv);
+        list.appendChild(row);
+    });
+}
+
+async function openSavedPurchaseOrders() {
+    const modal = document.getElementById('po-load-modal');
+    const list = document.getElementById('po-saved-list');
+    const searchInput = document.getElementById('po-search-input');
+
+    modal.classList.add('show');
+    if (searchInput) searchInput.value = '';
+    updatePoSearchSummary(0, 0, '');
+    list.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;">กำลังโหลดข้อมูลจาก Firebase...</div>';
+
+    if (!poCurrentUser) {
+        list.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;">กรุณาเข้าสู่ระบบก่อนเรียกดูใบสั่งซื้อ</div>';
+        return;
+    }
+
+    try {
+        const snapshot = await poDb.collection('purchaseOrders').where('ownerUid', '==', poCurrentUser.uid).get();
+        const records = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        records.sort((a, b) => String(b.updatedAtClient || '').localeCompare(String(a.updatedAtClient || '')));
+        poSavedRecords = records;
+        renderSavedPurchaseOrdersList();
+        if (searchInput) searchInput.focus();
+    } catch (error) {
+        console.error('Purchase Order online load failed:', error);
+        poSavedRecords = [];
+        updatePoSearchSummary(0, 0, '');
+        list.innerHTML = '<div style="padding:18px;text-align:center;color:#ef4444;">โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore และการเชื่อมต่อ</div>';
+    }
+}
 
     async function deletePurchaseOrderRecord(docId, poNo) {
         if (!confirm(`คุณต้องการยืนยันการลบใบสั่งซื้อเลขที่ "${poNo || docId}" ใช่หรือไม่?`)) return;
