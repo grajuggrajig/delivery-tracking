@@ -1307,6 +1307,7 @@
 let poCurrentUser = null;
     let poSaving = false;
     let poCurrentRecordId = null;
+	let poLoadedSourceInfo = null;
     let isRedirectingToLogin = false;
 
     function redirectToLoginPage() {
@@ -2051,8 +2052,8 @@ function resetConfirmPasswordVisibility() {
             poSaving = true;
             let poNo = String(docMeta.poNo || '').trim();
             const latestDate = getCurrentThaiDateFormatted();
+            const nowIso = new Date().toISOString();
 
-            // หากยังไม่มีเลขที่ PO (กรณีสร้างใหม่) หรือต้องการ Save New ให้สร้างเลขที่ PO สุ่มใหม่และใช้วันที่ล่าสุด
             if (saveAsNew || !poCurrentRecordId || !poNo) {
                 poNo = generateRandomPoNo();
                 docMeta.poNo = poNo;
@@ -2067,32 +2068,53 @@ function resetConfirmPasswordVisibility() {
                 document.querySelectorAll('.meta-field[data-field="sigPreparedDate"]').forEach(el => { el.value = latestDate; });
             }
 
-            let docId;
-            if (saveAsNew) {
-                docId = `${poCurrentUser.uid}_new_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-            } else if (poCurrentRecordId) {
-                docId = poCurrentRecordId;
-            } else {
-                docId = getPurchaseOrderDocId(poNo, poCurrentUser.uid);
-            }
+            const existingRec = poSavedRecords.find(r => r.id === poCurrentRecordId);
+            const maxOrderKey = poSavedRecords.reduce((max, r) => {
+                const k = String(r.orderKey || r.createdAtClient || r.updatedAtClient || '');
+                return k > max ? k : max;
+            }, '');
+
+            const docId = saveAsNew
+                ? `${poCurrentUser.uid}_new_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+                : (poCurrentRecordId || getPurchaseOrderDocId(poNo, poCurrentUser.uid));
+
             const payload = {
-                poNo, ownerUid: poCurrentUser.uid,
+                poNo,
+                ownerUid: poCurrentUser.uid,
                 docMeta: JSON.parse(JSON.stringify(docMeta)),
                 itemsData: JSON.parse(JSON.stringify(validItems)),
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                updatedAtClient: new Date().toISOString()
+                lastEditedAtClient: nowIso
             };
+
             if (saveAsNew) {
+                const newOrderKey = `${nowIso}_${String(Date.now())}`;
                 await poDb.collection('purchaseOrders').doc(docId).set({
                     ...payload,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    createdAtClient: new Date().toISOString()
+                    createdAtClient: nowIso,
+                    updatedAtClient: nowIso,
+                    orderKey: newOrderKey
                 });
-                showToast(`Save New: สร้างใบสั่งซื้อ ${poNo} (วันที่ ${latestDate}) เรียบร้อยแล้ว`);
+                poLoadedSourceInfo = null;
+                showToast(`Save New: สร้างใบสั่งซื้อ ${poNo} (วันที่ ${latestDate}) ไว้บนสุดเรียบร้อยแล้ว`);
             } else {
-                await poDb.collection('purchaseOrders').doc(docId).set(payload, { merge: true });
-                showToast(`บันทึกใบสั่งซื้อ ${poNo} ออนไลน์เรียบร้อยแล้ว`);
+                const preservedOrderKey =
+                    existingRec?.orderKey ||
+                    existingRec?.createdAtClient ||
+                    existingRec?.updatedAtClient ||
+                    maxOrderKey ||
+                    nowIso;
+
+                await poDb.collection('purchaseOrders').doc(docId).set({
+                    ...payload,
+                    createdAtClient: existingRec?.createdAtClient || preservedOrderKey,
+                    updatedAtClient: preservedOrderKey,
+                    orderKey: preservedOrderKey
+                }, { merge: true });
+                showToast(`บันทึกแก้ไข ${poNo} เรียบร้อยแล้ว (คงตำแหน่งเดิม)`);
             }
+
             poCurrentRecordId = docId;
             itemsData = validItems;
             renderDocument();
@@ -2156,19 +2178,23 @@ function matchesPoSearch(record, query) {
     return poNo.includes(q) || vendor.includes(q) || poDate.includes(q) || itemsText.includes(q);
 }
 
-function sortPoRecords(records, mode) {
-    const copy = records.slice();
-    if (mode === 'oldest') {
-        return copy.sort((a, b) => String(a.updatedAtClient || '').localeCompare(String(b.updatedAtClient || '')));
+function getPoOrderKey(rec) {
+        return String(rec.orderKey || rec.createdAtClient || rec.updatedAtClient || '');
     }
-    if (mode === 'po-asc') {
-        return copy.sort((a, b) => String(a.poNo || '').localeCompare(String(b.poNo || ''), 'th'));
+
+    function sortPoRecords(records, mode) {
+        const copy = records.slice();
+        if (mode === 'oldest') {
+            return copy.sort((a, b) => getPoOrderKey(a).localeCompare(getPoOrderKey(b)));
+        }
+        if (mode === 'po-asc') {
+            return copy.sort((a, b) => String(a.poNo || '').localeCompare(String(b.poNo || ''), 'th'));
+        }
+        if (mode === 'items-desc') {
+            return copy.sort((a, b) => (b.itemsData?.length || 0) - (a.itemsData?.length || 0));
+        }
+        return copy.sort((a, b) => getPoOrderKey(b).localeCompare(getPoOrderKey(a)));
     }
-    if (mode === 'items-desc') {
-        return copy.sort((a, b) => (b.itemsData?.length || 0) - (a.itemsData?.length || 0));
-    }
-    return copy.sort((a, b) => String(b.updatedAtClient || '').localeCompare(String(a.updatedAtClient || '')));
-}
 
 function renderSavedPurchaseOrdersList() {
     const list = document.getElementById('po-saved-list');
@@ -2304,14 +2330,29 @@ async function openSavedPurchaseOrders() {
     }
 
     function loadPurchaseOrderRecord(record) {
-        if (!record || !record.docMeta || !Array.isArray(record.itemsData)) { showToast('รูปแบบข้อมูลใบสั่งซื้อไม่ถูกต้อง', true); return; }
+        if (!record || !record.docMeta || !Array.isArray(record.itemsData)) {
+            showToast('รูปแบบข้อมูลใบสั่งซื้อไม่ถูกต้อง', true);
+            return;
+        }
+        const sortedSnapshot = sortPoRecords(poSavedRecords, 'newest');
+        const foundIndex = sortedSnapshot.findIndex(r => r.id === record.id);
+
         poCurrentRecordId = record.id;
+        poLoadedSourceInfo = {
+            poNo: record.poNo || '(ไม่มีเลขที่ PO)',
+            poDate: record.docMeta.poDate || '-',
+            rank: foundIndex >= 0 ? foundIndex + 1 : null
+        };
+
         docMeta = { ...docMeta, ...record.docMeta };
-        itemsData = record.itemsData.map(item => ({ desc:'', model:'', qty:1, unit:'', price:0, ...item }));
+        itemsData = record.itemsData.map(item => ({ desc: '', model: '', qty: 1, unit: '', price: 0, ...item }));
         closeSavedPurchaseOrders();
         renderDocument();
-        showToast(`เปิดใบสั่งซื้อ ${record.poNo || ''} เรียบร้อยแล้ว สามารถแก้ไขและบันทึกทับ หรือกด Save New เพื่อสร้างบิลใหม่ได้`);
+
+        const posText = poLoadedSourceInfo.rank ? ` (ลำดับที่ ${poLoadedSourceInfo.rank})` : '';
+        showToast(`เปิด ${poLoadedSourceInfo.poNo} วันที่ ${poLoadedSourceInfo.poDate}${posText} แล้ว`);
     }
+	
     function closeSavedPurchaseOrders() { document.getElementById('po-load-modal').classList.remove('show'); }
 
     let allVendorsData = [];
