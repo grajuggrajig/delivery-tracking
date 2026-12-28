@@ -950,6 +950,66 @@
                 </button>
             </div>
         </div>
+		
+		<!-- MODAL: In-App LINE Viewer (เปิดในหน้าเดิม + ปุ่มกลับ) -->
+<div id="line-viewer-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" onclick="if (event.target === this) closeLineViewerModal();">
+    <div class="bg-white rounded-3xl shadow-2xl border border-white/90 w-full max-w-2xl h-[86vh] sm:h-[82vh] overflow-hidden modal-animate flex flex-col">
+        <div class="px-4 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+                <button type="button" onclick="closeLineViewerModal()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-semibold transition-colors cursor-pointer shrink-0">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>กลับ</span>
+                </button>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold truncate flex items-center gap-1.5">
+                        <i class="fa-brands fa-line text-base"></i>
+                        <span id="line-viewer-title">LINE</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="line-viewer-copy-btn"
+                    class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold transition-colors cursor-pointer">
+                    <i class="fa-regular fa-copy"></i> คัดลอก ID
+                </button>
+                <a id="line-viewer-external-link" href="#" target="_blank" rel="noopener noreferrer"
+                    class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold transition-colors inline-flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดภายนอก
+                </a>
+            </div>
+        </div>
+
+        <div class="relative flex-1 bg-slate-100 overflow-hidden">
+            <iframe id="line-viewer-iframe" src="about:blank"
+                class="w-full h-full border-0 bg-white"
+                referrerpolicy="no-referrer"></iframe>
+
+            <div id="line-viewer-fallback" class="hidden absolute inset-0 bg-white/95 p-6 flex flex-col items-center justify-center text-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl border border-emerald-200">
+                    <i class="fa-brands fa-line"></i>
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">หน้า LINE ไม่อนุญาตให้แสดงซ้อนในหน้าต่างนี้</h3>
+                <p id="line-viewer-fallback-desc" class="text-xs text-slate-500 max-w-md">
+                    ระบบคัดลอก LINE ID ไว้ให้แล้ว คุณสามารถเปิดในแอป LINE หรือกดปุ่มกลับเพื่อทำงานต่อได้ทันที
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <button type="button" onclick="closeLineViewerModal()"
+                        class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> กลับไปหน้าเดิม
+                    </button>
+                    <a id="line-viewer-fallback-external" href="#" target="_blank" rel="noopener noreferrer"
+                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดหน้า LINE
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+		
+		
+		
     </div>
 
     <!-- MODAL 3: Add / Edit Delivery Bill -->
@@ -4257,8 +4317,72 @@ function buildLineUrl(rawLineId) {
     const val = String(rawLineId || '').trim();
     if (!val) return '';
     if (/^https?:\/\//i.test(val) || /^line:\/\//i.test(val)) return val;
-    const cleanId = val.replace(/^@+/, '').trim();
+
+    // ถ้าเป็น @ หรือ OA มักใช้รูปแบบ /R/ti/p/ ได้ตรงกว่า
+    if (val.startsWith('@')) {
+        return `https://line.me/R/ti/p/${encodeURIComponent(val)}`;
+    }
+    const cleanId = val.replace(/^~+/, '').trim();
     return `https://line.me/ti/p/~${encodeURIComponent(cleanId)}`;
+}
+
+let lineViewerFallbackTimer = null;
+let currentLineViewerValue = '';
+
+function closeLineViewerModal() {
+    if (lineViewerFallbackTimer) {
+        clearTimeout(lineViewerFallbackTimer);
+        lineViewerFallbackTimer = null;
+    }
+    const modal = document.getElementById('line-viewer-modal');
+    const iframe = document.getElementById('line-viewer-iframe');
+    if (iframe) iframe.src = 'about:blank';
+    if (modal) modal.classList.add('hidden');
+}
+
+function openLineViewerModal(rawLineId) {
+    const val = String(rawLineId || '').trim();
+    if (!val) return;
+    currentLineViewerValue = val;
+
+    if (lineViewerFallbackTimer) {
+        clearTimeout(lineViewerFallbackTimer);
+        lineViewerFallbackTimer = null;
+    }
+
+    const url = buildLineUrl(val);
+    const modal = document.getElementById('line-viewer-modal');
+    const iframe = document.getElementById('line-viewer-iframe');
+    const titleEl = document.getElementById('line-viewer-title');
+    const extLink = document.getElementById('line-viewer-external-link');
+    const fbLink = document.getElementById('line-viewer-fallback-external');
+    const fbBox = document.getElementById('line-viewer-fallback');
+    const fbDesc = document.getElementById('line-viewer-fallback-desc');
+    const copyBtn = document.getElementById('line-viewer-copy-btn');
+
+    if (titleEl) titleEl.textContent = `LINE: ${val}`;
+    if (extLink) extLink.href = url;
+    if (fbLink) fbLink.href = url;
+    if (fbDesc) {
+        fbDesc.textContent = `LINE ไม่อนุญาตให้เปิดในกรอบซ้อน (iframe) ระบบคัดลอก ID (${val}) ไว้ให้แล้ว กด "เปิดหน้า LINE" เพื่อเปิดในแท็บใหม่หรือแอป LINE`;
+    }
+
+    if (iframe) {
+        iframe.onload = null;
+        iframe.src = 'about:blank';
+    }
+    if (fbBox) fbBox.classList.remove('hidden');
+
+    if (copyBtn) {
+        copyBtn.onclick = () => {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(currentLineViewerValue).catch(() => {});
+            }
+            showToast(`คัดลอก LINE ID (${currentLineViewerValue}) แล้ว`);
+        };
+    }
+
+    if (modal) modal.classList.remove('hidden');
 }
 
 function handleLineContactClick(event, rawLineId) {
@@ -4269,17 +4393,22 @@ function handleLineContactClick(event, rawLineId) {
     const val = String(rawLineId || '').trim();
     if (!val) return;
 
-    const url = buildLineUrl(val);
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(val).catch(() => {});
     }
 
-    const win = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!win) {
-        window.location.href = url;
-    }
-    showToast(`คัดลอก LINE ID (${val}) แล้ว — หากเปิดหน้า QR ให้วางค้นหาในแอป LINE`);
+    openLineViewerModal(val);
+    showToast(`คัดลอก LINE ID (${val}) แล้ว`);
 }
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const lineModal = document.getElementById('line-viewer-modal');
+        if (lineModal && !lineModal.classList.contains('hidden')) {
+            closeLineViewerModal();
+        }
+    }
+});
 
 function handleEmailContactClick(event, email) {
     if (event) {
