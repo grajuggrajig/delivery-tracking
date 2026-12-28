@@ -4262,28 +4262,46 @@ function buildLineUrl(rawLineId) {
 }
 
 function handleLineContactClick(event, rawLineId) {
-    event.stopPropagation();
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
     const val = String(rawLineId || '').trim();
     if (!val) return;
+
     const url = buildLineUrl(val);
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(val).catch(() => {});
     }
+
     const win = window.open(url, '_blank', 'noopener,noreferrer');
     if (!win) {
         window.location.href = url;
     }
-    showToast(`กำลังเปิด LINE (${val}) และคัดลอก ID แล้ว`);
+    showToast(`คัดลอก LINE ID (${val}) แล้ว — หากเปิดหน้า QR ให้วางค้นหาในแอป LINE`);
 }
 
 function handleEmailContactClick(event, email) {
-    event.stopPropagation();
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
     const addr = String(email || '').trim();
     if (!addr) return;
+
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(addr).catch(() => {});
     }
-    window.location.href = `mailto:${encodeURIComponent(addr)}`;
+
+    const mailtoUrl = `mailto:${encodeURIComponent(addr)}`;
+    const tempLink = document.createElement('a');
+    tempLink.href = mailtoUrl;
+    tempLink.style.display = 'none';
+    document.body.appendChild(tempLink);
+    tempLink.click();
+    tempLink.remove();
+
+    showToast(`คัดลอกอีเมล (${addr}) และเปิดโปรแกรมอีเมลแล้ว`);
 }
     </script>
 </body>
