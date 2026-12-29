@@ -1,1 +1,491 @@
+/**
+ * ============================================================================
+ * REM — Google Apps Script Background Notifier (Firestore + LINE Messaging API)
+ * รองรับโครงสร้างข้อมูลจาก REM.html:
+ * - collection: reminders
+ * - repeat: 'monthly' | 'once'
+ * - billingRounds: [{ dayOfMonth, notifyTime, beforeDays }]
+ * - notificationHistory: [...] และ lastSentDate_round_1 / _2
+ * ============================================================================
+ */
 
+const TIMEZONE = 'Asia/Bangkok';
+const FIRESTORE_COLLECTION = 'reminders';
+
+function getConfig_() {
+  const props = PropertiesService.getScriptProperties();
+  const projectId = (props.getProperty('FIREBASE_PROJECT_ID') || 'delivery-tracking-2313a').trim();
+  const clientEmail = (props.getProperty('GCP_CLIENT_EMAIL') || '').trim();
+  const rawPrivateKey = props.getProperty('GCP_PRIVATE_KEY') || '';
+  const lineToken = (props.getProperty('LINE_CHANNEL_ACCESS_TOKEN') || '').trim();
+  const lineToId = (props.getProperty('LINE_TO_ID') || '').trim();
+
+  if (!projectId || !clientEmail || !rawPrivateKey) {
+    throw new Error('กรุณาตั้งค่า FIREBASE_PROJECT_ID, GCP_CLIENT_EMAIL และ GCP_PRIVATE_KEY ใน Script Properties');
+  }
+  if (!lineToken || !lineToId) {
+    throw new Error('กรุณาตั้งค่า LINE_CHANNEL_ACCESS_TOKEN และ LINE_TO_ID ใน Script Properties');
+  }
+
+  return {
+    projectId,
+    clientEmail,
+    privateKey: rawPrivateKey.replace(/\\n/g, '\n'),
+    lineToken,
+    lineToId
+  };
+}
+
+/**
+ * ฟังก์ชันหลักสำหรับผูกกับ Time-driven Trigger (แนะนำทุก 1 หรือ 5 นาที)
+ */
+function runReminderNotifier() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) {
+    Logger.log('มีรอบการทำงานอื่นกำลังรันอยู่ ข้ามรอบนี้');
+    return;
+  }
+
+  try {
+    const cfg = getConfig_();
+    const accessToken = getFirestoreAccessToken_(cfg);
+    const now = new Date();
+    const nowDateKey = formatDateKey_(now);
+
+    const docs = listFirestoreReminders_(cfg.projectId, accessToken);
+    Logger.log('โหลด reminders ทั้งหมด: ' + docs.length + ' รายการ | วันที่ปัจจุบัน (BKK): ' + nowDateKey);
+
+    let sentCount = 0;
+
+    docs.forEach(doc => {
+      const data = doc.fields;
+      if (data.active === false) return;
+
+      const rounds = extractReminderRounds_(data);
+      const repeat = String(data.repeat || 'monthly');
+
+      rounds.forEach((round, idx) => {
+        const roundNumber = idx + 1;
+        if (!round.dayOfMonth) return;
+
+        const candidates = getCandidatesForNow_(repeat, round, now);
+        candidates.forEach(cand => {
+          const notifyDateKey = formatDateKey_(cand.notifyDate);
+          const dueDateKey = formatDateKey_(cand.dueDate);
+
+          if (notifyDateKey !== nowDateKey) return;
+          if (!isTimeReached_(now, round.notifyTime)) return;
+
+          const cycleKey = [
+            doc.id,
+            roundNumber,
+            dueDateKey,
+            notifyDateKey,
+            String(round.notifyTime || '08:00'),
+            Number(round.beforeDays || 0)
+          ].join('|');
+
+          if (isAlreadySent_(data, cycleKey, roundNumber, notifyDateKey)) {
+            return;
+          }
+
+          const message = buildLineMessage_(data, round, roundNumber, dueDateKey, notifyDateKey, now);
+          sendLinePushMessage_(cfg.lineToken, cfg.lineToId, message);
+
+          const historyEntry = {
+            cycleKey: cycleKey,
+            sentAt: now.toISOString(),
+            companyName: String(data.companyName || '-'),
+            title: String(data.title || 'แจ้งเตือน'),
+            roundNumber: roundNumber,
+            beforeDays: Number(round.beforeDays || 0),
+            dueDate: dueDateKey,
+            notifyDate: notifyDateKey,
+            notifyTime: String(round.notifyTime || '08:00'),
+            channel: 'LINE'
+          };
+
+          appendReminderNotificationRecord_(cfg.projectId, accessToken, doc.id, data, roundNumber, notifyDateKey, historyEntry);
+          data.notificationHistory = Array.isArray(data.notificationHistory)
+            ? data.notificationHistory.concat([historyEntry])
+            : [historyEntry];
+          data['lastSentDate_round_' + roundNumber] = notifyDateKey;
+
+          sentCount++;
+          Logger.log('ส่งแจ้งเตือนสำเร็จ: ' + cycleKey);
+        });
+      });
+    });
+
+    Logger.log('เสร็จสิ้นรอบนี้ ส่งทั้งหมด: ' + sentCount + ' รายการ');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * ฟังก์ชันช่วยตรวจสอบข้อมูลจาก Firestore และวันแจ้งเตือนของแต่ละรายการใน Execution log
+ */
+function debugRemindersStatus() {
+  const cfg = getConfig_();
+  const accessToken = getFirestoreAccessToken_(cfg);
+  const now = new Date();
+  const nowDateKey = formatDateKey_(now);
+  const thNow = getBangkokDateParts_(now);
+  const docs = listFirestoreReminders_(cfg.projectId, accessToken);
+
+  Logger.log('เวลาปัจจุบัน (Asia/Bangkok): ' + nowDateKey + ' ' + String(thNow.hour).padStart(2, '0') + ':' + String(thNow.minute).padStart(2, '0'));
+  Logger.log('พบเอกสาร reminders: ' + docs.length);
+
+  docs.forEach(doc => {
+    const d = doc.fields;
+    const rounds = extractReminderRounds_(d);
+    const roundSummary = rounds.map((r, i) => {
+      const cands = getCandidatesForNow_(String(d.repeat || 'monthly'), r, now)
+        .map(c => 'notify=' + formatDateKey_(c.notifyDate) + '/due=' + formatDateKey_(c.dueDate));
+      return 'R' + (i + 1) + '(day=' + r.dayOfMonth + ', time=' + r.notifyTime + ', before=' + r.beforeDays + ' -> ' + cands.join(', ') + ')';
+    }).join(' | ');
+
+    Logger.log(
+      '[' + doc.id + '] active=' + (d.active !== false) +
+      ' | company=' + (d.companyName || '-') +
+      ' | title=' + (d.title || '-') +
+      ' | repeat=' + (d.repeat || 'monthly') +
+      ' | ' + roundSummary
+    );
+  });
+}
+
+/**
+ * ทดสอบส่งข้อความ LINE ทันทีเพื่อตรวจว่า Token และปลายทางใช้งานได้จริง
+ */
+function testSendLine() {
+  const cfg = getConfig_();
+  const stamp = Utilities.formatDate(new Date(), TIMEZONE, 'dd/MM/yyyy HH:mm:ss');
+  sendLinePushMessage_(
+    cfg.lineToken,
+    cfg.lineToId,
+    '🔔 ทดสอบการเชื่อมต่อ REM Apps Script สำเร็จ\nเวลา: ' + stamp
+  );
+  Logger.log('ทดสอบส่ง LINE สำเร็จ');
+}
+
+/**
+ * สร้าง Time-driven Trigger อัตโนมัติ (เรียกรันครั้งเดียวเพื่อติดตั้ง Trigger ทุก 5 นาที)
+ */
+function setupEvery5MinutesTrigger() {
+  const triggers = ScriptApp.getProjectTriggers();
+  triggers.forEach(t => {
+    if (t.getHandlerFunction() === 'runReminderNotifier') {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+
+  ScriptApp.newTrigger('runReminderNotifier')
+    .timeBased()
+    .everyMinutes(5)
+    .create();
+
+  Logger.log('สร้าง Trigger runReminderNotifier (ทุก 5 นาที) เรียบร้อยแล้ว');
+}
+
+// ============================================================================
+// Reminder Schedule & History Helpers
+// ============================================================================
+
+function extractReminderRounds_(data) {
+  if (Array.isArray(data.billingRounds) && data.billingRounds.length > 0) {
+    return data.billingRounds.slice(0, 2).map((r, i) => ({
+      dayOfMonth: Number(r.dayOfMonth) || (i === 0 ? Number(data.dayOfMonth) || 15 : 25),
+      notifyTime: String(r.notifyTime || (i === 0 ? data.notifyTime || '08:00' : '08:00')),
+      beforeDays: Number(r.beforeDays) || 0
+    }));
+  }
+  return [{
+    dayOfMonth: Number(data.dayOfMonth) || 15,
+    notifyTime: String(data.notifyTime || '08:00'),
+    beforeDays: Number(data.beforeDays) || 0
+  }];
+}
+
+function getMonthDate_(year, monthIndex, dayOfMonth) {
+  const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+  const safeDay = Math.min(Math.max(Number(dayOfMonth) || 1, 1), lastDay);
+  return new Date(year, monthIndex, safeDay, 0, 0, 0, 0);
+}
+
+function getCandidatesForNow_(repeat, round, now) {
+  const thNow = getBangkokDateParts_(now);
+  const candidates = [];
+  const maxOffset = repeat === 'monthly' ? 1 : 0;
+
+  for (let offset = 0; offset <= maxOffset; offset++) {
+    const targetMonthDate = new Date(thNow.year, thNow.monthIndex + offset, 1);
+    const dueDate = getMonthDate_(targetMonthDate.getFullYear(), targetMonthDate.getMonth(), round.dayOfMonth);
+    const notifyDate = new Date(dueDate.getTime());
+    notifyDate.setDate(notifyDate.getDate() - Number(round.beforeDays || 0));
+    candidates.push({ dueDate, notifyDate });
+  }
+  return candidates;
+}
+
+function isTimeReached_(now, notifyTime) {
+  const match = String(notifyTime || '08:00').match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  if (!match) return false;
+
+  const thNow = getBangkokDateParts_(now);
+  const targetMinutes = Number(match[1]) * 60 + Number(match[2]);
+  const currentMinutes = thNow.hour * 60 + thNow.minute;
+  return currentMinutes >= targetMinutes;
+}
+
+function isAlreadySent_(data, cycleKey, roundNumber, notifyDateKey) {
+  const history = Array.isArray(data.notificationHistory) ? data.notificationHistory : [];
+  const matchedCycle = history.some(item => item && String(item.cycleKey || '') === cycleKey);
+  if (matchedCycle) return true;
+
+  const legacyDate = String(data['lastSentDate_round_' + roundNumber] || '').trim();
+  if (legacyDate && legacyDate === notifyDateKey) return true;
+
+  return false;
+}
+
+function buildLineMessage_(data, round, roundNumber, dueDateKey, notifyDateKey, now) {
+  const companyName = String(data.companyName || '-');
+  const title = String(data.title || 'แจ้งเตือน');
+  const beforeDays = Number(round.beforeDays || 0);
+  const sentTimeStr = Utilities.formatDate(now, TIMEZONE, 'dd/MM/yyyy HH:mm');
+
+  const timingLine = beforeDays > 0
+    ? 'แจ้งล่วงหน้า ' + beforeDays + ' วัน (กำหนดจริง ' + dueDateKey + ')'
+    : 'ถึงกำหนดดำเนินการวันนี้ (' + dueDateKey + ')';
+
+  return [
+    '🔔 แจ้งเตือนจากระบบ REM',
+    '🏢 บริษัท: ' + companyName,
+    '📄 เรื่อง: ' + title + ' (รอบที่ ' + roundNumber + ')',
+    '📅 ' + timingLine,
+    '⏰ เวลาที่ตั้งไว้: ' + String(round.notifyTime || '08:00') + ' น.',
+    '🕒 ส่งเมื่อ: ' + sentTimeStr + ' น.'
+  ].join('\n');
+}
+
+function getBangkokDateParts_(date) {
+  const y = Number(Utilities.formatDate(date, TIMEZONE, 'yyyy'));
+  const m = Number(Utilities.formatDate(date, TIMEZONE, 'MM')) - 1;
+  const d = Number(Utilities.formatDate(date, TIMEZONE, 'dd'));
+  const hour = Number(Utilities.formatDate(date, TIMEZONE, 'HH'));
+  const minute = Number(Utilities.formatDate(date, TIMEZONE, 'mm'));
+  return { year: y, monthIndex: m, day: d, hour, minute };
+}
+
+function formatDateKey_(date) {
+  return Utilities.formatDate(date, TIMEZONE, 'yyyy-MM-dd');
+}
+
+// ============================================================================
+// LINE Messaging API
+// ============================================================================
+
+function sendLinePushMessage_(channelAccessToken, toId, text) {
+  const url = 'https://api.line.me/v2/bot/message/push';
+  const payload = {
+    to: toId,
+    messages: [
+      {
+        type: 'text',
+        text: text
+      }
+    ]
+  };
+
+  const res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: {
+      Authorization: 'Bearer ' + channelAccessToken
+    },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+
+  const code = res.getResponseCode();
+  if (code < 200 || code >= 300) {
+    throw new Error('LINE API Error (' + code + '): ' + res.getContentText());
+  }
+}
+
+// ============================================================================
+// Firestore REST API (Service Account JWT Auth)
+// ============================================================================
+
+function getFirestoreAccessToken_(cfg) {
+  const cache = CacheService.getScriptCache();
+  const cachedToken = cache.get('firestore_oauth_token');
+  if (cachedToken) return cachedToken;
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const header = { alg: 'RS256', typ: 'JWT' };
+  const claim = {
+    iss: cfg.clientEmail,
+    scope: 'https://www.googleapis.com/auth/datastore',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: nowSec,
+    exp: nowSec + 3600
+  };
+
+  const toB64Url = obj => Utilities.base64EncodeWebSafe(JSON.stringify(obj)).replace(/=+$/, '');
+  const unsignedJwt = toB64Url(header) + '.' + toB64Url(claim);
+  const signatureBytes = Utilities.computeRsaSha256Signature(unsignedJwt, cfg.privateKey);
+  const jwt = unsignedJwt + '.' + Utilities.base64EncodeWebSafe(signatureBytes).replace(/=+$/, '');
+
+  const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+    method: 'post',
+    payload: {
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: jwt
+    },
+    muteHttpExceptions: true
+  });
+
+  const body = JSON.parse(res.getContentText());
+  if (!body.access_token) {
+    throw new Error('ขอ OAuth Token จาก Google ไม่สำเร็จ: ' + res.getContentText());
+  }
+
+  cache.put('firestore_oauth_token', body.access_token, 3000);
+  return body.access_token;
+}
+
+function listFirestoreReminders_(projectId, accessToken) {
+  const baseUrl = 'https://firestore.googleapis.com/v1/projects/' +
+    encodeURIComponent(projectId) +
+    '/databases/(default)/documents/' +
+    encodeURIComponent(FIRESTORE_COLLECTION);
+
+  let pageToken = '';
+  const results = [];
+
+  do {
+    const url = baseUrl + '?pageSize=200' + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '');
+    const res = UrlFetchApp.fetch(url, {
+      method: 'get',
+      headers: { Authorization: 'Bearer ' + accessToken },
+      muteHttpExceptions: true
+    });
+
+    const code = res.getResponseCode();
+    if (code < 200 || code >= 300) {
+      throw new Error('อ่าน Firestore ไม่สำเร็จ (' + code + '): ' + res.getContentText());
+    }
+
+    const json = JSON.parse(res.getContentText());
+    if (Array.isArray(json.documents)) {
+      json.documents.forEach(doc => {
+        const parts = String(doc.name || '').split('/');
+        const id = parts[parts.length - 1];
+        results.push({
+          id: id,
+          fields: decodeFirestoreFields_(doc.fields || {})
+        });
+      });
+    }
+    pageToken = json.nextPageToken || '';
+  } while (pageToken);
+
+  return results;
+}
+
+function appendReminderNotificationRecord_(projectId, accessToken, docId, currentData, roundNumber, notifyDateKey, historyEntry) {
+  const existingHistory = Array.isArray(currentData.notificationHistory) ? currentData.notificationHistory : [];
+  const nextHistory = existingHistory.concat([historyEntry]).slice(-100);
+
+  const patchFields = {
+    notificationHistory: encodeFirestoreValue_(nextHistory),
+    ['lastSentDate_round_' + roundNumber]: encodeFirestoreValue_(notifyDateKey),
+    lastNotifiedAt: encodeFirestoreValue_(new Date().toISOString())
+  };
+
+  const updateMask = ['notificationHistory', 'lastSentDate_round_' + roundNumber, 'lastNotifiedAt']
+    .map(f => 'updateMask.fieldPaths=' + encodeURIComponent(f))
+    .join('&');
+
+  const url = 'https://firestore.googleapis.com/v1/projects/' +
+    encodeURIComponent(projectId) +
+    '/databases/(default)/documents/' +
+    encodeURIComponent(FIRESTORE_COLLECTION) + '/' +
+    encodeURIComponent(docId) + '?' + updateMask;
+
+  const res = UrlFetchApp.fetch(url, {
+    method: 'patch',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + accessToken },
+    payload: JSON.stringify({ fields: patchFields }),
+    muteHttpExceptions: true
+  });
+
+  const code = res.getResponseCode();
+  if (code < 200 || code >= 300) {
+    throw new Error('อัปเดตประวัติการแจ้งเตือนลง Firestore ไม่สำเร็จ (' + code + '): ' + res.getContentText());
+  }
+}
+
+function decodeFirestoreFields_(fieldsObj) {
+  const out = {};
+  Object.keys(fieldsObj).forEach(key => {
+    out[key] = decodeFirestoreValue_(fieldsObj[key]);
+  });
+  return out;
+}
+
+function decodeFirestoreValue_(val) {
+  if (!val || typeof val !== 'object') return null;
+  if ('stringValue' in val) return val.stringValue;
+  if ('booleanValue' in val) return val.booleanValue;
+  if ('integerValue' in val) return Number(val.integerValue);
+  if ('doubleValue' in val) return Number(val.doubleValue);
+  if ('nullValue' in val) return null;
+  if ('timestampValue' in val) return val.timestampValue;
+  if ('arrayValue' in val) {
+    const arr = (val.arrayValue && val.arrayValue.values) || [];
+    return arr.map(decodeFirestoreValue_);
+  }
+  if ('mapValue' in val) {
+    const mapFields = (val.mapValue && val.mapValue.fields) || {};
+    return decodeFirestoreFields_(mapFields);
+  }
+  return null;
+}
+
+function encodeFirestoreValue_(val) {
+  if (val === null || val === undefined) return { nullValue: null };
+  if (typeof val === 'boolean') return { booleanValue: val };
+  if (typeof val === 'number') {
+    return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+  }
+  if (typeof val === 'string') return { stringValue: val };
+  if (val instanceof Date) return { timestampValue: val.toISOString() };
+  if (Array.isArray(val)) {
+    return {
+      arrayValue: {
+        values: val.map(encodeFirestoreValue_)
+      }
+    };
+  }
+  if (typeof val === 'object') {
+    const fields = {};
+    Object.keys(val).forEach(k => {
+      if (val[k] !== undefined) {
+        fields[k] = encodeFirestoreValue_(val[k]);
+      }
+    });
+    return { mapValue: { fields: fields } };
+  }
+  return { stringValue: String(val) };
+}
+
+
+
+
+
+    
