@@ -4358,20 +4358,30 @@
         }
 
         function handleLineContactClick(event, rawLineId) {
-            if (event) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
-            const val = String(rawLineId || '').trim();
-            if (!val) return;
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const val = String(rawLineId || '').trim();
+    if (!val) return;
 
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(val).catch(() => {});
-            }
+    // คัดลอกเก็บไว้เสมอ
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(val).catch(() => {});
+    }
 
-            openLineViewerModal(val);
-            showToast(`คัดลอก LINE ID (${val}) แล้ว`);
-        }
+    // เช็กว่าเป็นลิงก์เต็ม หรือ LINE ID ที่ถูกต้องหรือไม่ (ภาษาอังกฤษ/ตัวเลข/._-/@ ไม่มีช่องว่าง)
+    const isLineUrl = /^https?:\/\/line\.me\//i.test(val) || /^line:\/\//i.test(val);
+    const isValidLineId = /^@?[a-zA-Z0-9._-]+$/.test(val.replace(/^~+/, ''));
+
+    if (isLineUrl || isValidLineId) {
+        openLineViewerModal(val);
+        showToast(`คัดลอก LINE ID (${val}) แล้ว`);
+    } else {
+        // กรณีเป็นชื่อภาษาไทยหรือมีช่องว่าง (เช่น "k.เมจิ wf") ให้แค่คัดลอก ไม่ต้องเปิด Modal แจ้งลิงก์
+        showToast(`คัดลอกชื่อ LINE "${val}" แล้ว (ไม่พบรูปแบบ LINE ID สำหรับเปิดลิงก์โดยตรง)`);
+    }
+}
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
