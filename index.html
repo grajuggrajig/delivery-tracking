@@ -18,7 +18,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
     <style>
         body {
             font-family: 'Prompt', 'Inter', sans-serif;
@@ -1176,7 +1176,56 @@
             </div>
         </div>
     </div>
+    
+	<!-- MODAL: Product Image History Viewer -->
+<div id="product-image-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if (event.target === this) closeProductImageModal();">
+    <div class="bg-white rounded-3xl shadow-2xl border border-white w-full max-w-2xl overflow-hidden modal-animate flex flex-col max-h-[90vh]">
+        <div class="px-5 py-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 text-white flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0">
+                <h3 id="prod-img-title" class="text-sm sm:text-base font-bold truncate">ประวัติรูปสินค้า</h3>
+                <p id="prod-img-meta" class="text-[11px] text-teal-100 truncate">-</p>
+            </div>
+            <button type="button" onclick="closeProductImageModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
 
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+            <div id="prod-img-preview-wrap" class="rounded-2xl border border-slate-200 bg-slate-50 min-h-[220px] flex items-center justify-center overflow-hidden p-2">
+                <img id="prod-img-preview" src="" alt="รูปสินค้า" class="hidden max-h-[420px] w-auto object-contain rounded-xl">
+                <div id="prod-img-empty" class="text-center text-slate-400 text-xs py-8 space-y-1">
+                    <i class="fa-regular fa-image text-3xl block mb-1"></i>
+                    <p>รายการนี้ยังไม่ได้แนบรูปประวัติสินค้า</p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-700">บันทึกประวัติ/ลักษณะสินค้า (ไม่บังคับ)</label>
+                <textarea id="prod-img-note" rows="2" placeholder="เช่น กล่องสีน้ำเงิน รุ่น V2, สติกเกอร์บาร์โค้ดอยู่ด้านซ้าย..."
+                    class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:border-teal-500 outline-none resize-none"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <div class="flex items-center gap-2">
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer transition-colors">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span id="prod-img-upload-label">เลือกรูป / อัปโหลด</span>
+                        <input type="file" id="prod-img-file-input" accept="image/*" class="hidden" onchange="handleProductImageUpload(this)">
+                    </label>
+                    <button type="button" id="btn-remove-prod-img" onclick="removeProductImage()"
+                        class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i> ลบรูป
+                    </button>
+                </div>
+                <button type="button" onclick="saveProductImageNote()"
+                    class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                    บันทึกประวัติ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+	
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-[100] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex justify-center sm:justify-end">
         <div class="bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm border border-slate-700/80 max-w-md">
@@ -1352,6 +1401,7 @@
         const AUTH_DOMAIN_SUFFIX = "@delivery-tracking-2313a.firebaseapp.com";
         let db = null;
         let auth = null;
+        let storage = null;
         let firestorePersistenceReady = Promise.resolve();
         let currentUser = null;
         let currentUserRole = 'user';
@@ -1394,6 +1444,7 @@
                 }
                 auth = firebase.auth();
                 db = firebase.firestore();
+                storage = (typeof firebase.storage === 'function') ? firebase.storage() : null;
 
                 if (typeof db.enablePersistence === 'function') {
                     firestorePersistenceReady = db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
@@ -1885,7 +1936,11 @@
                     specialPrice: Number(cp.price || cp.specialPrice || 0),
                     unit: cp.unit || 'Pcs',
                     cost: cp.cost ?? cp.sku ?? cp.code ?? '',
-                    sku: cp.sku || cp.code || ''
+                    sku: cp.sku || cp.code || '',
+                    imageUrl: cp.imageUrl || '',
+                    imagePath: cp.imagePath || '',
+                    imageNote: cp.imageNote || '',
+                    imageUpdatedAt: cp.imageUpdatedAt || null
                 });
             });
 
@@ -3364,6 +3419,10 @@
                         </div>
                         ${sp.id ? `
                             <div class="flex items-center gap-1.5" onclick="event.stopPropagation();">
+                                <button type="button" onclick="openProductImageModal('${encodedSpId}')" title="${sp.imageUrl || sp.imageNote ? 'ดู/แก้ไขประวัติรูปสินค้า' : 'เพิ่มรูปและประวัติสินค้า'}"
+                                    class="w-7 h-7 rounded-lg ${sp.imageUrl ? 'bg-teal-600 text-white border-teal-600 hover:bg-teal-700' : (sp.imageNote ? 'bg-cyan-50 text-cyan-700 border-cyan-300 hover:bg-cyan-600 hover:text-white' : 'bg-transparent text-teal-700 border-teal-300/90 hover:bg-teal-600 hover:text-white')} border flex items-center justify-center text-[11px] transition-colors cursor-pointer">
+                                    <i class="fa-solid ${sp.imageUrl ? 'fa-image' : 'fa-camera'}"></i>
+                                </button>
                                 <button type="button" onclick="openEditSpecialProductModal('${encodedSpId}')" title="แก้ไขรายการสินค้า"
                                     class="w-7 h-7 rounded-lg bg-transparent hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-400/80 hover:border-amber-500 flex items-center justify-center text-[11px] transition-colors cursor-pointer">
                                     <i class="fa-solid fa-pen"></i>
@@ -4381,6 +4440,229 @@
                 }
             }
         });
+
+
+        // Product Image History Modal Handlers (Complete System)
+        let currentImageProduct = null;
+
+        function openProductImageModal(encodedProductId) {
+            if (!currentOpenCompany) return;
+            const targetId = decodeURIComponent(encodedProductId || '');
+            const sp = (currentOpenCompany.specialProducts || []).find(item => item.id === targetId);
+            if (!sp || !sp.id) {
+                showToast('ไม่พบรายการสินค้าในฐานข้อมูล', 'error');
+                return;
+            }
+            currentImageProduct = sp;
+
+            const titleEl = document.getElementById('prod-img-title');
+            const metaEl = document.getElementById('prod-img-meta');
+            const previewEl = document.getElementById('prod-img-preview');
+            const emptyEl = document.getElementById('prod-img-empty');
+            const noteEl = document.getElementById('prod-img-note');
+            const removeBtn = document.getElementById('btn-remove-prod-img');
+            const uploadLabel = document.getElementById('prod-img-upload-label');
+
+            if (titleEl) titleEl.textContent = sp.productName || 'ประวัติรูปสินค้า';
+            if (metaEl) {
+                const costTxt = formatCostText(sp.cost ?? sp.sku ?? '');
+                const priceTxt = `฿${formatPriceText(sp.specialPrice)}/${sp.unit || 'Pcs'}`;
+                metaEl.textContent = [currentOpenCompany.companyName, priceTxt, costTxt].filter(Boolean).join(' • ');
+            }
+            if (noteEl) noteEl.value = sp.imageNote || '';
+            if (uploadLabel) uploadLabel.textContent = sp.imageUrl ? 'เปลี่ยนรูปใหม่' : 'เลือกรูป / อัปโหลด';
+
+            if (sp.imageUrl) {
+                if (previewEl) {
+                    previewEl.src = sp.imageUrl;
+                    previewEl.classList.remove('hidden');
+                }
+                if (emptyEl) emptyEl.classList.add('hidden');
+                if (removeBtn) removeBtn.classList.remove('hidden');
+            } else {
+                if (previewEl) {
+                    previewEl.src = '';
+                    previewEl.classList.add('hidden');
+                }
+                if (emptyEl) emptyEl.classList.remove('hidden');
+                if (removeBtn) removeBtn.classList.add('hidden');
+            }
+
+            const fileInput = document.getElementById('prod-img-file-input');
+            if (fileInput) fileInput.value = '';
+
+            document.getElementById('product-image-modal').classList.remove('hidden');
+        }
+
+        function closeProductImageModal() {
+            document.getElementById('product-image-modal').classList.add('hidden');
+            currentImageProduct = null;
+        }
+
+        function getSafeFileExtension(fileName) {
+            const parts = String(fileName || '').split('.');
+            const ext = parts.length > 1 ? parts.pop().toLowerCase().replace(/[^a-z0-9]/g, '') : 'jpg';
+            return ext || 'jpg';
+        }
+
+        async function handleProductImageUpload(inputEl) {
+            if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+            if (!currentImageProduct || !currentImageProduct.id) return;
+            if (!db || !currentUser) {
+                showToast('กรุณาเข้าสู่ระบบก่อนอัปโหลดรูปภาพ', 'error');
+                return;
+            }
+
+            const file = inputEl.files[0];
+            if (!file.type.startsWith('image/')) {
+                showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'error');
+                inputEl.value = '';
+                return;
+            }
+
+            const uploadLabel = document.getElementById('prod-img-upload-label');
+            const prevLabel = uploadLabel ? uploadLabel.textContent : 'เลือกรูป / อัปโหลด';
+            if (uploadLabel) uploadLabel.textContent = 'กำลังอัปโหลด...';
+
+            try {
+                let imageUrl = '';
+                let imagePath = currentImageProduct.imagePath || '';
+
+                if (storage) {
+                    const ext = getSafeFileExtension(file.name);
+                    const newPath = `companyProducts/${currentImageProduct.id}/${Date.now()}.${ext}`;
+                    const storageRef = storage.ref().child(newPath);
+                    await storageRef.put(file);
+                    imageUrl = await storageRef.getDownloadURL();
+                    imagePath = newPath;
+                } else {
+                    imageUrl = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                const noteVal = (document.getElementById('prod-img-note')?.value || '').trim();
+                await db.collection('companyProducts').doc(currentImageProduct.id).update({
+                    imageUrl: imageUrl,
+                    imagePath: imagePath,
+                    imageNote: noteVal,
+                    imageUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                currentImageProduct.imageUrl = imageUrl;
+                currentImageProduct.imagePath = imagePath;
+                currentImageProduct.imageNote = noteVal;
+
+                rawCompanyProducts = rawCompanyProducts.map(cp =>
+                    cp.id === currentImageProduct.id
+                        ? { ...cp, imageUrl, imagePath, imageNote: noteVal }
+                        : cp
+                );
+
+                const previewEl = document.getElementById('prod-img-preview');
+                const emptyEl = document.getElementById('prod-img-empty');
+                const removeBtn = document.getElementById('btn-remove-prod-img');
+                if (previewEl) {
+                    previewEl.src = imageUrl;
+                    previewEl.classList.remove('hidden');
+                }
+                if (emptyEl) emptyEl.classList.add('hidden');
+                if (removeBtn) removeBtn.classList.remove('hidden');
+                if (uploadLabel) uploadLabel.textContent = 'เปลี่ยนรูปใหม่';
+
+                rebuildDirectoryFromSources();
+                showToast('อัปโหลดรูปประวัติสินค้าสำเร็จ');
+            } catch (err) {
+                console.error('Upload product image error:', err);
+                showToast('อัปโหลดรูปไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Storage'), 'error');
+                if (uploadLabel) uploadLabel.textContent = prevLabel;
+            } finally {
+                inputEl.value = '';
+            }
+        }
+
+        async function saveProductImageNote() {
+            if (!currentImageProduct || !currentImageProduct.id) return;
+            if (!db || !currentUser) {
+                showToast('กรุณาเข้าสู่ระบบก่อนบันทึกข้อมูล', 'error');
+                return;
+            }
+
+            const noteVal = (document.getElementById('prod-img-note')?.value || '').trim();
+            try {
+                await db.collection('companyProducts').doc(currentImageProduct.id).update({
+                    imageNote: noteVal,
+                    imageUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                currentImageProduct.imageNote = noteVal;
+                rawCompanyProducts = rawCompanyProducts.map(cp =>
+                    cp.id === currentImageProduct.id ? { ...cp, imageNote: noteVal } : cp
+                );
+
+                rebuildDirectoryFromSources();
+                showToast('บันทึกประวัติรูปสินค้าเรียบร้อยแล้ว');
+                closeProductImageModal();
+            } catch (err) {
+                console.error('Save product image note error:', err);
+                showToast('บันทึกประวัติไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์ Firestore'), 'error');
+            }
+        }
+
+        async function removeProductImage() {
+            if (!currentImageProduct || !currentImageProduct.id) return;
+            if (!db || !currentUser) {
+                showToast('กรุณาเข้าสู่ระบบก่อนลบรูปภาพ', 'error');
+                return;
+            }
+
+            try {
+                if (storage && currentImageProduct.imagePath) {
+                    try {
+                        await storage.ref().child(currentImageProduct.imagePath).delete();
+                    } catch (storageErr) {
+                        console.warn('Could not delete old file from Storage:', storageErr);
+                    }
+                }
+
+                await db.collection('companyProducts').doc(currentImageProduct.id).update({
+                    imageUrl: firebase.firestore.FieldValue.delete(),
+                    imagePath: firebase.firestore.FieldValue.delete(),
+                    imageUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                currentImageProduct.imageUrl = '';
+                currentImageProduct.imagePath = '';
+                rawCompanyProducts = rawCompanyProducts.map(cp =>
+                    cp.id === currentImageProduct.id ? { ...cp, imageUrl: '', imagePath: '' } : cp
+                );
+
+                const previewEl = document.getElementById('prod-img-preview');
+                const emptyEl = document.getElementById('prod-img-empty');
+                const removeBtn = document.getElementById('btn-remove-prod-img');
+                const uploadLabel = document.getElementById('prod-img-upload-label');
+
+                if (previewEl) {
+                    previewEl.src = '';
+                    previewEl.classList.add('hidden');
+                }
+                if (emptyEl) emptyEl.classList.remove('hidden');
+                if (removeBtn) removeBtn.classList.add('hidden');
+                if (uploadLabel) uploadLabel.textContent = 'เลือกรูป / อัปโหลด';
+
+                rebuildDirectoryFromSources();
+                showToast('ลบรูปประวัติสินค้าเรียบร้อยแล้ว');
+            } catch (err) {
+                console.error('Remove product image error:', err);
+                showToast('ลบรูปภาพไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบสิทธิ์'), 'error');
+            }
+        }
 
         function handleEmailContactClick(event, email) {
             if (event) {
