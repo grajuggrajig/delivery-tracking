@@ -2310,7 +2310,103 @@
     }
 }
 </style>
+<style id="rich-text-highlight-style">
+    /* แถบเครื่องมือไฮไลท์ / เปลี่ยนสีเฉพาะคำ (ซ่อนตอนพิมพ์) */
+    .rich-toolbar {
+        position: fixed;
+        z-index: 15000;
+        display: none;
+        align-items: center;
+        gap: 6px;
+        background: #1e293b;
+        color: #ffffff;
+        padding: 6px 10px;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.35);
+        font-size: 12px;
+        user-select: none;
+    }
+    .rich-toolbar.show {
+        display: inline-flex;
+    }
+    .rich-btn {
+        border: none;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        background: #334155;
+        color: #fff;
+        transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .rich-btn:hover {
+        transform: scale(1.06);
+        opacity: 0.92;
+    }
+    .color-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.12s ease;
+    }
+    .color-dot:hover {
+        transform: scale(1.18);
+    }
 
+    /* ช่องรายการสินค้าแบบ Rich Text (แทน textarea.item-desc) */
+    .item-desc-rich {
+        display: block;
+        width: 100%;
+        min-height: 22px;
+        line-height: 1.4;
+        padding: 2px 0;
+        margin: 0;
+        outline: none;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        font-family: inherit;
+        font-size: inherit;
+        color: #0f172a;
+        background: transparent;
+    }
+    .item-desc-rich:empty::before {
+        content: attr(data-placeholder);
+        color: #94a3b8;
+        pointer-events: none;
+    }
+    .item-desc-rich:focus {
+        background-color: #ffffff;
+        box-shadow: inset 0 0 0 1.5px #4f46e5;
+        border-radius: 4px;
+        padding: 2px 4px;
+    }
+
+    /* ให้สีและไฮไลท์ติดไปตอนสั่งพิมพ์ / Save PDF ด้วย */
+    @media print {
+        .rich-toolbar {
+            display: none !important;
+        }
+        .item-desc-rich, .item-desc-rich * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        .item-desc-rich {
+            font-size: 12px !important;
+            line-height: 1.35 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+        .item-desc-rich:empty::before {
+            content: "" !important;
+        }
+    }
+</style>
 </head>
 <body>
 
@@ -4125,7 +4221,13 @@ function renderDocument() {
                 pageHTML += `
                     <tr class="item-row">
                         <td style="text-align: center; font-weight: 600;">${actualIndex + 1}</td>
-                        <td><textarea class="item-desc" placeholder="ระบุชื่อสินค้าหรือรายละเอียด..." oninput="updateItemData(${actualIndex}, 'desc', this.value)">${escapeHtml(item.desc || item.name || "")}</textarea></td>
+                        <td>
+    <div contenteditable="true"
+         class="item-desc-rich"
+         data-index="${actualIndex}"
+         data-placeholder="ระบุชื่อสินค้าหรือรายละเอียด..."
+         oninput="updateItemRichDesc(${actualIndex}, this)">${item.descHtml || escapeHtml(item.desc || item.name || "")}</div>
+</td>
                         <td><input type="text" class="qty" placeholder="1" value="${escapeHtml(item.qty ?? 1)}" oninput="updateItemData(${actualIndex}, 'qty', this.value)"></td>
                         <td><input type="text" class="unit-input" placeholder="ชิ้น" value="${escapeHtml(item.unit || "")}" oninput="updateItemData(${actualIndex}, 'unit', this.value)"></td>
                         <td><input type="text" class="price" placeholder="0.00" value="${itemPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}" oninput="updateItemData(${actualIndex}, 'price', this.value)" onblur="formatPriceInput(this, ${actualIndex})"></td>
@@ -6394,6 +6496,102 @@ window.addEventListener('beforeprint', function(e) {
         showToast('กรุณาระบุเลขที่ ผู้เสนอราคา และรายการสินค้าก่อนพิมพ์', true);
     }
 });
+</script>
+
+<!-- แถบเครื่องมือเปลี่ยนสี / ไฮไลท์เฉพาะคำ -->
+<div id="richTextToolbar" class="rich-toolbar no-print" onmousedown="event.preventDefault()">
+    <span style="opacity:0.8; font-size:11px;">สีตัวอักษร:</span>
+    <button type="button" class="color-dot" style="background:#dc2626;" title="ตัวอักษรสีแดง" onclick="applyTextFormat('foreColor', '#dc2626')"></button>
+    <button type="button" class="color-dot" style="background:#2563eb;" title="ตัวอักษรสีน้ำเงิน" onclick="applyTextFormat('foreColor', '#2563eb')"></button>
+    <button type="button" class="color-dot" style="background:#16a34a;" title="ตัวอักษรสีเขียว" onclick="applyTextFormat('foreColor', '#16a34a')"></button>
+    <button type="button" class="color-dot" style="background:#0f172a;" title="ตัวอักษรสีดำปกติ" onclick="applyTextFormat('foreColor', '#0f172a')"></button>
+
+    <span style="border-left:1px solid #475569; height:16px; margin:0 2px;"></span>
+    <span style="opacity:0.8; font-size:11px;">ไฮไลท์:</span>
+    <button type="button" class="color-dot" style="background:#fef08a;" title="ไฮไลท์สีเหลือง" onclick="applyTextFormat('hiliteColor', '#fef08a')"></button>
+    <button type="button" class="color-dot" style="background:#bbf7d0;" title="ไฮไลท์สีเขียวอ่อน" onclick="applyTextFormat('hiliteColor', '#bbf7d0')"></button>
+    <button type="button" class="color-dot" style="background:#fecaca;" title="ไฮไลท์สีแดงอ่อน" onclick="applyTextFormat('hiliteColor', '#fecaca')"></button>
+
+    <span style="border-left:1px solid #475569; height:16px; margin:0 2px;"></span>
+    <button type="button" class="rich-btn" title="ตัวหนา" onclick="applyTextFormat('bold')">B</button>
+    <button type="button" class="rich-btn" title="ล้างสี/รูปแบบทั้งหมด" onclick="applyTextFormat('removeFormat')">ล้างสี</button>
+</div>
+
+<script>
+    // อัปเดตทั้งข้อความล้วน (desc) และข้อความมีสี (descHtml) ลง itemsData
+    function updateItemRichDesc(index, el) {
+        if (!itemsData[index] || !el) return;
+        itemsData[index].desc = (el.innerText || '').replace(/[\r\n]+/g, ' ').trim();
+        itemsData[index].descHtml = el.innerHTML;
+    }
+
+    // บล็อกการกด Enter ขึ้นบรรทัดใหม่ในช่อง .item-desc-rich
+    document.addEventListener('keydown', function (e) {
+        if (e.target && e.target.classList.contains('item-desc-rich') && e.key === 'Enter') {
+            e.preventDefault();
+            showToast('ไม่สามารถขึ้นบรรทัดใหม่ได้ กรุณาพิมพ์รายการสินค้าไม่เกิน 1 บรรทัด', true);
+        }
+    });
+
+    // จัดการ Paste ให้วางเป็นข้อความล้วน (กันโค้ด HTML แปลกๆ ติดมา)
+    document.addEventListener('paste', function (e) {
+        if (e.target && e.target.classList.contains('item-desc-rich')) {
+            e.preventDefault();
+            const text = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/[\r\n]+/g, ' ');
+            document.execCommand('insertText', false, text);
+        }
+    });
+
+    // แสดงแถบเครื่องมือเมื่อผู้ใช้ลากคลุมดำข้อความในช่อง .item-desc-rich
+    const richToolbar = document.getElementById('richTextToolbar');
+
+    function updateRichToolbarPosition() {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+            richToolbar.classList.remove('show');
+            return;
+        }
+        const anchorNode = sel.anchorNode;
+        const container = anchorNode ? (anchorNode.nodeType === 3 ? anchorNode.parentElement : anchorNode) : null;
+        if (!container || !container.closest('.item-desc-rich')) {
+            richToolbar.classList.remove('show');
+            return;
+        }
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) {
+            richToolbar.classList.remove('show');
+            return;
+        }
+        richToolbar.classList.add('show');
+        const toolbarWidth = richToolbar.offsetWidth || 320;
+        let left = rect.left + (rect.width / 2) - (toolbarWidth / 2);
+        left = Math.max(10, Math.min(left, window.innerWidth - toolbarWidth - 10));
+        let top = rect.top - 44;
+        if (top < 10) top = rect.bottom + 8;
+
+        richToolbar.style.left = left + 'px';
+        richToolbar.style.top = top + 'px';
+    }
+
+    document.addEventListener('mouseup', () => setTimeout(updateRichToolbarPosition, 10));
+    document.addEventListener('keyup', () => setTimeout(updateRichToolbarPosition, 10));
+    document.addEventListener('selectionchange', () => setTimeout(updateRichToolbarPosition, 10));
+
+    // สั่งเปลี่ยนสีตัวอักษร / สีไฮไลท์ / ตัวหนา
+    function applyTextFormat(command, value = null) {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) return;
+
+        document.execCommand(command, false, value);
+
+        // บันทึกค่าลง itemsData ของแถวที่กำลังแก้ไข
+        const anchorNode = sel.anchorNode;
+        const richEl = anchorNode ? (anchorNode.nodeType === 3 ? anchorNode.parentElement : anchorNode).closest('.item-desc-rich') : null;
+        if (richEl) {
+            const idx = parseInt(richEl.getAttribute('data-index'), 10);
+            if (!isNaN(idx)) updateItemRichDesc(idx, richEl);
+        }
+    }
 </script>
 </body>
 </html>
