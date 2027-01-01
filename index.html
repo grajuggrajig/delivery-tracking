@@ -1176,7 +1176,35 @@
             </div>
         </div>
     </div>
-    
+    		
+		<!-- Idle Countdown Warning Modal (60s) -->
+    <div id="idle-warning-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white max-w-sm w-full p-6 modal-animate text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-3 border border-amber-200">
+                <i class="fa-solid fa-hourglass-half text-2xl animate-pulse"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1">เซสชันกำลังจะหมดอายุ</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mb-4">
+                ไม่พบการใช้งาน ระบบจะออกจากระบบอัตโนมัติใน
+            </p>
+
+            <div class="mb-5 py-3 px-4 rounded-2xl bg-amber-50/90 border border-amber-200/80">
+                <span id="idle-countdown-seconds" class="text-3xl font-extrabold text-amber-700 tabular-nums">60</span>
+                <span class="text-xs font-semibold text-amber-800 ml-1.5">วินาที</span>
+            </div>
+
+            <div class="flex items-center justify-center gap-2.5">
+                <button type="button" onclick="performIdleLogout()"
+                    class="flex-1 px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-2xl transition-colors cursor-pointer">
+                    ออกจากระบบเลย
+                </button>
+                <button type="button" onclick="stayLoggedInFromIdleModal()"
+                    class="flex-1 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-2xl transition-colors shadow-sm cursor-pointer">
+                    อยู่ต่อ
+                </button>
+            </div>
+        </div>
+    </div>
 	<!-- MODAL: Product Image History Viewer -->
 <div id="product-image-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if (event.target === this) closeProductImageModal();">
     <div class="bg-white rounded-3xl shadow-2xl border border-white w-full max-w-2xl overflow-hidden modal-animate flex flex-col max-h-[90vh]">
@@ -1453,17 +1481,19 @@
                 }
 
                 auth.onAuthStateChanged(async (user) => {
-                    if (user) {
-                        currentUser = user;
-                        document.getElementById('login-screen').classList.add('hidden');
-                        await loadUserProfileAndData(user);
-                    } else {
-                        currentUser = null;
-                        currentUserRole = 'user';
-                        detachListeners();
-                        showLoginScreen();
-                    }
-                });
+    if (user) {
+        currentUser = user;
+        document.getElementById('login-screen').classList.add('hidden');
+        startIdleLogoutWatcher(); // ✅ เพิ่มบรรทัดนี้
+        await loadUserProfileAndData(user);
+    } else {
+        currentUser = null;
+        currentUserRole = 'user';
+        stopIdleLogoutWatcher();  // ✅ เพิ่มบรรทัดนี้
+        detachListeners();
+        showLoginScreen();
+    }
+});
             } catch (err) {
                 console.error("Firebase Init Error:", err);
                 updateConnectionBadge('error', 'เชื่อมต่อระบบล้มเหลว');
@@ -4456,6 +4486,141 @@
             tempLink.remove();
 
             showToast(`คัดลอกอีเมล (${addr}) และเปิดโปรแกรมอีเมลแล้ว`);
+        }
+		
+// ==========================================
+        // Idle Auto-Logout (30 นาที + นับถอยหลัง 60 วินาที)
+        // ==========================================
+        const IDLE_TIMEOUT_MS = 30 * 60 * 1000;          // รวม 30 นาที
+        const IDLE_WARNING_MS = 60 * 1000;               // แจ้งเตือนล่วงหน้า 60 วินาที
+        const IDLE_CHECK_INTERVAL_MS = 1000;             // อัปเดตตัวเลขทุก 1 วินาที
+        const IDLE_LAST_ACTIVE_KEY = 'app_idle_last_active_ts';
+
+        let idleCheckTimer = null;
+        let idleActivityBound = false;
+        let isAutoLoggingOut = false;
+        let isIdleModalOpen = false;
+
+        function recordUserActivity() {
+            if (!currentUser || isAutoLoggingOut || isIdleModalOpen) return;
+            try {
+                localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(Date.now()));
+            } catch (_) {}
+        }
+
+        function getLastActivityTs() {
+            try {
+                const raw = localStorage.getItem(IDLE_LAST_ACTIVE_KEY);
+                const parsed = Number(raw);
+                return Number.isFinite(parsed) && parsed > 0 ? parsed : Date.now();
+            } catch (_) {
+                return Date.now();
+            }
+        }
+
+        function showIdleWarningModal(remainingSec) {
+            const modal = document.getElementById('idle-warning-modal');
+            const counterEl = document.getElementById('idle-countdown-seconds');
+            if (counterEl) {
+                counterEl.textContent = String(Math.max(0, Math.ceil(remainingSec)));
+            }
+            if (modal && modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+            }
+            isIdleModalOpen = true;
+        }
+
+        function hideIdleWarningModal() {
+            const modal = document.getElementById('idle-warning-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+            }
+            isIdleModalOpen = false;
+        }
+
+        function stayLoggedInFromIdleModal() {
+            hideIdleWarningModal();
+            try {
+                localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(Date.now()));
+            } catch (_) {}
+            showToast('ต่อเวลาใช้งานเรียบร้อยแล้ว');
+        }
+
+        async function performIdleLogout() {
+            if (isAutoLoggingOut) return;
+            isAutoLoggingOut = true;
+            hideIdleWarningModal();
+            stopIdleLogoutWatcher();
+
+            try {
+                localStorage.removeItem(IDLE_LAST_ACTIVE_KEY);
+            } catch (_) {}
+
+            showToast('ครบกำหนดเวลา ระบบกำลังออกจากระบบอัตโนมัติ...', 'error');
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            await handleLogout();
+        }
+
+        function checkIdleTimeout() {
+            if (!currentUser || isAutoLoggingOut) return;
+            const elapsed = Date.now() - getLastActivityTs();
+            const remainingMs = IDLE_TIMEOUT_MS - elapsed;
+
+            if (remainingMs <= 0) {
+                performIdleLogout();
+                return;
+            }
+
+            if (remainingMs <= IDLE_WARNING_MS) {
+                showIdleWarningModal(remainingMs / 1000);
+            } else if (isIdleModalOpen) {
+                hideIdleWarningModal();
+            }
+        }
+
+        function startIdleLogoutWatcher() {
+            isAutoLoggingOut = false;
+            hideIdleWarningModal();
+            try {
+                localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(Date.now()));
+            } catch (_) {}
+
+            if (!idleActivityBound) {
+                const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+                events.forEach((evt) => {
+                    window.addEventListener(evt, recordUserActivity, { passive: true });
+                });
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        checkIdleTimeout();
+                    }
+                });
+
+                window.addEventListener('storage', (e) => {
+                    if (e.key === IDLE_LAST_ACTIVE_KEY) {
+                        if (!e.newValue && currentUser && !isAutoLoggingOut) {
+                            performIdleLogout();
+                        } else {
+                            checkIdleTimeout();
+                        }
+                    }
+                });
+
+                idleActivityBound = true;
+            }
+
+            if (idleCheckTimer) clearInterval(idleCheckTimer);
+            idleCheckTimer = setInterval(checkIdleTimeout, IDLE_CHECK_INTERVAL_MS);
+            checkIdleTimeout();
+        }
+
+        function stopIdleLogoutWatcher() {
+            hideIdleWarningModal();
+            if (idleCheckTimer) {
+                clearInterval(idleCheckTimer);
+                idleCheckTimer = null;
+            }
         }
     </script>
 </body>
