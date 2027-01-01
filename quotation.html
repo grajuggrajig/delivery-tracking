@@ -4384,7 +4384,7 @@ function renderDocument() {
         renderDocument();
 
         requestAnimationFrame(() => {
-            const insertedRow = document.querySelector(`.item-desc[oninput*="updateItemData(${index + 1},"]`);
+            const insertedRow = document.querySelector(`.item-desc-rich[data-index="${index + 1}"]`);
             if (insertedRow) {
                 insertedRow.focus();
                 insertedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4579,7 +4579,7 @@ function escapeHtml(str) {
         }
 
         const rowEl = btnEl ? btnEl.closest('tr') : document.querySelectorAll('.item-row')[index];
-        const domDesc = rowEl?.querySelector('.item-desc')?.value;
+        const domDesc = rowEl?.querySelector('.item-desc-rich')?.innerText?.trim();
         const domUnit = rowEl?.querySelector('.unit-input')?.value;
         const domPrice = rowEl?.querySelector('.price')?.value;
 
