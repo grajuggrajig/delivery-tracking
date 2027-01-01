@@ -2262,7 +2262,7 @@ function renderSavedPurchaseOrdersList() {
 
         const btnOpen = document.createElement('button');
         btnOpen.type = 'button';
-        btnOpen.textContent = 'เปิดแก้ไข';
+        btnOpen.textContent = 'แก้ไข';
         btnOpen.style.cssText = 'padding:5px 10px;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;flex-shrink:0;';
         btnOpen.addEventListener('click', () => {
             requestPasswordConfirmation(`เปิดแก้ไขใบสั่งซื้อ ${record.poNo || ''}`, () => {
