@@ -2406,6 +2406,35 @@
             content: "" !important;
         }
     }
+	/* ปุ่มจานสีแบบเลือกเอง */
+    .color-picker-wrap {
+        position: relative;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+        cursor: pointer;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.12s ease;
+        flex-shrink: 0;
+    }
+    .color-picker-wrap:hover {
+        transform: scale(1.18);
+    }
+    .color-picker-wrap input[type="color"] {
+        position: absolute;
+        inset: -4px;
+        width: 30px;
+        height: 30px;
+        opacity: 0;
+        cursor: pointer;
+        border: none;
+        padding: 0;
+    }
 </style>
 </head>
 <body>
@@ -6499,18 +6528,29 @@ window.addEventListener('beforeprint', function(e) {
 </script>
 
 <!-- แถบเครื่องมือเปลี่ยนสี / ไฮไลท์เฉพาะคำ -->
-<div id="richTextToolbar" class="rich-toolbar no-print" onmousedown="event.preventDefault()">
+<div id="richTextToolbar" class="rich-toolbar no-print" onmousedown="if (event.target.tagName !== 'INPUT') event.preventDefault();">
     <span style="opacity:0.8; font-size:11px;">สีตัวอักษร:</span>
     <button type="button" class="color-dot" style="background:#dc2626;" title="ตัวอักษรสีแดง" onclick="applyTextFormat('foreColor', '#dc2626')"></button>
+    <button type="button" class="color-dot" style="background:#ea580c;" title="ตัวอักษรสีส้ม" onclick="applyTextFormat('foreColor', '#ea580c')"></button>
     <button type="button" class="color-dot" style="background:#2563eb;" title="ตัวอักษรสีน้ำเงิน" onclick="applyTextFormat('foreColor', '#2563eb')"></button>
+    <button type="button" class="color-dot" style="background:#7c3aed;" title="ตัวอักษรสีม่วง" onclick="applyTextFormat('foreColor', '#7c3aed')"></button>
     <button type="button" class="color-dot" style="background:#16a34a;" title="ตัวอักษรสีเขียว" onclick="applyTextFormat('foreColor', '#16a34a')"></button>
+    <button type="button" class="color-dot" style="background:#db2777;" title="ตัวอักษรสีชมพู" onclick="applyTextFormat('foreColor', '#db2777')"></button>
     <button type="button" class="color-dot" style="background:#0f172a;" title="ตัวอักษรสีดำปกติ" onclick="applyTextFormat('foreColor', '#0f172a')"></button>
+    <label class="color-picker-wrap" title="เลือกสีตัวอักษรเอง">
+        <input type="color" id="customForeColor" value="#ea580c" onmousedown="saveCurrentSelection()" oninput="applyCustomColor('foreColor', this.value)">
+    </label>
 
     <span style="border-left:1px solid #475569; height:16px; margin:0 2px;"></span>
     <span style="opacity:0.8; font-size:11px;">ไฮไลท์:</span>
     <button type="button" class="color-dot" style="background:#fef08a;" title="ไฮไลท์สีเหลือง" onclick="applyTextFormat('hiliteColor', '#fef08a')"></button>
+    <button type="button" class="color-dot" style="background:#fed7aa;" title="ไฮไลท์สีส้มอ่อน" onclick="applyTextFormat('hiliteColor', '#fed7aa')"></button>
+    <button type="button" class="color-dot" style="background:#e9d5ff;" title="ไฮไลท์สีม่วงอ่อน" onclick="applyTextFormat('hiliteColor', '#e9d5ff')"></button>
     <button type="button" class="color-dot" style="background:#bbf7d0;" title="ไฮไลท์สีเขียวอ่อน" onclick="applyTextFormat('hiliteColor', '#bbf7d0')"></button>
     <button type="button" class="color-dot" style="background:#fecaca;" title="ไฮไลท์สีแดงอ่อน" onclick="applyTextFormat('hiliteColor', '#fecaca')"></button>
+    <label class="color-picker-wrap" title="เลือกสีไฮไลท์เอง">
+        <input type="color" id="customHiliteColor" value="#fef08a" onmousedown="saveCurrentSelection()" oninput="applyCustomColor('hiliteColor', this.value)">
+    </label>
 
     <span style="border-left:1px solid #475569; height:16px; margin:0 2px;"></span>
     <button type="button" class="rich-btn" title="ตัวหนา" onclick="applyTextFormat('bold')">B</button>
@@ -6518,6 +6558,23 @@ window.addEventListener('beforeprint', function(e) {
 </div>
 
 <script>
+    let savedRichRange = null;
+
+    function saveCurrentSelection() {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+            savedRichRange = sel.getRangeAt(0).cloneRange();
+        }
+    }
+
+    function restoreSavedSelection() {
+        if (!savedRichRange) return false;
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(savedRichRange);
+        return true;
+    }
+
     // อัปเดตทั้งข้อความล้วน (desc) และข้อความมีสี (descHtml) ลง itemsData
     function updateItemRichDesc(index, el) {
         if (!itemsData[index] || !el) return;
@@ -6533,7 +6590,7 @@ window.addEventListener('beforeprint', function(e) {
         }
     });
 
-    // จัดการ Paste ให้วางเป็นข้อความล้วน (กันโค้ด HTML แปลกๆ ติดมา)
+    // จัดการ Paste ให้วางเป็นข้อความล้วน
     document.addEventListener('paste', function (e) {
         if (e.target && e.target.classList.contains('item-desc-rich')) {
             e.preventDefault();
@@ -6546,6 +6603,10 @@ window.addEventListener('beforeprint', function(e) {
     const richToolbar = document.getElementById('richTextToolbar');
 
     function updateRichToolbarPosition() {
+        // ถ้ากำลังเลือกสีจากจานสีอยู่ ไม่ต้องซ่อน toolbar
+        if (document.activeElement && (document.activeElement.id === 'customForeColor' || document.activeElement.id === 'customHiliteColor')) {
+            return;
+        }
         const sel = window.getSelection();
         if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
             richToolbar.classList.remove('show');
@@ -6562,8 +6623,9 @@ window.addEventListener('beforeprint', function(e) {
             richToolbar.classList.remove('show');
             return;
         }
+        savedRichRange = sel.getRangeAt(0).cloneRange();
         richToolbar.classList.add('show');
-        const toolbarWidth = richToolbar.offsetWidth || 320;
+        const toolbarWidth = richToolbar.offsetWidth || 440;
         let left = rect.left + (rect.width / 2) - (toolbarWidth / 2);
         left = Math.max(10, Math.min(left, window.innerWidth - toolbarWidth - 10));
         let top = rect.top - 44;
@@ -6577,19 +6639,35 @@ window.addEventListener('beforeprint', function(e) {
     document.addEventListener('keyup', () => setTimeout(updateRichToolbarPosition, 10));
     document.addEventListener('selectionchange', () => setTimeout(updateRichToolbarPosition, 10));
 
-    // สั่งเปลี่ยนสีตัวอักษร / สีไฮไลท์ / ตัวหนา
+    // สั่งเปลี่ยนสีตัวอักษร / สีไฮไลท์ / ตัวหนา (สำหรับปุ่มสีสำเร็จรูป)
     function applyTextFormat(command, value = null) {
         const sel = window.getSelection();
         if (!sel || sel.isCollapsed) return;
 
         document.execCommand(command, false, value);
 
-        // บันทึกค่าลง itemsData ของแถวที่กำลังแก้ไข
         const anchorNode = sel.anchorNode;
         const richEl = anchorNode ? (anchorNode.nodeType === 3 ? anchorNode.parentElement : anchorNode).closest('.item-desc-rich') : null;
         if (richEl) {
             const idx = parseInt(richEl.getAttribute('data-index'), 10);
             if (!isNaN(idx)) updateItemRichDesc(idx, richEl);
+        }
+    }
+
+    // สั่งเปลี่ยนสีจากจานสีแบบเลือกเอง (Color Picker)
+    function applyCustomColor(command, hexColor) {
+        if (!restoreSavedSelection()) return;
+        document.execCommand(command, false, hexColor);
+
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+            savedRichRange = sel.getRangeAt(0).cloneRange();
+            const anchorNode = sel.anchorNode;
+            const richEl = anchorNode ? (anchorNode.nodeType === 3 ? anchorNode.parentElement : anchorNode).closest('.item-desc-rich') : null;
+            if (richEl) {
+                const idx = parseInt(richEl.getAttribute('data-index'), 10);
+                if (!isNaN(idx)) updateItemRichDesc(idx, richEl);
+            }
         }
     }
 </script>
