@@ -46,7 +46,7 @@
                         </button>
                     </div>
                 </div>
-            </div>
+            </div> 
         `.trim();
 
         const modalEl = wrapper.firstElementChild;
