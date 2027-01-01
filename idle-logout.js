@@ -1,7 +1,7 @@
 (() => {
-    const IDLE_TIMEOUT_MS = 30 * 60 * 1000;        // รวม 30 นาที
-    const IDLE_WARNING_MS = 60 * 1000;             // เตือนล่วงหน้า 60 วินาที
-    const IDLE_CHECK_INTERVAL_MS = 1000;           // อัปเดตทุก 1 วินาที
+    let IDLE_TIMEOUT_MS = 30 * 60 * 1000;          // ไม่มีการใช้งาน 30 นาที
+    let IDLE_WARNING_MS = 60 * 1000;               // เตือนก่อนออกจากระบบ 60 วินาที
+    const IDLE_CHECK_INTERVAL_MS = 1000;           // ตรวจสอบทุก 1 วินาที
     const IDLE_LAST_ACTIVE_KEY = 'app_idle_last_active_ts';
     const THROTTLE_MS = 1500;                      // ลดการเขียน localStorage ถี่เกินไป
 
@@ -91,8 +91,20 @@
     }
 
     function recordUserActivity(force = false) {
-        if (!isWatcherRunning || !hasAuthenticatedSession() || isAutoLoggingOut || isIdleModalOpen) return;
+        if (!isWatcherRunning || !hasAuthenticatedSession() || isAutoLoggingOut) return;
+
         const now = Date.now();
+
+        // เมื่อกลับมาเคลื่อนไหว: ยกเลิกการนับ ปิดหน้าต่างเตือนอัตโนมัติ และเริ่มนับใหม่ทันที
+        if (isIdleModalOpen) {
+            hideIdleWarningModal();
+            lastWriteTs = now;
+            try {
+                localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(now));
+            } catch (_) {}
+            return;
+        }
+
         if (!force && now - lastWriteTs < THROTTLE_MS) return;
         lastWriteTs = now;
         try {
@@ -104,9 +116,9 @@
         try {
             const raw = localStorage.getItem(IDLE_LAST_ACTIVE_KEY);
             const parsed = Number(raw);
-            return Number.isFinite(parsed) && parsed > 0 ? parsed : Date.now();
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
         } catch (_) {
-            return Date.now();
+            return null;
         }
     }
 
@@ -181,7 +193,8 @@
 
     function checkIdleTimeout() {
         if (!isWatcherRunning || !hasAuthenticatedSession() || isAutoLoggingOut) return;
-        const elapsed = Date.now() - getLastActivityTs();
+        const lastActiveTs = getLastActivityTs() ?? Date.now();
+        const elapsed = Date.now() - lastActiveTs;
         const remainingMs = IDLE_TIMEOUT_MS - elapsed;
 
         if (remainingMs <= 0) {
@@ -198,7 +211,8 @@
 
     function bindActivityListenersOnce() {
         if (idleActivityBound) return;
-        const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+        // ตรวจจับ: คลิกเมาส์, พิมพ์ข้อความ, เลื่อนหน้าจอ, สัมผัสหน้าจอ
+        const events = ['mousedown', 'pointerdown', 'click', 'keydown', 'input', 'scroll', 'wheel', 'touchstart', 'touchmove'];
         events.forEach((evt) => {
             window.addEventListener(evt, () => recordUserActivity(false), { passive: true });
         });
@@ -229,10 +243,10 @@
         isAutoLoggingOut = false;
         hideIdleWarningModal();
 
-        // คงเวลาเดิมถ้าอีกแท็บเพิ่งอัปเดตภายใน 30 นาที มิฉะนั้นเริ่มนับใหม่
+        // ถ้ายังไม่มีเวลาล่าสุด หรือเกิน 30 นาทีแล้ว ให้เริ่มนับเวลาใหม่ทันที
         const existingTs = getLastActivityTs();
         const now = Date.now();
-        if (now - existingTs >= IDLE_TIMEOUT_MS) {
+        if (!existingTs || (now - existingTs >= IDLE_TIMEOUT_MS)) {
             lastWriteTs = now;
             try {
                 localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(now));
@@ -273,6 +287,15 @@
         configure(options = {}) {
             if (typeof options.onLogout === 'function') customLogoutHandler = options.onLogout;
             if (typeof options.onNotify === 'function') customNotifyHandler = options.onNotify;
+
+            const timeoutMinutes = Number(options.timeoutMinutes);
+            if (Number.isFinite(timeoutMinutes) && timeoutMinutes > 0) {
+                IDLE_TIMEOUT_MS = timeoutMinutes * 60 * 1000;
+            }
+            const warningSeconds = Number(options.warningSeconds);
+            if (Number.isFinite(warningSeconds) && warningSeconds >= 0) {
+                IDLE_WARNING_MS = warningSeconds * 1000;
+            }
         },
         start: startIdleLogoutWatcher,
         stop: stopIdleLogoutWatcher,
@@ -280,7 +303,6 @@
         check: checkIdleTimeout
     };
 
-    // รองรับชื่อฟังก์ชันเดิมใน index
     window.startIdleLogoutWatcher = startIdleLogoutWatcher;
     window.stopIdleLogoutWatcher = stopIdleLogoutWatcher;
     window.stayLoggedInFromIdleModal = stayLoggedInFromIdleModal;
