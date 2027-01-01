@@ -1985,6 +1985,332 @@
     }
 }
 </style>
+
+<style id="quotation-mobile-responsive">
+/* =========================================================
+   Mobile Responsive Styles (Screen Only — Print Remains A4)
+   ========================================================= */
+@media screen and (max-width: 768px) {
+    html, body {
+        padding: 10px 8px 40px 8px !important;
+        font-size: 14px !important;
+        overflow-x: hidden;
+    }
+
+    /* Sticky Toolbar adapted for Mobile */
+    .modern-toolbar {
+        top: 8px !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 8px 10px !important;
+        margin: 0 auto 14px auto !important;
+        border-radius: 16px !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        justify-content: center !important;
+    }
+
+    .toolbar-group {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+    }
+
+    .user-badge-pill {
+        height: 32px !important;
+        padding: 0 12px 0 8px !important;
+        font-size: 12px !important;
+    }
+
+    .icon-btn {
+        width: 38px !important;
+        height: 38px !important;
+    }
+
+    .icon-btn svg {
+        width: 18px !important;
+        height: 18px !important;
+    }
+
+    /* Disable hover tooltips on touch screens */
+    .icon-btn::after {
+        display: none !important;
+    }
+
+    .btn-quick-menu {
+        height: 36px !important;
+        padding: 0 12px !important;
+        font-size: 12px !important;
+    }
+
+    .quick-menu-wrapper {
+        position: static !important;
+    }
+
+    .quick-menu-dropdown {
+        position: fixed !important;
+        top: auto !important;
+        bottom: 12px !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-height: 70vh !important;
+        border-radius: 18px !important;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35) !important;
+    }
+
+    /* Page Sheet */
+    .page-sheet {
+        padding: 16px 12px !important;
+        margin: 0 auto 18px auto !important;
+        border-radius: 14px !important;
+        max-width: 100% !important;
+    }
+
+    /* Header Section stacked vertically */
+    .header-section {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 10px !important;
+        padding-bottom: 12px !important;
+        margin-bottom: 14px !important;
+    }
+
+    .header-left {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    .logo-container img {
+        width: 68px !important;
+    }
+
+    .shop-info-box .company-name {
+        font-size: 15.5px !important;
+    }
+
+    .shop-info-box .address-text,
+    .shop-info-box .tax-text {
+        font-size: 12px !important;
+    }
+
+    .title-box {
+        text-align: center !important;
+    }
+
+    .title-main {
+        font-size: 21px !important;
+    }
+
+    /* Top Info Table -> Stacked Cards */
+    .top-info,
+    .top-info > tbody,
+    .top-info > tbody > tr,
+    .top-info > tbody > tr > td {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        border-spacing: 0 !important;
+    }
+
+    .top-info > tbody > tr > td:first-child {
+        margin-bottom: 12px !important;
+    }
+
+    .customer-info-box,
+    .no-date-box {
+        padding: 12px !important;
+        border-radius: 12px !important;
+        height: auto !important;
+    }
+
+    .customer-info-box .info-row,
+    .no-date-box .info-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
+        margin-top: 8px !important;
+    }
+
+    .customer-info-box .info-label,
+    .no-date-box .info-label {
+        min-width: 0 !important;
+        width: 100% !important;
+        padding-top: 0 !important;
+        font-size: 12.5px !important;
+    }
+
+    .customer-info-box .inline-textarea,
+    .customer-info-box .inline-input,
+    .no-date-box .inline-input,
+    .no-date-box .payment-term-select {
+        width: 100% !important;
+        font-size: 15px !important; /* Prevent iOS auto-zoom on focus */
+        padding: 8px 10px !important;
+    }
+
+    #searchOldBillNo {
+        width: 100% !important;
+    }
+
+    /* Scrollable Data Table with Touch Momentum */
+    .table-responsive-wrapper {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        border-radius: 10px !important;
+        margin-bottom: 10px !important;
+    }
+
+    .data-table {
+        min-width: 720px !important;
+        font-size: 13.5px !important;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 7px 6px !important;
+    }
+
+    .item-desc,
+    .qty,
+    .price,
+    .unit-input {
+        font-size: 14px !important;
+    }
+
+    .row-action-group {
+        gap: 4px !important;
+    }
+
+    .btn-insert,
+    .btn-del,
+    .btn-add-catalog {
+        padding: 5px 8px !important;
+        font-size: 11px !important;
+    }
+
+    /* Add Item Bar */
+    .add-item-bar {
+        justify-content: center !important;
+    }
+
+    .btn-add-item-bottom {
+        width: 100% !important;
+        justify-content: center !important;
+        padding: 10px 16px !important;
+        font-size: 14px !important;
+    }
+
+    /* Footer Summary Table */
+    .footer-table {
+        display: block !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .footer-table tbody {
+        display: table !important;
+        width: 100% !important;
+        min-width: 480px !important;
+    }
+
+    .footer-table td {
+        padding: 7px 10px !important;
+        font-size: 13px !important;
+    }
+
+    /* Remark Box */
+    .remark-box-card {
+        padding: 10px 12px !important;
+    }
+
+    .remark-row-print {
+        flex-direction: column !important;
+        gap: 6px !important;
+    }
+
+    .remark-textarea {
+        width: 100% !important;
+        font-size: 14px !important;
+    }
+
+    /* Signature Section stacked vertically */
+    .signature-section {
+        flex-direction: column !important;
+        gap: 12px !important;
+        margin-top: 14px !important;
+    }
+
+    .sig-box {
+        width: 100% !important;
+        min-height: 100px !important;
+        padding: 12px !important;
+    }
+
+    /* Modals */
+    .view-modal-overlay {
+        padding: 8px !important;
+        align-items: flex-end !important;
+    }
+
+    .view-modal-box {
+        max-width: 100% !important;
+        max-height: 90vh !important;
+        border-radius: 18px 18px 12px 12px !important;
+    }
+
+    .view-modal-header {
+        padding: 12px 16px !important;
+    }
+
+    .view-modal-body {
+        padding: 12px !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .saved-list-table {
+        min-width: 560px !important;
+        font-size: 12px !important;
+    }
+
+    /* Toast Notifications */
+    #toast-container {
+        top: auto !important;
+        bottom: 16px !important;
+        right: 12px !important;
+        left: 12px !important;
+        align-items: center !important;
+    }
+
+    .toast-notification {
+        max-width: 100% !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
+}
+
+/* Extra small phones */
+@media screen and (max-width: 480px) {
+    .page-sheet {
+        padding: 12px 8px !important;
+    }
+    .icon-btn {
+        width: 34px !important;
+        height: 34px !important;
+    }
+    .btn-quick-menu {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+}
+</style>
+
 </head>
 <body>
 
