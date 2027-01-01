@@ -1540,14 +1540,18 @@
         });
 
         async function handleLogout() {
-            try {
-                detachListeners();
-                await auth.signOut();
-                showToast('ออกจากระบบเรียบร้อยแล้ว');
-            } catch (err) {
-                console.error("Logout error:", err);
-            }
+    try {
+        detachListeners();
+        sessionStorage.removeItem(getPasswordSessionKey());
+        if (auth && auth.currentUser) {
+            await auth.signOut();
         }
+        window.location.replace('login.html');
+    } catch (err) {
+        console.error("Logout error:", err);
+        window.location.replace('login.html');
+    }
+}
 
         async function loadUserProfileAndData(user) {
             updateConnectionBadge('loading', 'กำลังตรวจสอบสิทธิ์...');
