@@ -1,5 +1,5 @@
 (() => {
-    const IDLE_TIMEOUT_MS = 30 * 60 * 1000;        // รวม 30 นาที
+    const IDLE_TIMEOUT_MS = 2 * 60 * 1000;        // รวม 30 นาที
     const IDLE_WARNING_MS = 60 * 1000;             // เตือนล่วงหน้า 60 วินาที
     const IDLE_CHECK_INTERVAL_MS = 1000;           // อัปเดตทุก 1 วินาที
     const IDLE_LAST_ACTIVE_KEY = 'app_idle_last_active_ts';
