@@ -4,8 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>เข้าสู่ระบบ - บริษัท เค แอล สเตชั่นเนอรี่ จำกัด</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg-page: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+      --radius-lg: 24px;
+      --radius-md: 12px;
+    }
+
     * { box-sizing: border-box; }
 
     body {
@@ -15,69 +35,251 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      color: #0f172a;
+      padding: 24px;
+      color: var(--text-main);
       background:
-        radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.28), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(15, 118, 110, 0.22), transparent 50%),
-        linear-gradient(135deg, #cbd5e1 0%, #dbeafe 50%, #ccfbf1 100%);
+        radial-gradient(circle at 10% 15%, rgba(20, 184, 166, 0.22), transparent 40%),
+        radial-gradient(circle at 90% 85%, rgba(14, 116, 144, 0.18), transparent 42%),
+        linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 45%, #ecfdf5 100%);
     }
 
-    .login-card {
+    .login-shell {
       width: 100%;
-      max-width: 400px;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 32px 28px 26px;
-      box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.25);
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      max-width: 920px;
+      min-height: 540px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        0 30px 70px -20px rgba(15, 23, 42, 0.22),
+        0 0 0 1px rgba(226, 232, 240, 0.85);
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      overflow: hidden;
+      animation: cardEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .brand-icon {
-      width: 50px;
-      height: 50px;
-      margin: 0 auto 14px;
-      border-radius: 14px;
-      background: #0d9488;
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ฝั่งซ้าย: แบรนด์และจุดเด่นของระบบ */
+    .brand-panel {
+      position: relative;
+      padding: 44px 40px;
+      background: linear-gradient(155deg, #0f766e 0%, #0d9488 52%, #0f172a 130%);
       color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .brand-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .glow-orb.one {
+      width: 240px;
+      height: 240px;
+      background: #5eead4;
+      top: -60px;
+      right: -60px;
+    }
+    .glow-orb.two {
+      width: 220px;
+      height: 220px;
+      background: #38bdf8;
+      bottom: -80px;
+      left: -50px;
+    }
+
+    .brand-top, .brand-bottom {
+      position: relative;
+      z-index: 1;
+    }
+
+    .company-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px 8px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      margin-bottom: 36px;
+    }
+
+    .badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--primary-hover);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 20px -6px rgba(13, 148, 136, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .badge-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-headline {
+      margin: 0 0 14px;
+      font-size: 28px;
+      line-height: 1.32;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-desc {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: rgba(240, 253, 250, 0.88);
+    }
+
+    .feature-list {
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .feature-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-bottom {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12.5px;
+      color: rgba(240, 253, 250, 0.78);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #5eead4;
+      box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.25);
+    }
+
+    /* ฝั่งขวา: ฟอร์มเข้าสู่ระบบ */
+    .form-panel {
+      padding: 46px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--surface);
+    }
+
+    .form-header {
+      margin-bottom: 26px;
+    }
+
+    .mobile-icon {
+      display: none;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #ffffff;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px -6px rgba(13, 148, 136, 0.42);
     }
 
     .login-title {
       margin: 0 0 6px;
-      text-align: center;
-      font-size: 18px;
+      font-size: 23px;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--text-main);
     }
 
     .login-subtitle {
-      margin: 0 0 22px;
-      text-align: center;
-      font-size: 12.5px;
-      color: #64748b;
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
 
     .alert-box {
       display: none;
-      margin-bottom: 14px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      animation: shake 0.28s ease;
     }
-    .alert-box.show { display: block; }
+    .alert-box.show { display: flex; }
 
-    .field { margin-bottom: 14px; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .alert-box svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
     .field label {
       display: block;
-      margin-bottom: 6px;
-      font-size: 12.5px;
+      margin-bottom: 7px;
+      font-size: 13px;
       font-weight: 600;
       color: #334155;
     }
@@ -90,158 +292,308 @@
 
     .input-icon {
       position: absolute;
-      left: 12px;
+      left: 14px;
       color: #94a3b8;
       display: flex;
       pointer-events: none;
+      transition: color 0.2s;
     }
 
     .input-control {
       width: 100%;
-      height: 42px;
-      padding: 0 40px 0 38px;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      background: #f8fafc;
+      height: 46px;
+      padding: 0 44px 0 42px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
       font-family: inherit;
-      font-size: 13.5px;
-      color: #0f172a;
+      font-size: 14px;
+      color: var(--text-main);
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+
+    .input-control::placeholder {
+      color: #94a3b8;
+    }
+
+    .input-control:hover {
+      border-color: #cbd5e1;
     }
 
     .input-control:focus {
       background: #ffffff;
-      border-color: #0d9488;
-      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
+    }
+
+    .input-wrap:focus-within .input-icon {
+      color: var(--primary);
     }
 
     .toggle-pass {
       position: absolute;
-      right: 10px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
       border: none;
-      background: none;
+      border-radius: 8px;
+      background: transparent;
       color: #64748b;
       cursor: pointer;
-      padding: 4px;
       display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
     }
-    .toggle-pass:hover { color: #0f172a; }
+    .toggle-pass:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
 
     .submit-btn {
       width: 100%;
-      height: 44px;
-      margin-top: 6px;
+      height: 48px;
+      margin-top: 8px;
       border: none;
-      border-radius: 10px;
-      background: #0d9488;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
       color: #ffffff;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: background 0.2s, transform 0.15s;
+      gap: 9px;
+      box-shadow: 0 12px 24px -10px rgba(13, 148, 136, 0.65);
+      transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
     }
-    .submit-btn:hover:not(:disabled) { background: #0f766e; }
-    .submit-btn:active:not(:disabled) { transform: scale(0.99); }
-    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .submit-btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+      box-shadow: 0 16px 28px -10px rgba(13, 148, 136, 0.72);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
 
     .card-footer {
-      margin-top: 20px;
-      padding-top: 14px;
+      margin-top: 26px;
+      padding-top: 18px;
       border-top: 1px solid #f1f5f9;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      color: #64748b;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
     }
 
     .card-footer a {
-      color: #0d9488;
+      color: var(--primary);
       font-weight: 600;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s;
     }
-    .card-footer a:hover { text-decoration: underline; }
+    .card-footer a:hover {
+      color: var(--primary-hover);
+      text-decoration: underline;
+    }
+
+    /* Responsive สำหรับหน้าจอมือถือ / แท็บเล็ต */
+    @media (max-width: 780px) {
+      body { padding: 16px; }
+      .login-shell {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        min-height: auto;
+      }
+      .brand-panel { display: none; }
+      .form-panel { padding: 34px 26px 28px; }
+      .mobile-icon { display: flex; }
+      .login-title { font-size: 20px; }
+    }
   </style>
 </head>
 <body>
-  <main class="login-card">
-    <div class="brand-icon" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M3 21h18" />
-        <path d="M5 21V7l8-4v18" />
-        <path d="M19 21V11l-6-4" />
-        <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
-      </svg>
-    </div>
+  <main class="login-shell">
+    <!-- ฝั่งซ้าย: Brand & System Info -->
+    <section class="brand-panel" aria-label="ข้อมูลระบบ">
+      <div class="glow-orb one"></div>
+      <div class="glow-orb two"></div>
 
-    <h1 class="login-title">เข้าสู่ระบบฐานข้อมูลลูกค้าและบริษัท</h1>
-    <p class="login-subtitle">ใช้บัญชีเดียวกับระบบติดตามงานจัดส่ง (Delivery Tracking)</p>
-
-    <div id="authAlert" class="alert-box" role="alert"></div>
-
-    <form id="loginForm" novalidate>
-      <div class="field">
-        <label for="usernameOrEmail">ชื่อผู้ใช้งาน (Username หรือ Email)</label>
-        <div class="input-wrap">
-          <span class="input-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
+      <div class="brand-top">
+        <div class="company-badge">
+          <div class="badge-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 21h18" />
+              <path d="M5 21V7l8-4v18" />
+              <path d="M19 21V11l-6-4" />
+              <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
             </svg>
-          </span>
-          <input
-            id="usernameOrEmail"
-            class="input-control"
-            type="text"
-            autocomplete="username"
-            placeholder="name@example.com หรือ username"
-            required
-          />
+          </div>
+          <span class="badge-text">บริษัท เค แอล สเตชั่นเนอรี่ จำกัด</span>
         </div>
+
+        <h2 class="brand-headline">ฐานข้อมูลลูกค้า<br />และระบบจัดการบริษัท</h2>
+        <p class="brand-desc">
+          ศูนย์รวมข้อมูลลูกค้าและงานขายที่เชื่อมต่อบัญชีเดียวกับระบบติดตามงานจัดส่ง (Delivery Tracking) เพื่อการทำงานที่รวดเร็วและแม่นยำ
+        </p>
+
+        <ul class="feature-list">
+          <li>
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </span>
+            <span>เข้าสู่ระบบด้วยบัญชีเดียว (Single Account)</span>
+          </li>
+          <li>
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </span>
+            <span>เชื่อมโยงข้อมูลกับ Delivery Tracking</span>
+          </li>
+          <li>
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+            <span>ใช้งานได้ทุกอุปกรณ์ ทั้งคอมพิวเตอร์และมือถือ</span>
+          </li>
+        </ul>
       </div>
 
-      <div class="field">
-        <label for="password">รหัสผ่าน (Password)</label>
-        <div class="input-wrap">
-          <span class="input-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-          </span>
-          <input
-            id="password"
-            class="input-control"
-            type="password"
-            autocomplete="current-password"
-            placeholder="••••••••••••"
-            required
-          />
-          <button type="button" class="toggle-pass" id="togglePassBtn" aria-label="แสดงหรือซ่อนรหัสผ่าน">
-            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-          </button>
+      <div class="brand-bottom">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>ระบบพร้อมใช้งาน • Firebase Authentication</span>
+      </div>
+    </section>
+
+    <!-- ฝั่งขวา: Login Form -->
+    <section class="form-panel">
+      <div class="form-header">
+        <div class="mobile-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18" />
+            <path d="M5 21V7l8-4v18" />
+            <path d="M19 21V11l-6-4" />
+            <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
+          </svg>
         </div>
+        <h1 class="login-title">เข้าสู่ระบบ</h1>
+        <p class="login-subtitle">ใช้บัญชีเดียวกับระบบติดตามงานจัดส่ง (Delivery Tracking)</p>
       </div>
 
-      <button type="submit" class="submit-btn" id="submitBtn">
-        <span>→</span>
-        <span>เข้าสู่ระบบ</span>
-      </button>
-    </form>
+      <div id="authAlert" class="alert-box" role="alert">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span id="authAlertText"></span>
+      </div>
 
-    <div class="card-footer">
-      <span>ต้องการกลับหน้าหลัก?</span>
-      <a href="login.html">ติดต่อผู้ดูแลระบบเพื่อเพิ่มบัญชีผู้ใช้งาน ↗</a>
-    </div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="usernameOrEmail">ชื่อผู้ใช้งาน (Username หรือ Email)</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            <input
+              id="usernameOrEmail"
+              class="input-control"
+              type="text"
+              autocomplete="username"
+              placeholder="name@example.com หรือ username"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">รหัสผ่าน (Password)</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <input
+              id="password"
+              class="input-control"
+              type="password"
+              autocomplete="current-password"
+              placeholder="••••••••••••"
+              required
+            />
+            <button type="button" class="toggle-pass" id="togglePassBtn" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span>เข้าสู่ระบบ</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="card-footer">
+        <span>ยังไม่มีบัญชีผู้ใช้งาน?</span>
+        <a href="login.html">
+          ติดต่อผู้ดูแลระบบ / กลับหน้าหลัก
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="7" y1="17" x2="17" y2="7" />
+            <polyline points="7 7 17 7 17 17" />
+          </svg>
+        </a>
+      </div>
+    </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -262,26 +614,40 @@
     const auth = firebase.auth();
 
     const alertBox = document.getElementById("authAlert");
+    const alertText = document.getElementById("authAlertText");
     const loginForm = document.getElementById("loginForm");
     const submitBtn = document.getElementById("submitBtn");
     const passwordInput = document.getElementById("password");
     const togglePassBtn = document.getElementById("togglePassBtn");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    const defaultBtnHTML = submitBtn.innerHTML;
 
     function showError(msg) {
-      alertBox.textContent = msg;
+      alertText.textContent = msg;
+      alertBox.classList.remove("show");
+      void alertBox.offsetWidth; // trigger animation again
       alertBox.classList.add("show");
     }
 
     function clearError() {
-      alertBox.textContent = "";
+      alertText.textContent = "";
       alertBox.classList.remove("show");
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      if (isLoading) {
+        submitBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>กำลังเข้าสู่ระบบ...</span>`;
+      } else {
+        submitBtn.innerHTML = defaultBtnHTML;
+      }
     }
 
     function getSafeRedirectTarget() {
       const params = new URLSearchParams(window.location.search);
       const redirect = params.get("redirect");
       if (!redirect) return "index.html";
-      // ป้องกัน Open Redirect ไปโดเมนภายนอก
       if (/^(https?:)?\/\//i.test(redirect) || redirect.startsWith("\\")) {
         return "index.html";
       }
@@ -309,6 +675,9 @@
     togglePassBtn.addEventListener("click", () => {
       const isPass = passwordInput.type === "password";
       passwordInput.type = isPass ? "text" : "password";
+      eyeIcon.innerHTML = isPass
+        ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" />`
+        : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />`;
     });
 
     loginForm.addEventListener("submit", async (e) => {
@@ -324,13 +693,13 @@
         return;
       }
 
-      submitBtn.disabled = true;
+      setLoading(true);
       try {
         await auth.signInWithEmailAndPassword(email, password);
         window.location.replace(getSafeRedirectTarget());
       } catch (err) {
         showError(mapAuthError(err.code));
-        submitBtn.disabled = false;
+        setLoading(false);
       }
     });
 
