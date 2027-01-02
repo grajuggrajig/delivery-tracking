@@ -1483,5 +1483,16 @@
       }
     });
   </script>
+  <script src="idle-logout.js"></script>
+<script>
+    if (window.IdleLogout) {
+        window.IdleLogout.configure({
+            timeoutMinutes: 30,
+            warningSeconds: 60,
+            onLogout: typeof handleLogout === 'function' ? handleLogout : undefined,
+            onNotify: typeof showToast === 'function' ? showToast : undefined
+        });
+    }
+</script>
 </body>
 </html>
