@@ -5,6 +5,7 @@
     const IDLE_LAST_ACTIVE_KEY = 'app_idle_last_active_ts';
     const THROTTLE_MS = 1500;                      // ลดการเขียน localStorage ถี่เกินไป
     const NAV_GRACE_MS = 1500;                     // กัน modal เด้งแว็บตอนเปิดหน้าใหม่ / bfcache
+    const FALLBACK_STYLE_ID = 'idle-logout-fallback-style';
 
     let idleCheckTimer = null;
     let idleActivityBound = false;
@@ -19,12 +20,44 @@
     let customLogoutHandler = null;
     let customNotifyHandler = null;
 
+    function ensureIdleModalStyles() {
+        if (document.getElementById(FALLBACK_STYLE_ID)) return;
+        const target = document.head || document.documentElement;
+        if (!target) return;
+
+        const style = document.createElement('style');
+        style.id = FALLBACK_STYLE_ID;
+        style.textContent = `
+            #idle-warning-modal {
+                position: fixed;
+                inset: 0;
+                z-index: 2147483640;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+                background-color: rgba(15, 23, 42, 0.65);
+                backdrop-filter: blur(4px);
+            }
+            #idle-warning-modal.hidden {
+                display: none !important;
+            }
+            @media print {
+                #idle-warning-modal {
+                    display: none !important;
+                }
+            }
+        `.trim();
+        target.appendChild(style);
+    }
+
     function ensureIdleModalExists() {
+        ensureIdleModalStyles();
         if (!document.body || document.getElementById('idle-warning-modal')) return;
 
         const wrapper = document.createElement('div');
         wrapper.innerHTML = `
-            <div id="idle-warning-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+            <div id="idle-warning-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4" style="display: none;">
                 <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white max-w-sm w-full p-6 text-center">
                     <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-3 border border-amber-200">
                         <i class="fa-solid fa-hourglass-half text-2xl animate-pulse"></i>
@@ -127,7 +160,7 @@
     }
 
     function showIdleWarningModal(remainingSec) {
-        if (isNavigatingAway || document.hidden) return;
+        if (isNavigatingAway || document.hidden || !hasAuthenticatedSession() || isAutoLoggingOut) return;
         if (Date.now() - pageReadyAtTs < NAV_GRACE_MS) return;
 
         ensureIdleModalExists();
@@ -137,16 +170,18 @@
         if (counterEl) {
             counterEl.textContent = String(Math.max(0, Math.ceil(remainingSec)));
         }
-        if (modal && modal.classList.contains('hidden')) {
+        if (modal) {
             modal.classList.remove('hidden');
+            modal.style.display = 'flex';
         }
         isIdleModalOpen = true;
     }
 
     function hideIdleWarningModal() {
         const modal = document.getElementById('idle-warning-modal');
-        if (modal && !modal.classList.contains('hidden')) {
+        if (modal) {
             modal.classList.add('hidden');
+            modal.style.display = 'none';
         }
         isIdleModalOpen = false;
     }
@@ -263,8 +298,8 @@
         });
 
         window.addEventListener('storage', (e) => {
-            if (e.key !== IDLE_LAST_ACTIVE_KEY || isNavigatingAway) return;
-            if (!e.newValue && hasAuthenticatedSession() && !isAutoLoggingOut) {
+            if (e.key !== IDLE_LAST_ACTIVE_KEY || isNavigatingAway || !hasAuthenticatedSession() || isAutoLoggingOut) return;
+            if (!e.newValue) {
                 performIdleLogout();
             } else {
                 checkIdleTimeout();
@@ -286,7 +321,8 @@
         if (!pageReadyAtTs) pageReadyAtTs = now;
 
         const existingTs = getLastActivityTs();
-        if (!existingTs || (now - existingTs >= IDLE_TIMEOUT_MS)) {
+        const staleThresholdMs = Math.max(0, IDLE_TIMEOUT_MS - IDLE_WARNING_MS);
+        if (!existingTs || existingTs > now + 5000 || (now - existingTs >= staleThresholdMs)) {
             writeLastActive(now);
         }
 
