@@ -325,43 +325,6 @@
         <div class="absolute -bottom-24 left-1/4 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-emerald-300/30 blur-3xl"></div>
     </div>
 
-    <!-- Login Overlay Screen -->
-    <div id="login-screen" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/80 w-full max-w-md p-6 sm:p-8 modal-animate">
-           
-            <form id="login-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อผู้ใช้งาน (Username หรือ Email)</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                        <input type="text" id="login-username" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน เช่น admin"
-                            class="w-full pl-10 pr-4 py-2.5 bg-white/80 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">รหัสผ่าน (Password)</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
-                            class="w-full pl-10 pr-10 py-2.5 bg-white/80 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none">
-                        <button type="button" id="toggle-password" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 focus:outline-none">
-                            <i class="fa-solid fa-eye text-sm" id="toggle-password-icon"></i>
-                        </button>
-                    </div>
-                </div>
-                <button type="submit" id="btn-login-submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
-                </button>
-            </form>
-
-            <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-500">
-                <span>ต้องการกลับหน้าหลัก?</span>
-               <a href="index.html" class="text-teal-600 hover:text-teal-700 font-medium inline-flex items-center gap-1">
-                    ติดต่อผู้ดูแลระบบเพื่อเพิ่มบัญชีผู้ใช้งาน <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                </a>    
-            </div>
-        </div>
-    </div>
 
     <!-- Top Navigation Header -->
     <header class="bg-white/60 backdrop-blur-xl border-b border-white/70 sticky top-0 z-40 shadow-2xs">
@@ -1490,50 +1453,66 @@ function redirectToLogin() {
 }
 
         function showLoginScreen(errorMsg = '') {
-            document.getElementById('loading-state').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
-            setUserPillsVisibility(false);
-            updateConnectionBadge('offline', 'กรุณาเข้าสู่ระบบ');
+    document.getElementById('loading-state')?.classList.add('hidden');
+    const loginScreen = document.getElementById('login-screen');
+    setUserPillsVisibility(false);
+    updateConnectionBadge('offline', 'กรุณาเข้าสู่ระบบ');
 
-            if (errorMsg) {
-                const errBox = document.getElementById('login-error-box');
-                document.getElementById('login-error-text').textContent = errorMsg;
-                errBox.classList.remove('hidden');
-            }
-        }
-
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const rawUser = document.getElementById('login-username').value.trim();
-            const password = document.getElementById('login-password').value;
-            const btn = document.getElementById('btn-login-submit');
+    if (loginScreen) {
+        loginScreen.classList.remove('hidden');
+        if (errorMsg) {
             const errBox = document.getElementById('login-error-box');
+            const errText = document.getElementById('login-error-text');
+            if (errText) errText.textContent = errorMsg;
+            if (errBox) errBox.classList.remove('hidden');
+        }
+        return;
+    }
 
-            if (!rawUser || !password) return;
+    // ถ้าลบ #login-screen ออกแล้ว ให้เด้งไปหน้า login.html แทน
+    redirectToLogin();
+}
 
-            errBox.classList.add('hidden');
+const loginForm = document.getElementById('login-form');
+if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rawUser = document.getElementById('login-username')?.value.trim() || '';
+        const password = document.getElementById('login-password')?.value || '';
+        const btn = document.getElementById('btn-login-submit');
+        const errBox = document.getElementById('login-error-box');
+        const errText = document.getElementById('login-error-text');
+
+        if (!rawUser || !password) return;
+
+        if (errBox) errBox.classList.add('hidden');
+        if (btn) {
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังเข้าสู่ระบบ...';
+        }
 
-            const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
+        const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}${AUTH_DOMAIN_SUFFIX}`;
 
-            try {
-                await auth.signInWithEmailAndPassword(email, password);
-            } catch (error) {
-                console.error("Login error:", error);
-                let msg = "ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง";
-                if (error.code === 'auth/too-many-requests') {
-                    msg = "พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่";
-                } else if (error.code === 'auth/network-request-failed') {
-                    msg = "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้";
-                }
-                document.getElementById('login-error-text').textContent = msg;
-                errBox.classList.remove('hidden');
-            } finally {
+        try {
+            await auth.signInWithEmailAndPassword(email, password);
+        } catch (error) {
+            console.error("Login error:", error);
+            let msg = "ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง";
+            if (error.code === 'auth/too-many-requests') {
+                msg = "พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่";
+            } else if (error.code === 'auth/network-request-failed') {
+                msg = "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้";
+            }
+            if (errText) errText.textContent = msg;
+            if (errBox) errBox.classList.remove('hidden');
+        } finally {
+            if (btn) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ';
             }
-        });
+        }
+    });
+}
 
         async function handleLogout() {
     try {
