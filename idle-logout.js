@@ -4,19 +4,23 @@
     const IDLE_CHECK_INTERVAL_MS = 1000;           // ตรวจสอบทุก 1 วินาที
     const IDLE_LAST_ACTIVE_KEY = 'app_idle_last_active_ts';
     const THROTTLE_MS = 1500;                      // ลดการเขียน localStorage ถี่เกินไป
+    const NAV_GRACE_MS = 1500;                     // กัน modal เด้งแว็บตอนเปิดหน้าใหม่ / bfcache
 
     let idleCheckTimer = null;
     let idleActivityBound = false;
+    let navLifecycleBound = false;
     let isAutoLoggingOut = false;
     let isIdleModalOpen = false;
     let isWatcherRunning = false;
+    let isNavigatingAway = false;
+    let pageReadyAtTs = 0;
     let lastWriteTs = 0;
     let authBound = false;
     let customLogoutHandler = null;
     let customNotifyHandler = null;
 
     function ensureIdleModalExists() {
-        if (document.getElementById('idle-warning-modal')) return;
+        if (!document.body || document.getElementById('idle-warning-modal')) return;
 
         const wrapper = document.createElement('div');
         wrapper.innerHTML = `
@@ -46,7 +50,7 @@
                         </button>
                     </div>
                 </div>
-            </div> 
+            </div>
         `.trim();
 
         const modalEl = wrapper.firstElementChild;
@@ -90,26 +94,26 @@
         }
     }
 
+    function writeLastActive(ts) {
+        lastWriteTs = ts;
+        try {
+            localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(ts));
+        } catch (_) {}
+    }
+
     function recordUserActivity(force = false) {
-        if (!isWatcherRunning || !hasAuthenticatedSession() || isAutoLoggingOut) return;
+        if (!isWatcherRunning || isNavigatingAway || !hasAuthenticatedSession() || isAutoLoggingOut) return;
 
         const now = Date.now();
 
-        // เมื่อกลับมาเคลื่อนไหว: ยกเลิกการนับ ปิดหน้าต่างเตือนอัตโนมัติ และเริ่มนับใหม่ทันที
         if (isIdleModalOpen) {
             hideIdleWarningModal();
-            lastWriteTs = now;
-            try {
-                localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(now));
-            } catch (_) {}
+            writeLastActive(now);
             return;
         }
 
         if (!force && now - lastWriteTs < THROTTLE_MS) return;
-        lastWriteTs = now;
-        try {
-            localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(now));
-        } catch (_) {}
+        writeLastActive(now);
     }
 
     function getLastActivityTs() {
@@ -123,6 +127,9 @@
     }
 
     function showIdleWarningModal(remainingSec) {
+        if (isNavigatingAway || document.hidden) return;
+        if (Date.now() - pageReadyAtTs < NAV_GRACE_MS) return;
+
         ensureIdleModalExists();
         wireExistingModalButtons();
         const modal = document.getElementById('idle-warning-modal');
@@ -146,11 +153,7 @@
 
     function stayLoggedInFromIdleModal() {
         hideIdleWarningModal();
-        const now = Date.now();
-        lastWriteTs = now;
-        try {
-            localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(now));
-        } catch (_) {}
+        writeLastActive(Date.now());
         notify('ต่อเวลาใช้งานเรียบร้อยแล้ว', 'success');
     }
 
@@ -170,7 +173,7 @@
     }
 
     async function performIdleLogout() {
-        if (isAutoLoggingOut) return;
+        if (isAutoLoggingOut || isNavigatingAway) return;
         isAutoLoggingOut = true;
         hideIdleWarningModal();
         stopIdleLogoutWatcher();
@@ -192,7 +195,9 @@
     }
 
     function checkIdleTimeout() {
-        if (!isWatcherRunning || !hasAuthenticatedSession() || isAutoLoggingOut) return;
+        if (!isWatcherRunning || isNavigatingAway || document.hidden || !hasAuthenticatedSession() || isAutoLoggingOut) return;
+        if (Date.now() - pageReadyAtTs < NAV_GRACE_MS) return;
+
         const lastActiveTs = getLastActivityTs() ?? Date.now();
         const elapsed = Date.now() - lastActiveTs;
         const remainingMs = IDLE_TIMEOUT_MS - elapsed;
@@ -209,27 +214,60 @@
         }
     }
 
+    function bindNavigationLifecycleOnce() {
+        if (navLifecycleBound) return;
+
+        const markLeaving = () => {
+            isNavigatingAway = true;
+            stopIdleLogoutWatcher();
+        };
+
+        window.addEventListener('pagehide', markLeaving);
+        window.addEventListener('beforeunload', markLeaving);
+
+        document.addEventListener('click', (e) => {
+            const link = e.target?.closest?.('a[href]');
+            if (!link) return;
+            const href = (link.getAttribute('href') || '').trim();
+            if (!href || href.startsWith('#') || href.toLowerCase().startsWith('javascript:')) return;
+            if (link.target === '_blank') return;
+            markLeaving();
+        }, { capture: true });
+
+        window.addEventListener('pageshow', () => {
+            isNavigatingAway = false;
+            pageReadyAtTs = Date.now();
+            hideIdleWarningModal();
+            if (hasAuthenticatedSession() && !isAutoLoggingOut) {
+                startIdleLogoutWatcher();
+            }
+        });
+
+        navLifecycleBound = true;
+    }
+
     function bindActivityListenersOnce() {
         if (idleActivityBound) return;
-        // ตรวจจับ: คลิกเมาส์, พิมพ์ข้อความ, เลื่อนหน้าจอ, สัมผัสหน้าจอ
         const events = ['mousedown', 'pointerdown', 'click', 'keydown', 'input', 'scroll', 'wheel', 'touchstart', 'touchmove'];
         events.forEach((evt) => {
             window.addEventListener(evt, () => recordUserActivity(false), { passive: true });
         });
 
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
+            if (document.hidden) {
+                hideIdleWarningModal();
+            } else if (!isNavigatingAway) {
+                pageReadyAtTs = Date.now();
                 checkIdleTimeout();
             }
         });
 
         window.addEventListener('storage', (e) => {
-            if (e.key === IDLE_LAST_ACTIVE_KEY) {
-                if (!e.newValue && hasAuthenticatedSession() && !isAutoLoggingOut) {
-                    performIdleLogout();
-                } else {
-                    checkIdleTimeout();
-                }
+            if (e.key !== IDLE_LAST_ACTIVE_KEY || isNavigatingAway) return;
+            if (!e.newValue && hasAuthenticatedSession() && !isAutoLoggingOut) {
+                performIdleLogout();
+            } else {
+                checkIdleTimeout();
             }
         });
 
@@ -237,27 +275,29 @@
     }
 
     function startIdleLogoutWatcher() {
+        bindNavigationLifecycleOnce();
+        if (isNavigatingAway || isAutoLoggingOut) return;
+
         ensureIdleModalExists();
         wireExistingModalButtons();
-        isWatcherRunning = true;
-        isAutoLoggingOut = false;
         hideIdleWarningModal();
 
-        // ถ้ายังไม่มีเวลาล่าสุด หรือเกิน 30 นาทีแล้ว ให้เริ่มนับเวลาใหม่ทันที
-        const existingTs = getLastActivityTs();
         const now = Date.now();
+        if (!pageReadyAtTs) pageReadyAtTs = now;
+
+        const existingTs = getLastActivityTs();
         if (!existingTs || (now - existingTs >= IDLE_TIMEOUT_MS)) {
-            lastWriteTs = now;
-            try {
-                localStorage.setItem(IDLE_LAST_ACTIVE_KEY, String(now));
-            } catch (_) {}
+            writeLastActive(now);
         }
 
         bindActivityListenersOnce();
 
+        if (isWatcherRunning && idleCheckTimer) return;
+
+        isWatcherRunning = true;
         if (idleCheckTimer) clearInterval(idleCheckTimer);
         idleCheckTimer = setInterval(checkIdleTimeout, IDLE_CHECK_INTERVAL_MS);
-        checkIdleTimeout();
+        setTimeout(checkIdleTimeout, NAV_GRACE_MS);
     }
 
     function stopIdleLogoutWatcher() {
@@ -273,7 +313,7 @@
         if (authBound || !window.firebase?.auth) return;
         try {
             firebase.auth().onAuthStateChanged((user) => {
-                if (user) {
+                if (user && !isNavigatingAway) {
                     startIdleLogoutWatcher();
                 } else {
                     stopIdleLogoutWatcher();
@@ -309,8 +349,11 @@
     window.performIdleLogout = performIdleLogout;
 
     document.addEventListener('DOMContentLoaded', () => {
+        isNavigatingAway = false;
+        pageReadyAtTs = Date.now();
         ensureIdleModalExists();
         wireExistingModalButtons();
+        bindNavigationLifecycleOnce();
         bindFirebaseAuthAutoWatch();
         if (hasAuthenticatedSession()) {
             startIdleLogoutWatcher();
